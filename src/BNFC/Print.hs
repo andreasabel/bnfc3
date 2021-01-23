@@ -100,131 +100,131 @@ instance Print Double where
 instance Print BNFC.Abs.Identifier where
   prt _ (BNFC.Abs.Identifier (_,i)) = doc $ showString $ i
 
-instance Print BNFC.Abs.Grammar where
+instance Print (BNFC.Abs.Grammar' a) where
   prt i e = case e of
-    BNFC.Abs.Grammar defs -> prPrec i 0 (concatD [prt 0 defs])
+    BNFC.Abs.Grammar _ defs -> prPrec i 0 (concatD [prt 0 defs])
 
-instance Print [BNFC.Abs.Def] where
+instance Print [BNFC.Abs.Def' a] where
   prt = prtList
 
-instance Print BNFC.Abs.Def where
+instance Print (BNFC.Abs.Def' a) where
   prt i e = case e of
-    BNFC.Abs.Rule label cat items -> prPrec i 0 (concatD [prt 0 label, doc (showString "."), prt 0 cat, doc (showString "::="), prt 0 items])
-    BNFC.Abs.Comment str -> prPrec i 0 (concatD [doc (showString "comment"), prt 0 str])
-    BNFC.Abs.Comments str1 str2 -> prPrec i 0 (concatD [doc (showString "comment"), prt 0 str1, prt 0 str2])
-    BNFC.Abs.Internal label cat items -> prPrec i 0 (concatD [doc (showString "internal"), prt 0 label, doc (showString "."), prt 0 cat, doc (showString "::="), prt 0 items])
-    BNFC.Abs.Token identifier reg -> prPrec i 0 (concatD [doc (showString "token"), prt 0 identifier, prt 0 reg])
-    BNFC.Abs.PosToken identifier reg -> prPrec i 0 (concatD [doc (showString "position"), doc (showString "token"), prt 0 identifier, prt 0 reg])
-    BNFC.Abs.Entryp cats -> prPrec i 0 (concatD [doc (showString "entrypoints"), prt 0 cats])
-    BNFC.Abs.Separator minimumsize cat str -> prPrec i 0 (concatD [doc (showString "separator"), prt 0 minimumsize, prt 0 cat, prt 0 str])
-    BNFC.Abs.Terminator minimumsize cat str -> prPrec i 0 (concatD [doc (showString "terminator"), prt 0 minimumsize, prt 0 cat, prt 0 str])
-    BNFC.Abs.Delimiters cat str1 str2 separation minimumsize -> prPrec i 0 (concatD [doc (showString "delimiters"), prt 0 cat, prt 0 str1, prt 0 str2, prt 0 separation, prt 0 minimumsize])
-    BNFC.Abs.Coercions identifier n -> prPrec i 0 (concatD [doc (showString "coercions"), prt 0 identifier, prt 0 n])
-    BNFC.Abs.Rules identifier rhss -> prPrec i 0 (concatD [doc (showString "rules"), prt 0 identifier, doc (showString "::="), prt 0 rhss])
-    BNFC.Abs.Function identifier args exp -> prPrec i 0 (concatD [doc (showString "define"), prt 0 identifier, prt 0 args, doc (showString "="), prt 0 exp])
-    BNFC.Abs.Layout strs -> prPrec i 0 (concatD [doc (showString "layout"), prt 0 strs])
-    BNFC.Abs.LayoutStop strs -> prPrec i 0 (concatD [doc (showString "layout"), doc (showString "stop"), prt 0 strs])
-    BNFC.Abs.LayoutTop -> prPrec i 0 (concatD [doc (showString "layout"), doc (showString "toplevel")])
+    BNFC.Abs.Rule _ label cat items -> prPrec i 0 (concatD [prt 0 label, doc (showString "."), prt 0 cat, doc (showString "::="), prt 0 items])
+    BNFC.Abs.Comment _ str -> prPrec i 0 (concatD [doc (showString "comment"), prt 0 str])
+    BNFC.Abs.Comments _ str1 str2 -> prPrec i 0 (concatD [doc (showString "comment"), prt 0 str1, prt 0 str2])
+    BNFC.Abs.Internal _ label cat items -> prPrec i 0 (concatD [doc (showString "internal"), prt 0 label, doc (showString "."), prt 0 cat, doc (showString "::="), prt 0 items])
+    BNFC.Abs.Token _ identifier reg -> prPrec i 0 (concatD [doc (showString "token"), prt 0 identifier, prt 0 reg])
+    BNFC.Abs.PosToken _ identifier reg -> prPrec i 0 (concatD [doc (showString "position"), doc (showString "token"), prt 0 identifier, prt 0 reg])
+    BNFC.Abs.Entryp _ cats -> prPrec i 0 (concatD [doc (showString "entrypoints"), prt 0 cats])
+    BNFC.Abs.Separator _ minimumsize cat str -> prPrec i 0 (concatD [doc (showString "separator"), prt 0 minimumsize, prt 0 cat, prt 0 str])
+    BNFC.Abs.Terminator _ minimumsize cat str -> prPrec i 0 (concatD [doc (showString "terminator"), prt 0 minimumsize, prt 0 cat, prt 0 str])
+    BNFC.Abs.Delimiters _ cat str1 str2 separation minimumsize -> prPrec i 0 (concatD [doc (showString "delimiters"), prt 0 cat, prt 0 str1, prt 0 str2, prt 0 separation, prt 0 minimumsize])
+    BNFC.Abs.Coercions _ identifier n -> prPrec i 0 (concatD [doc (showString "coercions"), prt 0 identifier, prt 0 n])
+    BNFC.Abs.Rules _ identifier rhss -> prPrec i 0 (concatD [doc (showString "rules"), prt 0 identifier, doc (showString "::="), prt 0 rhss])
+    BNFC.Abs.Function _ identifier args exp -> prPrec i 0 (concatD [doc (showString "define"), prt 0 identifier, prt 0 args, doc (showString "="), prt 0 exp])
+    BNFC.Abs.Layout _ strs -> prPrec i 0 (concatD [doc (showString "layout"), prt 0 strs])
+    BNFC.Abs.LayoutStop _ strs -> prPrec i 0 (concatD [doc (showString "layout"), doc (showString "stop"), prt 0 strs])
+    BNFC.Abs.LayoutTop _ -> prPrec i 0 (concatD [doc (showString "layout"), doc (showString "toplevel")])
   prtList _ [] = concatD []
   prtList _ [x] = concatD [prt 0 x]
 
   prtList _ (x:xs) = concatD [prt 0 x, doc (showString ";"), prt 0 xs]
 
-instance Print BNFC.Abs.Item where
+instance Print (BNFC.Abs.Item' a) where
   prt i e = case e of
-    BNFC.Abs.Terminal str -> prPrec i 0 (concatD [prt 0 str])
-    BNFC.Abs.NTerminal cat -> prPrec i 0 (concatD [prt 0 cat])
+    BNFC.Abs.Terminal _ str -> prPrec i 0 (concatD [prt 0 str])
+    BNFC.Abs.NTerminal _ cat -> prPrec i 0 (concatD [prt 0 cat])
   prtList _ [] = concatD []
   prtList _ (x:xs) = concatD [prt 0 x, prt 0 xs]
 
-instance Print [BNFC.Abs.Item] where
+instance Print [BNFC.Abs.Item' a] where
   prt = prtList
 
-instance Print BNFC.Abs.Cat where
+instance Print (BNFC.Abs.Cat' a) where
   prt i e = case e of
-    BNFC.Abs.ListCat cat -> prPrec i 0 (concatD [doc (showString "["), prt 0 cat, doc (showString "]")])
-    BNFC.Abs.IdCat identifier -> prPrec i 0 (concatD [prt 0 identifier])
+    BNFC.Abs.ListCat _ cat -> prPrec i 0 (concatD [doc (showString "["), prt 0 cat, doc (showString "]")])
+    BNFC.Abs.IdCat _ identifier -> prPrec i 0 (concatD [prt 0 identifier])
   prtList _ [] = concatD []
   prtList _ [x] = concatD [prt 0 x]
   prtList _ (x:xs) = concatD [prt 0 x, doc (showString ","), prt 0 xs]
 
-instance Print [BNFC.Abs.Cat] where
+instance Print [BNFC.Abs.Cat' a] where
   prt = prtList
 
-instance Print BNFC.Abs.Label where
+instance Print (BNFC.Abs.Label' a) where
   prt i e = case e of
-    BNFC.Abs.Id identifier -> prPrec i 0 (concatD [prt 0 identifier])
-    BNFC.Abs.Wild -> prPrec i 0 (concatD [doc (showString "_")])
-    BNFC.Abs.ListE -> prPrec i 0 (concatD [doc (showString "["), doc (showString "]")])
-    BNFC.Abs.ListCons -> prPrec i 0 (concatD [doc (showString "("), doc (showString ":"), doc (showString ")")])
-    BNFC.Abs.ListOne -> prPrec i 0 (concatD [doc (showString "("), doc (showString ":"), doc (showString "["), doc (showString "]"), doc (showString ")")])
+    BNFC.Abs.Id _ identifier -> prPrec i 0 (concatD [prt 0 identifier])
+    BNFC.Abs.Wild _ -> prPrec i 0 (concatD [doc (showString "_")])
+    BNFC.Abs.ListE _ -> prPrec i 0 (concatD [doc (showString "["), doc (showString "]")])
+    BNFC.Abs.ListCons _ -> prPrec i 0 (concatD [doc (showString "("), doc (showString ":"), doc (showString ")")])
+    BNFC.Abs.ListOne _ -> prPrec i 0 (concatD [doc (showString "("), doc (showString ":"), doc (showString "["), doc (showString "]"), doc (showString ")")])
 
-instance Print BNFC.Abs.Arg where
+instance Print (BNFC.Abs.Arg' a) where
   prt i e = case e of
-    BNFC.Abs.Arg identifier -> prPrec i 0 (concatD [prt 0 identifier])
+    BNFC.Abs.Arg _ identifier -> prPrec i 0 (concatD [prt 0 identifier])
   prtList _ [] = concatD []
   prtList _ (x:xs) = concatD [prt 0 x, prt 0 xs]
 
-instance Print [BNFC.Abs.Arg] where
+instance Print [BNFC.Abs.Arg' a] where
   prt = prtList
 
-instance Print BNFC.Abs.Separation where
+instance Print (BNFC.Abs.Separation' a) where
   prt i e = case e of
-    BNFC.Abs.SepNone -> prPrec i 0 (concatD [])
-    BNFC.Abs.SepTerm str -> prPrec i 0 (concatD [doc (showString "terminator"), prt 0 str])
-    BNFC.Abs.SepSepar str -> prPrec i 0 (concatD [doc (showString "separator"), prt 0 str])
+    BNFC.Abs.SepNone _ -> prPrec i 0 (concatD [])
+    BNFC.Abs.SepTerm _ str -> prPrec i 0 (concatD [doc (showString "terminator"), prt 0 str])
+    BNFC.Abs.SepSepar _ str -> prPrec i 0 (concatD [doc (showString "separator"), prt 0 str])
 
 instance Print [String] where
   prt = prtList
 
-instance Print BNFC.Abs.Exp where
+instance Print (BNFC.Abs.Exp' a) where
   prt i e = case e of
-    BNFC.Abs.Cons exp1 exp2 -> prPrec i 0 (concatD [prt 1 exp1, doc (showString ":"), prt 0 exp2])
-    BNFC.Abs.App identifier exps -> prPrec i 1 (concatD [prt 0 identifier, prt 2 exps])
-    BNFC.Abs.Var identifier -> prPrec i 2 (concatD [prt 0 identifier])
-    BNFC.Abs.LitInt n -> prPrec i 2 (concatD [prt 0 n])
-    BNFC.Abs.LitChar c -> prPrec i 2 (concatD [prt 0 c])
-    BNFC.Abs.LitString str -> prPrec i 2 (concatD [prt 0 str])
-    BNFC.Abs.LitDouble d -> prPrec i 2 (concatD [prt 0 d])
-    BNFC.Abs.List exps -> prPrec i 2 (concatD [doc (showString "["), prt 0 exps, doc (showString "]")])
+    BNFC.Abs.Cons _ exp1 exp2 -> prPrec i 0 (concatD [prt 1 exp1, doc (showString ":"), prt 0 exp2])
+    BNFC.Abs.App _ identifier exps -> prPrec i 1 (concatD [prt 0 identifier, prt 2 exps])
+    BNFC.Abs.Var _ identifier -> prPrec i 2 (concatD [prt 0 identifier])
+    BNFC.Abs.LitInt _ n -> prPrec i 2 (concatD [prt 0 n])
+    BNFC.Abs.LitChar _ c -> prPrec i 2 (concatD [prt 0 c])
+    BNFC.Abs.LitString _ str -> prPrec i 2 (concatD [prt 0 str])
+    BNFC.Abs.LitDouble _ d -> prPrec i 2 (concatD [prt 0 d])
+    BNFC.Abs.List _ exps -> prPrec i 2 (concatD [doc (showString "["), prt 0 exps, doc (showString "]")])
   prtList 2 [x] = concatD [prt 2 x]
   prtList 2 (x:xs) = concatD [prt 2 x, prt 2 xs]
   prtList _ [] = concatD []
   prtList _ [x] = concatD [prt 0 x]
   prtList _ (x:xs) = concatD [prt 0 x, doc (showString ","), prt 0 xs]
 
-instance Print [BNFC.Abs.Exp] where
+instance Print [BNFC.Abs.Exp' a] where
   prt = prtList
 
-instance Print BNFC.Abs.RHS where
+instance Print (BNFC.Abs.RHS' a) where
   prt i e = case e of
-    BNFC.Abs.RHS items -> prPrec i 0 (concatD [prt 0 items])
+    BNFC.Abs.RHS _ items -> prPrec i 0 (concatD [prt 0 items])
   prtList _ [x] = concatD [prt 0 x]
   prtList _ (x:xs) = concatD [prt 0 x, doc (showString "|"), prt 0 xs]
 
-instance Print [BNFC.Abs.RHS] where
+instance Print [BNFC.Abs.RHS' a] where
   prt = prtList
 
-instance Print BNFC.Abs.MinimumSize where
+instance Print (BNFC.Abs.MinimumSize' a) where
   prt i e = case e of
-    BNFC.Abs.MNonempty -> prPrec i 0 (concatD [doc (showString "nonempty")])
-    BNFC.Abs.MEmpty -> prPrec i 0 (concatD [])
+    BNFC.Abs.MNonempty _ -> prPrec i 0 (concatD [doc (showString "nonempty")])
+    BNFC.Abs.MEmpty _ -> prPrec i 0 (concatD [])
 
-instance Print BNFC.Abs.Reg where
+instance Print (BNFC.Abs.Reg' a) where
   prt i e = case e of
-    BNFC.Abs.RAlt reg1 reg2 -> prPrec i 0 (concatD [prt 0 reg1, doc (showString "|"), prt 1 reg2])
-    BNFC.Abs.RMinus reg1 reg2 -> prPrec i 1 (concatD [prt 1 reg1, doc (showString "-"), prt 2 reg2])
-    BNFC.Abs.RSeq reg1 reg2 -> prPrec i 2 (concatD [prt 2 reg1, prt 3 reg2])
-    BNFC.Abs.RStar reg -> prPrec i 3 (concatD [prt 3 reg, doc (showString "*")])
-    BNFC.Abs.RPlus reg -> prPrec i 3 (concatD [prt 3 reg, doc (showString "+")])
-    BNFC.Abs.ROpt reg -> prPrec i 3 (concatD [prt 3 reg, doc (showString "?")])
-    BNFC.Abs.REps -> prPrec i 3 (concatD [doc (showString "eps")])
-    BNFC.Abs.RChar c -> prPrec i 3 (concatD [prt 0 c])
-    BNFC.Abs.RAlts str -> prPrec i 3 (concatD [doc (showString "["), prt 0 str, doc (showString "]")])
-    BNFC.Abs.RSeqs str -> prPrec i 3 (concatD [doc (showString "{"), prt 0 str, doc (showString "}")])
-    BNFC.Abs.RDigit -> prPrec i 3 (concatD [doc (showString "digit")])
-    BNFC.Abs.RLetter -> prPrec i 3 (concatD [doc (showString "letter")])
-    BNFC.Abs.RUpper -> prPrec i 3 (concatD [doc (showString "upper")])
-    BNFC.Abs.RLower -> prPrec i 3 (concatD [doc (showString "lower")])
-    BNFC.Abs.RAny -> prPrec i 3 (concatD [doc (showString "char")])
+    BNFC.Abs.RAlt _ reg1 reg2 -> prPrec i 0 (concatD [prt 0 reg1, doc (showString "|"), prt 1 reg2])
+    BNFC.Abs.RMinus _ reg1 reg2 -> prPrec i 1 (concatD [prt 1 reg1, doc (showString "-"), prt 2 reg2])
+    BNFC.Abs.RSeq _ reg1 reg2 -> prPrec i 2 (concatD [prt 2 reg1, prt 3 reg2])
+    BNFC.Abs.RStar _ reg -> prPrec i 3 (concatD [prt 3 reg, doc (showString "*")])
+    BNFC.Abs.RPlus _ reg -> prPrec i 3 (concatD [prt 3 reg, doc (showString "+")])
+    BNFC.Abs.ROpt _ reg -> prPrec i 3 (concatD [prt 3 reg, doc (showString "?")])
+    BNFC.Abs.REps _ -> prPrec i 3 (concatD [doc (showString "eps")])
+    BNFC.Abs.RChar _ c -> prPrec i 3 (concatD [prt 0 c])
+    BNFC.Abs.RAlts _ str -> prPrec i 3 (concatD [doc (showString "["), prt 0 str, doc (showString "]")])
+    BNFC.Abs.RSeqs _ str -> prPrec i 3 (concatD [doc (showString "{"), prt 0 str, doc (showString "}")])
+    BNFC.Abs.RDigit _ -> prPrec i 3 (concatD [doc (showString "digit")])
+    BNFC.Abs.RLetter _ -> prPrec i 3 (concatD [doc (showString "letter")])
+    BNFC.Abs.RUpper _ -> prPrec i 3 (concatD [doc (showString "upper")])
+    BNFC.Abs.RLower _ -> prPrec i 3 (concatD [doc (showString "lower")])
+    BNFC.Abs.RAny _ -> prPrec i 3 (concatD [doc (showString "char")])
 
