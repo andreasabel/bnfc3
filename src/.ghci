@@ -1,0 +1,13 @@
+:set -XDeriveFunctor
+:set -XDeriveFoldable
+:set -XDeriveTraversable
+:set -XFlexibleContexts
+:set -XFlexibleInstances
+:set -XGeneralizedNewtypeDeriving
+:set -XLambdaCase
+:set -XMultiWayIf
+:set -XPatternSynonyms
+:set -XRecordWildCards
+:set -XTypeSynonymInstances
+
+:set -package mtl

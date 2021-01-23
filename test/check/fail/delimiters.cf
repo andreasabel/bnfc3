@@ -1,0 +1,6 @@
+-- Andreas Abel, 2021-01-23
+-- `delimiters` not supported since BNFC 2.9
+
+delimiters Integer "(" ")" separator ",";
+
+-- Should trigger error
