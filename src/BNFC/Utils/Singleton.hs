@@ -2,6 +2,8 @@
 
 module BNFC.Utils.Singleton where
 
+import Prelude            (id, (.), uncurry, (++), map, Maybe(..), Monoid(..), Ord)
+
 import Data.Semigroup     (Semigroup)  -- for ghc-8.0
 import Data.List.NonEmpty (NonEmpty(..))
 

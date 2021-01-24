@@ -94,6 +94,7 @@ library
         LambdaCase
         MultiParamTypeClasses
         MultiWayIf
+        NoImplicitPrelude
         PatternSynonyms
         RankNTypes
         RecordWildCards

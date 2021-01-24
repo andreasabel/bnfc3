@@ -36,6 +36,8 @@ module BNFC.Prelude
 -- Keep in order!
 -- By default, in alphabetical order.
 
+import Prelude
+
 import BNFC.Utils.Decoration
 import BNFC.Utils.Singleton
 

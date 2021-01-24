@@ -2,6 +2,8 @@
 
 module BNFC.Utils.Decoration where
 
+import Prelude (id, (.), ($), Eq, Ord, Show, Functor(..), (<$>), Foldable, Traversable)
+
 import Control.Applicative ( Const(Const), getConst )
 
 import Data.Bifunctor

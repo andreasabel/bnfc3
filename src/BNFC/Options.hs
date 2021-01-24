@@ -4,9 +4,9 @@
 
 module BNFC.Options where
 
-import Control.Monad
+import BNFC.Prelude
+
 import qualified Data.List as List
-import Data.Semigroup
 
 import Options.Applicative
 import Options.Applicative.Help.Pretty (vcat, text) -- , (<$$>))

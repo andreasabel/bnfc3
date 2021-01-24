@@ -29,6 +29,9 @@ module BNFC.Par
   , pReg2
   , pReg3
   ) where
+
+import Prelude
+
 import qualified BNFC.Abs
 import BNFC.Lex
 

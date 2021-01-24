@@ -4,6 +4,8 @@
 
 module BNFC.License where
 
+import Prelude (String)
+
 import Data.String.QQ
 
 license :: String

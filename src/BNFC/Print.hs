@@ -1,8 +1,9 @@
 {-# LANGUAGE CPP #-}
+{-# LANGUAGE FlexibleInstances #-}
 #if __GLASGOW_HASKELL__ <= 708
 {-# LANGUAGE OverlappingInstances #-}
 #endif
-{-# LANGUAGE FlexibleInstances #-}
+
 {-# OPTIONS_GHC -fno-warn-incomplete-patterns #-}
 
 -- | Pretty-printer for BNFC.
@@ -10,8 +11,15 @@
 
 module BNFC.Print where
 
+import Prelude
+  ( ($), (.), id
+  , Bool(..), (==), (<)
+  , Int, Integer, Double, (+), (-), (*)
+  , String, (++), all, dropWhile, elem, foldr, map, null, replicate, span
+  , ShowS, shows, showChar, showString
+  )
+import Data.Char ( Char, isSpace )
 import qualified BNFC.Abs
-import Data.Char
 
 -- | The top-level printing method.
 
