@@ -8,7 +8,7 @@
 module BNFC.Check.Monad where
 
 import BNFC.Prelude
-import BNFC.Check.Position
+import BNFC.Types.Position
 
 -- * Specification
 ------------------------------------------------------------------------

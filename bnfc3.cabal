@@ -55,8 +55,8 @@ library
         BNFC.Prelude
         BNFC.Check.Monad
         BNFC.Check.Pass1
-        BNFC.Check.Position
         BNFC.Check.Run
+        BNFC.Types.Position
 
     default-language:
         Haskell2010

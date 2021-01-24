@@ -1,5 +1,5 @@
 
-module BNFC.Check.Position where
+module BNFC.Types.Position where
 
 import BNFC.Prelude
 
