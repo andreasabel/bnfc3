@@ -1,7 +1,11 @@
 *~
 *.bak
 *.hi
+*.new
 *.o
+*.old
+*.orig
+*.rej
 *.save*
 .ghc.environment.*
 
