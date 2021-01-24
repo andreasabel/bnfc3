@@ -26,6 +26,7 @@ checkerFail = do
    [ "delimiters"
    , "MixingListAndOrdinary"
    , "MixingTokenAndRules"
+   , "ConflictingLayoutKeyword"
    ]
 
 passFile :: FilePath -> IO ()

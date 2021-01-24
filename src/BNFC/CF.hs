@@ -16,9 +16,56 @@ import BNFC.Types.Position
 --
 -- The name is an abbreviation of Context-Free (Grammar).
 
-data CF = CFG
+data LBNF = LBNF
   { -- cfgCats :: Map CatName Cat
+  foo :: Int
+  , _lbnfKeywords      :: KeywordUses
+       -- ^ Keywords and their occurrences in rhss. Computed by pass 1.
+  , _lbnfLineComments  :: Map Position LineComment
+       -- ^ Line comment pragmas by position, e.g. @comment "--"@.
+  , _lbnfBlockComments :: Map Position BlockComment
+       -- ^ Block comment pragmas by position, e.g. @comment "{-" "-}"@.
+  , _lbnfLayoutStart   :: LayoutKeywords
+       -- ^ @layout@ start keywords and their definition position.
+  , _lbnfLayoutStop    :: LayoutKeywords
+       -- ^ @layout stop@ keywords and their definition position.
+       --   Disjoint from '_lbnfLayout'.
+  , _lbnfLayoutTop     :: Maybe Position
+       -- ^ 'Position' of @layout toplevel@, if present.
   }
+  deriving Show
+
+initLBNF :: LBNF
+initLBNF = LBNF
+  { foo = 0
+  , _lbnfKeywords      = mempty
+  , _lbnfLineComments  = mempty
+  , _lbnfBlockComments = mempty
+  , _lbnfLayoutStart   = mempty
+  , _lbnfLayoutStop    = mempty
+  , _lbnfLayoutTop     = Nothing
+  }
+
+
+-- | Keywords are non-empty strings.
+
+newtype Keyword = Keyword { theKeyword :: List1 Char }
+  deriving (Eq, Ord)
+
+instance Show Keyword where
+  showsPrec i (Keyword (c:|s)) = showString "Data.List.NonEmpty.fromList" . shows (c:s)
+    -- TODO: parentheses
+
+type KeywordUses    = Map Keyword (List1 Position)
+type LayoutKeywords = Map Keyword Position
+
+newtype LineComment = LineComment String
+  deriving (Show)
+data BlockComment = BlockComment String String
+  deriving (Show)
+
+-- newtype LayoutKeyword = LayoutKeyword String
+-- newtype LayoutStop    = LayoutStop String
 
 type CatName = String
 
@@ -44,3 +91,5 @@ data PositionToken
   = PositionToken     -- ^ from 'position token' pragma
   | NoPositionToken   -- ^ from ordinary 'token' pragma
   deriving (Eq, Ord, Show)
+
+makeLenses ''LBNF

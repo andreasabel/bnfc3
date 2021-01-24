@@ -1,0 +1,7 @@
+-- Andreas, 2021-01-24
+-- A keyword cannot both start and stop layout.
+
+Foo. Main ::= "bar";
+
+layout "bar";
+layout stop "bar";  -- Recoverable error here.

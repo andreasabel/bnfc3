@@ -1,0 +1,95 @@
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE TemplateHaskell #-}
+
+-- | Second pass of processing a LBNF file.
+--
+
+module BNFC.Check.Pass2 where
+
+import BNFC.Prelude
+import Lens.Micro.TH (makeLenses)
+import qualified Data.Map as Map
+
+import qualified BNFC.Abs as A
+import BNFC.Abs (HasPosition(..))
+import BNFC.CF
+import BNFC.Types.Position
+
+import BNFC.Check.Monad
+import BNFC.Check.Pass1 (Pass1(..), stCategories, stKeywords)
+
+-- | Entry point for pass 2.
+
+checkLBNF :: A.Grammar -> Pass1 -> Check LBNF
+checkLBNF grammar (Pass1 categories keywords) = execStateT (checkGrammar grammar) $ initLBNF
+  { _lbnfKeywords = keywords
+  }
+
+type M = StateT LBNF Check
+
+
+checkGrammar :: A.Grammar -> M ()
+checkGrammar (A.Grammar _ defs) = mapM_ checkDef defs
+
+checkDef :: A.Def -> M ()
+checkDef def =
+  case def of
+    A.Rule       (Just p) _ cat _        -> todo
+    A.Internal   (Just p) _ cat _        -> todo
+    A.Token      (Just p) x _            -> todo
+    A.PosToken   (Just p) x _            -> todo
+    A.Separator  (Just p) nonempty cat _ -> todo
+    A.Terminator (Just p) nonempty cat _ -> todo
+    A.Delimiters (Just p) _ _ _ _ _      -> undefined -- filtered in pass 1
+    A.Coercions  (Just p) x n            -> todo -- addCoercions p x n
+    A.Rules      (Just p) x _            -> todo
+    -- Ignore these definitions forms in pass 1:
+    A.Entryp{}     -> todo
+    A.Function{}   -> todo
+
+    -- Lexer stuff:
+    A.Comment  (Just p) s     -> modifying lbnfLineComments  $ Map.insert (toPosition p) $ LineComment s
+    A.Comments (Just p) s1 s2 -> modifying lbnfBlockComments $ Map.insert (toPosition p) $ BlockComment s1 s2
+      -- NB: Map.insert is safe (not to overwrite) because we cannot have two
+      -- definitions with the same position
+
+    A.Layout     (Just p) ss -> mapM_ (addLayoutKeyword lbnfLayoutStart lbnfLayoutStop $ toPosition p) ss
+    A.LayoutStop (Just p) ss -> mapM_ (addLayoutKeyword lbnfLayoutStop lbnfLayoutStart $ toPosition p) ss
+    A.LayoutTop  (Just p)    -> use lbnfLayoutTop >>= \case
+      Nothing  -> assign lbnfLayoutTop $ Just $ toPosition p
+      Just old -> atPosition p $ warn $ DuplicateLayoutTop old
+
+    -- position cannot be Nothing
+    _ -> undefined
+
+  where
+  todo = return ()
+
+
+-- | Add a keyword that starts or stops layout.
+
+addLayoutKeyword
+  :: Lens' LBNF LayoutKeywords   -- ^ add here
+  -> Lens' LBNF LayoutKeywords   -- ^ shouldn't be in here
+  -> Position
+  -> String                      -- ^ shouldn't be empty
+  -> M ()
+addLayoutKeyword _  _      p []    = atPosition p $ warn EmptyLayoutKeyword
+addLayoutKeyword we others p (c:s) = atPosition p $ do
+  -- Check that keyword isn't amoung the @others@.
+  -- If it is there, ignore it with a recoverable error.
+  (Map.lookup kw <$> use others) >>= \case
+    Just pold -> recoverableError $ ConflictingUsesOfLayoutKeyword kw pold
+    Nothing -> do
+      -- Check that keyword is defined in the grammar, otherwise ignore.
+      (Map.lookup kw <$> use lbnfKeywords) >>= \case
+        Nothing -> warn $ UndefinedLayoutKeyword kw
+        Just{}  -> do
+        -- Check that keyword isn't defined as layout yet.
+          (Map.lookup kw <$> use we) >>= \case
+            Just pold -> warn $ DuplicateLayoutKeyword kw pold
+            Nothing -> do
+              -- Store layout keyword
+              modifying we $ Map.insert kw p
+  where
+  kw = Keyword $ c :| s

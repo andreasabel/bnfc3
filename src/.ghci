@@ -6,11 +6,14 @@
 :set -XDeriveTraversable
 :set -XFlexibleContexts
 :set -XFlexibleInstances
+:set -XFunctionalDependencies
 :set -XGeneralizedNewtypeDeriving
 :set -XInstanceSigs
 :set -XLambdaCase
+:set -XMultiParamTypeClasses
 :set -XMultiWayIf
 :set -XPatternSynonyms
+:set -XRankNTypes
 :set -XRecordWildCards
 :set -XTupleSections
 :set -XTypeSynonymInstances

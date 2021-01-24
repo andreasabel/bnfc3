@@ -18,8 +18,10 @@
 module BNFC.Check.Pass1 where
 
 import BNFC.Prelude
+
+import qualified Data.List.NonEmpty as List1
+import qualified Data.Map           as Map
 import Lens.Micro.TH (makeLenses)
-import qualified Data.Map as Map
 
 import qualified BNFC.Abs as A
 import BNFC.Abs (HasPosition(..))
@@ -28,16 +30,14 @@ import BNFC.Types.Position
 
 import BNFC.Check.Monad
 
--- | Entry point for pass 1.
-
-grammarCategories :: A.Grammar -> Check ([A.Def], Categories)
-grammarCategories grammar = runStateT (checkGrammar grammar) mempty
-
--- | The monad for pass 1, manipulates 'Categories'.
-type M = StateT Categories Check
-
 -- | The state and result of pass1.
-type Categories = Map ICat PCatKind
+data Pass1 = Pass1
+  { _stCategories :: Map ICat PCatKind
+      -- ^ The categories defined by the grammar.
+  , _stKeywords   :: Map Keyword (List1 Position)
+      -- ^ The keywords used in the grammar.
+  }
+  deriving Show
 
 -- | The kind of a category definition.
 
@@ -57,28 +57,40 @@ data RuleKind
   | RCoercion            -- ^ 'coercion' pragma
   deriving (Show)
 
+makeLenses ''Pass1
+
+-- | Entry point for pass 1.
+
+checkLBNF :: A.Grammar -> Check (A.Grammar, Pass1)
+checkLBNF grammar = runStateT (checkGrammar grammar) $ Pass1 mempty mempty
+
 -- * Pass 1 checker
 ---------------------------------------------------------------------------
 
+-- | The monad for pass 1, manipulates 'Pass1'.
+type M = StateT Pass1 Check
+
 -- | Check a whole grammar, swallowing errorneous definitions.
 
-checkGrammar :: A.Grammar -> M [A.Def]
-checkGrammar (A.Grammar _ defs) = catMaybes <$> mapM checkDef defs
+checkGrammar :: A.Grammar -> M A.Grammar
+checkGrammar (A.Grammar p defs) = A.Grammar p . catMaybes <$> mapM checkDef defs
 
 -- | Check a definition.  Swallow it if it produces a recoverable error.
 
 checkDef :: A.Def -> M (Maybe A.Def)
 checkDef def =
   case def of
-    A.Rule       (Just p) _ cat _        -> addCat p (ruleKind $ ROrdinary Parseable) cat
-    A.Internal   (Just p) _ cat _        -> addCat p (ruleKind $ ROrdinary Internal ) cat
-    A.Token      (Just p) x _            -> addCat p (KToken NoPositionToken) $ identifierToCat x
-    A.PosToken   (Just p) x _            -> addCat p (KToken   PositionToken) $ identifierToCat x
-    A.Separator  (Just p) nonempty cat s -> addListCat p cat
-    A.Terminator (Just p) nonempty cat s -> addListCat p cat
-    A.Delimiters (Just p) _ _ _ _ _      -> failure p DelimitersNotSupported
-    A.Coercions  (Just p) x n            -> addCoercions p x n
-    A.Rules      (Just p) x _            -> addCat p (ruleKind RRules) $ identifierToCat x
+    A.Rule       (Just p) _ cat rhs -> may (addKeywords rhs) =<< do
+                                       addCat p (ruleKind $ ROrdinary Parseable) cat
+    A.Internal   (Just p) _ cat rhs -> addCat p (ruleKind $ ROrdinary Internal ) cat  -- no keywords when 'internal'!
+    A.Token      (Just p) x _       -> addCat p (KToken NoPositionToken) $ identifierToCat x
+    A.PosToken   (Just p) x _       -> addCat p (KToken   PositionToken) $ identifierToCat x
+    A.Separator  (Just p) _ cat s   -> may (addKeywords (p, s)) =<< addListCat p cat
+    A.Terminator (Just p) _ cat s   -> may (addKeywords (p, s)) =<< addListCat p cat
+    A.Delimiters (Just p) _ _ _ _ _ -> failure p DelimitersNotSupported
+    A.Coercions  (Just p) x n       -> may (addKeywords [(p, "("), (p, ")")]) =<< addCoercions p x n
+    A.Rules      (Just p) x rhs     -> may (addKeywords rhs) =<< do
+                                       addCat p (ruleKind RRules) $ identifierToCat x
     -- Ignore these definitions forms in pass 1:
     A.Entryp{}     -> nop
     A.Function{}   -> nop
@@ -105,6 +117,10 @@ checkDef def =
   skip = (Nothing <$)
   failure p err = skip $ atPosition p $ recoverableError err
 
+  -- Run a computation if definition wasn't dropped.
+  may :: M () -> Maybe A.Def -> M (Maybe A.Def)
+  may m = traverse (<$ m)
+
   addListCat ap acat  = addCat' (toPosition ap) KList (ListCat $ parseCat acat)
   addCat ap kind acat = addCat' (toPosition ap) kind (parseCat acat)
   addCat' p kind cat = do
@@ -115,7 +131,7 @@ checkDef def =
           Right new -> storeCat new
           Left ()   -> failure p $ IncompatibleDefinition cat pold
     where
-    storeCat kind = keep $ modify $ Map.insert cat $ WithPosition p kind
+    storeCat kind = keep $ modifying stCategories $ Map.insert cat $ WithPosition p kind
 
   addCoercions p (A.Identifier (_, x)) n = do
     case parseCoerceCat x of
@@ -126,7 +142,29 @@ checkDef def =
       ListCat{}   -> undefined
 
   lookupCat :: ICat -> M (Maybe PCatKind)
-  lookupCat cat = Map.lookup cat <$> get
+  lookupCat cat = Map.lookup cat <$> use stCategories
+
+-- * Collecting keywords
+---------------------------------------------------------------------------
+
+class AddKeywords a where
+  addKeywords :: a -> M ()
+
+instance ToPosition p => AddKeywords (p, String) where
+  addKeywords (p, s) = forM_ (List1.nonEmpty s) $ \ s1 -> do
+    modifying stKeywords $ Map.insertWith (<>) (Keyword s1) $ singleton $ toPosition p
+
+instance AddKeywords a => AddKeywords [a] where
+  addKeywords = mapM_ addKeywords
+
+instance AddKeywords A.RHS where
+  addKeywords (A.RHS _ rhs) = addKeywords rhs
+
+instance AddKeywords A.Item where
+  addKeywords = \case
+    A.Terminal (Just p) s -> addKeywords (p, s)
+    A.Terminal Nothing  s -> undefined
+    A.NTerminal{}  -> return ()
 
 -- * Utilities
 ---------------------------------------------------------------------------
@@ -182,4 +220,5 @@ data CatInfo = CatInfo
       -- ^ Where is this category defined?
       --   For ordinary categories, list of definitions that populate the category.
   } deriving Show
+
 makeLenses ''CatInfo

@@ -57,16 +57,30 @@ instance MonadCheck m => MonadCheck (StateT s m)
 data FatalError  = FatalError
   deriving Show
 
+-- | Any of these errors drops the errorneous definition.
+
 data RecoverableError
   = DelimitersNotSupported
-      -- ^ The pragma 'delimiters' has been removed in BNFC 2.9.
+      -- ^ The pragma @delimiters@ has been removed in BNFC 2.9.
   | CoercionsOfCoerceCat
-      -- ^ Trying to apply 'coercions' pragma to a 'CoerceCat', e.g. @coercions Exp3 2@.
+      -- ^ Trying to apply @coercions@ pragma to a 'CoerceCat', e.g. @coercions Exp3 2@.
   | IncompatibleDefinition ICat Position
-      -- ^ E.g. trying to mix list ordinary rules with list pragmas or token definitions.
+      -- ^ E.g. trying to mix ordinary rules with list pragmas or @token@ definitions.
+  | ConflictingUsesOfLayoutKeyword Keyword Position
+      -- ^ A keyword appears both in @layout@ and @layout stop@.
   deriving Show
 
-data Warning = Warning
+-- | Any of these warnings drops the useless or redundant definition.
+
+data Warning
+  = EmptyLayoutKeyword
+      -- ^ @layout [stop] ""@ is simply ignored
+  | UndefinedLayoutKeyword Keyword
+      -- ^ @layout [stop] kw@ but @kw@ is not mentioned in the grammar.
+  | DuplicateLayoutKeyword Keyword Position
+      -- ^ This layout keyword already occurred in a pragma of the same kind.
+  | DuplicateLayoutTop Position
+      -- ^ @layout toplevel@ already appeared at 'Position'.
   deriving Show
 
 -- * Types used only in the checker
