@@ -8,10 +8,11 @@
 module BNFC.Check.Monad where
 
 import BNFC.Prelude
+import BNFC.CF
 import BNFC.Types.Position
 
 -- * Specification
-------------------------------------------------------------------------
+---------------------------------------------------------------------------
 
 -- | Monad for error reporting and warnings.
 
@@ -48,6 +49,9 @@ instance MonadCheck m => MonadCheck (ExceptT e m)
 instance MonadCheck m => MonadCheck (ReaderT r m)
 instance MonadCheck m => MonadCheck (StateT s m)
 
+-- * Warnings and errors
+---------------------------------------------------------------------------
+
 -- | Fatal errors (check cannot continue).
 
 data FatalError  = FatalError
@@ -56,14 +60,23 @@ data FatalError  = FatalError
 data RecoverableError
   = DelimitersNotSupported
       -- ^ The pragma 'delimiters' has been removed in BNFC 2.9.
+  | CoercionsOfCoerceCat
+      -- ^ Trying to apply 'coercions' pragma to a 'CoerceCat', e.g. @coercions Exp3 2@.
+  | IncompatibleDefinition ICat Position'
+      -- ^ E.g. trying to mix list ordinary rules with list pragmas or token definitions.
   deriving Show
 
 data Warning = Warning
   deriving Show
 
+-- * Types used only in the checker
+---------------------------------------------------------------------------
+
+-- | Intermediated form of categories.  (No builtins/token types recognized yet.)
+type ICat = Cat' CatName
 
 -- * Implementation
-------------------------------------------------------------------------
+---------------------------------------------------------------------------
 
 type PFatalError       = WithPosition FatalError
 type PRecoverableError = WithPosition RecoverableError

@@ -12,9 +12,19 @@ module BNFC.Prelude
   , module Control.Monad.Writer
 
   , module Data.Bifunctor
+  , module Data.Char
   , module Data.Either
   , module Data.Maybe
+  , module Data.Semigroup
 
+  , module Data.List.NonEmpty
+  , module Data.Map
+  , module Data.Set
+
+  , module Lens.Micro
+
+  , List1
+  , spanEnd
   )
   where
 
@@ -22,13 +32,41 @@ module BNFC.Prelude
 -- By default, in alphabetical order.
 
 import Control.Monad
-import Control.Monad.Except
-import Control.Monad.Reader
-import Control.Monad.State
+import Control.Monad.Except         ( MonadError(..), ExceptT(..), runExceptT )
+import Control.Monad.Reader         ( MonadReader(..), ReaderT(..), runReaderT )
+import Control.Monad.State          ( MonadState(..), StateT(..), gets, modify )
 import Control.Monad.Trans          ( MonadTrans(..), lift )
 import Control.Monad.Trans.Control  ( MonadTransControl(..), liftThrough )
-import Control.Monad.Writer
+import Control.Monad.Writer         ( MonadWriter(..), WriterT(..), Writer, runWriter )
 
 import Data.Bifunctor
+import Data.Char
 import Data.Either
 import Data.Maybe
+import Data.Semigroup
+
+-- containers: only export types and operators
+import Data.List.NonEmpty           ( pattern (:|), (<|) )
+import Data.Map                     ( Map )
+import Data.Set                     ( Set )
+
+import Lens.Micro
+
+import qualified Data.List.NonEmpty
+
+type List1 = Data.List.NonEmpty.NonEmpty
+
+-- * List utilities
+
+-- | @spanEnd p l == reverse (span p (reverse l))@.
+--
+-- Invariant: @l == front ++ end where (end, front) = spanEnd p l@
+--
+-- (From package ghc, module Util.)
+spanEnd :: (a -> Bool) -> [a] -> ([a], [a])
+spanEnd p l = go l [] [] l
+  where
+  go yes _        rev_no [] = (yes, reverse rev_no)
+  go yes rev_yes  rev_no (x:xs)
+    | p x       = go yes (x : rev_yes) rev_no                  xs
+    | otherwise = go xs  []            (x : rev_yes ++ rev_no) xs

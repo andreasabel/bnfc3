@@ -24,6 +24,8 @@ checkerFail :: IO ()
 checkerFail = do
   mapM_ (failFile <=< getDataFileName . ("test/check/fail/" ++) . (++ ".cf"))
    [ "delimiters"
+   , "MixingListAndOrdinary"
+   , "MixingTokenAndRules"
    ]
 
 passFile :: FilePath -> IO ()

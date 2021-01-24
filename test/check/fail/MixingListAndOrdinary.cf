@@ -1,0 +1,5 @@
+-- Andreas, 2021-01-24
+-- Cannot mix list pragmas with other rules for the same list category.
+
+[]. [Integer] ::= "empty";
+separator Integer ",";

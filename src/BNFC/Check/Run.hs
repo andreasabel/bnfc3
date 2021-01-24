@@ -12,4 +12,4 @@ import BNFC.Check.Monad
 import qualified BNFC.Check.Pass1 as Pass1
 
 checkGrammar :: A.Grammar -> (Warnings, RecoverableErrors, Either PFatalError ())
-checkGrammar grammar = runCheck $ () <$ Pass1.checkGrammar grammar
+checkGrammar grammar = runCheck $ () <$ Pass1.grammarCategories grammar
