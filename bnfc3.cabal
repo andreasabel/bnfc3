@@ -2,11 +2,22 @@ cabal-version:      2.4
 name:               BNFC3
 version:            3.0
 
--- A short (one-line) description of the package.
--- synopsis:
+category: Parsing
+synopsis: A compiler front-end generator.
+description:
+  The BNF Converter is a compiler construction tool generating a compiler front-end
+  from a Labelled BNF grammar. It was originally written to generate Haskell code,
+  but can also be used for generating Agda, C, C++, Java, Ocaml and XML code.
+  .
+  Given a Labelled BNF grammar the tool produces:
+  an abstract syntax as a Haskell, Agda, C, C++, Ocaml module or Java directory,
+  a case skeleton for the abstract syntax in the same language,
+  an Alex, JLex, or Flex lexer generator file,
+  a Happy, CUP, Bison, or Antlr parser generator file,
+  a pretty-printer as a Haskell, Agda, C, C++, Java, or Ocaml module,
+  an XML representation,
+  a LaTeX file containing a readable specification of the language.
 
--- A longer description of the package.
--- description:
 homepage:           https://bnfc.digitalgrammars.com
 bug-reports:        https://github.com/BNFC/bnfc3/issues
 
@@ -17,7 +28,6 @@ maintainer:         bnfc-dev@googlegroups.com
 
 -- A copyright notice.
 -- copyright:
--- category:
 
 tested-with:
     GHC == 8.0.2
@@ -32,6 +42,10 @@ extra-source-files:
     README.md
     src/BNFC.cf
     test/check/fail/*.cf
+
+source-repository head
+  type:     git
+  location: git://github.com/andreasabel/bnfc3.git
 
 library
     hs-source-dirs:
@@ -124,6 +138,7 @@ test-suite bnfc3-test
     type:             exitcode-stdio-1.0
     hs-source-dirs:   test
     main-is:          Main.hs
+    autogen-modules:  Paths_BNFC3
     other-modules:    Paths_BNFC3
 
     default-language: Haskell2010
