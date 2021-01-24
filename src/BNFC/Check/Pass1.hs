@@ -4,7 +4,16 @@
 -- | First pass of processing a LBNF file.
 --
 -- - Find all the categories defined in a LBNF grammar.
--- - Complain about duplicate categories.
+-- - Complain about duplicate categories, e.g. defined both by rules and @list@ or @token@ pragmas.
+-- - Drops errorneous definitions, returning a list of errors.
+--   It is possible to continue into pass 2 with the remaining definitions,
+--   should the user desire so (switch @--force@).
+-- - Produces a map whose keys are the grammar categories parsed into 'ICat' intermediate format
+--   and whose values are their first defining occurrences plus kind information.
+--
+-- This pass does not transform the list of parsed definitions into an intermediate format,
+-- e.g. for saving the translations of category names to 'ICat'.
+-- This could be done, but the translation is cheap and deterministic, so it can be repeated in pass 2.
 
 module BNFC.Check.Pass1 where
 
@@ -24,35 +33,47 @@ import BNFC.Check.Monad
 grammarCategories :: A.Grammar -> Check ([A.Def], Categories)
 grammarCategories grammar = runStateT (checkGrammar grammar) mempty
 
+-- | The monad for pass 1, manipulates 'Categories'.
 type M = StateT Categories Check
 
+-- | The state and result of pass1.
 type Categories = Map ICat PCatKind
 
-type PCatKind = WithPosition CatKind
+-- | The kind of a category definition.
+
 data CatKind
   = KRules (List1 RuleKind)  -- ^ given by rules and/or 'rules' pragma
-  | KList   -- ^ given by 'separator' or 'terminator' pragma
-  | KToken Bool  -- ^ given by 'token' definition
+  | KList                    -- ^ given by 'separator' or 'terminator' pragma
+  | KToken PositionToken     -- ^ given by 'token' pragma
+  deriving (Show)
+
+type PCatKind = WithPosition CatKind
+
+-- | The kind of a rule definition.
 
 data RuleKind
   = ROrdinary Parseable  -- ^ ordinary or 'internal' rule
-  | RRules              -- ^ 'rules' pragma
-  | RCoercion           -- ^ 'coercion' pragma
+  | RRules               -- ^ 'rules' pragma
+  | RCoercion            -- ^ 'coercion' pragma
+  deriving (Show)
 
 -- * Pass 1 checker
 ---------------------------------------------------------------------------
 
+-- | Check a whole grammar, swallowing errorneous definitions.
+
 checkGrammar :: A.Grammar -> M [A.Def]
 checkGrammar (A.Grammar _ defs) = catMaybes <$> mapM checkDef defs
 
--- | Swallow errorneous definitions.
+-- | Check a definition.  Swallow it if it produces a recoverable error.
+
 checkDef :: A.Def -> M (Maybe A.Def)
 checkDef def =
   case def of
     A.Rule       p _ cat _        -> addCat p (ruleKind $ ROrdinary Parseable) cat
     A.Internal   p _ cat _        -> addCat p (ruleKind $ ROrdinary Internal ) cat
-    A.Token      p x _            -> addCat p (KToken False) $ identifierToCat x
-    A.PosToken   p x _            -> addCat p (KToken True ) $ identifierToCat x
+    A.Token      p x _            -> addCat p (KToken NoPositionToken) $ identifierToCat x
+    A.PosToken   p x _            -> addCat p (KToken   PositionToken) $ identifierToCat x
     A.Separator  p nonempty cat _ -> addListCat p cat
     A.Terminator p nonempty cat _ -> addListCat p cat
     A.Delimiters p _ _ _ _ _      -> failure p DelimitersNotSupported
@@ -94,7 +115,7 @@ checkDef def =
       CoerceCat{} -> failure p CoercionsOfCoerceCat
       ListCat{}   -> undefined
 
-  -- lookupCat :: ICat -> M (Maybe CatInfo)
+  lookupCat :: ICat -> M (Maybe PCatKind)
   lookupCat cat = Map.lookup cat <$> get
 
 -- * Utilities

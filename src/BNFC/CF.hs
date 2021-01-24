@@ -37,3 +37,10 @@ data Parseable
   = Internal   -- ^ @internal@ rule (only for AST & printer)
   | Parseable  -- ^ ordinary rule (also for parser)
   deriving (Eq, Ord, Show)
+
+-- | Does a token category carry position infomration?
+
+data PositionToken
+  = PositionToken     -- ^ from 'position token' pragma
+  | NoPositionToken   -- ^ from ordinary 'token' pragma
+  deriving (Eq, Ord, Show)
