@@ -4,6 +4,7 @@
 {-# LANGUAGE DeriveFoldable #-}
 {-# LANGUAGE DeriveFunctor #-}
 {-# LANGUAGE DeriveTraversable #-}
+{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE NoImplicitPrelude #-}
 {-# LANGUAGE PatternSynonyms #-}
 
@@ -107,3 +108,94 @@ pattern BNFC'NoPosition = C.Nothing
 
 pattern BNFC'Position :: C.Int -> C.Int -> BNFC'Position
 pattern BNFC'Position line col = C.Just (line, col)
+
+class HasPosition a where
+  hasPosition :: a -> BNFC'Position
+
+instance HasPosition Def where
+  hasPosition = \case
+    Rule       pos _ _ _     -> pos
+    Comment    pos _         -> pos
+    Comments   pos _ _       -> pos
+    Internal   pos _ _ _     -> pos
+    Token      pos _ _       -> pos
+    PosToken   pos _ _       -> pos
+    Entryp     pos _         -> pos
+    Separator  pos _ _ _     -> pos
+    Terminator pos _ _ _     -> pos
+    Delimiters pos _ _ _ _ _ -> pos
+    Coercions  pos _ _       -> pos
+    Rules      pos _ _       -> pos
+    Function   pos _ _ _     -> pos
+    Layout     pos _         -> pos
+    LayoutStop pos _         -> pos
+    LayoutTop  pos           -> pos
+
+instance HasPosition Item where
+  hasPosition = \case
+    Terminal  pos _ -> pos
+    NTerminal pos _ -> pos
+
+instance HasPosition Cat where
+  hasPosition = \case
+    ListCat pos _ -> pos
+    IdCat   pos _ -> pos
+
+instance HasPosition Label where
+  hasPosition = \case
+    Id       pos _ -> pos
+    Wild     pos   -> pos
+    ListE    pos   -> pos
+    ListCons pos   -> pos
+    ListOne  pos   -> pos
+
+instance HasPosition Arg where
+  hasPosition = \case
+    Arg pos _ -> pos
+
+instance HasPosition Separation where
+  hasPosition = \case
+    SepNone  pos   -> pos
+    SepTerm  pos _ -> pos
+    SepSepar pos _ -> pos
+
+instance HasPosition Exp where
+  hasPosition = \case
+    Cons      pos _ _ -> pos
+    App       pos _ _ -> pos
+    Var       pos _   -> pos
+    LitInt    pos _   -> pos
+    LitChar   pos _   -> pos
+    LitString pos _   -> pos
+    LitDouble pos _   -> pos
+    List      pos _   -> pos
+
+instance HasPosition RHS where
+  hasPosition = \case
+    RHS pos _ -> pos
+
+instance HasPosition MinimumSize where
+  hasPosition = \case
+    MNonempty pos -> pos
+    MEmpty    pos -> pos
+
+instance HasPosition Reg where
+  hasPosition = \case
+    RAlt    pos _ _ -> pos
+    RMinus  pos _ _ -> pos
+    RSeq    pos _ _ -> pos
+    RStar   pos _   -> pos
+    RPlus   pos _   -> pos
+    ROpt    pos _   -> pos
+    REps    pos     -> pos
+    RChar   pos _   -> pos
+    RAlts   pos _   -> pos
+    RSeqs   pos _   -> pos
+    RDigit  pos     -> pos
+    RLetter pos     -> pos
+    RUpper  pos     -> pos
+    RLower  pos     -> pos
+    RAny    pos     -> pos
+
+instance HasPosition Identifier where
+  hasPosition (Identifier (pos, _)) = C.Just pos

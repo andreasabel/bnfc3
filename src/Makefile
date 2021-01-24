@@ -15,8 +15,9 @@ gen = BNFC/Abs.hs BNFC/Doc.txt ErrM.hs BNFC/Lex.x BNFC/Par.y BNFC/Print.hs BNFC/
 
 lbnf : BNFC/Abs.hs BNFC/Lex.hs BNFC/Par.hs BNFC/Print.hs
 
-%/Abs.hs %/Doc.txt %/Lex.x %/Par.y %/Print.hs %/Skel.hs %/Test.hs : %.cf
+%/Abs.hs %/Doc.txt %/Lex.x %/Par.y %/Print.hs %/Skel.hs %/Test.hs : %.cf patch-Abs.txt
 	bnfc --haskell --functor -d $<
+	patch --input=patch-Abs.txt BNFC/Abs.hs
 
 %.hs : %.x
 	alex -g $<
