@@ -55,18 +55,22 @@ library
         BNFC.Prelude
         BNFC.Check.Monad
         BNFC.Check.Pass1
+        BNFC.Check.Position
         BNFC.Check.Run
 
     default-language:
         Haskell2010
 
     default-extensions:
+      -- keep in sync with src/.ghci
+        DefaultSignatures
         DeriveFunctor
         DeriveFoldable
         DeriveTraversable
         FlexibleContexts
         FlexibleInstances
         GeneralizedNewtypeDeriving
+        InstanceSigs
         LambdaCase
         MultiWayIf
         PatternSynonyms
@@ -78,11 +82,13 @@ library
         MagicHash
         OverlappingInstances
         QuasiQuotes
+        TypeFamilies
 
     build-depends:
       , base                 >= 4.9 && < 5
       , array                ^>= 0.5
       , directory            ^>= 1.3
+      , monad-control        ^>= 1.0.2.3
       , mtl                  ^>= 2.2.2
       , filepath             ^>= 1.4
       , optparse-applicative ^>= 0.16

@@ -3,10 +3,77 @@
 -- Responsible for throwing errors and accumulating warnings.
 
 {-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE TypeFamilies #-}  -- for type equality ~
 
 module BNFC.Check.Monad where
 
 import BNFC.Prelude
+import BNFC.Check.Position
+
+-- * Specification
+------------------------------------------------------------------------
+
+-- | Monad for error reporting and warnings.
+
+class Monad m => MonadCheck m where
+  fatalError       :: FatalError       -> m a
+  recoverableError :: RecoverableError -> m ()
+  warn             :: Warning          -> m ()
+  -- | Set the file position for subsequent errors.
+  atPosition       :: ToPosition p => p -> m a -> m a
+
+  -- lift MonadCheck through monad transformers
+
+  default fatalError
+    :: (MonadTrans t, MonadCheck n, t n ~ m)
+    => FatalError -> m a
+  fatalError = lift . fatalError
+
+  default recoverableError
+    :: (MonadTrans t, MonadCheck n, t n ~ m)
+    => RecoverableError -> m ()
+  recoverableError = lift . recoverableError
+
+  default warn
+    :: (MonadTrans t, MonadCheck n, t n ~ m)
+    => Warning -> m ()
+  warn = lift . warn
+
+  default atPosition
+    :: (MonadTransControl t, MonadCheck n, t n ~ m)
+    =>  ToPosition p => p -> m a -> m a
+  atPosition = liftThrough . atPosition
+
+instance MonadCheck m => MonadCheck (ExceptT e m)
+instance MonadCheck m => MonadCheck (ReaderT r m)
+instance MonadCheck m => MonadCheck (StateT s m)
+
+-- | Fatal errors (check cannot continue).
+
+data FatalError  = FatalError
+  deriving Show
+
+data RecoverableError
+  = DelimitersNotSupported
+      -- ^ The pragma 'delimiters' has been removed in BNFC 2.9.
+  deriving Show
+
+data Warning = Warning
+  deriving Show
+
+
+-- * Implementation
+------------------------------------------------------------------------
+
+type PFatalError       = WithPosition FatalError
+type PRecoverableError = WithPosition RecoverableError
+type PWarning          = WithPosition Warning
+type PWarnErr          = WithPosition (Either RecoverableError Warning)
+
+type RecoverableErrors = [PRecoverableError]
+type Warnings          = [PWarning]
+type WarnErrs          = [PWarnErr]
+  -- NB: We could choose a more efficient monoid, like difference lists.
 
 -- | The LBNF checker monad.
 
@@ -19,80 +86,25 @@ runCheck (Check m) = (ws, es, res)
   (res, wes) = runWriter $ runExceptT $ m `runReaderT` Nothing
   (es, ws)   = partitionEithers $ map distPositionEither wes
 
--- * Fatal errors (check cannot continue)
+instance MonadCheck Check where
 
--- | Error messages of the LBNF checker
+  fatalError :: FatalError -> Check a
+  fatalError e = Check $ do
+    p <- ask
+    throwError $ WithPosition p e
 
-type PFatalError = WithPosition FatalError
-data FatalError  = FatalError
-  deriving Show
+  recoverableError :: RecoverableError -> Check ()
+  recoverableError e = Check $ do
+    p <- ask
+    tell [WithPosition p $ Left e]
 
-fatalError :: FatalError -> Check a
-fatalError e = Check $ do
-  p <- ask
-  throwError $ WithPosition p e
+  warn :: Warning -> Check ()
+  warn w = Check $ do
+    p <- ask
+    tell [WithPosition p $ Right w]
 
--- * Warnings and recoverable errors
+  atPosition :: ToPosition p => p -> Check a -> Check a
+  atPosition p (Check m) = Check $ local (const $ toPosition p) m
 
--- NB: We could choose a more efficient monoid, like difference lists.
-type WarnErrs = [PWarnErr]
-type PWarnErr = WithPosition (Either RecoverableError Warning)
-
-type RecoverableErrors = [PRecoverableError]
-type PRecoverableError = WithPosition RecoverableError
-data RecoverableError
-  = DelimitersNotSupported
-      -- ^ The pragma 'delimiters' has been removed in BNFC 2.9.
-  deriving Show
-
-recoverableError :: RecoverableError -> Check ()
-recoverableError e = Check $ do
-  p <- ask
-  tell [WithPosition p $ Left e]
-
-type Warnings = [PWarning]
-type PWarning = WithPosition Warning
-data Warning = Warning
-  deriving Show
-
-warn :: Warning -> Check ()
-warn w = Check $ do
-  p <- ask
-  tell [WithPosition p $ Right w]
-
--- * Positions
-
-data WithPosition a = WithPosition
-  { wpPos   :: Position'
-  , wpThing :: a
-  } deriving (Show, Functor, Foldable, Traversable)
-
-type Position' = Maybe Position
-data Position = Position
-  { posLine :: Int  -- ^ Starting at line.
-  , posCol  :: Int  -- ^ Starting at column.
-  }
-  deriving (Eq, Ord, Show)
-
--- | Set the file position for subsequent errors.
-class AtPosition p where
-  atPosition :: p -> Check a -> Check a
-
-instance AtPosition Position' where
-  atPosition p (Check m) = Check $ local (const p) m
-
-instance AtPosition Position where
-  atPosition = atPosition . Just
-
-instance AtPosition (Int, Int) where
-  atPosition = atPosition . uncurry Position
-
-instance AtPosition (Maybe (Int,Int)) where
-  atPosition = atPosition . fmap (uncurry Position)
-
--- * Tools
-
-distPositionEither :: WithPosition (Either a b) -> Either (WithPosition a) (WithPosition b)
-distPositionEither (WithPosition p e) = bimap (WithPosition p) (WithPosition p) e
 
 -- -}
