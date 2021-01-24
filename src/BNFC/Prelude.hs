@@ -3,6 +3,8 @@
 module BNFC.Prelude
   ( module Prelude
 
+  , module BNFC.Utils.Decoration
+
   , module Control.Monad
   , module Control.Monad.Except
   , module Control.Monad.Reader
@@ -30,6 +32,8 @@ module BNFC.Prelude
 
 -- Keep in order!
 -- By default, in alphabetical order.
+
+import BNFC.Utils.Decoration
 
 import Control.Monad
 import Control.Monad.Except         ( MonadError(..), ExceptT(..), runExceptT )

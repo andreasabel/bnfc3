@@ -70,15 +70,15 @@ checkGrammar (A.Grammar _ defs) = catMaybes <$> mapM checkDef defs
 checkDef :: A.Def -> M (Maybe A.Def)
 checkDef def =
   case def of
-    A.Rule       p _ cat _        -> addCat p (ruleKind $ ROrdinary Parseable) cat
-    A.Internal   p _ cat _        -> addCat p (ruleKind $ ROrdinary Internal ) cat
-    A.Token      p x _            -> addCat p (KToken NoPositionToken) $ identifierToCat x
-    A.PosToken   p x _            -> addCat p (KToken   PositionToken) $ identifierToCat x
-    A.Separator  p nonempty cat _ -> addListCat p cat
-    A.Terminator p nonempty cat _ -> addListCat p cat
-    A.Delimiters p _ _ _ _ _      -> failure p DelimitersNotSupported
-    A.Coercions  p x n            -> addCoercions p x n
-    A.Rules      p x _            -> addCat p (ruleKind RRules) $ identifierToCat x
+    A.Rule       (Just p) _ cat _        -> addCat p (ruleKind $ ROrdinary Parseable) cat
+    A.Internal   (Just p) _ cat _        -> addCat p (ruleKind $ ROrdinary Internal ) cat
+    A.Token      (Just p) x _            -> addCat p (KToken NoPositionToken) $ identifierToCat x
+    A.PosToken   (Just p) x _            -> addCat p (KToken   PositionToken) $ identifierToCat x
+    A.Separator  (Just p) nonempty cat s -> addListCat p cat
+    A.Terminator (Just p) nonempty cat s -> addListCat p cat
+    A.Delimiters (Just p) _ _ _ _ _      -> failure p DelimitersNotSupported
+    A.Coercions  (Just p) x n            -> addCoercions p x n
+    A.Rules      (Just p) x _            -> addCat p (ruleKind RRules) $ identifierToCat x
     -- Ignore these definitions forms in pass 1:
     A.Entryp{}     -> nop
     A.Function{}   -> nop
@@ -88,6 +88,16 @@ checkDef def =
     A.Layout{}     -> nop
     A.LayoutStop{} -> nop
     A.LayoutTop{}  -> nop
+    -- position cannot be Nothing
+    A.Rule       Nothing _ _ _     -> undefined
+    A.Internal   Nothing _ _ _     -> undefined
+    A.Token      Nothing _ _       -> undefined
+    A.PosToken   Nothing _ _       -> undefined
+    A.Separator  Nothing _ _ _     -> undefined
+    A.Terminator Nothing _ _ _     -> undefined
+    A.Delimiters Nothing _ _ _ _ _ -> undefined
+    A.Coercions  Nothing _ _       -> undefined
+    A.Rules      Nothing _ _       -> undefined
 
   where
   nop = return $ Just def

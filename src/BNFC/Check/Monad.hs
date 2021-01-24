@@ -21,7 +21,7 @@ class Monad m => MonadCheck m where
   recoverableError :: RecoverableError -> m ()
   warn             :: Warning          -> m ()
   -- | Set the file position for subsequent errors.
-  atPosition       :: ToPosition p => p -> m a -> m a
+  atPosition       :: ToPosition' p => p -> m a -> m a
 
   -- lift MonadCheck through monad transformers
 
@@ -42,7 +42,7 @@ class Monad m => MonadCheck m where
 
   default atPosition
     :: (MonadTransControl t, MonadCheck n, t n ~ m)
-    =>  ToPosition p => p -> m a -> m a
+    =>  ToPosition' p => p -> m a -> m a
   atPosition = liftThrough . atPosition
 
 instance MonadCheck m => MonadCheck (ExceptT e m)
@@ -62,7 +62,7 @@ data RecoverableError
       -- ^ The pragma 'delimiters' has been removed in BNFC 2.9.
   | CoercionsOfCoerceCat
       -- ^ Trying to apply 'coercions' pragma to a 'CoerceCat', e.g. @coercions Exp3 2@.
-  | IncompatibleDefinition ICat Position'
+  | IncompatibleDefinition ICat Position
       -- ^ E.g. trying to mix list ordinary rules with list pragmas or token definitions.
   deriving Show
 
@@ -78,10 +78,10 @@ type ICat = Cat' CatName
 -- * Implementation
 ---------------------------------------------------------------------------
 
-type PFatalError       = WithPosition FatalError
-type PRecoverableError = WithPosition RecoverableError
-type PWarning          = WithPosition Warning
-type PWarnErr          = WithPosition (Either RecoverableError Warning)
+type PFatalError       = WithPosition' FatalError
+type PRecoverableError = WithPosition' RecoverableError
+type PWarning          = WithPosition' Warning
+type PWarnErr          = WithPosition' (Either RecoverableError Warning)
 
 type RecoverableErrors = [PRecoverableError]
 type Warnings          = [PWarning]
@@ -97,27 +97,27 @@ runCheck :: Check a -> (Warnings, RecoverableErrors, Either PFatalError a)
 runCheck (Check m) = (ws, es, res)
   where
   (res, wes) = runWriter $ runExceptT $ m `runReaderT` Nothing
-  (es, ws)   = partitionEithers $ map distPositionEither wes
+  (es, ws)   = partitionEithers $ map distributeF2 wes
 
 instance MonadCheck Check where
 
   fatalError :: FatalError -> Check a
   fatalError e = Check $ do
     p <- ask
-    throwError $ WithPosition p e
+    throwError $ WithPosition' p e
 
   recoverableError :: RecoverableError -> Check ()
   recoverableError e = Check $ do
     p <- ask
-    tell [WithPosition p $ Left e]
+    tell [WithPosition' p $ Left e]
 
   warn :: Warning -> Check ()
   warn w = Check $ do
     p <- ask
-    tell [WithPosition p $ Right w]
+    tell [WithPosition' p $ Right w]
 
-  atPosition :: ToPosition p => p -> Check a -> Check a
-  atPosition p (Check m) = Check $ local (const $ toPosition p) m
+  atPosition :: ToPosition' p => p -> Check a -> Check a
+  atPosition p (Check m) = Check $ local (const $ toPosition' p) m
 
 
 -- -}

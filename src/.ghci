@@ -12,6 +12,7 @@
 :set -XMultiWayIf
 :set -XPatternSynonyms
 :set -XRecordWildCards
+:set -XTupleSections
 :set -XTypeSynonymInstances
 
 -- :set -package monad-control

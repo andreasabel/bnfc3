@@ -58,6 +58,8 @@ library
         BNFC.Check.Pass1
         BNFC.Check.Run
         BNFC.Types.Position
+        -- Utils
+        BNFC.Utils.Decoration
 
     default-language:
         Haskell2010
@@ -76,6 +78,7 @@ library
         MultiWayIf
         PatternSynonyms
         RecordWildCards
+        TupleSections
         TypeSynonymInstances
 
     other-extensions:
