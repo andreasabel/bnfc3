@@ -26,10 +26,12 @@ data LBNF = LBNF
   , _lbnfBlockComments :: Map Position BlockComment
        -- ^ Block comment pragmas by position, e.g. @comment "{-" "-}"@.
   , _lbnfLayoutStart   :: LayoutKeywords
-       -- ^ @layout@ start keywords and their definition position.
+       -- ^ @layout@ start keywords with the pragma position.
+       --   Keywords are members of '_lbnfKeywords'.
   , _lbnfLayoutStop    :: LayoutKeywords
-       -- ^ @layout stop@ keywords and their definition position.
+       -- ^ @layout stop@ keywords with the pragma position.
        --   Disjoint from '_lbnfLayout'.
+       --   Keywords are members of '_lbnfKeywords'.
   , _lbnfLayoutTop     :: Maybe Position
        -- ^ 'Position' of @layout toplevel@, if present.
   }
