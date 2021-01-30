@@ -71,10 +71,13 @@ library
         BNFC.Check.Monad
         BNFC.Check.Pass1
         BNFC.Check.Pass2
+        BNFC.Check.Regex
         BNFC.Check.Run
         BNFC.Types.Position
+        BNFC.Types.Regex
         -- Utils
         BNFC.Utils.Decoration
+        BNFC.Utils.List2
         BNFC.Utils.Singleton
 
     default-language:
@@ -112,7 +115,9 @@ library
     build-depends:
       , base                 >= 4.9 && < 5
       , array                ^>= 0.5
-      , containers           >= 0.5.7.1 && < 0.7
+      , containers           >= 0.6.0.1 && < 0.7
+          -- ^ Data.Containers.ListUtils.nubOrd requires >= 0.6.0.1
+      , deepseq              ^>= 1.4.2.0
       , directory            ^>= 1.3
       , microlens            ^>= 0.4.12
       , microlens-th         ^>= 0.4.3.9
@@ -125,7 +130,7 @@ library
 
     build-tool-depends:
       , alex:alex            ^>= 3.2.5
-      , happy:happy           >= 1.19
+      , happy:happy           >= 1.19  && < 2
 
 executable bnfc3
     hs-source-dirs:   main

@@ -14,9 +14,11 @@ import qualified BNFC.Abs as A
 import BNFC.Abs (HasPosition(..))
 import BNFC.CF
 import BNFC.Types.Position
+import BNFC.Types.Regex
 
 import BNFC.Check.Monad
 import BNFC.Check.Pass1 (Pass1(..), stCategories, stKeywords)
+import BNFC.Check.Regex
 
 -- | Entry point for pass 2.
 
@@ -36,8 +38,8 @@ checkDef def =
   case def of
     A.Rule       (Just p) _ cat _        -> todo
     A.Internal   (Just p) _ cat _        -> todo
-    A.Token      (Just p) x _            -> todo
-    A.PosToken   (Just p) x _            -> todo
+    A.Token      (Just p) x re           -> addTokenDef (toPosition p) x NoPositionToken re
+    A.PosToken   (Just p) x re           -> addTokenDef (toPosition p) x   PositionToken re
     A.Separator  (Just p) nonempty cat _ -> todo
     A.Terminator (Just p) nonempty cat _ -> todo
     A.Delimiters (Just p) _ _ _ _ _      -> undefined -- filtered in pass 1
@@ -65,6 +67,19 @@ checkDef def =
   where
   todo = return ()
 
+-- | Add a token category (position carrying or not) defined by a regular expression.
+
+addTokenDef :: Position -> A.Identifier -> PositionToken -> A.Reg -> M ()
+addTokenDef pos (A.Identifier (xp, x)) posTok reg = atPosition pos $ do
+  modifying lbnfTokenDefs $ Map.insert x $ WithPosition pos def
+  unless (satisfiable regex) $ warn             $ EmptyToken    x regex
+  when   (nullable    regex) $ recoverableError $ NullableToken x regex
+  where
+  regex = normRegex reg
+  def = TokenDef
+    { positionToken = posTok
+    , regexToken    = regex
+    }
 
 -- | Add a keyword that starts or stops layout.
 

@@ -11,6 +11,7 @@ import BNFC.Prelude
 import Lens.Micro.TH (makeLenses)
 
 import BNFC.Types.Position
+import BNFC.Types.Regex
 
 -- | The internal representation of a LBNF grammar.
 --
@@ -19,6 +20,8 @@ import BNFC.Types.Position
 data LBNF = LBNF
   { -- cfgCats :: Map CatName Cat
   foo :: Int
+  , _lbnfTokenDefs     :: Map CatName (WithPosition TokenDef)
+       -- ^ User-defined token categories.
   , _lbnfKeywords      :: KeywordUses
        -- ^ Keywords and their occurrences in rhss. Computed by pass 1.
   , _lbnfLineComments  :: Map Position LineComment
@@ -40,6 +43,7 @@ data LBNF = LBNF
 initLBNF :: LBNF
 initLBNF = LBNF
   { foo = 0
+  , _lbnfTokenDefs     = mempty
   , _lbnfKeywords      = mempty
   , _lbnfLineComments  = mempty
   , _lbnfBlockComments = mempty
@@ -48,6 +52,12 @@ initLBNF = LBNF
   , _lbnfLayoutTop     = Nothing
   }
 
+data TokenDef = TokenDef
+  { positionToken :: PositionToken
+      -- ^ Is it a @position token@?
+  , regexToken    :: Regex
+      -- ^ The defining regular expression.
+  } deriving Show
 
 -- | Keywords are non-empty strings.
 

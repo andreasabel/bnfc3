@@ -4,6 +4,7 @@ module BNFC.Prelude
   ( module Prelude
 
   , module BNFC.Utils.Decoration
+  , module BNFC.Utils.List2
   , module BNFC.Utils.Singleton
 
   , module Control.Monad
@@ -16,6 +17,7 @@ module BNFC.Prelude
 
   , module Data.Bifunctor
   , module Data.Char
+  , module Data.Containers.ListUtils
   , module Data.Either
   , module Data.Maybe
   , module Data.Semigroup
@@ -39,6 +41,7 @@ module BNFC.Prelude
 import Prelude
 
 import BNFC.Utils.Decoration
+import BNFC.Utils.List2             ( List2(..) )
 import BNFC.Utils.Singleton
 
 import Control.Monad
@@ -51,6 +54,7 @@ import Control.Monad.Writer         ( MonadWriter(..), WriterT(..), Writer, runW
 
 import Data.Bifunctor
 import Data.Char
+import Data.Containers.ListUtils    ( nubOrd )
 import Data.Either
 import Data.Maybe
 import Data.Semigroup

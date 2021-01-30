@@ -10,6 +10,7 @@ module BNFC.Check.Monad where
 import BNFC.Prelude
 import BNFC.CF
 import BNFC.Types.Position
+import BNFC.Types.Regex     (Regex)
 
 -- * Specification
 ---------------------------------------------------------------------------
@@ -66,6 +67,13 @@ data RecoverableError
       -- ^ Trying to apply @coercions@ pragma to a 'CoerceCat', e.g. @coercions Exp3 2@.
   | IncompatibleDefinition ICat Position
       -- ^ E.g. trying to mix ordinary rules with list pragmas or @token@ definitions.
+  --- Token definitions
+  | NullableToken CatName Regex
+      -- ^ Defined @token@ category matches the empty string.
+      -- Such a token can be produced by the lexer when nothing else can be produced,
+      -- but then it can be produced infinitely often without making progress.
+      -- This may result in a loop in the lexer.
+  --- Layout
   | ConflictingUsesOfLayoutKeyword Keyword Position
       -- ^ A keyword appears both in @layout@ and @layout stop@.
   deriving Show
@@ -73,7 +81,12 @@ data RecoverableError
 -- | Any of these warnings drops the useless or redundant definition.
 
 data Warning
-  = EmptyLayoutKeyword
+  = FooWarning
+  --- Token definitions
+  | EmptyToken CatName Regex
+      -- ^ Defined @token@ category may not match anything.
+  --- Layout
+  | EmptyLayoutKeyword
       -- ^ @layout [stop] ""@ is simply ignored
   | UndefinedLayoutKeyword Keyword
       -- ^ @layout [stop] kw@ but @kw@ is not mentioned in the grammar.

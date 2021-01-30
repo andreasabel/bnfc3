@@ -4,10 +4,13 @@
 -- | First pass of processing a LBNF file.
 --
 -- - Find all the categories defined in a LBNF grammar.
+--
 -- - Complain about duplicate categories, e.g. defined both by rules and @list@ or @token@ pragmas.
+--
 -- - Drops errorneous definitions, returning a list of errors.
 --   It is possible to continue into pass 2 with the remaining definitions,
 --   should the user desire so (switch @--force@).
+--
 -- - Produces a map whose keys are the grammar categories parsed into 'ICat' intermediate format
 --   and whose values are their first defining occurrences plus kind information.
 --

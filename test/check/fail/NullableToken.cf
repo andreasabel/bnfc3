@@ -1,0 +1,4 @@
+-- Andreas, 2021-01-30
+-- Nullable tokens should be rejected, since they may lead to looping lexers.
+
+token Identifier (letter | '_')? (letter | digit | '_')* ;

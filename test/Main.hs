@@ -12,10 +12,16 @@ main :: IO ()
 main = do
   putStr $ unlines [ "", "Expect SUCCESS", "" ]
   testOwnGrammar
+  checkerSucceed
   putStr $ unlines [ "", "Expect FAILURE", "" ]
   checkerFail
 
 -- TODO use test framework like tasty
+
+checkerSucceed :: IO ()
+checkerSucceed = mapM_ (passFile <=< getDataFileName . ("test/check/succeed/" ++) . (++ ".cf"))
+   [ "EmptyToken"
+   ]
 
 testOwnGrammar :: IO ()
 testOwnGrammar = passFile =<< getDataFileName "src/BNFC.cf"
@@ -26,6 +32,7 @@ checkerFail = do
    [ "delimiters"
    , "MixingListAndOrdinary"
    , "MixingTokenAndRules"
+   , "NullableToken"
    , "ConflictingLayoutKeyword"
    ]
 
