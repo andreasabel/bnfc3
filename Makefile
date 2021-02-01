@@ -12,6 +12,11 @@ test : build
 	./bnfc3 --help
 	./bnfc3 src/BNFC.cf
 
+## Make tags
+
+TAGS :
+	hasktags -e .
+
 ## Generate .cabal file
 
 init-conf = \
