@@ -51,7 +51,8 @@ checkDef def =
     A.PosToken   (Just p) x re           -> addTokenDef (toPosition p) x   PositionToken re
     A.Separator  (Just p) nonempty cat _ -> todo
     A.Terminator (Just p) nonempty cat _ -> todo
-    A.Delimiters (Just p) _ _ _ _ _      -> undefined -- filtered in pass 1
+    A.Delimiters (Just p) _ _ _ _ _      -> panic $ "Delimiters should have"
+                                                 ++ "been filtered in Pass1" -- filtered in pass 1
     A.Coercions  (Just p) x n            -> todo -- addCoercions p x n
     A.Rules      (Just p) x _            -> todo
 
@@ -73,8 +74,7 @@ checkDef def =
       Nothing  -> assign lbnfLayoutTop $ Just $ toPosition p
       Just old -> atPosition p $ warn $ DuplicateLayoutTop old
 
-    -- position cannot be Nothing
-    _ -> undefined
+    _ -> panic "position cannot be Nothing"
 
   where
   todo = return ()
@@ -84,7 +84,7 @@ checkCat :: A.Cat -> M (WithPosition Cat)
 checkCat c = atPosition p $ WithPosition p <$> do
   mapReaderT lift $ parseICat $ parseCat c
   where
-  p = maybe undefined toPosition $ hasPosition c
+  p = maybe (panic "position cannot be Nothing") toPosition $ hasPosition c
 
 -- | Add a token category (position carrying or not) defined by a regular expression.
 

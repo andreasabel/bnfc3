@@ -80,6 +80,7 @@ library
         BNFC.Utils.Decoration
         BNFC.Utils.List2
         BNFC.Utils.Singleton
+        BNFC.Utils.Panic
 
     default-language:
         Haskell2010

@@ -113,22 +113,22 @@ checkDef def =
     A.Layout{}     -> nop
     A.LayoutStop{} -> nop
     A.LayoutTop{}  -> nop
-    -- position cannot be Nothing
-    A.Rule       Nothing _ _ _     -> undefined
-    A.Internal   Nothing _ _ _     -> undefined
-    A.Token      Nothing _ _       -> undefined
-    A.PosToken   Nothing _ _       -> undefined
-    A.Separator  Nothing _ _ _     -> undefined
-    A.Terminator Nothing _ _ _     -> undefined
-    A.Delimiters Nothing _ _ _ _ _ -> undefined
-    A.Coercions  Nothing _ _       -> undefined
-    A.Rules      Nothing _ _       -> undefined
+    A.Rule       Nothing _ _ _     -> panic panicStr
+    A.Internal   Nothing _ _ _     -> panic panicStr
+    A.Token      Nothing _ _       -> panic panicStr
+    A.PosToken   Nothing _ _       -> panic panicStr
+    A.Separator  Nothing _ _ _     -> panic panicStr
+    A.Terminator Nothing _ _ _     -> panic panicStr
+    A.Delimiters Nothing _ _ _ _ _ -> panic panicStr
+    A.Coercions  Nothing _ _       -> panic panicStr
+    A.Rules      Nothing _ _       -> panic panicStr
 
   where
   nop = return $ Just def
   keep = (Just def <$)
   skip = (Nothing <$)
   failure p err = skip $ atPosition p $ recoverableError err
+  panicStr = "position cannot be Nothing"
 
   -- Run a computation if definition wasn't dropped.
   may :: M () -> Maybe A.Def -> M (Maybe A.Def)
@@ -152,7 +152,7 @@ checkDef def =
         forM [1..n] $ \ i ->
           addCat' (toPosition p) (ruleKind RCoercion) $ CoerceCat y i
       CoerceCat{} -> failure p CoercionsOfCoerceCat
-      ListCat{}   -> undefined
+      ListCat{}   -> panic "parseCorceCat returned a list category"
 
   lookupCat :: ICat -> M (Maybe PCatKind)
   lookupCat cat = Map.lookup cat <$> use stDefinedCats
@@ -185,11 +185,11 @@ instance AddCategories A.Cat where
         addCategories c1
       A.IdCat   (Just p0) _  -> do
         addCategories $ WithPosition (toPosition p0) c
-      -- position cannot be Nothing:
-      A.ListCat Nothing _ -> undefined
-      A.IdCat   Nothing _ -> undefined
+      A.ListCat Nothing _ -> panic panicStr
+      A.IdCat   Nothing _ -> panic panicStr
     where
     c = parseCat c0
+    panicStr = "position cannot be Nothing"
 
 instance AddCategories a => AddCategories [a] where
   addCategories = mapM_ addCategories
@@ -223,7 +223,7 @@ instance AddKeywords A.RHS where
 instance AddKeywords A.Item where
   addKeywords = \case
     A.Terminal (Just p) s -> addKeywords (p, s)
-    A.Terminal Nothing  s -> undefined
+    A.Terminal Nothing  s -> panic "postion cannot be Nothing"
     A.NTerminal{}  -> return ()
 
 -- * Utilities
@@ -270,7 +270,7 @@ parseICat = \case
     asks (fmap wpThing . Map.lookup c) >>= \case
       Just KRules{} -> return $ BaseCat x
       Just KToken{} -> return $ TokenCat x
-      Just KList    -> undefined
+      Just KList    -> panic "-"
       Nothing       -> do
         case parseBuiltinCat x of
           Just b  -> return $ BuiltinCat b
