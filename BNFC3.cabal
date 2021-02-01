@@ -42,6 +42,7 @@ extra-source-files:
     README.md
     src/BNFC.cf
     test/check/fail/*.cf
+    test/check/succeed/*.cf
 
 source-repository head
   type:     git
