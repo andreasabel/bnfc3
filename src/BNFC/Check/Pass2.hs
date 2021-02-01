@@ -26,6 +26,10 @@ checkLBNF :: A.Grammar -> Pass1 -> Check LBNF
 checkLBNF grammar (Pass1 categories keywords) = execStateT (checkGrammar grammar) $ initLBNF
   { _lbnfKeywords = keywords
   }
+  -- Note: we could add list categories which are used but not defined
+  -- with their standard definition @terminator Cat ""@.
+  -- See issue: BNFC/bnfc#336.
+  -- These should be added before pass2 runs.
 
 type M = StateT LBNF Check
 

@@ -35,19 +35,24 @@ import BNFC.Check.Monad
 
 -- | The state and result of pass1.
 data Pass1 = Pass1
-  { _stCategories :: Map ICat PCatKind
+  { _stDefinedCats :: DefinedICats
       -- ^ The categories defined by the grammar.
-  , _stKeywords   :: Map Keyword (List1 Position)
+  , _stUsedCats    :: Map ICat    (List1 (WithPosition Parseable))
+      -- ^ The categories referenced (used) in the grammar.
+      --   Occurrences in @internal@ rules will be labeled 'Internal'.
+  , _stKeywords    :: Map Keyword (List1 Position)
       -- ^ The keywords used in the grammar.
   }
   deriving Show
 
+type DefinedICats = Map ICat PCatKind
+
 -- | The kind of a category definition.
 
 data CatKind
-  = KRules (List1 RuleKind)  -- ^ given by rules and/or 'rules' pragma
-  | KList                    -- ^ given by 'separator' or 'terminator' pragma
-  | KToken PositionToken     -- ^ given by 'token' pragma
+  = KRules (List1 RuleKind)  -- ^ given by rules and/or @rules@ pragma
+  | KList                    -- ^ given by @separator@ or @terminator@ pragma
+  | KToken PositionToken     -- ^ given by @token@ pragma
   deriving (Show)
 
 type PCatKind = WithPosition CatKind
@@ -55,9 +60,9 @@ type PCatKind = WithPosition CatKind
 -- | The kind of a rule definition.
 
 data RuleKind
-  = ROrdinary Parseable  -- ^ ordinary or 'internal' rule
-  | RRules               -- ^ 'rules' pragma
-  | RCoercion            -- ^ 'coercion' pragma
+  = ROrdinary Parseable  -- ^ ordinary or @internal@ rule
+  | RRules               -- ^ @rules@ pragma
+  | RCoercion            -- ^ @coercion@ pragma
   deriving (Show)
 
 makeLenses ''Pass1
@@ -65,7 +70,11 @@ makeLenses ''Pass1
 -- | Entry point for pass 1.
 
 checkLBNF :: A.Grammar -> Check (A.Grammar, Pass1)
-checkLBNF grammar = runStateT (checkGrammar grammar) $ Pass1 mempty mempty
+checkLBNF grammar = runStateT (checkGrammar grammar) $ Pass1
+  { _stDefinedCats = mempty
+  , _stUsedCats    = mempty
+  , _stKeywords    = mempty
+  }
 
 -- * Pass 1 checker
 ---------------------------------------------------------------------------
@@ -83,19 +92,20 @@ checkGrammar (A.Grammar p defs) = A.Grammar p . catMaybes <$> mapM checkDef defs
 checkDef :: A.Def -> M (Maybe A.Def)
 checkDef def =
   case def of
-    A.Rule       (Just p) _ cat rhs -> may (addKeywords rhs) =<< do
+    A.Rule       (Just p) _ cat rhs -> may (useCats rhs >> addKeywords rhs) =<< do
                                        addCat p (ruleKind $ ROrdinary Parseable) cat
-    A.Internal   (Just p) _ cat rhs -> addCat p (ruleKind $ ROrdinary Internal ) cat  -- no keywords when 'internal'!
+    A.Internal   (Just p) _ cat rhs -> may (useCatsInternal rhs) =<< do   -- no keywords when 'internal'!
+                                       addCat p (ruleKind $ ROrdinary Internal ) cat
     A.Token      (Just p) x _       -> addCat p (KToken NoPositionToken) $ identifierToCat x
     A.PosToken   (Just p) x _       -> addCat p (KToken   PositionToken) $ identifierToCat x
-    A.Separator  (Just p) _ cat s   -> may (addKeywords (p, s)) =<< addListCat p cat
-    A.Terminator (Just p) _ cat s   -> may (addKeywords (p, s)) =<< addListCat p cat
+    A.Separator  (Just p) _ cat s   -> may (useCats cat >> addKeywords (p, s)) =<< addListCat p cat
+    A.Terminator (Just p) _ cat s   -> may (useCats cat >> addKeywords (p, s)) =<< addListCat p cat
     A.Delimiters (Just p) _ _ _ _ _ -> failure p DelimitersNotSupported
     A.Coercions  (Just p) x n       -> may (addKeywords [(p, "("), (p, ")")]) =<< addCoercions p x n
-    A.Rules      (Just p) x rhs     -> may (addKeywords rhs) =<< do
+    A.Rules      (Just p) x rhs     -> may (useCats rhs >> addKeywords rhs) =<< do
                                        addCat p (ruleKind RRules) $ identifierToCat x
+    A.Entryp     _        cats      -> useCats cats >> nop
     -- Ignore these definitions forms in pass 1:
-    A.Entryp{}     -> nop
     A.Function{}   -> nop
     -- Lexer stuff:
     A.Comment{}    -> nop
@@ -134,7 +144,7 @@ checkDef def =
           Right new -> storeCat new
           Left ()   -> failure p $ IncompatibleDefinition cat pold
     where
-    storeCat kind = keep $ modifying stCategories $ Map.insert cat $ WithPosition p kind
+    storeCat kind = keep $ modifying stDefinedCats $ Map.insert cat $ WithPosition p kind
 
   addCoercions p (A.Identifier (_, x)) n = do
     case parseCoerceCat x of
@@ -145,7 +155,52 @@ checkDef def =
       ListCat{}   -> undefined
 
   lookupCat :: ICat -> M (Maybe PCatKind)
-  lookupCat cat = Map.lookup cat <$> use stCategories
+  lookupCat cat = Map.lookup cat <$> use stDefinedCats
+
+-- * Collecting categories
+---------------------------------------------------------------------------
+
+useCats :: AddCategories a => a -> M ()
+useCats a = addCategories a `runReaderT` Parseable
+
+useCatsInternal :: AddCategories a => a -> M ()
+useCatsInternal a = addCategories a `runReaderT` Internal
+
+-- | Collect categories used in something.
+class AddCategories a where
+  addCategories :: a -> ReaderT Parseable M ()
+
+-- | Directly add to '_stUsedCats'.
+instance AddCategories (WithPosition ICat) where
+  addCategories (WithPosition p c) = do
+    parseable <- ask
+    modifying stUsedCats $ Map.insertWith (<>) c $ singleton $ WithPosition (toPosition p) parseable
+
+-- | Also adds for each list category its element category, transitively.
+instance AddCategories A.Cat where
+  addCategories c0 =
+    case c0 of
+      A.ListCat (Just p0) c1 -> do
+        addCategories $ WithPosition (toPosition p0) c
+        addCategories c1
+      A.IdCat   (Just p0) _  -> do
+        addCategories $ WithPosition (toPosition p0) c
+      -- position cannot be Nothing:
+      A.ListCat Nothing _ -> undefined
+      A.IdCat   Nothing _ -> undefined
+    where
+    c = parseCat c0
+
+instance AddCategories a => AddCategories [a] where
+  addCategories = mapM_ addCategories
+
+instance AddCategories A.RHS where
+  addCategories (A.RHS _ rhs) = addCategories rhs
+
+instance AddCategories A.Item where
+  addCategories = \case
+    A.NTerminal _ c -> addCategories c
+    A.Terminal  _ _ -> return ()
 
 -- * Collecting keywords
 ---------------------------------------------------------------------------
@@ -154,8 +209,10 @@ class AddKeywords a where
   addKeywords :: a -> M ()
 
 instance ToPosition p => AddKeywords (p, String) where
-  addKeywords (p, s) = forM_ (List1.nonEmpty s) $ \ s1 -> do
-    modifying stKeywords $ Map.insertWith (<>) (Keyword s1) $ singleton $ toPosition p
+  addKeywords (p, s) =
+    -- Ignore empty keywords.
+    forM_ (List1.nonEmpty s) $ \ s1 -> do
+      modifying stKeywords $ Map.insertWith (<>) (Keyword s1) $ singleton $ toPosition p
 
 instance AddKeywords a => AddKeywords [a] where
   addKeywords = mapM_ addKeywords
