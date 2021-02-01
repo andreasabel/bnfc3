@@ -58,24 +58,36 @@ instance MonadCheck m => MonadCheck (StateT s m)
 data FatalError  = FatalError
   deriving Show
 
--- | Any of these errors drops the errorneous definition.
+-- | Any of these errors allows to continue BNFC, but may result in undesired/illformed output.
 
 data RecoverableError
   = DelimitersNotSupported
       -- ^ The pragma @delimiters@ has been removed in BNFC 2.9.
+      --   Pragma is ignored.
   | CoercionsOfCoerceCat
       -- ^ Trying to apply @coercions@ pragma to a 'CoerceCat', e.g. @coercions Exp3 2@.
+      --   Pragma is ignored.
   | IncompatibleDefinition ICat Position
       -- ^ E.g. trying to mix ordinary rules with list pragmas or @token@ definitions.
+      --   Redefinition is ignored.
+  --- Category resolution
+  | UnknownCatName CatName
+      -- ^ This base category is not defined.
+  | CoerceBuiltinCat BuiltinCat
+      -- ^ Tried to make a precedence variant of a builtin category, like @Char3@.
+  | CoerceTokenCat CatName
+      -- ^ Tried to make a precedence variant of a token category, like @Ident3@.
   --- Token definitions
   | NullableToken CatName Regex
       -- ^ Defined @token@ category matches the empty string.
       -- Such a token can be produced by the lexer when nothing else can be produced,
       -- but then it can be produced infinitely often without making progress.
       -- This may result in a loop in the lexer.
+      -- Token definition is kept.
   --- Layout
   | ConflictingUsesOfLayoutKeyword Keyword Position
       -- ^ A keyword appears both in @layout@ and @layout stop@.
+      --   The redefinition is ignored.
   deriving Show
 
 -- | Any of these warnings drops the useless or redundant definition.

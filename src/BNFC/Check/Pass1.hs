@@ -252,6 +252,32 @@ parseCoerceCat x
 identifierToCat :: A.Identifier -> A.Cat
 identifierToCat x = A.IdCat (hasPosition x) x
 
+-- | Resolve category.
+parseICat :: ICat -> ReaderT DefinedICats Check Cat
+parseICat = \case
+  ListCat c -> ListCat <$> parseICat c
+  CoerceCat x n -> do
+    asks (fmap wpThing . Map.lookup (Cat x)) >>= \case
+      Nothing       -> do
+        case parseBuiltinCat x of
+          Nothing   -> recoverableError $ UnknownCatName x
+          Just b    -> recoverableError $ CoerceBuiltinCat b
+      Just KToken{} -> recoverableError $ CoerceTokenCat x
+      Just KList{}  -> undefined -- recoverableError $ CoerceListCat x
+      Just KRules{} -> return ()
+    return $ CoerceCat x n
+  c@(Cat x) -> Cat <$> do
+    asks (fmap wpThing . Map.lookup c) >>= \case
+      Just KRules{} -> return $ BaseCat x
+      Just KToken{} -> return $ TokenCat x
+      Just KList    -> undefined
+      Nothing       -> do
+        case parseBuiltinCat x of
+          Just b  -> return $ BuiltinCat b
+          Nothing -> do
+            recoverableError $ UnknownCatName x
+            return $ BaseCat x  -- fallback
+
 
 -- * Trash
 ---------------------------------------------------------------------------

@@ -8,6 +8,8 @@
 module BNFC.CF where
 
 import BNFC.Prelude
+import qualified Data.Map as Map
+
 import Lens.Micro.TH (makeLenses)
 
 import BNFC.Types.Position
@@ -20,6 +22,7 @@ import BNFC.Types.Regex
 data LBNF = LBNF
   { -- cfgCats :: Map CatName Cat
   foo :: Int
+  , _lbnfEntryPoints   :: Map Cat (List1 Position)
   , _lbnfTokenDefs     :: Map CatName (WithPosition TokenDef)
        -- ^ User-defined token categories.
   , _lbnfKeywords      :: KeywordUses
@@ -43,6 +46,7 @@ data LBNF = LBNF
 initLBNF :: LBNF
 initLBNF = LBNF
   { foo = 0
+  , _lbnfEntryPoints   = mempty
   , _lbnfTokenDefs     = mempty
   , _lbnfKeywords      = mempty
   , _lbnfLineComments  = mempty
@@ -80,6 +84,7 @@ data BlockComment = BlockComment String String
 -- newtype LayoutStop    = LayoutStop String
 
 type CatName = String
+type Cat     = Cat' BaseCat
 
 data Cat' a
   = Cat a
@@ -89,6 +94,24 @@ data Cat' a
   | CoerceCat CatName Integer
        -- ^ E.g. @Exp1@, @Exp2@.
   deriving (Eq, Ord, Show)
+
+data BaseCat
+  = BuiltinCat BuiltinCat
+      -- ^ @Char@, @Double@, @Integer@, @String@.
+  | TokenCat CatName
+      -- ^ @Ident@ or user-defined @token@ category.
+  | BaseCat  CatName
+      -- ^ Base category defined by CFG, like @Exp@.
+  deriving (Eq, Ord, Show)
+
+-- | Built-in token categories with special token representation.
+
+data BuiltinCat
+  = BChar    -- ^ @Char@
+  | BDouble  -- ^ @Double@
+  | BInteger -- ^ @Integer@
+  | BString  -- ^ @String@
+  deriving (Eq, Ord, Show, Bounded, Enum)
 
 -- | Categories (non-terminals).
 
@@ -105,3 +128,26 @@ data PositionToken
   deriving (Eq, Ord, Show)
 
 makeLenses ''LBNF
+
+-- builtinCats :: [(String,BuiltinCat)]
+-- builtinCats = Map.fromList
+--   [ ("Char"   , BChar   )
+--   , ("Double" , BDouble )
+--   , ("Integer", BInteger)
+--   , ("String" , BString )
+--   ]
+
+builtinCats :: [(BuiltinCat, String)]
+builtinCats = map (\ b -> (b, printBuiltinCat b)) [minBound..maxBound]
+
+printBuiltinCat :: BuiltinCat -> String
+printBuiltinCat = \case
+  BChar    -> "Char"
+  BDouble  -> "Double"
+  BInteger -> "Integer"
+  BString  -> "String"
+
+parseBuiltinCat :: String -> Maybe BuiltinCat
+parseBuiltinCat = (`Map.lookup` dict)
+  where
+  dict = Map.fromList $ map swap builtinCats

@@ -21,6 +21,7 @@ module BNFC.Prelude
   , module Data.Either
   , module Data.Maybe
   , module Data.Semigroup
+  , module Data.Tuple
 
   , module Data.List.NonEmpty
   , module Data.Map
@@ -46,7 +47,7 @@ import BNFC.Utils.Singleton
 
 import Control.Monad
 import Control.Monad.Except         ( MonadError(..), ExceptT(..), runExceptT )
-import Control.Monad.Reader         ( MonadReader(..), ReaderT(..), runReaderT )
+import Control.Monad.Reader         ( MonadReader(..), asks, ReaderT(..), mapReaderT, runReaderT )
 import Control.Monad.State          ( MonadState(..), gets, modify, StateT(..), evalStateT, execStateT )
 import Control.Monad.Trans          ( MonadTrans(..), lift )
 import Control.Monad.Trans.Control  ( MonadTransControl(..), liftThrough )
@@ -58,6 +59,7 @@ import Data.Containers.ListUtils    ( nubOrd )
 import Data.Either
 import Data.Maybe
 import Data.Semigroup
+import Data.Tuple
 
 -- containers: only export types and operators
 import Data.List.NonEmpty           ( pattern (:|), (<|) )

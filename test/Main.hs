@@ -21,6 +21,7 @@ main = do
 checkerSucceed :: IO ()
 checkerSucceed = mapM_ (passFile <=< getDataFileName . ("test/check/succeed/" ++) . (++ ".cf"))
    [ "EmptyToken"
+   , "IntegerList"
    ]
 
 testOwnGrammar :: IO ()
@@ -34,6 +35,7 @@ checkerFail = do
    , "MixingTokenAndRules"
    , "NullableToken"
    , "ConflictingLayoutKeyword"
+   , "UndefinedEntryPoint"
    ]
 
 passFile :: FilePath -> IO ()

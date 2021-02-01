@@ -17,21 +17,26 @@ import BNFC.Types.Position
 import BNFC.Types.Regex
 
 import BNFC.Check.Monad
-import BNFC.Check.Pass1 (Pass1(..), stCategories, stKeywords)
+import BNFC.Check.Pass1
+  ( Pass1(..), DefinedICats, stDefinedCats, stKeywords
+  , parseCat, parseICat
+  )
 import BNFC.Check.Regex
 
 -- | Entry point for pass 2.
 
 checkLBNF :: A.Grammar -> Pass1 -> Check LBNF
-checkLBNF grammar (Pass1 categories keywords) = execStateT (checkGrammar grammar) $ initLBNF
-  { _lbnfKeywords = keywords
-  }
+checkLBNF grammar (Pass1{..}) = checkGrammar grammar `runReaderT` _stDefinedCats `execStateT` st
+  where
+  st = initLBNF
+    { _lbnfKeywords = _stKeywords
+    }
   -- Note: we could add list categories which are used but not defined
   -- with their standard definition @terminator Cat ""@.
   -- See issue: BNFC/bnfc#336.
   -- These should be added before pass2 runs.
 
-type M = StateT LBNF Check
+type M = ReaderT DefinedICats (StateT LBNF Check)
 
 
 checkGrammar :: A.Grammar -> M ()
@@ -49,8 +54,11 @@ checkDef def =
     A.Delimiters (Just p) _ _ _ _ _      -> undefined -- filtered in pass 1
     A.Coercions  (Just p) x n            -> todo -- addCoercions p x n
     A.Rules      (Just p) x _            -> todo
-    -- Ignore these definitions forms in pass 1:
-    A.Entryp{}     -> todo
+
+    A.Entryp     (Just p) cats           -> mapM_ (addEntryPoint <=< checkCat) cats
+      where
+      addEntryPoint (WithPosition p c) = modifying lbnfEntryPoints $ Map.insertWith (<>) c $ singleton p
+
     A.Function{}   -> todo
 
     -- Lexer stuff:
@@ -70,6 +78,13 @@ checkDef def =
 
   where
   todo = return ()
+
+-- | Check that a category is defined and convert it into internal representation
+checkCat :: A.Cat -> M (WithPosition Cat)
+checkCat c = atPosition p $ WithPosition p <$> do
+  mapReaderT lift $ parseICat $ parseCat c
+  where
+  p = maybe undefined toPosition $ hasPosition c
 
 -- | Add a token category (position carrying or not) defined by a regular expression.
 

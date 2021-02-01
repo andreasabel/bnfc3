@@ -1,0 +1,6 @@
+-- Andreas, 2021-02-01
+-- Undefined categories in entrypoints pragma should raise error.
+
+entrypoints Foo;
+
+Baz. Bar ::= Integer;

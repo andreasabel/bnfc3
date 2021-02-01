@@ -1,0 +1,6 @@
+-- Andreas, 2021-02-01
+-- Test entrypoints pragma.
+
+entrypoints [Integer];
+
+separator Integer ",";
