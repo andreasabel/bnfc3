@@ -137,10 +137,10 @@ ListDef : {- empty -} { (BNFC.Abs.BNFC'NoPosition, []) }
         | ';' ListDef { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), (snd $2)) }
 
 Def :: { (BNFC.Abs.BNFC'Position, BNFC.Abs.Def) }
-Def : Label '.' Cat '::=' ListItem { (fst $1, BNFC.Abs.Rule (fst $1) (snd $1) (snd $3) (snd $5)) }
+Def : Label '.' Cat '::=' RHS { (fst $1, BNFC.Abs.Rule (fst $1) (snd $1) (snd $3) (snd $5)) }
     | 'comment' String { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.Comment (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1)) (snd $2)) }
     | 'comment' String String { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.Comments (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
-    | 'internal' Label '.' Cat '::=' ListItem { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.Internal (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4) (snd $6)) }
+    | 'internal' Label '.' Cat '::=' RHS { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.Internal (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4) (snd $6)) }
     | 'token' Identifier Reg { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.Token (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
     | 'position' 'token' Identifier Reg { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.PosToken (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1)) (snd $3) (snd $4)) }
     | 'entrypoints' ListCat { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.Entryp (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1)) (snd $2)) }

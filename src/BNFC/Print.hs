@@ -1,5 +1,6 @@
 {-# LANGUAGE CPP #-}
 {-# LANGUAGE FlexibleInstances #-}
+{-# LANGUAGE LambdaCase #-}
 #if __GLASGOW_HASKELL__ <= 708
 {-# LANGUAGE OverlappingInstances #-}
 #endif
@@ -12,11 +13,12 @@
 module BNFC.Print where
 
 import Prelude
-  ( ($), (.), id
+  ( ($), (.)
   , Bool(..), (==), (<)
   , Int, Integer, Double, (+), (-), (*)
-  , String, (++), all, dropWhile, elem, foldr, map, null, replicate, span
-  , ShowS, shows, showChar, showString
+  , String, (++)
+  , ShowS, showChar, showString
+  , all, dropWhile, elem, foldr, id, map, null, replicate, shows, span
   )
 import Data.Char ( Char, isSpace )
 import qualified BNFC.Abs
@@ -33,7 +35,7 @@ doc = (:)
 
 render :: Doc -> String
 render d = rend 0 (map ($ "") $ d []) "" where
-  rend i ss = case ss of
+  rend i = \case
     "["      :ts -> showChar '[' . rend i ts
     "("      :ts -> showChar '(' . rend i ts
     "{"      :ts -> showChar '{' . new (i+1) . rend (i+1) ts
@@ -85,16 +87,16 @@ instance {-# OVERLAPPABLE #-} Print a => Print [a] where
   prt = prtList
 
 instance Print Char where
-  prt _ s = doc (showChar '\'' . mkEsc '\'' s . showChar '\'')
+  prt     _ s = doc (showChar '\'' . mkEsc '\'' s . showChar '\'')
   prtList _ s = doc (showChar '"' . concatS (map (mkEsc '"') s) . showChar '"')
 
 mkEsc :: Char -> Char -> ShowS
-mkEsc q s = case s of
-  _ | s == q -> showChar '\\' . showChar s
-  '\\'-> showString "\\\\"
+mkEsc q = \case
+  s | s == q -> showChar '\\' . showChar s
+  '\\' -> showString "\\\\"
   '\n' -> showString "\\n"
   '\t' -> showString "\\t"
-  _ -> showChar s
+  s -> showChar s
 
 prPrec :: Int -> Int -> Doc -> Doc
 prPrec i j = if j < i then parenth else id
@@ -109,18 +111,18 @@ instance Print BNFC.Abs.Identifier where
   prt _ (BNFC.Abs.Identifier (_,i)) = doc $ showString $ i
 
 instance Print (BNFC.Abs.Grammar' a) where
-  prt i e = case e of
+  prt i = \case
     BNFC.Abs.Grammar _ defs -> prPrec i 0 (concatD [prt 0 defs])
 
 instance Print [BNFC.Abs.Def' a] where
   prt = prtList
 
 instance Print (BNFC.Abs.Def' a) where
-  prt i e = case e of
-    BNFC.Abs.Rule _ label cat items -> prPrec i 0 (concatD [prt 0 label, doc (showString "."), prt 0 cat, doc (showString "::="), prt 0 items])
+  prt i = \case
+    BNFC.Abs.Rule _ label cat rhs -> prPrec i 0 (concatD [prt 0 label, doc (showString "."), prt 0 cat, doc (showString "::="), prt 0 rhs])
     BNFC.Abs.Comment _ str -> prPrec i 0 (concatD [doc (showString "comment"), prt 0 str])
     BNFC.Abs.Comments _ str1 str2 -> prPrec i 0 (concatD [doc (showString "comment"), prt 0 str1, prt 0 str2])
-    BNFC.Abs.Internal _ label cat items -> prPrec i 0 (concatD [doc (showString "internal"), prt 0 label, doc (showString "."), prt 0 cat, doc (showString "::="), prt 0 items])
+    BNFC.Abs.Internal _ label cat rhs -> prPrec i 0 (concatD [doc (showString "internal"), prt 0 label, doc (showString "."), prt 0 cat, doc (showString "::="), prt 0 rhs])
     BNFC.Abs.Token _ identifier reg -> prPrec i 0 (concatD [doc (showString "token"), prt 0 identifier, prt 0 reg])
     BNFC.Abs.PosToken _ identifier reg -> prPrec i 0 (concatD [doc (showString "position"), doc (showString "token"), prt 0 identifier, prt 0 reg])
     BNFC.Abs.Entryp _ cats -> prPrec i 0 (concatD [doc (showString "entrypoints"), prt 0 cats])
@@ -139,7 +141,7 @@ instance Print (BNFC.Abs.Def' a) where
   prtList _ (x:xs) = concatD [prt 0 x, doc (showString ";"), prt 0 xs]
 
 instance Print (BNFC.Abs.Item' a) where
-  prt i e = case e of
+  prt i = \case
     BNFC.Abs.Terminal _ str -> prPrec i 0 (concatD [prt 0 str])
     BNFC.Abs.NTerminal _ cat -> prPrec i 0 (concatD [prt 0 cat])
   prtList _ [] = concatD []
@@ -149,7 +151,7 @@ instance Print [BNFC.Abs.Item' a] where
   prt = prtList
 
 instance Print (BNFC.Abs.Cat' a) where
-  prt i e = case e of
+  prt i = \case
     BNFC.Abs.ListCat _ cat -> prPrec i 0 (concatD [doc (showString "["), prt 0 cat, doc (showString "]")])
     BNFC.Abs.IdCat _ identifier -> prPrec i 0 (concatD [prt 0 identifier])
   prtList _ [] = concatD []
@@ -160,7 +162,7 @@ instance Print [BNFC.Abs.Cat' a] where
   prt = prtList
 
 instance Print (BNFC.Abs.Label' a) where
-  prt i e = case e of
+  prt i = \case
     BNFC.Abs.Id _ identifier -> prPrec i 0 (concatD [prt 0 identifier])
     BNFC.Abs.Wild _ -> prPrec i 0 (concatD [doc (showString "_")])
     BNFC.Abs.ListE _ -> prPrec i 0 (concatD [doc (showString "["), doc (showString "]")])
@@ -168,7 +170,7 @@ instance Print (BNFC.Abs.Label' a) where
     BNFC.Abs.ListOne _ -> prPrec i 0 (concatD [doc (showString "("), doc (showString ":"), doc (showString "["), doc (showString "]"), doc (showString ")")])
 
 instance Print (BNFC.Abs.Arg' a) where
-  prt i e = case e of
+  prt i = \case
     BNFC.Abs.Arg _ identifier -> prPrec i 0 (concatD [prt 0 identifier])
   prtList _ [] = concatD []
   prtList _ (x:xs) = concatD [prt 0 x, prt 0 xs]
@@ -177,7 +179,7 @@ instance Print [BNFC.Abs.Arg' a] where
   prt = prtList
 
 instance Print (BNFC.Abs.Separation' a) where
-  prt i e = case e of
+  prt i = \case
     BNFC.Abs.SepNone _ -> prPrec i 0 (concatD [])
     BNFC.Abs.SepTerm _ str -> prPrec i 0 (concatD [doc (showString "terminator"), prt 0 str])
     BNFC.Abs.SepSepar _ str -> prPrec i 0 (concatD [doc (showString "separator"), prt 0 str])
@@ -186,7 +188,7 @@ instance Print [String] where
   prt = prtList
 
 instance Print (BNFC.Abs.Exp' a) where
-  prt i e = case e of
+  prt i = \case
     BNFC.Abs.Cons _ exp1 exp2 -> prPrec i 0 (concatD [prt 1 exp1, doc (showString ":"), prt 0 exp2])
     BNFC.Abs.App _ identifier exps -> prPrec i 1 (concatD [prt 0 identifier, prt 2 exps])
     BNFC.Abs.Var _ identifier -> prPrec i 2 (concatD [prt 0 identifier])
@@ -205,7 +207,7 @@ instance Print [BNFC.Abs.Exp' a] where
   prt = prtList
 
 instance Print (BNFC.Abs.RHS' a) where
-  prt i e = case e of
+  prt i = \case
     BNFC.Abs.RHS _ items -> prPrec i 0 (concatD [prt 0 items])
   prtList _ [x] = concatD [prt 0 x]
   prtList _ (x:xs) = concatD [prt 0 x, doc (showString "|"), prt 0 xs]
@@ -214,12 +216,12 @@ instance Print [BNFC.Abs.RHS' a] where
   prt = prtList
 
 instance Print (BNFC.Abs.MinimumSize' a) where
-  prt i e = case e of
+  prt i = \case
     BNFC.Abs.MNonempty _ -> prPrec i 0 (concatD [doc (showString "nonempty")])
     BNFC.Abs.MEmpty _ -> prPrec i 0 (concatD [])
 
 instance Print (BNFC.Abs.Reg' a) where
-  prt i e = case e of
+  prt i = \case
     BNFC.Abs.RAlt _ reg1 reg2 -> prPrec i 0 (concatD [prt 0 reg1, doc (showString "|"), prt 1 reg2])
     BNFC.Abs.RMinus _ reg1 reg2 -> prPrec i 1 (concatD [prt 1 reg1, doc (showString "-"), prt 2 reg2])
     BNFC.Abs.RSeq _ reg1 reg2 -> prPrec i 2 (concatD [prt 2 reg1, prt 3 reg2])

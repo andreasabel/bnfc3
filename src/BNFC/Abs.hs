@@ -4,13 +4,21 @@
 {-# LANGUAGE DeriveFoldable #-}
 {-# LANGUAGE DeriveFunctor #-}
 {-# LANGUAGE DeriveTraversable #-}
+{-# LANGUAGE FlexibleInstances #-}
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE PatternSynonyms #-}
+{-# LANGUAGE TypeSynonymInstances #-}
+
+-- | The abstract syntax of language BNFC.
 
 module BNFC.Abs where
 
 import Prelude (Char, Double, Integer, String)
-import qualified Prelude as C (Eq, Ord, Show, Read, Functor, Foldable, Traversable, Int, Maybe(..))
+import qualified Prelude as C
+  ( Eq, Ord, Show, Read
+  , Functor, Foldable, Traversable
+  , Int, Maybe(..)
+  )
 
 type Grammar = Grammar' BNFC'Position
 data Grammar' a = Grammar a [Def' a]
@@ -18,10 +26,10 @@ data Grammar' a = Grammar a [Def' a]
 
 type Def = Def' BNFC'Position
 data Def' a
-    = Rule a (Label' a) (Cat' a) [Item' a]
+    = Rule a (Label' a) (Cat' a) (RHS' a)
     | Comment a String
     | Comments a String String
-    | Internal a (Label' a) (Cat' a) [Item' a]
+    | Internal a (Label' a) (Cat' a) (RHS' a)
     | Token a Identifier (Reg' a)
     | PosToken a Identifier (Reg' a)
     | Entryp a [Cat' a]
@@ -100,6 +108,8 @@ data Reg' a
 newtype Identifier = Identifier ((C.Int, C.Int), String)
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
+-- | Start position (line, column) of something.
+
 type BNFC'Position = C.Maybe (C.Int, C.Int)
 
 pattern BNFC'NoPosition :: BNFC'Position
@@ -108,93 +118,100 @@ pattern BNFC'NoPosition = C.Nothing
 pattern BNFC'Position :: C.Int -> C.Int -> BNFC'Position
 pattern BNFC'Position line col = C.Just (line, col)
 
+-- | Get the start position of something.
+
 class HasPosition a where
   hasPosition :: a -> BNFC'Position
 
+instance HasPosition Grammar where
+  hasPosition = \case
+    Grammar p _ -> p
+
 instance HasPosition Def where
   hasPosition = \case
-    Rule       pos _ _ _     -> pos
-    Comment    pos _         -> pos
-    Comments   pos _ _       -> pos
-    Internal   pos _ _ _     -> pos
-    Token      pos _ _       -> pos
-    PosToken   pos _ _       -> pos
-    Entryp     pos _         -> pos
-    Separator  pos _ _ _     -> pos
-    Terminator pos _ _ _     -> pos
-    Delimiters pos _ _ _ _ _ -> pos
-    Coercions  pos _ _       -> pos
-    Rules      pos _ _       -> pos
-    Function   pos _ _ _     -> pos
-    Layout     pos _         -> pos
-    LayoutStop pos _         -> pos
-    LayoutTop  pos           -> pos
+    Rule p _ _ _ -> p
+    Comment p _ -> p
+    Comments p _ _ -> p
+    Internal p _ _ _ -> p
+    Token p _ _ -> p
+    PosToken p _ _ -> p
+    Entryp p _ -> p
+    Separator p _ _ _ -> p
+    Terminator p _ _ _ -> p
+    Delimiters p _ _ _ _ _ -> p
+    Coercions p _ _ -> p
+    Rules p _ _ -> p
+    Function p _ _ _ -> p
+    Layout p _ -> p
+    LayoutStop p _ -> p
+    LayoutTop p -> p
 
 instance HasPosition Item where
   hasPosition = \case
-    Terminal  pos _ -> pos
-    NTerminal pos _ -> pos
+    Terminal p _ -> p
+    NTerminal p _ -> p
 
 instance HasPosition Cat where
   hasPosition = \case
-    ListCat pos _ -> pos
-    IdCat   pos _ -> pos
+    ListCat p _ -> p
+    IdCat p _ -> p
 
 instance HasPosition Label where
   hasPosition = \case
-    Id       pos _ -> pos
-    Wild     pos   -> pos
-    ListE    pos   -> pos
-    ListCons pos   -> pos
-    ListOne  pos   -> pos
+    Id p _ -> p
+    Wild p -> p
+    ListE p -> p
+    ListCons p -> p
+    ListOne p -> p
 
 instance HasPosition Arg where
   hasPosition = \case
-    Arg pos _ -> pos
+    Arg p _ -> p
 
 instance HasPosition Separation where
   hasPosition = \case
-    SepNone  pos   -> pos
-    SepTerm  pos _ -> pos
-    SepSepar pos _ -> pos
+    SepNone p -> p
+    SepTerm p _ -> p
+    SepSepar p _ -> p
 
 instance HasPosition Exp where
   hasPosition = \case
-    Cons      pos _ _ -> pos
-    App       pos _ _ -> pos
-    Var       pos _   -> pos
-    LitInt    pos _   -> pos
-    LitChar   pos _   -> pos
-    LitString pos _   -> pos
-    LitDouble pos _   -> pos
-    List      pos _   -> pos
+    Cons p _ _ -> p
+    App p _ _ -> p
+    Var p _ -> p
+    LitInt p _ -> p
+    LitChar p _ -> p
+    LitString p _ -> p
+    LitDouble p _ -> p
+    List p _ -> p
 
 instance HasPosition RHS where
   hasPosition = \case
-    RHS pos _ -> pos
+    RHS p _ -> p
 
 instance HasPosition MinimumSize where
   hasPosition = \case
-    MNonempty pos -> pos
-    MEmpty    pos -> pos
+    MNonempty p -> p
+    MEmpty p -> p
 
 instance HasPosition Reg where
   hasPosition = \case
-    RAlt    pos _ _ -> pos
-    RMinus  pos _ _ -> pos
-    RSeq    pos _ _ -> pos
-    RStar   pos _   -> pos
-    RPlus   pos _   -> pos
-    ROpt    pos _   -> pos
-    REps    pos     -> pos
-    RChar   pos _   -> pos
-    RAlts   pos _   -> pos
-    RSeqs   pos _   -> pos
-    RDigit  pos     -> pos
-    RLetter pos     -> pos
-    RUpper  pos     -> pos
-    RLower  pos     -> pos
-    RAny    pos     -> pos
+    RAlt p _ _ -> p
+    RMinus p _ _ -> p
+    RSeq p _ _ -> p
+    RStar p _ -> p
+    RPlus p _ -> p
+    ROpt p _ -> p
+    REps p -> p
+    RChar p _ -> p
+    RAlts p _ -> p
+    RSeqs p _ -> p
+    RDigit p -> p
+    RLetter p -> p
+    RUpper p -> p
+    RLower p -> p
+    RAny p -> p
 
 instance HasPosition Identifier where
-  hasPosition (Identifier (pos, _)) = C.Just pos
+  hasPosition (Identifier (p, _)) = C.Just p
+
