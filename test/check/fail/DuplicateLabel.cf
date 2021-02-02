@@ -1,0 +1,5 @@
+-- Andreas 2021-02-02
+-- Cannot use the same label twice.
+
+Foo. Bar ::= "bar";
+Foo. Baz ::= "bar";

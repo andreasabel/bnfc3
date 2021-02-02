@@ -152,7 +152,7 @@ checkDef def =
         forM [1..n] $ \ i ->
           addCat' (toPosition p) (ruleKind RCoercion) $ CoerceCat y i
       CoerceCat{} -> failure p CoercionsOfCoerceCat
-      ListCat{}   -> panic "parseCorceCat returned a list category"
+      ListCat{}   -> panic "parseCoerceCat returned a list category"
 
   lookupCat :: ICat -> M (Maybe PCatKind)
   lookupCat cat = Map.lookup cat <$> use stDefinedCats
@@ -270,7 +270,7 @@ parseICat = \case
     asks (fmap wpThing . Map.lookup c) >>= \case
       Just KRules{} -> return $ BaseCat x
       Just KToken{} -> return $ TokenCat x
-      Just KList    -> panic "-"
+      Just KList    -> panic "base category cannot have KList kind"
       Nothing       -> do
         case parseBuiltinCat x of
           Just b  -> return $ BuiltinCat b

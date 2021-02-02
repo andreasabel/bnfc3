@@ -22,7 +22,13 @@ import BNFC.Types.Regex
 data LBNF = LBNF
   { -- cfgCats :: Map CatName Cat
   foo :: Int
+  , _lbnfRules         :: Map Cat CatDef
+       -- ^ Rules ordered by category.  To restore original order, use 'Position'.
+  , _lbnfSignature     :: Map LabelName (WithPosition FunType)
+       -- ^ Type for each AST constructor and defined function.
   , _lbnfEntryPoints   :: Map Cat (List1 Position)
+       -- ^ Collection of entry points for parser,
+       --   each with the position(s) where it was declared entry point.
   , _lbnfTokenDefs     :: Map CatName (WithPosition TokenDef)
        -- ^ User-defined token categories.
   , _lbnfKeywords      :: KeywordUses
@@ -46,6 +52,8 @@ data LBNF = LBNF
 initLBNF :: LBNF
 initLBNF = LBNF
   { foo = 0
+  , _lbnfRules         = mempty
+  , _lbnfSignature     = mempty
   , _lbnfEntryPoints   = mempty
   , _lbnfTokenDefs     = mempty
   , _lbnfKeywords      = mempty
@@ -55,6 +63,12 @@ initLBNF = LBNF
   , _lbnfLayoutStop    = mempty
   , _lbnfLayoutTop     = Nothing
   }
+
+-- | A (non-token) category is defined by one or more rules.
+--   These are stored as a stack, with last rule on top.  Reverse before processing!
+type CatDef = List1 (WithPosition RuleBody)
+
+-- | A token category is defined by a regular expression.
 
 data TokenDef = TokenDef
   { positionToken :: PositionToken
@@ -83,8 +97,13 @@ data BlockComment = BlockComment String String
 -- newtype LayoutKeyword = LayoutKeyword String
 -- newtype LayoutStop    = LayoutStop String
 
+-- * Categories
+---------------------------------------------------------------------------
+
 type CatName = String
 type Cat     = Cat' BaseCat
+
+-- | Categories (non-terminals).
 
 data Cat' a
   = Cat a
@@ -113,14 +132,97 @@ data BuiltinCat
   | BString  -- ^ @String@
   deriving (Eq, Ord, Show, Bounded, Enum)
 
--- | Categories (non-terminals).
+-- * Types (categories in AST)
+---------------------------------------------------------------------------
+
+-- | Types are categories without the precedences ('CoerceCat').
+
+data Type
+  = BaseType BaseCat  -- ^ Base category.
+  | ListType Type     -- ^ List category.
+  deriving (Eq, Ord, Show)
+
+-- | Convert 'Cat' to 'Type', converting 'CoerceCat' to 'BaseCat'.
+
+catToType :: Cat -> Type
+catToType = \case
+  Cat c         -> BaseType c
+  ListCat c     -> ListType $ catToType c
+  CoerceCat x _ -> BaseType $ BaseCat x
+
+-- | Function type @t(t₁,...,tₙ)@ or @t₁ → ... → tₙ → t@.
+data FunType = FunType
+  { targetType :: Type    -- ^ Result type.
+  , argTypes   :: [Type]  -- ^ Types of parameters, left to right.
+  }
+  deriving (Eq, Show)
+
+-- * Labels
+---------------------------------------------------------------------------
+
+-- | Label names are nonempty strings.
+
+type LabelName = String1
+
+-- | LBNF rule label (AST constructor).
+
+data Label
+  = LId LabelName  -- ^ ordinary rule label (uppercase)
+  | LDef LabelName -- ^ defined label (lowercase)
+  -- No representation in AST:
+  | LWild          -- ^ coercion @_@
+  -- List labels, mapped to the list constructors of the target language.
+  | LNil           -- ^ empty list @[]@
+  | LCons          -- ^ list constructor @(:)@
+  | LSg            -- ^ singleton list @(:[])@ ("robot gorilla")
+  deriving (Eq, Ord, Show)
+
+-- * Rule definition
+---------------------------------------------------------------------------
+
+-- | Element of a rule right hand side (rhs).
+
+data Item
+  = Terminal Keyword
+      -- ^ Keyword or symbol (not represented in AST).
+  | NTerminal Cat
+      -- ^ Category (represented in AST).
+  deriving (Eq, Show)
+
+-- | The bare rhs of a rule.
+
+type RHS = [Item]
+
+-- | The rule (except lhs) with meta information.
+
+data RuleBody = RuleBody
+  { ruleOrigin    :: RuleOrigin  -- ^ A rule can also originate from pragmas.
+  , ruleParseable :: Parseable   -- ^ @internal@ or parseable?
+  , ruleLabel     :: Label       -- ^ The name of the rule.
+  , ruleRHS       :: RHS         -- ^ Right hand side.
+  }
+  deriving (Eq, Show)
+
+-- | The origin of a rule.
+
+data RuleOrigin
+  = FromOrdinary  -- ^ Ordinary LBNF rule.
+  | FromRules     -- ^ Expanded from @rules@ pragma.
+  | FromCoercion  -- ^ Expanded from @coercions@ pragma.
+  | FromList      -- ^ Expanded from list pragma: @separator@ or @terminator@.
+  deriving (Eq, Ord, Show)
+
+-- * Flags etc.
+---------------------------------------------------------------------------
+
+-- | Is a rule relevant for the parser or only for the AST/printer?
 
 data Parseable
   = Internal   -- ^ @internal@ rule (only for AST & printer)
   | Parseable  -- ^ ordinary rule (also for parser)
   deriving (Eq, Ord, Show)
 
--- | Does a token category carry position infomration?
+-- | Does a token category carry position information?
 
 data PositionToken
   = PositionToken     -- ^ from 'position token' pragma
@@ -128,6 +230,9 @@ data PositionToken
   deriving (Eq, Ord, Show)
 
 makeLenses ''LBNF
+
+-- * Builtin categories
+---------------------------------------------------------------------------
 
 -- builtinCats :: [(String,BuiltinCat)]
 -- builtinCats = Map.fromList

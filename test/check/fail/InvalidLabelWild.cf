@@ -1,0 +1,5 @@
+-- Andreas 2021-02-02
+-- Wrong type for _.
+
+Bar.    Foo  ::= "foo";
+_.      Foo  ::= "(" Foo ")" Integer;  -- Wrong type.

@@ -45,8 +45,8 @@ checkGrammar (A.Grammar _ defs) = mapM_ checkDef defs
 checkDef :: A.Def -> M ()
 checkDef def =
   case def of
-    A.Rule       (Just p) _ cat _        -> todo
-    A.Internal   (Just p) _ cat _        -> todo
+    A.Rule       (Just p) l cat rhs      -> addRule (toPosition p) Parseable l cat rhs
+    A.Internal   (Just p) l cat rhs      -> addRule (toPosition p) Parseable l cat rhs
     A.Token      (Just p) x re           -> addTokenDef (toPosition p) x NoPositionToken re
     A.PosToken   (Just p) x re           -> addTokenDef (toPosition p) x   PositionToken re
     A.Separator  (Just p) nonempty cat _ -> todo
@@ -74,7 +74,7 @@ checkDef def =
       Nothing  -> assign lbnfLayoutTop $ Just $ toPosition p
       Just old -> atPosition p $ warn $ DuplicateLayoutTop old
 
-    _ -> panic "position cannot be Nothing"
+    _ -> panicPositionNothing
 
   where
   todo = return ()
@@ -84,7 +84,91 @@ checkCat :: A.Cat -> M (WithPosition Cat)
 checkCat c = atPosition p $ WithPosition p <$> do
   mapReaderT lift $ parseICat $ parseCat c
   where
-  p = maybe (panic "position cannot be Nothing") toPosition $ hasPosition c
+  p = maybe panicPositionNothing toPosition $ hasPosition c
+
+-- | Convert a LBNF label into internal representation.
+
+parseLabel :: A.Label -> WithPosition Label
+parseLabel l0 = case l0 of
+  A.Id _ (A.Identifier (_, x)) -> WithPosition p $
+    case x of
+      [] -> panic "label cannot be empty string"
+      (c:cs)
+        | isLower c -> LDef (c :| cs)
+        | isUpper c -> LId  (c :| cs)
+        | otherwise -> panic "label has to start with letter"
+  A.Wild      _ -> WithPosition p LWild
+  A.ListEmpty _ -> WithPosition p LNil
+  A.ListCons  _ -> WithPosition p LCons
+  A.ListOne   _ -> WithPosition p LSg
+  where
+  p = maybe panicPositionNothing toPosition $ hasPosition l0
+
+-- | Convert an LBNF item (terminal or non-terminal) to internal representation.
+
+checkItem :: A.Item -> M (Maybe (WithPosition Item))
+checkItem = \case
+  -- Empty keywords are immediately dropped:
+  A.Terminal _ []     -> return Nothing
+  A.Terminal p0 (c:s) -> return . Just . WithPosition p . Terminal . Keyword $ c :| s
+    where p = maybe panicPositionNothing toPosition p0
+  A.NTerminal _ cat -> Just . fmap NTerminal <$> checkCat cat
+
+rhsType :: RHS -> [Type]
+rhsType = mapMaybe $ \case
+    Terminal{}  -> Nothing
+    NTerminal c -> Just $ catToType c
+
+checkLabel :: WithPosition Label -> FunType -> M ()
+checkLabel (WithPosition p l) ft@(FunType t ts) = atPosition p $ do
+  case l of
+    LId  f -> addSig f $ WithPosition p ft
+    LDef f -> addSig f $ WithPosition p ft
+    LWild  -> unless (ts == [t]) $ recoverableError $ InvalidLabelWild ft
+    LNil   -> elemType $ \ _ -> unless (ts == [])    $ recoverableError $ InvalidLabelNil  ft
+    LCons  -> elemType $ \ s -> unless (ts == [s,t]) $ recoverableError $ InvalidLabelCons ft
+    LSg    -> elemType $ \ s -> unless (ts == [s])   $ recoverableError $ InvalidLabelSg   ft
+  where
+  elemType k =
+    case t of
+      ListType s -> k s
+      BaseType{} -> recoverableError $ InvalidListLabel t
+
+-- | Add label to signature, if it does not exist there yet.
+--   Otherwise, throw error.
+
+addSig :: LabelName -> WithPosition FunType -> M ()
+addSig f t = do
+  (Map.lookup f <$> use lbnfSignature) >>= \case
+
+    -- If not present yet, add to signature.
+    Nothing -> modifying lbnfSignature $ Map.insert f t
+
+    -- Otherwise complain about duplicate definition
+    Just (WithPosition p _) -> recoverableError $ DuplicateLabel f p
+
+-- | Check a LBNF rule and convert it into internal form.
+
+addRule :: Position -> Parseable -> A.Label -> A.Cat -> A.RHS -> M ()
+addRule p parseable l0 cat0 (A.RHS _ items0) = do
+
+  -- Convert rule to internal format.
+  let l = parseLabel l0
+  WithPosition _ cat <- checkCat cat0
+  items <- catMaybes <$> mapM checkItem items0
+
+  -- Check (list, wild) or store (constructor, definition) type.
+  let ty = FunType (catToType cat) $ rhsType $ map wpThing items
+  checkLabel l ty
+
+  -- Add grammar rule with origin.
+  modifying lbnfRules $ Map.insertWith (<>) cat $ singleton $ WithPosition p $ RuleBody
+    { ruleOrigin    = FromOrdinary
+    , ruleParseable = parseable
+    , ruleLabel     = wpThing l
+    , ruleRHS       = map wpThing items
+    }
+  return ()
 
 -- | Add a token category (position carrying or not) defined by a regular expression.
 

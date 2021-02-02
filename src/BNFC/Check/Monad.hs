@@ -64,6 +64,7 @@ data RecoverableError
   = DelimitersNotSupported
       -- ^ The pragma @delimiters@ has been removed in BNFC 2.9.
       --   Pragma is ignored.
+  --- Pass 1 errors
   | CoercionsOfCoerceCat
       -- ^ Trying to apply @coercions@ pragma to a 'CoerceCat', e.g. @coercions Exp3 2@.
       --   Pragma is ignored.
@@ -77,6 +78,20 @@ data RecoverableError
       -- ^ Tried to make a precedence variant of a builtin category, like @Char3@.
   | CoerceTokenCat CatName
       -- ^ Tried to make a precedence variant of a token category, like @Ident3@.
+  --- Rule definition
+  | DuplicateLabel LabelName Position
+      -- ^ The label 'LabelName' has been defined already, at 'Position'.
+  --- Type checking
+  | InvalidListLabel Type
+      -- ^ List label to construct non-list category.
+  | InvalidLabelNil  FunType
+      -- ^ Invalid type for label @[]@.
+  | InvalidLabelCons FunType
+      -- ^ Invalid type for label @(:)@.
+  | InvalidLabelSg   FunType
+      -- ^ Invalid type for label @(:[])@.
+  | InvalidLabelWild FunType
+      -- ^ Invalid type for label @_@.
   --- Token definitions
   | NullableToken CatName Regex
       -- ^ Defined @token@ category matches the empty string.

@@ -36,6 +36,18 @@ checkerFail = do
    , "NullableToken"
    , "ConflictingLayoutKeyword"
    , "UndefinedEntryPoint"
+   , "CoercionsOfCoerceCat"
+   , "UnknownCatName"
+   , "CoerceBuiltinCat"
+   , "CoerceTokenCat"
+   , "DuplicateLabel"
+   , "InvalidListLabelNil"
+   , "InvalidListLabelCons"
+   , "InvalidListLabelSg"
+   , "InvalidLabelNil"
+   , "InvalidLabelCons"
+   , "InvalidLabelSg"
+   , "InvalidLabelWild"
    ]
 
 passFile :: FilePath -> IO ()

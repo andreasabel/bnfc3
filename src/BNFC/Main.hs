@@ -79,7 +79,7 @@ runBnfcGrammar opts@Options{..} grammar = runWriter $ do
       output $ show fatal
       return False
     Right res -> do
-      output $ "Result"
+      output $ "Result: " ++ if null errs then "PASS" else "FAIL"
       ruler
       output $ show res
       return $ null errs

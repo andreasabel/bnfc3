@@ -31,7 +31,7 @@ module BNFC.Prelude
   , module Lens.Micro
   , module Lens.Micro.Mtl
 
-  , List1
+  , List1, String1
   , spanEnd
   , forMM_
   )
@@ -73,7 +73,11 @@ import Lens.Micro.Mtl
 
 import qualified Data.List.NonEmpty
 
-type List1 = Data.List.NonEmpty.NonEmpty
+-- | Non-empty list.
+type List1   = Data.List.NonEmpty.NonEmpty
+
+-- | Non-empty 'String'.
+type String1 = List1 Char
 
 -- * List utilities
 
