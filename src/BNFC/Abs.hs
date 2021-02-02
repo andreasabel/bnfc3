@@ -54,7 +54,7 @@ data Cat' a = ListCat a (Cat' a) | IdCat a Identifier
 
 type Label = Label' BNFC'Position
 data Label' a
-    = Id a Identifier | Wild a | ListE a | ListCons a | ListOne a
+    = Id a Identifier | Wild a | ListEmpty a | ListCons a | ListOne a
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Arg = Arg' BNFC'Position
@@ -160,7 +160,7 @@ instance HasPosition Label where
   hasPosition = \case
     Id p _ -> p
     Wild p -> p
-    ListE p -> p
+    ListEmpty p -> p
     ListCons p -> p
     ListOne p -> p
 

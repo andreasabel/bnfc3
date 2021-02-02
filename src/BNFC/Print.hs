@@ -165,7 +165,7 @@ instance Print (BNFC.Abs.Label' a) where
   prt i = \case
     BNFC.Abs.Id _ identifier -> prPrec i 0 (concatD [prt 0 identifier])
     BNFC.Abs.Wild _ -> prPrec i 0 (concatD [doc (showString "_")])
-    BNFC.Abs.ListE _ -> prPrec i 0 (concatD [doc (showString "["), doc (showString "]")])
+    BNFC.Abs.ListEmpty _ -> prPrec i 0 (concatD [doc (showString "["), doc (showString "]")])
     BNFC.Abs.ListCons _ -> prPrec i 0 (concatD [doc (showString "("), doc (showString ":"), doc (showString ")")])
     BNFC.Abs.ListOne _ -> prPrec i 0 (concatD [doc (showString "("), doc (showString ":"), doc (showString "["), doc (showString "]"), doc (showString ")")])
 

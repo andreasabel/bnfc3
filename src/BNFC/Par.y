@@ -174,7 +174,7 @@ ListCat : {- empty -} { (BNFC.Abs.BNFC'NoPosition, []) }
 Label :: { (BNFC.Abs.BNFC'Position, BNFC.Abs.Label) }
 Label : Identifier { (fst $1, BNFC.Abs.Id (fst $1) (snd $1)) }
       | '_' { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.Wild (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1))) }
-      | '[' ']' { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.ListE (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1))) }
+      | '[' ']' { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.ListEmpty (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1))) }
       | '(' ':' ')' { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.ListCons (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1))) }
       | '(' ':' '[' ']' ')' { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.ListOne (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1))) }
 

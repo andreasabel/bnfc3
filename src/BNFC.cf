@@ -34,7 +34,7 @@ separator Cat "," ; -- for "entrypoints"
 -- Labels
 Id       . Label ::= Identifier          ;  -- AST constructor
 Wild     . Label ::= "_"                 ;  -- No AST constructor (embedding)
-ListE    . Label ::= "[" "]"             ;  -- Empty list
+ListEmpty. Label ::= "[" "]"             ;  -- Empty list
 ListCons . Label ::= "(" ":" ")"         ;  -- Cons
 ListOne  . Label ::= "(" ":" "[" "]" ")" ;  -- Singleton list
 
