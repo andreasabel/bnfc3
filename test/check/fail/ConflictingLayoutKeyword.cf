@@ -3,5 +3,7 @@
 
 Foo. Main ::= "bar";
 
-layout "bar";
-layout stop "bar";  -- Recoverable error here.
+layout "bar ";
+layout stop " bar";  -- Recoverable error here.
+
+-- Should also complain if keyword has additional spaces (which are trimmed).

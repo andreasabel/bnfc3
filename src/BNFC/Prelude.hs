@@ -24,6 +24,8 @@ module BNFC.Prelude
   , module Data.Semigroup
   , module Data.Tuple
 
+  , module Data.List.Extra
+
   , module Data.List.NonEmpty
   , module Data.Map
   , module Data.Set
@@ -63,6 +65,9 @@ import Data.Maybe
 import Data.Semigroup
 import Data.Tuple
 
+-- extra: export functions individually
+import Data.List.Extra              ( trim )
+
 -- containers: only export types and operators
 import Data.List.NonEmpty           ( pattern (:|), (<|) )
 import Data.Map                     ( Map )
@@ -80,6 +85,9 @@ type List1   = Data.List.NonEmpty.NonEmpty
 type String1 = List1 Char
 
 -- * List utilities
+
+-- Note: there is also spanEnd in Data.List.Extra, but this implementation
+-- seems more efficient.
 
 -- | @spanEnd p l == reverse (span p (reverse l))@.
 --

@@ -77,7 +77,10 @@ data TokenDef = TokenDef
       -- ^ The defining regular expression.
   } deriving Show
 
--- | Keywords are non-empty strings.
+-- | Keywords are non-empty 'trim'med strings.
+--   Trimming happens since LBNF is a whitespace-insensitive formalism.
+--   Should a future version of BNFC become whitespace sensitive,
+--   we have to abstain from 'trim'ming keywords by default.
 
 newtype Keyword = Keyword { theKeyword :: List1 Char }
   deriving (Eq, Ord)
@@ -183,7 +186,7 @@ data Label
 -- | Element of a rule right hand side (rhs).
 
 data Item
-  = Terminal Keyword
+  = Terminal String1
       -- ^ Keyword or symbol (not represented in AST).
   | NTerminal Cat
       -- ^ Category (represented in AST).
@@ -256,3 +259,14 @@ parseBuiltinCat :: String -> Maybe BuiltinCat
 parseBuiltinCat = (`Map.lookup` dict)
   where
   dict = Map.fromList $ map swap builtinCats
+
+-- * Keywords
+---------------------------------------------------------------------------
+
+-- | All-whitespace strings (in particular, empty strings) give 'Nothing'.
+
+parseKeyword :: String -> Maybe Keyword
+parseKeyword s =
+  case trim s of
+    []   -> Nothing
+    c:cs -> Just $ Keyword (c :| cs)

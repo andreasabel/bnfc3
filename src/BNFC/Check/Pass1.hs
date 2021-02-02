@@ -211,8 +211,8 @@ class AddKeywords a where
 instance ToPosition p => AddKeywords (p, String) where
   addKeywords (p, s) =
     -- Ignore empty keywords.
-    forM_ (List1.nonEmpty s) $ \ s1 -> do
-      modifying stKeywords $ Map.insertWith (<>) (Keyword s1) $ singleton $ toPosition p
+    forM_ (parseKeyword s) $ \ kw -> do
+      modifying stKeywords $ Map.insertWith (<>) kw $ singleton $ toPosition p
 
 instance AddKeywords a => AddKeywords [a] where
   addKeywords = mapM_ addKeywords

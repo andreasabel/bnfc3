@@ -51,8 +51,7 @@ checkDef def =
     A.PosToken   (Just p) x re           -> addTokenDef (toPosition p) x   PositionToken re
     A.Separator  (Just p) nonempty cat _ -> todo
     A.Terminator (Just p) nonempty cat _ -> todo
-    A.Delimiters (Just p) _ _ _ _ _      -> panic $ "Delimiters should have"
-                                                 ++ "been filtered in Pass1" -- filtered in pass 1
+    A.Delimiters (Just p) _ _ _ _ _      -> panic "Delimiters should have been filtered in Pass1"
     A.Coercions  (Just p) x n            -> todo -- addCoercions p x n
     A.Rules      (Just p) x _            -> todo
 
@@ -110,7 +109,7 @@ checkItem :: A.Item -> M (Maybe (WithPosition Item))
 checkItem = \case
   -- Empty keywords are immediately dropped:
   A.Terminal _ []     -> return Nothing
-  A.Terminal p0 (c:s) -> return . Just . WithPosition p . Terminal . Keyword $ c :| s
+  A.Terminal p0 (c:s) -> return . Just . WithPosition p . Terminal $ c :| s
     where p = maybe panicPositionNothing toPosition p0
   A.NTerminal _ cat -> Just . fmap NTerminal <$> checkCat cat
 
@@ -192,22 +191,22 @@ addLayoutKeyword
   -> Position
   -> String                      -- ^ shouldn't be empty
   -> M ()
-addLayoutKeyword _  _      p []    = atPosition p $ warn EmptyLayoutKeyword
-addLayoutKeyword we others p (c:s) = atPosition p $ do
-  -- Check that keyword isn't amoung the @others@.
-  -- If it is there, ignore it with a recoverable error.
-  (Map.lookup kw <$> use others) >>= \case
-    Just pold -> recoverableError $ ConflictingUsesOfLayoutKeyword kw pold
-    Nothing -> do
-      -- Check that keyword is defined in the grammar, otherwise ignore.
-      (Map.lookup kw <$> use lbnfKeywords) >>= \case
-        Nothing -> warn $ UndefinedLayoutKeyword kw
-        Just{}  -> do
-        -- Check that keyword isn't defined as layout yet.
-          (Map.lookup kw <$> use we) >>= \case
-            Just pold -> warn $ DuplicateLayoutKeyword kw pold
-            Nothing -> do
-              -- Store layout keyword
-              modifying we $ Map.insert kw p
-  where
-  kw = Keyword $ c :| s
+addLayoutKeyword we others p s = atPosition p $ do
+  case parseKeyword s of
+    Nothing -> warn EmptyLayoutKeyword
+    Just kw -> do
+      -- Check that keyword isn't amoung the @others@.
+      -- If it is there, ignore it with a recoverable error.
+      (Map.lookup kw <$> use others) >>= \case
+        Just pold -> recoverableError $ ConflictingUsesOfLayoutKeyword kw pold
+        Nothing -> do
+          -- Check that keyword is defined in the grammar, otherwise ignore.
+          (Map.lookup kw <$> use lbnfKeywords) >>= \case
+            Nothing -> warn $ UndefinedLayoutKeyword kw
+            Just{}  -> do
+            -- Check that keyword isn't defined as layout yet.
+              (Map.lookup kw <$> use we) >>= \case
+                Just pold -> warn $ DuplicateLayoutKeyword kw pold
+                Nothing -> do
+                  -- Store layout keyword
+                  modifying we $ Map.insert kw p
