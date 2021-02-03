@@ -315,6 +315,21 @@ makeLenses ''LBNF
 -- * Utilities
 ---------------------------------------------------------------------------
 
+-- ** Categories
+---------------------------------------------------------------------------
+
+catToIdentifier :: Cat -> String1
+catToIdentifier = \case
+  Cat x         -> baseCatToIdentifier x
+  CoerceCat x n -> List1.append x $ show n
+  ListCat c     -> "List" <> catToIdentifier c
+
+baseCatToIdentifier :: BaseCat -> String1
+baseCatToIdentifier = \case
+  BaseCat    x -> x
+  TokenCat   x -> x
+  BuiltinCat b -> printBuiltinCat b
+
 -- ** Builtin categories
 ---------------------------------------------------------------------------
 

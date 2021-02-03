@@ -55,7 +55,7 @@ checkDef def =
     A.Terminator (Just p) nonempty cat s -> checkList (toPosition p) nonempty cat (Terminator s)
     A.Delimiters (Just p) _ _ _ _ _      -> panic "Delimiters should have been filtered in Pass1"
     A.Coercions  (Just p) x n            -> todo -- addCoercions p x n
-    A.Rules      (Just p) x rhss         -> todo
+    A.Rules      (Just p) x rhss         -> checkRules (toPosition p) x rhss
 
     A.Entryp     (Just p) cats           -> mapM_ (addEntryPoint <=< checkCat) cats
       where
@@ -150,15 +150,21 @@ addSig f t = do
     -- Otherwise complain about duplicate definition
     Just (WithPosition p _) -> recoverableError $ DuplicateLabel f p
 
+checkRHS :: A.RHS -> M ARHS
+checkRHS (A.RHS _ items0) = map wpThing . catMaybes <$> mapM checkItem items0
+
+trimRHS :: ARHS -> RHS
+trimRHS = mapMaybe $ traverse $ parseKeyword . toList
+
 -- | Check a LBNF rule and convert it into internal form.
 
 checkRule :: Position -> Parseable -> A.Label -> A.Cat -> A.RHS -> M ()
-checkRule p parseable l0 cat0 (A.RHS _ items0) = do
+checkRule p parseable l0 cat0 rhs0 = do
 
   -- Convert rule to internal format.
   let l = parseLabel l0
   WithPosition _ cat <- checkCat cat0
-  items <- map wpThing . catMaybes <$> mapM checkItem items0
+  items <- checkRHS rhs0
 
   -- Check (list, wild) or store (constructor, definition) type.
   let ty = FunType (catToType cat) $ rhsType items
@@ -188,7 +194,7 @@ addRule p origin parseable cat l items = do
   when (parseable == Parseable) $ do
 
     -- Trim keywords in RHS.
-    let rhs = mapMaybe (traverse (parseKeyword . toList)) items
+    let rhs = trimRHS items
 
     -- Add Parser rule of flavor.
     -- If the same RHS already exist, raise an error and skip this rule for the parser.
@@ -240,6 +246,24 @@ checkList p size cat0 sep0 = atPosition p $ do
   isTerm = maybe False $ \case
     Separator{}  -> False
     Terminator{} -> True
+
+checkRules :: Position -> A.Identifier -> [A.RHS] -> M ()
+checkRules _ (A.Identifier (_ , []           )) _    = panic "Identifier cannot be null"
+checkRules p (A.Identifier (xp, ident0@(x:xs))) rhss = do
+  let ident = (x :| xs)
+  cat   <- mapReaderT lift $ parseICat $ parseCoerceCat ident0
+  arhss <- mapM checkRHS rhss
+  forM_ (zip [1 :: Int ..] arhss) $ \ (k, arhs) -> do
+    let
+      l = case trimRHS arhs of
+        -- If the rhs is a single keyword @kw@ which is a valid identifier, use @Cat_kw@ as label.
+        [Terminal (Keyword s)] | all (\c -> isAlphaNum c || elem c ("_'" :: [Char])) s
+                      -> '_' <| s
+        -- If the rhs is a single category @D@, use @CatD@ as label.
+        [NTerminal c] -> catToIdentifier c
+        -- Otherwise, the label is @Cat_k@ where @k@ is the number of the generated rule.
+        _             -> '_' :| show k
+    addRule p FromRules Parseable cat (LId $ ident <> l) arhs
 
 -- | Add a token category (position carrying or not) defined by a regular expression.
 
