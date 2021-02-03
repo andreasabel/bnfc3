@@ -1,0 +1,7 @@
+-- Andreas 2021-02-03
+-- The same BNF rule can appear several times if the other occurrences are internal.
+
+Bar. Foo ::= "foo";
+
+internal Baz.  Foo ::= "foo";
+internal Quux. Foo ::= "foo";

@@ -20,11 +20,12 @@ module BNFC.Prelude
   , module Data.Char
   , module Data.Containers.ListUtils
   , module Data.Either
+  , module Data.Foldable
   , module Data.Maybe
   , module Data.Semigroup
   , module Data.Tuple
 
-  , module Data.List.Extra
+  -- , module Data.List.Extra
 
   , module Data.List.NonEmpty
   , module Data.Map
@@ -33,7 +34,7 @@ module BNFC.Prelude
   , module Lens.Micro
   , module Lens.Micro.Mtl
 
-  , List1, String1
+  , List1, String1, trim1
   , spanEnd
   , forMM_
   )
@@ -61,6 +62,7 @@ import Data.Bifunctor
 import Data.Char
 import Data.Containers.ListUtils    ( nubOrd )
 import Data.Either
+import Data.Foldable                ( toList )
 import Data.Maybe
 import Data.Semigroup
 import Data.Tuple
@@ -78,11 +80,19 @@ import Lens.Micro.Mtl
 
 import qualified Data.List.NonEmpty
 
+-- * Non-empty lists and their utilities.
+
 -- | Non-empty list.
 type List1   = Data.List.NonEmpty.NonEmpty
 
 -- | Non-empty 'String'.
 type String1 = List1 Char
+
+trim1 :: String -> Maybe String1
+trim1 s =
+  case trim s of
+    []   -> Nothing
+    c:cs -> Just $ c :| cs
 
 -- * List utilities
 

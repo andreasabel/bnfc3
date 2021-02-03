@@ -81,6 +81,8 @@ data RecoverableError
   --- Rule definition
   | DuplicateLabel LabelName Position
       -- ^ The label 'LabelName' has been defined already, at 'Position'.
+  | DuplicateRHS Position
+      -- ^ The same BNF rule already exists, at 'Position'.
   --- Type checking
   | InvalidListRule LabelName
       -- ^ Cannot use ordinary or defined labels to construct a list category.

@@ -1,0 +1,4 @@
+-- Andreas, 2021-02-03
+
+separator  Integer "," ;
+terminator Integer ";" ;

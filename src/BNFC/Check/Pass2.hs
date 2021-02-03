@@ -49,11 +49,11 @@ checkDef def =
     A.Internal   (Just p) l cat rhs      -> checkRule (toPosition p) Internal  l cat rhs
     A.Token      (Just p) x re           -> addTokenDef (toPosition p) x NoPositionToken re
     A.PosToken   (Just p) x re           -> addTokenDef (toPosition p) x   PositionToken re
-    A.Separator  (Just p) nonempty cat _ -> todo
-    A.Terminator (Just p) nonempty cat _ -> todo
+    A.Separator  (Just p) nonempty cat s -> checkList (toPosition p) nonempty cat (Separator  s)
+    A.Terminator (Just p) nonempty cat s -> checkList (toPosition p) nonempty cat (Terminator s)
     A.Delimiters (Just p) _ _ _ _ _      -> panic "Delimiters should have been filtered in Pass1"
     A.Coercions  (Just p) x n            -> todo -- addCoercions p x n
-    A.Rules      (Just p) x _            -> todo
+    A.Rules      (Just p) x rhss         -> todo
 
     A.Entryp     (Just p) cats           -> mapM_ (addEntryPoint <=< checkCat) cats
       where
@@ -105,7 +105,7 @@ parseLabel l0 = case l0 of
 
 -- | Convert an LBNF item (terminal or non-terminal) to internal representation.
 
-checkItem :: A.Item -> M (Maybe (WithPosition Item))
+checkItem :: A.Item -> M (Maybe (WithPosition AItem))
 checkItem = \case
   -- Empty keywords are immediately dropped:
   A.Terminal _ []     -> return Nothing
@@ -113,7 +113,7 @@ checkItem = \case
     where p = maybe panicPositionNothing toPosition p0
   A.NTerminal _ cat -> Just . fmap NTerminal <$> checkCat cat
 
-rhsType :: RHS -> [Type]
+rhsType :: RHS' a -> [Type]
 rhsType = mapMaybe $ \case
     Terminal{}  -> Nothing
     NTerminal c -> Just $ catToType c
@@ -165,16 +165,81 @@ checkRule p parseable l0 cat0 (A.RHS _ items0) = do
   checkLabel l ty
 
   -- Add grammar rule with origin.
-  addRule p FromOrdinary parseable (wpThing l) cat items
+  addRule p FromOrdinary parseable  cat (wpThing l) items
 
-addRule :: Position -> RuleOrigin -> Parseable -> Label -> Cat -> RHS -> M ()
-addRule p origin parseable l cat items = do
-  modifying lbnfRules $ Map.insertWith (<>) cat $ singleton $ WithPosition p $ RuleBody
-    { ruleOrigin    = origin
-    , ruleParseable = parseable
-    , ruleLabel     = l
-    , ruleRHS       = items
-    }
+-- | Add a well-typed rule to 'lnbfASTRules'
+--   and, if it is 'Parseable', to 'lbnfParserRules'.
+
+addRule :: Position -> RuleOrigin -> Parseable -> Cat -> Label -> ARHS -> M ()
+addRule p origin parseable cat l items = do
+
+  -- Add AST flavor of rule.
+  -- This cannot fail since we already ensured that the label is unique.
+  -- (See 'DuplicateLabel'.)
+  -- However, in case the user uses @--force@, we should keep the existing entry
+  -- and ignore the new entry.
+  modifying lbnfASTRules $ Map.insertWith (Map.unionWith (\ _new old -> old)) cat $
+    Map.singleton l $ WithPosition p $ ARuleRHS
+      { aruleOrigin    = origin
+      , aruleParseable = parseable
+      , aruleRHS       = items
+      }
+
+  when (parseable == Parseable) $ do
+
+    -- Trim keywords in RHS.
+    let rhs = mapMaybe (traverse (parseKeyword . toList)) items
+
+    -- Add Parser rule of flavor.
+    -- If the same RHS already exist, raise an error and skip this rule for the parser.
+    (lookupRHS cat rhs <$> use lbnfParserRules) >>= \case
+       Just (WithPosition p' _) -> recoverableError $ DuplicateRHS p'
+       Nothing -> do
+         modifying lbnfParserRules $ Map.insertWith (Map.unionWith $ panic panicRHS) cat $
+           Map.singleton rhs $ WithPosition p $ RuleLabel
+             { ruleOrigin = origin
+             , ruleLabel  = l
+             }
+  where
+  panicRHS = "this RHS cannot exist in the map since we just looked it up"
+
+-- addRule :: Position -> RuleOrigin -> Parseable -> Label -> Cat -> RHS -> M ()
+-- addRule p origin parseable l cat items = do
+--   modifying lbnfRules $ Map.insertWith (<>) cat $ singleton $ WithPosition p $ RuleBody
+--     { ruleOrigin    = origin
+--     , ruleParseable = parseable
+--     , ruleLabel     = l
+--     , ruleRHS       = items
+--     }
+
+-- | Add rules from list pragma.
+--
+--
+checkList :: Position -> A.MinimumSize -> A.Cat -> Separator' String -> M ()
+checkList p size cat0 sep0 = atPosition p $ do
+  WithPosition _ cat <- checkCat cat0
+  let
+    list = ListCat cat
+    asep = parseASeparator sep0
+    sep  = trimSeparator =<< asep
+    term = [ Terminal s | Terminator s <- maybeToList asep ]
+    tsep = [ Terminal s | Separator  s <- maybeToList asep ]
+    arules = concat
+      [ [ (LNil , []                  ) | mayEmpty ]
+      , [ (LSg  , NTerminal cat : term) | not mayEmpty || isSep sep ]
+      , [ (LCons, concat [[NTerminal cat], tsep, [NTerminal list], term]) ]
+      ]
+  mapM_ (uncurry $ addRule p FromList Parseable list) arules
+  where
+  mayEmpty = case size of
+    A.MEmpty    _ -> True
+    A.MNonEmpty _ -> False
+  isSep = maybe False $ \case
+    Separator{}  -> True
+    Terminator{} -> False
+  isTerm = maybe False $ \case
+    Separator{}  -> False
+    Terminator{} -> True
 
 -- | Add a token category (position carrying or not) defined by a regular expression.
 

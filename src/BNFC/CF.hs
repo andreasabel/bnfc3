@@ -8,7 +8,8 @@
 module BNFC.CF where
 
 import BNFC.Prelude
-import qualified Data.Map as Map
+import qualified Data.List.NonEmpty as List1
+import qualified Data.Map           as Map
 
 import Lens.Micro.TH (makeLenses)
 
@@ -18,24 +19,47 @@ import BNFC.Types.Regex
 -- | The internal representation of a LBNF grammar.
 --
 -- The name is an abbreviation of Context-Free (Grammar).
+--
+-- Rules are stored in:
+--
+--   1. The signature: a map from rule names to their type (Id labels only).
+--      The signature is used for type-checking definitions and special rules (lists).
+--
+--   2. The AST rules: a map from categories to labels to rhss.
+--      This representation is useful for generating the abstract syntax and the printer.
+--      Keywords are not trimmed here to allow the extra whitespace to be printed
+--      (see BNFC/bnfc#70).
+--
+--   3. The parser rules: a map from categories to rhss to labels.
+--      @internal@ rules are not contained in this map.
+--      This representation expresses that each parseable BNF rule can have at most one label.
+--      It is useful for detecting overlapping rules, e.g. coming from
+--      proper rules and list/coercion pragmas.
+--      The parser generation should start with these rules.
+--      Keywords are trimmed since BNFC-generated parsers are not whitespace-sensitive.
+
 
 data LBNF = LBNF
   { -- cfgCats :: Map CatName Cat
   foo :: Int
-  , _lbnfRules         :: Map Cat CatDef
-       -- ^ Rules ordered by category.  To restore original order, use 'Position'.
-  , _lbnfSignature     :: Map LabelName (WithPosition FunType)
+  -- , _lbnfRules         :: Map Cat CatDef
+  --      -- ^ Rules ordered by category.  To restore original order, use 'Position'.
+  , _lbnfSignature     :: Signature
        -- ^ Type for each AST constructor and defined function.
-  , _lbnfEntryPoints   :: Map Cat (List1 Position)
+  , _lbnfASTRules      :: ASTRules
+       -- ^ Per category, its rules ordered by label.
+  , _lbnfParserRules   :: ParserRules
+       -- ^ Per category, its 'Parseable' rules ordered by 'RHS'.
+  , _lbnfEntryPoints   :: EntryPoints
        -- ^ Collection of entry points for parser,
        --   each with the position(s) where it was declared entry point.
-  , _lbnfTokenDefs     :: Map CatName (WithPosition TokenDef)
+  , _lbnfTokenDefs     :: TokenDefs
        -- ^ User-defined token categories.
   , _lbnfKeywords      :: KeywordUses
        -- ^ Keywords and their occurrences in rhss. Computed by pass 1.
-  , _lbnfLineComments  :: Map Position LineComment
+  , _lbnfLineComments  :: LineComments
        -- ^ Line comment pragmas by position, e.g. @comment "--"@.
-  , _lbnfBlockComments :: Map Position BlockComment
+  , _lbnfBlockComments :: BlockComments
        -- ^ Block comment pragmas by position, e.g. @comment "{-" "-}"@.
   , _lbnfLayoutStart   :: LayoutKeywords
        -- ^ @layout@ start keywords with the pragma position.
@@ -49,11 +73,23 @@ data LBNF = LBNF
   }
   deriving Show
 
+type Signature      = Map LabelName (WithPosition FunType)
+type ASTRules       = Map Cat (Map Label (WithPosition ARuleRHS))
+type ParserRules    = Map Cat (Map RHS (WithPosition RuleLabel))
+type EntryPoints    = Map Cat (List1 Position)
+type TokenDefs      = Map CatName (WithPosition TokenDef)
+type KeywordUses    = Map Keyword (List1 Position)
+type LineComments   = Map Position LineComment
+type BlockComments  = Map Position BlockComment
+type LayoutKeywords = Map Keyword Position
+
 initLBNF :: LBNF
 initLBNF = LBNF
   { foo = 0
-  , _lbnfRules         = mempty
+  -- , _lbnfRules         = mempty
   , _lbnfSignature     = mempty
+  , _lbnfASTRules      = mempty
+  , _lbnfParserRules   = mempty
   , _lbnfEntryPoints   = mempty
   , _lbnfTokenDefs     = mempty
   , _lbnfKeywords      = mempty
@@ -64,9 +100,9 @@ initLBNF = LBNF
   , _lbnfLayoutTop     = Nothing
   }
 
--- | A (non-token) category is defined by one or more rules.
---   These are stored as a stack, with last rule on top.  Reverse before processing!
-type CatDef = List1 (WithPosition RuleBody)
+-- -- | A (non-token) category is defined by one or more rules.
+-- --   These are stored as a stack, with last rule on top.  Reverse before processing!
+-- type CatDef = List1 (WithPosition RuleBody)
 
 -- | A token category is defined by a regular expression.
 
@@ -89,8 +125,6 @@ instance Show Keyword where
   showsPrec i (Keyword (c:|s)) = showString "Data.List.NonEmpty.fromList" . shows (c:s)
     -- TODO: parentheses
 
-type KeywordUses    = Map Keyword (List1 Position)
-type LayoutKeywords = Map Keyword Position
 
 newtype LineComment = LineComment String
   deriving (Show)
@@ -185,26 +219,35 @@ data Label
 
 -- | Element of a rule right hand side (rhs).
 
-data Item
-  = Terminal String1
+data Item' a
+  = Terminal a
       -- ^ Keyword or symbol (not represented in AST).
   | NTerminal Cat
       -- ^ Category (represented in AST).
-  deriving (Eq, Show)
+  deriving (Eq, Ord, Show, Functor, Foldable, Traversable)
+
+type AItem = Item' String1  -- ^ AST/printer flavor.
+type Item  = Item' Keyword  -- ^ Parser flavor.
 
 -- | The bare rhs of a rule.
 
-type RHS = [Item]
+type RHS' a = [Item' a]
 
--- | The rule (except lhs) with meta information.
+-- newtype RHS' a = RHS { theRHS :: [Item' a] }
+--   deriving (Eq, Ord, Show, Functor, Foldable, Traversable)
 
-data RuleBody = RuleBody
-  { ruleOrigin    :: RuleOrigin  -- ^ A rule can also originate from pragmas.
-  , ruleParseable :: Parseable   -- ^ @internal@ or parseable?
-  , ruleLabel     :: Label       -- ^ The name of the rule.
-  , ruleRHS       :: RHS         -- ^ Right hand side.
-  }
-  deriving (Eq, Show)
+type ARHS = RHS' String1
+type RHS  = RHS' Keyword
+
+-- -- | The rule (except lhs) with meta information.
+
+-- data RuleBody = RuleBody
+--   { ruleOrigin    :: RuleOrigin  -- ^ A rule can also originate from pragmas.
+--   , ruleParseable :: Parseable   -- ^ @internal@ or parseable?
+--   , ruleLabel     :: Label       -- ^ The name of the rule.
+--   , ruleRHS       :: RHS         -- ^ Right hand side.
+--   }
+--   deriving (Eq, Show)
 
 -- | The origin of a rule.
 
@@ -214,6 +257,39 @@ data RuleOrigin
   | FromCoercion  -- ^ Expanded from @coercions@ pragma.
   | FromList      -- ^ Expanded from list pragma: @separator@ or @terminator@.
   deriving (Eq, Ord, Show)
+
+-- | The AST-flavor representation of the rule rhs with meta information.
+
+data ARuleRHS = ARuleRHS
+  { aruleOrigin    :: RuleOrigin  -- ^ A rule can also originate from pragmas.
+  , aruleParseable :: Parseable   -- ^ @internal@ or parseable?
+  , aruleRHS       :: ARHS        -- ^ Right hand side.
+  }
+  deriving (Eq, Show)
+
+-- | The parser-flavor representation of the rule label with meta information.
+
+data RuleLabel = RuleLabel
+  { ruleOrigin    :: RuleOrigin  -- ^ A rule can also originate from pragmas.
+  , ruleLabel     :: Label       -- ^ The name of the rule.
+  }
+  deriving (Eq, Show)
+
+-- * List pragmas
+---------------------------------------------------------------------------
+
+data Separator' a
+  = Separator a
+      -- ^ E.g. @separator _ ","@.
+  | Terminator a
+      -- ^ E.g. @terminator _ ";"@.
+  -- The last case is better represented as @Nothing@.
+  -- -- | NoSeparator
+  -- --     -- ^ E.g. @separator _ ""@ or @terminator _ ""@.
+  deriving (Eq, Ord, Show, Functor, Foldable, Traversable)
+
+type ASeparator = Separator' String1
+type  Separator = Separator' Keyword
 
 -- * Flags etc.
 ---------------------------------------------------------------------------
@@ -266,7 +342,16 @@ parseBuiltinCat = (`Map.lookup` dict)
 -- | All-whitespace strings (in particular, empty strings) give 'Nothing'.
 
 parseKeyword :: String -> Maybe Keyword
-parseKeyword s =
-  case trim s of
-    []   -> Nothing
-    c:cs -> Just $ Keyword (c :| cs)
+parseKeyword s = Keyword <$> trim1 s
+
+parseASeparator :: Separator' String -> Maybe ASeparator
+parseASeparator = traverse List1.nonEmpty
+
+trimSeparator :: ASeparator -> Maybe Separator
+trimSeparator = traverse $ parseKeyword . toList
+
+-- * Parser rules
+---------------------------------------------------------------------------
+
+lookupRHS :: Cat -> RHS -> ParserRules -> Maybe (WithPosition RuleLabel)
+lookupRHS cat rhs = Map.lookup rhs <=< Map.lookup cat

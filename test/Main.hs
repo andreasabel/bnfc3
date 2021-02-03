@@ -22,6 +22,7 @@ checkerSucceed :: IO ()
 checkerSucceed = mapM_ (passFile <=< getDataFileName . ("test/check/succeed/" ++) . (++ ".cf"))
    [ "EmptyToken"
    , "IntegerList"
+   , "DuplicateRHS"
    ]
 
 testOwnGrammar :: IO ()
@@ -33,6 +34,7 @@ checkerFail = do
    [ "delimiters"
    , "MixingListAndOrdinary"
    , "MixingTokenAndRules"
+   , "BothSeparatorAndTerminator"
    , "NullableToken"
    , "ConflictingLayoutKeyword"
    , "UndefinedEntryPoint"
@@ -41,6 +43,7 @@ checkerFail = do
    , "CoerceBuiltinCat"
    , "CoerceTokenCat"
    , "DuplicateLabel"
+   , "DuplicateRHS"
    , "InvalidListRule"
    , "InvalidListDef"
    , "InvalidListLabelNil"
