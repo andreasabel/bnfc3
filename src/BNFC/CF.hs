@@ -253,10 +253,10 @@ type RHS  = RHS' Keyword
 -- | The origin of a rule.
 
 data RuleOrigin
-  = FromOrdinary  -- ^ Ordinary LBNF rule.
-  | FromRules     -- ^ Expanded from @rules@ pragma.
-  | FromCoercion  -- ^ Expanded from @coercions@ pragma.
-  | FromList      -- ^ Expanded from list pragma: @separator@ or @terminator@.
+  = FromOrdinary   -- ^ Ordinary LBNF rule.
+  | FromRules      -- ^ Expanded from @rules@ pragma.
+  | FromCoercions  -- ^ Expanded from @coercions@ pragma.
+  | FromList       -- ^ Expanded from list pragma: @separator@ or @terminator@.
   deriving (Eq, Ord, Show)
 
 -- | The AST-flavor representation of the rule rhs with meta information.

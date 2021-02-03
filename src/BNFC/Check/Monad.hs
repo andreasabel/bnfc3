@@ -65,12 +65,19 @@ data RecoverableError
       -- ^ The pragma @delimiters@ has been removed in BNFC 2.9.
       --   Pragma is ignored.
   --- Pass 1 errors
-  | CoercionsOfCoerceCat
-      -- ^ Trying to apply @coercions@ pragma to a 'CoerceCat', e.g. @coercions Exp3 2@.
-      --   Pragma is ignored.
   | IncompatibleDefinition ICat Position
       -- ^ E.g. trying to mix ordinary rules with list pragmas or @token@ definitions.
       --   Redefinition is ignored.
+  | CoercionsOfCoerceCat
+      -- ^ Trying to apply @coercions@ pragma to a 'CoerceCat', e.g. @coercions Exp3 2@.
+      --   Pragma is ignored.
+  -- Pass 2 errors
+  | CoercionsOfBuiltinCat
+      -- ^ Trying to apply @coercions@ pragma to a 'BuiltinCat', e.g. @coercions Integer 2@.
+      --   Pragma is ignored.
+  | CoercionsOfTokenCat
+      -- ^ Trying to apply @coercions@ pragma to a 'TokenCat', e.g. @coercions Ident 2@.
+      --   Pragma is ignored.
   --- Category resolution
   | UnknownCatName CatName
       -- ^ This base category is not defined.
@@ -116,6 +123,9 @@ data RecoverableError
 
 data Warning
   = FooWarning
+  --- Coercions
+  | IgnoringNullCoercions
+      -- ^ @coercions _ 0@ does not add any rules.
   --- Token definitions
   | EmptyToken CatName Regex
       -- ^ Defined @token@ category may not match anything.

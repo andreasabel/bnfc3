@@ -1,4 +1,5 @@
 {-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE TemplateHaskell #-}
 
 -- | Second pass of processing a LBNF file.
@@ -54,7 +55,7 @@ checkDef def =
     A.Separator  (Just p) nonempty cat s -> checkList (toPosition p) nonempty cat (Separator  s)
     A.Terminator (Just p) nonempty cat s -> checkList (toPosition p) nonempty cat (Terminator s)
     A.Delimiters (Just p) _ _ _ _ _      -> panic "Delimiters should have been filtered in Pass1"
-    A.Coercions  (Just p) x n            -> todo -- addCoercions p x n
+    A.Coercions  (Just p) x n            -> checkCoercions (toPosition p) x n
     A.Rules      (Just p) x rhss         -> checkRules (toPosition p) x rhss
 
     A.Entryp     (Just p) cats           -> mapM_ (addEntryPoint <=< checkCat) cats
@@ -177,7 +178,7 @@ checkRule p parseable l0 cat0 rhs0 = do
 --   and, if it is 'Parseable', to 'lbnfParserRules'.
 
 addRule :: Position -> RuleOrigin -> Parseable -> Cat -> Label -> ARHS -> M ()
-addRule p origin parseable cat l items = do
+addRule p origin parseable cat l items = atPosition p $ do
 
   -- Add AST flavor of rule.
   -- This cannot fail since we already ensured that the label is unique.
@@ -247,9 +248,41 @@ checkList p size cat0 sep0 = atPosition p $ do
     Separator{}  -> False
     Terminator{} -> True
 
+
+-- | Add rules from @coercion@ pragma.
+--
+-- E.g. @coercions Exp 3@ will add the following rules:
+--
+-- @
+--    _. Exp  ::= Exp1;
+--    _. Exp1 ::= Exp2;
+--    _. Exp2 ::= Exp3;
+--    _. Exp3 ::= "(" Exp ")";
+-- @
+
+checkCoercions :: Position -> A.Identifier -> Integer -> M ()
+-- @coercions _ 0@ is ignored.
+checkCoercions p _ n | n <= 0 = atPosition p $ warn IgnoringNullCoercions
+checkCoercions p (A.Identifier (_, x)) n = atPosition p $ do
+  c0 <- mapReaderT lift $ parseICat $ parseCoerceCat x
+  case c0 of
+    ListCat{}           -> panic "Identifier cannot resolve to ListCat"
+    CoerceCat{}         -> return ()  -- this has been flagged already in pass 1
+    Cat (BuiltinCat{})  -> recoverableError $ CoercionsOfBuiltinCat
+    Cat (TokenCat  {})  -> recoverableError $ CoercionsOfTokenCat
+    Cat (BaseCat ident) -> do
+      let c = CoerceCat ident
+      mapM_ (\ (cat, rhs) -> addRule p FromCoercions Parseable cat LWild rhs) $ concat
+        [ [ (c0     , [ NTerminal (c 1) ])                                        ]
+        , [ (c (i-1), [ NTerminal (c i) ])                          | i <- [2..n] ]
+        , [ (c n    , [ Terminal "(", NTerminal c0, Terminal ")" ])               ]
+        ]
+
+-- | Add rules from @rules@ pragma.
+
 checkRules :: Position -> A.Identifier -> [A.RHS] -> M ()
-checkRules _ (A.Identifier (_ , []           )) _    = panic "Identifier cannot be null"
-checkRules p (A.Identifier (xp, ident0@(x:xs))) rhss = do
+checkRules _ (A.Identifier (_, []           )) _    = panic "Identifier cannot be null"
+checkRules p (A.Identifier (_, ident0@(x:xs))) rhss = do
   let ident = (x :| xs)
   cat   <- mapReaderT lift $ parseICat $ parseCoerceCat ident0
   arhss <- mapM checkRHS rhss
