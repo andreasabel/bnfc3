@@ -1,0 +1,6 @@
+-- Andreas, 2021-02-03
+-- Line comment start string cannot be empty.
+
+Foo. Bar ::= "bar";
+
+comment "";

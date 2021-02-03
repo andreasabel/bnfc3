@@ -103,6 +103,9 @@ data RecoverableError
       -- but then it can be produced infinitely often without making progress.
       -- This may result in a loop in the lexer.
       -- Token definition is kept.
+  --- Comments
+  | IllformedBlockComment
+      -- ^ One of the delimiters of a block comment is empty.
   --- Layout
   | ConflictingUsesOfLayoutKeyword Keyword Position
       -- ^ A keyword appears both in @layout@ and @layout stop@.
@@ -116,6 +119,11 @@ data Warning
   --- Token definitions
   | EmptyToken CatName Regex
       -- ^ Defined @token@ category may not match anything.
+  --- Comments
+  | IgnoringEmptyLineComment
+      -- ^ @comment ""@ is ignored.
+  | IgnoringEmptyBlockComment
+      -- ^ @comment "" ""@ is ignored.
   --- Layout
   | EmptyLayoutKeyword
       -- ^ @layout [stop] ""@ is simply ignored

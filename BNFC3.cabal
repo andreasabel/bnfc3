@@ -78,6 +78,7 @@ library
         BNFC.Types.Regex
         -- Utils
         BNFC.Utils.Decoration
+        BNFC.Utils.List1
         BNFC.Utils.List2
         BNFC.Utils.Singleton
         BNFC.Utils.Panic

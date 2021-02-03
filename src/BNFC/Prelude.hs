@@ -4,6 +4,7 @@ module BNFC.Prelude
   ( module Prelude
 
   , module BNFC.Utils.Decoration
+  , module BNFC.Utils.List1
   , module BNFC.Utils.List2
   , module BNFC.Utils.Singleton
   , module BNFC.Utils.Panic
@@ -34,7 +35,6 @@ module BNFC.Prelude
   , module Lens.Micro
   , module Lens.Micro.Mtl
 
-  , List1, String1, trim1
   , spanEnd
   , forMM_
   )
@@ -46,6 +46,7 @@ module BNFC.Prelude
 import Prelude
 
 import BNFC.Utils.Decoration
+import BNFC.Utils.List1             ( List1, pattern (:|), (<|), nonEmpty, String1, trim1 )
 import BNFC.Utils.List2             ( List2(..) )
 import BNFC.Utils.Singleton
 import BNFC.Utils.Panic
@@ -62,13 +63,13 @@ import Data.Bifunctor
 import Data.Char
 import Data.Containers.ListUtils    ( nubOrd )
 import Data.Either
-import Data.Foldable                ( toList )
+import Data.Foldable                ( all, toList )
 import Data.Maybe
 import Data.Semigroup
 import Data.Tuple
 
 -- extra: export functions individually
-import Data.List.Extra              ( trim )
+-- import Data.List.Extra              ( trim )
 
 -- containers: only export types and operators
 import Data.List.NonEmpty           ( pattern (:|), (<|) )
@@ -81,18 +82,6 @@ import Lens.Micro.Mtl
 import qualified Data.List.NonEmpty
 
 -- * Non-empty lists and their utilities.
-
--- | Non-empty list.
-type List1   = Data.List.NonEmpty.NonEmpty
-
--- | Non-empty 'String'.
-type String1 = List1 Char
-
-trim1 :: String -> Maybe String1
-trim1 s =
-  case trim s of
-    []   -> Nothing
-    c:cs -> Just $ c :| cs
 
 -- * List utilities
 

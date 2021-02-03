@@ -16,6 +16,7 @@ test : build
 
 ## Make tags
 
+.PHONY: TAGS
 TAGS :
 	hasktags -e .
 

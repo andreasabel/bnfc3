@@ -1,0 +1,7 @@
+-- Andreas, 2021-02-03
+-- Comment delimiters cannot be null.
+
+Foo. Bar ::= "bar";
+
+comment "";
+comment "" "";

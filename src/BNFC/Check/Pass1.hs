@@ -243,11 +243,11 @@ parseCat = \case
   A.IdCat _ (A.Identifier (_, x)) -> parseCoerceCat x
 
 parseCoerceCat :: String -> ICat
-parseCoerceCat x
-    | null ds   = Cat c
-    | otherwise = CoerceCat c $ read ds
-  where
-  (ds, c) = spanEnd isDigit x
+parseCoerceCat x =
+  case spanEnd isDigit x of
+    (_ , []  ) -> panic "category name starts with a letter"
+    ([], c:cs) -> Cat (c :| cs)
+    (ds, c:cs) -> CoerceCat (c :| cs) $ read ds
 
 identifierToCat :: A.Identifier -> A.Cat
 identifierToCat x = A.IdCat (hasPosition x) x

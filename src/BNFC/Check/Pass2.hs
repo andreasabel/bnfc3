@@ -8,7 +8,9 @@ module BNFC.Check.Pass2 where
 
 import BNFC.Prelude
 import Lens.Micro.TH (makeLenses)
-import qualified Data.Map as Map
+
+import qualified Data.Map         as Map
+import qualified BNFC.Utils.List1 as List1
 
 import qualified BNFC.Abs as A
 import BNFC.Abs (HasPosition(..))
@@ -19,7 +21,7 @@ import BNFC.Types.Regex
 import BNFC.Check.Monad
 import BNFC.Check.Pass1
   ( Pass1(..), DefinedICats, stDefinedCats, stKeywords
-  , parseCat, parseICat
+  , parseCat, parseICat, parseCoerceCat
   )
 import BNFC.Check.Regex
 
@@ -62,10 +64,8 @@ checkDef def =
     A.Function{}   -> todo
 
     -- Lexer stuff:
-    A.Comment  (Just p) s     -> modifying lbnfLineComments  $ Map.insert (toPosition p) $ LineComment s
-    A.Comments (Just p) s1 s2 -> modifying lbnfBlockComments $ Map.insert (toPosition p) $ BlockComment s1 s2
-      -- NB: Map.insert is safe (not to overwrite) because we cannot have two
-      -- definitions with the same position
+    A.Comment  (Just p) s     -> addLineComment  (toPosition p) s
+    A.Comments (Just p) s1 s2 -> addBlockComment (toPosition p) s1 s2
 
     A.Layout     (Just p) ss -> mapM_ (addLayoutKeyword lbnfLayoutStart lbnfLayoutStop $ toPosition p) ss
     A.LayoutStop (Just p) ss -> mapM_ (addLayoutKeyword lbnfLayoutStop lbnfLayoutStart $ toPosition p) ss
@@ -244,10 +244,12 @@ checkList p size cat0 sep0 = atPosition p $ do
 -- | Add a token category (position carrying or not) defined by a regular expression.
 
 addTokenDef :: Position -> A.Identifier -> PositionToken -> A.Reg -> M ()
-addTokenDef pos (A.Identifier (xp, x)) posTok reg = atPosition pos $ do
-  modifying lbnfTokenDefs $ Map.insert x $ WithPosition pos def
-  unless (satisfiable regex) $ warn             $ EmptyToken    x regex
-  when   (nullable    regex) $ recoverableError $ NullableToken x regex
+addTokenDef _   (A.Identifier (_, []   )) _      _   = panic "Identifier cannot be null"
+addTokenDef pos (A.Identifier (xp, x:xs)) posTok reg = atPosition pos $ do
+  let ident = x :| xs
+  modifying lbnfTokenDefs $ Map.insert ident $ WithPosition pos def
+  unless (satisfiable regex) $ warn             $ EmptyToken    ident regex
+  when   (nullable    regex) $ recoverableError $ NullableToken ident regex
   where
   regex = normRegex reg
   def = TokenDef
@@ -279,6 +281,27 @@ addLayoutKeyword we others p s = atPosition p $ do
             -- Check that keyword isn't defined as layout yet.
               (Map.lookup kw <$> use we) >>= \case
                 Just pold -> warn $ DuplicateLayoutKeyword kw pold
-                Nothing -> do
-                  -- Store layout keyword
-                  modifying we $ Map.insert kw p
+                -- Store layout keyword
+                Nothing -> modifying we $ Map.insert kw p
+
+
+-- | Add line comment delimiter, unless empty.
+
+addLineComment :: Position -> String -> M ()
+addLineComment p = \case
+  []   -> atPosition p $ warn $ IgnoringEmptyLineComment
+  c:cs -> modifying lbnfLineComments $ Map.insert p $ LineComment $ c :| cs
+      -- NB: Map.insert is safe (not to overwrite) because we cannot have two
+      -- definitions with the same position
+
+-- | Add block comment delimiters if both are non-empty.
+
+addBlockComment :: Position -> String -> String -> M ()
+addBlockComment p s1 s2 = atPosition p $
+  case (List1.nonEmpty s1, List1.nonEmpty s2) of
+    (Just n1, Just n2) ->
+      modifying lbnfBlockComments $ Map.insert p $ BlockComment n1 n2
+    (Nothing, Nothing) -> warn $ IgnoringEmptyBlockComment
+    -- If one of the delimiters is null, this is a more harmful situation,
+    -- we opt for an error here instead of a warning.
+    _                  -> recoverableError $ IllformedBlockComment

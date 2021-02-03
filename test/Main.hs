@@ -20,7 +20,9 @@ main = do
 
 checkerSucceed :: IO ()
 checkerSucceed = mapM_ (passFile <=< getDataFileName . ("test/check/succeed/" ++) . (++ ".cf"))
-   [ "EmptyToken"
+   [ "CMM"
+   , "EmptyToken"
+   , "EmptyCommentDelimiter"
    , "IntegerList"
    , "DuplicateRHS"
    ]
@@ -36,6 +38,7 @@ checkerFail = do
    , "MixingTokenAndRules"
    , "BothSeparatorAndTerminator"
    , "NullableToken"
+   , "IllformedBlockComment"
    , "ConflictingLayoutKeyword"
    , "UndefinedEntryPoint"
    , "CoercionsOfCoerceCat"

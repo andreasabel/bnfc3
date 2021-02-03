@@ -1,4 +1,5 @@
 {-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE TemplateHaskell #-}
 
 -- | The internal representation of LBNF grammars.
@@ -8,8 +9,8 @@
 module BNFC.CF where
 
 import BNFC.Prelude
-import qualified Data.List.NonEmpty as List1
-import qualified Data.Map           as Map
+import qualified BNFC.Utils.List1 as List1
+import qualified Data.Map         as Map
 
 import Lens.Micro.TH (makeLenses)
 
@@ -126,9 +127,9 @@ instance Show Keyword where
     -- TODO: parentheses
 
 
-newtype LineComment = LineComment String
+newtype LineComment = LineComment String1
   deriving (Show)
-data BlockComment = BlockComment String String
+data BlockComment = BlockComment String1 String1
   deriving (Show)
 
 -- newtype LayoutKeyword = LayoutKeyword String
@@ -137,7 +138,7 @@ data BlockComment = BlockComment String String
 -- * Categories
 ---------------------------------------------------------------------------
 
-type CatName = String
+type CatName = String1
 type Cat     = Cat' BaseCat
 
 -- | Categories (non-terminals).
@@ -310,7 +311,11 @@ data PositionToken
 
 makeLenses ''LBNF
 
--- * Builtin categories
+---------------------------------------------------------------------------
+-- * Utilities
+---------------------------------------------------------------------------
+
+-- ** Builtin categories
 ---------------------------------------------------------------------------
 
 -- builtinCats :: [(String,BuiltinCat)]
@@ -321,22 +326,22 @@ makeLenses ''LBNF
 --   , ("String" , BString )
 --   ]
 
-builtinCats :: [(BuiltinCat, String)]
+builtinCats :: [(BuiltinCat, String1)]
 builtinCats = map (\ b -> (b, printBuiltinCat b)) [minBound..maxBound]
 
-printBuiltinCat :: BuiltinCat -> String
+printBuiltinCat :: BuiltinCat -> String1
 printBuiltinCat = \case
   BChar    -> "Char"
   BDouble  -> "Double"
   BInteger -> "Integer"
   BString  -> "String"
 
-parseBuiltinCat :: String -> Maybe BuiltinCat
+parseBuiltinCat :: String1 -> Maybe BuiltinCat
 parseBuiltinCat = (`Map.lookup` dict)
   where
   dict = Map.fromList $ map swap builtinCats
 
--- * Keywords
+-- ** Keywords
 ---------------------------------------------------------------------------
 
 -- | All-whitespace strings (in particular, empty strings) give 'Nothing'.
@@ -350,7 +355,7 @@ parseASeparator = traverse List1.nonEmpty
 trimSeparator :: ASeparator -> Maybe Separator
 trimSeparator = traverse $ parseKeyword . toList
 
--- * Parser rules
+-- ** Parser rules
 ---------------------------------------------------------------------------
 
 lookupRHS :: Cat -> RHS -> ParserRules -> Maybe (WithPosition RuleLabel)
