@@ -45,8 +45,8 @@ checkGrammar (A.Grammar _ defs) = mapM_ checkDef defs
 checkDef :: A.Def -> M ()
 checkDef def =
   case def of
-    A.Rule       (Just p) l cat rhs      -> addRule (toPosition p) Parseable l cat rhs
-    A.Internal   (Just p) l cat rhs      -> addRule (toPosition p) Parseable l cat rhs
+    A.Rule       (Just p) l cat rhs      -> checkRule (toPosition p) Parseable l cat rhs
+    A.Internal   (Just p) l cat rhs      -> checkRule (toPosition p) Internal  l cat rhs
     A.Token      (Just p) x re           -> addTokenDef (toPosition p) x NoPositionToken re
     A.PosToken   (Just p) x re           -> addTokenDef (toPosition p) x   PositionToken re
     A.Separator  (Just p) nonempty cat _ -> todo
@@ -148,26 +148,29 @@ addSig f t = do
 
 -- | Check a LBNF rule and convert it into internal form.
 
-addRule :: Position -> Parseable -> A.Label -> A.Cat -> A.RHS -> M ()
-addRule p parseable l0 cat0 (A.RHS _ items0) = do
+checkRule :: Position -> Parseable -> A.Label -> A.Cat -> A.RHS -> M ()
+checkRule p parseable l0 cat0 (A.RHS _ items0) = do
 
   -- Convert rule to internal format.
   let l = parseLabel l0
   WithPosition _ cat <- checkCat cat0
-  items <- catMaybes <$> mapM checkItem items0
+  items <- map wpThing . catMaybes <$> mapM checkItem items0
 
   -- Check (list, wild) or store (constructor, definition) type.
-  let ty = FunType (catToType cat) $ rhsType $ map wpThing items
+  let ty = FunType (catToType cat) $ rhsType items
   checkLabel l ty
 
   -- Add grammar rule with origin.
+  addRule p FromOrdinary parseable (wpThing l) cat items
+
+addRule :: Position -> RuleOrigin -> Parseable -> Label -> Cat -> RHS -> M ()
+addRule p origin parseable l cat items = do
   modifying lbnfRules $ Map.insertWith (<>) cat $ singleton $ WithPosition p $ RuleBody
-    { ruleOrigin    = FromOrdinary
+    { ruleOrigin    = origin
     , ruleParseable = parseable
-    , ruleLabel     = wpThing l
-    , ruleRHS       = map wpThing items
+    , ruleLabel     = l
+    , ruleRHS       = items
     }
-  return ()
 
 -- | Add a token category (position carrying or not) defined by a regular expression.
 
