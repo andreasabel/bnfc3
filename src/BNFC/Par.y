@@ -228,7 +228,7 @@ ListRHS : RHS { (fst $1, (:[]) (snd $1)) }
         | RHS '|' ListRHS { (fst $1, (:) (snd $1) (snd $3)) }
 
 MinimumSize :: { (BNFC.Abs.BNFC'Position, BNFC.Abs.MinimumSize) }
-MinimumSize : 'nonempty' { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.MNonempty (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1))) }
+MinimumSize : 'nonempty' { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.MNonEmpty (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1))) }
             | {- empty -} { (BNFC.Abs.BNFC'NoPosition, BNFC.Abs.MEmpty BNFC.Abs.BNFC'NoPosition) }
 
 Reg :: { (BNFC.Abs.BNFC'Position, BNFC.Abs.Reg) }

@@ -83,7 +83,7 @@ data RHS' a = RHS a [Item' a]
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type MinimumSize = MinimumSize' BNFC'Position
-data MinimumSize' a = MNonempty a | MEmpty a
+data MinimumSize' a = MNonEmpty a | MEmpty a
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Reg = Reg' BNFC'Position
@@ -191,7 +191,7 @@ instance HasPosition RHS where
 
 instance HasPosition MinimumSize where
   hasPosition = \case
-    MNonempty p -> p
+    MNonEmpty p -> p
     MEmpty p -> p
 
 instance HasPosition Reg where

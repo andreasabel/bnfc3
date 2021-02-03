@@ -217,7 +217,7 @@ instance Print [BNFC.Abs.RHS' a] where
 
 instance Print (BNFC.Abs.MinimumSize' a) where
   prt i = \case
-    BNFC.Abs.MNonempty _ -> prPrec i 0 (concatD [doc (showString "nonempty")])
+    BNFC.Abs.MNonEmpty _ -> prPrec i 0 (concatD [doc (showString "nonempty")])
     BNFC.Abs.MEmpty _ -> prPrec i 0 (concatD [])
 
 instance Print (BNFC.Abs.Reg' a) where
