@@ -41,6 +41,8 @@ checkerFail = do
    , "CoerceBuiltinCat"
    , "CoerceTokenCat"
    , "DuplicateLabel"
+   , "InvalidListRule"
+   , "InvalidListDef"
    , "InvalidListLabelNil"
    , "InvalidListLabelCons"
    , "InvalidListLabelSg"

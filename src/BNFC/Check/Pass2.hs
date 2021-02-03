@@ -121,8 +121,8 @@ rhsType = mapMaybe $ \case
 checkLabel :: WithPosition Label -> FunType -> M ()
 checkLabel (WithPosition p l) ft@(FunType t ts) = atPosition p $ do
   case l of
-    LId  f -> addSig f $ WithPosition p ft
-    LDef f -> addSig f $ WithPosition p ft
+    LId  f -> notListType f $ addSig f $ WithPosition p ft
+    LDef f -> notListType f $ addSig f $ WithPosition p ft
     LWild  -> unless (ts == [t]) $ recoverableError $ InvalidLabelWild ft
     LNil   -> elemType $ \ _ -> unless (ts == [])    $ recoverableError $ InvalidLabelNil  ft
     LCons  -> elemType $ \ s -> unless (ts == [s,t]) $ recoverableError $ InvalidLabelCons ft
@@ -132,6 +132,10 @@ checkLabel (WithPosition p l) ft@(FunType t ts) = atPosition p $ do
     case t of
       ListType s -> k s
       BaseType{} -> recoverableError $ InvalidListLabel t
+  notListType f k =
+    case t of
+      ListType{} -> recoverableError $ InvalidListRule f
+      BaseType{} -> k
 
 -- | Add label to signature, if it does not exist there yet.
 --   Otherwise, throw error.

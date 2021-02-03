@@ -1,5 +1,7 @@
 .PHONY: default
-default: test
+default:
+	cabal test
+	cabal build
 
 ## Building
 

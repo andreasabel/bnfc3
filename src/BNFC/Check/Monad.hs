@@ -82,6 +82,8 @@ data RecoverableError
   | DuplicateLabel LabelName Position
       -- ^ The label 'LabelName' has been defined already, at 'Position'.
   --- Type checking
+  | InvalidListRule LabelName
+      -- ^ Cannot use ordinary or defined labels to construct a list category.
   | InvalidListLabel Type
       -- ^ List label to construct non-list category.
   | InvalidLabelNil  FunType
