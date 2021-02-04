@@ -22,6 +22,8 @@ module BNFC.Prelude
   , module Data.Containers.ListUtils
   , module Data.Either
   , module Data.Foldable
+  , module Data.Functor
+  , module Data.Functor.Compat
   , module Data.Maybe
   , module Data.Semigroup
   , module Data.Tuple
@@ -64,6 +66,8 @@ import Data.Char
 import Data.Containers.ListUtils    ( nubOrd )
 import Data.Either
 import Data.Foldable                ( all, toList )
+import Data.Functor
+import Data.Functor.Compat          ( (<&>) )
 import Data.Maybe
 import Data.Semigroup
 import Data.Tuple

@@ -1,6 +1,7 @@
 module BNFC.Utils.Panic
   ( panic
   , panicPositionNothing
+  , panicEmptyIdentifier
   )
 
  where
@@ -14,3 +15,6 @@ panic s = error $ "bnfc reached an impossible state: "
 
 panicPositionNothing :: HasCallStack => a
 panicPositionNothing = panic "position cannot be Nothing here"
+
+panicEmptyIdentifier :: HasCallStack => a
+panicEmptyIdentifier = panic "Identifier cannot be null"

@@ -19,6 +19,7 @@ import BNFC.CF
 import BNFC.Types.Position
 import BNFC.Types.Regex
 
+import BNFC.Check.Expressions
 import BNFC.Check.Monad
 import BNFC.Check.Pass1
   ( Pass1(..), DefinedICats, stDefinedCats, stKeywords
@@ -62,7 +63,7 @@ checkDef def =
       where
       addEntryPoint (WithPosition p c) = modifying lbnfEntryPoints $ Map.insertWith (<>) c $ singleton p
 
-    A.Function{}   -> todo
+    A.Function   (Just p) x args exp     -> checkDefine (toPosition p) x args exp
 
     -- Lexer stuff:
     A.Comment  (Just p) s     -> addLineComment  (toPosition p) s
@@ -76,9 +77,6 @@ checkDef def =
 
     _ -> panicPositionNothing
 
-  where
-  todo = return ()
-
 -- | Check that a category is defined and convert it into internal representation
 checkCat :: A.Cat -> M (WithPosition Cat)
 checkCat c = atPosition p $ WithPosition p <$> do
@@ -91,12 +89,7 @@ checkCat c = atPosition p $ WithPosition p <$> do
 parseLabel :: A.Label -> WithPosition Label
 parseLabel l0 = case l0 of
   A.Id _ (A.Identifier (_, x)) -> WithPosition p $
-    case x of
-      [] -> panic "label cannot be empty string"
-      (c:cs)
-        | isLower c -> LDef (c :| cs)
-        | isUpper c -> LId  (c :| cs)
-        | otherwise -> panic "label has to start with letter"
+    labelFromIdentifier $ fromMaybe panicEmptyIdentifier $ nonEmpty x
   A.Wild      _ -> WithPosition p LWild
   A.ListEmpty _ -> WithPosition p LNil
   A.ListCons  _ -> WithPosition p LCons
@@ -281,10 +274,9 @@ checkCoercions p (A.Identifier (_, x)) n = atPosition p $ do
 -- | Add rules from @rules@ pragma.
 
 checkRules :: Position -> A.Identifier -> [A.RHS] -> M ()
-checkRules _ (A.Identifier (_, []           )) _    = panic "Identifier cannot be null"
-checkRules p (A.Identifier (_, ident0@(x:xs))) rhss = do
-  let ident = (x :| xs)
-  cat   <- mapReaderT lift $ parseICat $ parseCoerceCat ident0
+checkRules p (A.Identifier (_, x0)) rhss = do
+  let x = fromMaybe panicEmptyIdentifier $ nonEmpty x0
+  cat   <- mapReaderT lift $ parseICat $ parseCoerceCat x0
   arhss <- mapM checkRHS rhss
   forM_ (zip [1 :: Int ..] arhss) $ \ (k, arhs) -> do
     let
@@ -296,17 +288,27 @@ checkRules p (A.Identifier (_, ident0@(x:xs))) rhss = do
         [NTerminal c] -> catToIdentifier c
         -- Otherwise, the label is @Cat_k@ where @k@ is the number of the generated rule.
         _             -> '_' :| show k
-    addRule p FromRules Parseable cat (LId $ ident <> l) arhs
+    addRule p FromRules Parseable cat (LId $ x <> l) arhs
+
+
+checkDefine :: Position -> A.Identifier -> [A.Arg] -> A.Exp -> M ()
+checkDefine p (A.Identifier (_, x0)) args exp = atPosition p $ do
+  let x = fromMaybe panicEmptyIdentifier $ nonEmpty x0
+  sig <- use lbnfSignature
+  case Map.lookup x sig of
+    Nothing -> recoverableError $ IgnoringUndeclaredFunction
+    Just (WithPosition _ ft) -> do
+      fun <- lift . lift $ checkFunction p sig x args exp ft
+      modifying lbnfFunctions $ Map.insert x $ WithPosition p fun
 
 -- | Add a token category (position carrying or not) defined by a regular expression.
 
 addTokenDef :: Position -> A.Identifier -> PositionToken -> A.Reg -> M ()
-addTokenDef _   (A.Identifier (_, []   )) _      _   = panic "Identifier cannot be null"
-addTokenDef pos (A.Identifier (xp, x:xs)) posTok reg = atPosition pos $ do
-  let ident = x :| xs
-  modifying lbnfTokenDefs $ Map.insert ident $ WithPosition pos def
-  unless (satisfiable regex) $ warn             $ EmptyToken    ident regex
-  when   (nullable    regex) $ recoverableError $ NullableToken ident regex
+addTokenDef pos (A.Identifier (_, x0)) posTok reg = atPosition pos $ do
+  let x = fromMaybe panicEmptyIdentifier $ nonEmpty x0
+  modifying lbnfTokenDefs $ Map.insert x $ WithPosition pos def
+  unless (satisfiable regex) $ warn             $ EmptyToken    x regex
+  when   (nullable    regex) $ recoverableError $ NullableToken x regex
   where
   regex = normRegex reg
   def = TokenDef

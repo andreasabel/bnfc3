@@ -41,19 +41,20 @@ import BNFC.Types.Regex
 
 
 data LBNF = LBNF
-  { -- cfgCats :: Map CatName Cat
-  foo :: Int
-  -- , _lbnfRules         :: Map Cat CatDef
-  --      -- ^ Rules ordered by category.  To restore original order, use 'Position'.
-  , _lbnfSignature     :: Signature
+  --- Typing and definitions
+  { _lbnfSignature     :: Signature
        -- ^ Type for each AST constructor and defined function.
+  , _lbnfFunctions     :: Functions
+       -- ^ Checked functions from @define@ pragmas.
   , _lbnfASTRules      :: ASTRules
        -- ^ Per category, its rules ordered by label.
+  --- Parser components
   , _lbnfParserRules   :: ParserRules
        -- ^ Per category, its 'Parseable' rules ordered by 'RHS'.
   , _lbnfEntryPoints   :: EntryPoints
        -- ^ Collection of entry points for parser,
        --   each with the position(s) where it was declared entry point.
+  --- Lexer components
   , _lbnfTokenDefs     :: TokenDefs
        -- ^ User-defined token categories.
   , _lbnfKeywords      :: KeywordUses
@@ -75,6 +76,7 @@ data LBNF = LBNF
   deriving Show
 
 type Signature      = Map LabelName (WithPosition FunType)
+type Functions      = Map LabelName (WithPosition Function)
 type ASTRules       = Map Cat (Map Label (WithPosition ARuleRHS))
 type ParserRules    = Map Cat (Map RHS (WithPosition RuleLabel))
 type EntryPoints    = Map Cat (List1 Position)
@@ -86,9 +88,8 @@ type LayoutKeywords = Map Keyword Position
 
 initLBNF :: LBNF
 initLBNF = LBNF
-  { foo = 0
-  -- , _lbnfRules         = mempty
-  , _lbnfSignature     = mempty
+  { _lbnfSignature     = mempty
+  , _lbnfFunctions     = mempty
   , _lbnfASTRules      = mempty
   , _lbnfParserRules   = mempty
   , _lbnfEntryPoints   = mempty
@@ -194,6 +195,43 @@ data FunType = FunType
   , argTypes   :: [Type]  -- ^ Types of parameters, left to right.
   }
   deriving (Eq, Show)
+
+-- * Expressions (for defined constructors)
+---------------------------------------------------------------------------
+
+-- | Bodies of 'A.Function'.
+--   For convenience, these are fully typed.
+
+data Exp
+  = App Label FunType [Exp]
+      -- ^ (Possibly defined) label with its type
+      --   applied to the correct number of expressions.
+  | Var Parameter
+      -- ^ Use of function parameter.
+  | LitInteger Integer
+  | LitDouble  Double
+  | LitChar    Char
+  | LitString  String
+  deriving (Show)
+
+-- | Bound variable.
+
+data Parameter = Parameter
+  { paramName :: VarName
+  , paramType :: Type
+  }
+  deriving (Show)
+
+type VarName = String1
+
+-- | Definition body of a constructor.
+
+data Function = Function
+  { funPars :: [Parameter]
+  , funBody :: Exp
+  , funType :: Type
+  }
+  deriving (Show)
 
 -- * Labels
 ---------------------------------------------------------------------------
@@ -355,6 +393,23 @@ parseBuiltinCat :: String1 -> Maybe BuiltinCat
 parseBuiltinCat = (`Map.lookup` dict)
   where
   dict = Map.fromList $ map swap builtinCats
+
+tChar, tDouble, tInteger, tString :: Type
+tChar    = BaseType $ BuiltinCat BChar
+tDouble  = BaseType $ BuiltinCat BDouble
+tInteger = BaseType $ BuiltinCat BInteger
+tString  = BaseType $ BuiltinCat BString
+
+-- ** Labels
+---------------------------------------------------------------------------
+
+labelFromIdentifier :: LabelName -> Label
+labelFromIdentifier x
+  | isLower c = LDef x
+  | isUpper c = LId  x
+  | otherwise = panic "label has to start with letter"
+  where
+  c = List1.head x
 
 -- ** Keywords
 ---------------------------------------------------------------------------

@@ -12,6 +12,8 @@ import BNFC.CF
 import BNFC.Types.Position
 import BNFC.Types.Regex     (Regex)
 
+import qualified BNFC.Abs as A
+
 -- * Specification
 ---------------------------------------------------------------------------
 
@@ -23,6 +25,8 @@ class Monad m => MonadCheck m where
   warn             :: Warning          -> m ()
   -- | Set the file position for subsequent errors.
   atPosition       :: ToPosition' p => p -> m a -> m a
+  -- | Retrieve the stored position.
+  askPosition      :: m Position'
 
   -- lift MonadCheck through monad transformers
 
@@ -46,6 +50,11 @@ class Monad m => MonadCheck m where
     =>  ToPosition' p => p -> m a -> m a
   atPosition = liftThrough . atPosition
 
+  default askPosition
+    :: (MonadTrans t, MonadCheck n, t n ~ m)
+    => m Position'
+  askPosition = lift askPosition
+
 instance MonadCheck m => MonadCheck (ExceptT e m)
 instance MonadCheck m => MonadCheck (ReaderT r m)
 instance MonadCheck m => MonadCheck (StateT s m)
@@ -56,6 +65,11 @@ instance MonadCheck m => MonadCheck (StateT s m)
 -- | Fatal errors (check cannot continue).
 
 data FatalError  = FatalError
+  --- Type checking expressions
+  | UndefinedLabel LabelName
+      -- ^ The given label isn't contained in the 'Signature'.
+  | ListsDontInhabitType Type
+      -- ^ A list expression was found at the given type, which isn't a 'ListType'.
   deriving Show
 
 -- | Any of these errors allows to continue BNFC, but may result in undesired/illformed output.
@@ -90,7 +104,7 @@ data RecoverableError
       -- ^ The label 'LabelName' has been defined already, at 'Position'.
   | DuplicateRHS Position
       -- ^ The same BNF rule already exists, at 'Position'.
-  --- Type checking
+  --- Type checking special labels
   | InvalidListRule LabelName
       -- ^ Cannot use ordinary or defined labels to construct a list category.
   | InvalidListLabel Type
@@ -103,6 +117,19 @@ data RecoverableError
       -- ^ Invalid type for label @(:[])@.
   | InvalidLabelWild FunType
       -- ^ Invalid type for label @_@.
+  --- Type checking expressions
+  | IgnoringUndeclaredFunction
+      -- ^ @define@ pragma with unused label is skipped, since we don't have its type.
+  | NotEnoughParameters (List1 String1)
+      -- ^ Type checker added missing parameters in a @define@.
+  | DroppingSpuriousParameters (List1 A.Arg)
+      -- ^ These parameters were ignored since they are too many, according to the type.
+  | MissingArguments LabelName (List1 Type)
+      -- ^ A constructor/function misses arguments of the given types.
+  | DroppingSpuriousArguments LabelName (List1 A.Exp)
+      -- ^ A constructor/function was given (these) more arguments than needed.
+  | ExpectedVsInferredType Type Type
+      -- ^ An expression of the first type was expected, but it has the second type.
   --- Token definitions
   | NullableToken CatName Regex
       -- ^ Defined @token@ category matches the empty string.
@@ -126,6 +153,11 @@ data Warning
   --- Coercions
   | IgnoringNullCoercions
       -- ^ @coercions _ 0@ does not add any rules.
+  --- Type checking expressions
+  | ShadowingParameter VarName
+      -- ^ A parameter shadows a previous one.
+  | ShadowedByParameter VarName
+      -- ^ The given label is shadowed by a parameter, which looks confusing.
   --- Token definitions
   | EmptyToken CatName Regex
       -- ^ Defined @token@ category may not match anything.
@@ -194,6 +226,9 @@ instance MonadCheck Check where
 
   atPosition :: ToPosition' p => p -> Check a -> Check a
   atPosition p (Check m) = Check $ local (const $ toPosition' p) m
+
+  askPosition :: Check Position'
+  askPosition = Check ask
 
 
 -- -}
