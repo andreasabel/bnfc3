@@ -204,7 +204,7 @@ Exp1 : Identifier ListExp2 { (fst $1, BNFC.Abs.App (fst $1) (snd $1) (snd $2)) }
 
 Exp2 :: { (BNFC.Abs.BNFC'Position, BNFC.Abs.Exp) }
 Exp2 : Identifier { (fst $1, BNFC.Abs.Var (fst $1) (snd $1)) }
-     | Integer { (fst $1, BNFC.Abs.LitInt (fst $1) (snd $1)) }
+     | Integer { (fst $1, BNFC.Abs.LitInteger (fst $1) (snd $1)) }
      | Char { (fst $1, BNFC.Abs.LitChar (fst $1) (snd $1)) }
      | String { (fst $1, BNFC.Abs.LitString (fst $1) (snd $1)) }
      | Double { (fst $1, BNFC.Abs.LitDouble (fst $1) (snd $1)) }

@@ -71,7 +71,7 @@ separator nonempty String "," ;
 Cons.       Exp  ::= Exp1 ":" Exp ;
 App.        Exp1 ::= Identifier [Exp2] ;
 Var.        Exp2 ::= Identifier ;
-LitInt.     Exp2 ::= Integer ;
+LitInteger. Exp2 ::= Integer ;
 LitChar.    Exp2 ::= Char ;
 LitString.  Exp2 ::= String ;
 LitDouble.  Exp2 ::= Double ;

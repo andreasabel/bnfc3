@@ -71,7 +71,7 @@ data Exp' a
     = Cons a (Exp' a) (Exp' a)
     | App a Identifier [Exp' a]
     | Var a Identifier
-    | LitInt a Integer
+    | LitInteger a Integer
     | LitChar a Char
     | LitString a String
     | LitDouble a Double
@@ -179,7 +179,7 @@ instance HasPosition Exp where
     Cons p _ _ -> p
     App p _ _ -> p
     Var p _ -> p
-    LitInt p _ -> p
+    LitInteger p _ -> p
     LitChar p _ -> p
     LitString p _ -> p
     LitDouble p _ -> p

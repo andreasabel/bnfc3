@@ -192,7 +192,7 @@ instance Print (BNFC.Abs.Exp' a) where
     BNFC.Abs.Cons _ exp1 exp2 -> prPrec i 0 (concatD [prt 1 exp1, doc (showString ":"), prt 0 exp2])
     BNFC.Abs.App _ identifier exps -> prPrec i 1 (concatD [prt 0 identifier, prt 2 exps])
     BNFC.Abs.Var _ identifier -> prPrec i 2 (concatD [prt 0 identifier])
-    BNFC.Abs.LitInt _ n -> prPrec i 2 (concatD [prt 0 n])
+    BNFC.Abs.LitInteger _ n -> prPrec i 2 (concatD [prt 0 n])
     BNFC.Abs.LitChar _ c -> prPrec i 2 (concatD [prt 0 c])
     BNFC.Abs.LitString _ str -> prPrec i 2 (concatD [prt 0 str])
     BNFC.Abs.LitDouble _ d -> prPrec i 2 (concatD [prt 0 d])
