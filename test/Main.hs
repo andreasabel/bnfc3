@@ -19,45 +19,62 @@ main = do
 -- TODO use test framework like tasty
 
 checkerSucceed :: IO ()
-checkerSucceed = mapM_ (passFile <=< getDataFileName . ("test/check/succeed/" ++) . (++ ".cf"))
-   [ "CMM"
-   , "EmptyToken"
-   , "EmptyCommentDelimiter"
-   , "IntegerList"
-   , "DuplicateRHS"
-   ]
+checkerSucceed =
+  mapM_ (passFile <=< getDataFileName . ("test/check/succeed/" ++) . (++ ".cf")) $ concat
+    [ [ "CMM"
+      , "EmptyToken"
+      , "EmptyCommentDelimiter"
+      , "IntegerList"
+      , "DuplicateRHS"
+      ]
+    , map ("define/" ++)
+      [ "ShadowingParameter"
+      , "ShadowedByParameter"
+      ]
+    ]
 
 testOwnGrammar :: IO ()
 testOwnGrammar = passFile =<< getDataFileName "src/BNFC.cf"
 
 checkerFail :: IO ()
 checkerFail = do
-  mapM_ (failFile <=< getDataFileName . ("test/check/fail/" ++) . (++ ".cf"))
-   [ "delimiters"
-   , "MixingListAndOrdinary"
-   , "MixingTokenAndRules"
-   , "BothSeparatorAndTerminator"
-   , "NullableToken"
-   , "IllformedBlockComment"
-   , "ConflictingLayoutKeyword"
-   , "UndefinedEntryPoint"
-   , "CoercionsOfBuiltinCat"
-   , "CoercionsOfCoerceCat"
-   , "CoercionsOfTokenCat"
-   , "UnknownCatName"
-   , "CoerceBuiltinCat"
-   , "CoerceTokenCat"
-   , "DuplicateLabel"
-   , "DuplicateRHS"
-   , "InvalidListRule"
-   , "InvalidListDef"
-   , "InvalidListLabelNil"
-   , "InvalidListLabelCons"
-   , "InvalidListLabelSg"
-   , "InvalidLabelNil"
-   , "InvalidLabelCons"
-   , "InvalidLabelSg"
-   , "InvalidLabelWild"
+  mapM_ (failFile <=< getDataFileName . ("test/check/fail/" ++) . (++ ".cf")) $ concat
+    [ [ "delimiters"
+      , "MixingListAndOrdinary"
+      , "MixingTokenAndRules"
+      , "BothSeparatorAndTerminator"
+      , "NullableToken"
+      , "IllformedBlockComment"
+      , "ConflictingLayoutKeyword"
+      , "UndefinedEntryPoint"
+      , "CoercionsOfBuiltinCat"
+      , "CoercionsOfCoerceCat"
+      , "CoercionsOfTokenCat"
+      , "UnknownCatName"
+      , "CoerceBuiltinCat"
+      , "CoerceTokenCat"
+      , "DuplicateLabel"
+      , "DuplicateRHS"
+      , "InvalidListRule"
+      , "InvalidListDef"
+      , "InvalidListLabelNil"
+      , "InvalidListLabelCons"
+      , "InvalidListLabelSg"
+      , "InvalidLabelNil"
+      , "InvalidLabelCons"
+      , "InvalidLabelSg"
+      , "InvalidLabelWild"
+      ]
+   , map ("define/" ++)
+     [ "DroppingSpuriousArguments"
+     , "DroppingSpuriousParameters"
+     , "ExpectedVsInferredType"
+     , "IgnoringUndeclaredFunction"
+     , "ListsDontInhabitType"
+     , "MissingArguments"
+     , "NotEnoughParameters"
+     , "UndefinedLabel"
+     ]
    ]
 
 passFile :: FilePath -> IO ()

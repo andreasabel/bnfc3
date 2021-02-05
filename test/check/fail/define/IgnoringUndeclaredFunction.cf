@@ -1,0 +1,6 @@
+-- Andreas, 2021-02-05
+-- Type checking error.
+
+EPar.  Exp ::= "(" Exp ")" ;
+
+define id e = e ;  -- Ignoring this undeclared function
