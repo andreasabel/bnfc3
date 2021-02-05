@@ -117,8 +117,9 @@ library
 
     build-depends:
       , base                  >= 4.9 && < 5
-      , base-compat          ^>= 0.11.2
-          -- ^ Version 0.10.0 backports (<&>) to Data.Functor.Compat
+      -- Not needed, as (<&>) is also in Lens.Micro
+      -- , base-compat          ^>= 0.11.2
+      --     -- ^ Version 0.10.0 backports (<&>) to Data.Functor.Compat
       , array                ^>= 0.5
       , containers            >= 0.6.0.1 && < 0.7
           -- ^ Data.Containers.ListUtils.nubOrd requires >= 0.6.0.1
