@@ -76,10 +76,12 @@ checkParameters = curry $ \case
   -- If the parameter is already in the typing context, warn about shadowing.
   -- Add the parameter to the context and continue.
 
-  (A.Arg p (A.Identifier (_, x0)) : as, t:ts) -> do
+  (A.Arg p (A.Identifier (_, x0)) : as, t:ts) -> atPosition p $ do
     let x = fromMaybe panicEmptyIdentifier $ nonEmpty x0
+    -- If x is not lowercase, warn.
+    unless (isLower $ List1.head x) $ warn $ ParameterShouldBeLowerCase x
     -- If x is already in the context, warn about shadowing.
-    mapM_ (const $ atPosition p $ warn $ ShadowingParameter x) =<< gets (Map.lookup x)
+    mapM_ (const $ warn $ ShadowingParameter x) =<< gets (Map.lookup x)
     (Parameter x t :) <$> do
       -- Add parameter to context, possibly overwriting the shadowed alter ego.
       modify $ Map.insert x t

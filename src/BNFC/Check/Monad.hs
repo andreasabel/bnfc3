@@ -154,6 +154,9 @@ data Warning
   | IgnoringNullCoercions
       -- ^ @coercions _ 0@ does not add any rules.
   --- Type checking expressions
+  | ParameterShouldBeLowerCase VarName
+      -- ^ Grammar permits upper case parameters, but this isn't Haskell-style
+      --   (which is the model for BNFC's expression syntax otherwise).
   | ShadowingParameter VarName
       -- ^ A parameter shadows a previous one.
   | ShadowedByParameter VarName

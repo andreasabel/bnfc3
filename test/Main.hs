@@ -28,7 +28,8 @@ checkerSucceed =
       , "DuplicateRHS"
       ]
     , map ("define/" ++)
-      [ "ShadowingParameter"
+      [ "ParameterShouldBeLowerCase"
+      , "ShadowingParameter"
       , "ShadowedByParameter"
       ]
     ]
