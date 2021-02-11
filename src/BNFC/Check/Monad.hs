@@ -150,6 +150,9 @@ data RecoverableError
 
 data Warning
   = FooWarning
+  --- Error in some backends:
+  | LabelClashesWithCategory LabelName Position
+      -- ^ The label 'LabelName' clashes with a category of the same name defined at 'Position'.
   --- Coercions
   | IgnoringNullCoercions
       -- ^ @coercions _ 0@ does not add any rules.

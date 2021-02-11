@@ -22,15 +22,17 @@ import BNFC.Types.Regex
 import BNFC.Check.Expressions
 import BNFC.Check.Monad
 import BNFC.Check.Pass1
-  ( Pass1(..), DefinedICats, stDefinedCats, stKeywords
-  , parseCat, parseICat, parseCoerceCat
+  ( Pass1(..), DefinedICats, stDefinedCats, stUsedCats, stKeywords
+  , parseCat, parseCoerceCat
   )
+import qualified BNFC.Check.Pass1 as Pass1
 import BNFC.Check.Regex
 
 -- | Entry point for pass 2.
 
 checkLBNF :: A.Grammar -> Pass1 -> Check LBNF
-checkLBNF grammar (Pass1{..}) = checkGrammar grammar `runReaderT` _stDefinedCats `execStateT` st
+checkLBNF grammar (pass1@Pass1{ _stKeywords }) =
+  checkGrammar grammar `runReaderT` pass1 `execStateT` st
   where
   st = initLBNF
     { _lbnfKeywords = _stKeywords
@@ -40,7 +42,7 @@ checkLBNF grammar (Pass1{..}) = checkGrammar grammar `runReaderT` _stDefinedCats
   -- See issue: BNFC/bnfc#336.
   -- These should be added before pass2 runs.
 
-type M = ReaderT DefinedICats (StateT LBNF Check)
+type M = ReaderT Pass1 (StateT LBNF Check)
 
 
 checkGrammar :: A.Grammar -> M ()
@@ -77,10 +79,14 @@ checkDef def =
 
     _ -> panicPositionNothing
 
+parseICat :: ICat -> M Cat
+parseICat cat = ReaderT $ \ Pass1{ _stDefinedCats } -> do
+  lift $ Pass1.parseICat cat `runReaderT` _stDefinedCats
+
 -- | Check that a category is defined and convert it into internal representation
 checkCat :: A.Cat -> M (WithPosition Cat)
 checkCat c = atPosition p $ WithPosition p <$> do
-  mapReaderT lift $ parseICat $ parseCat c
+  parseICat $ parseCat c
   where
   p = maybe panicPositionNothing toPosition $ hasPosition c
 
@@ -173,6 +179,17 @@ checkRule p parseable l0 cat0 rhs0 = do
 addRule :: Position -> RuleOrigin -> Parseable -> Cat -> Label -> ARHS -> M ()
 addRule p origin parseable cat l items = atPosition p $ do
 
+  -- Warn if label clashes with category.  (Error in e.g. Java backend.)
+  case l of
+    LId x -> do
+      (Map.lookup (Cat x) <$> view stDefinedCats) >>= \case
+        Just (WithPosition p _) -> warn $ LabelClashesWithCategory x p
+        Nothing -> do
+          (Map.lookup (Cat x) <$> view stUsedCats) >>= \case
+            Just (WithPosition p _ :| _) -> warn $ LabelClashesWithCategory x p
+            Nothing -> return ()
+    _ -> return ()
+
   -- Add AST flavor of rule.
   -- This cannot fail since we already ensured that the label is unique.
   -- (See 'DuplicateLabel'.)
@@ -257,7 +274,7 @@ checkCoercions :: Position -> A.Identifier -> Integer -> M ()
 -- @coercions _ 0@ is ignored.
 checkCoercions p _ n | n <= 0 = atPosition p $ warn IgnoringNullCoercions
 checkCoercions p (A.Identifier (_, x)) n = atPosition p $ do
-  c0 <- mapReaderT lift $ parseICat $ parseCoerceCat x
+  c0 <- parseICat $ parseCoerceCat x
   case c0 of
     ListCat{}           -> panic "Identifier cannot resolve to ListCat"
     CoerceCat{}         -> return ()  -- this has been flagged already in pass 1
@@ -276,7 +293,7 @@ checkCoercions p (A.Identifier (_, x)) n = atPosition p $ do
 checkRules :: Position -> A.Identifier -> [A.RHS] -> M ()
 checkRules p (A.Identifier (_, x0)) rhss = do
   let x = fromMaybe panicEmptyIdentifier $ nonEmpty x0
-  cat   <- mapReaderT lift $ parseICat $ parseCoerceCat x0
+  cat   <- parseICat $ parseCoerceCat x0
   arhss <- mapM checkRHS rhss
   forM_ (zip [1 :: Int ..] arhss) $ \ (k, arhs) -> do
     let

@@ -12,6 +12,7 @@
 :set -XLambdaCase
 :set -XMultiParamTypeClasses
 :set -XMultiWayIf
+:set -XNamedFieldPuns
 :set -XPatternSynonyms
 :set -XRankNTypes
 :set -XRecordWildCards
