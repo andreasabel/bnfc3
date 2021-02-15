@@ -56,11 +56,11 @@ head (List2 a _ _) = a
 
 -- | Safe.
 tail :: List2 a -> [a]
-tail (List2 a b cs) = b : cs
+tail (List2 _ b cs) = b : cs
 
 -- | Safe.
 tail1 :: List2 a -> List1 a
-tail1 (List2 a b cs) = b :| cs
+tail1 (List2 _ b cs) = b :| cs
 
 instance IsList (List2 a) where
   type Item (List2 a) = a

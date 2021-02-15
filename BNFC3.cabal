@@ -48,7 +48,12 @@ source-repository head
   type:     git
   location: git://github.com/andreasabel/bnfc3.git
 
+common common-language-options
+    ghc-options: -Wall -Wno-unused-imports
+    default-language: Haskell2010
+
 library
+    import: common-language-options
     hs-source-dirs:
         src
     exposed-modules:
@@ -83,9 +88,6 @@ library
         BNFC.Utils.List2
         BNFC.Utils.Singleton
         BNFC.Utils.Panic
-
-    default-language:
-        Haskell2010
 
     default-extensions:
       -- keep in sync with src/.ghci
@@ -145,19 +147,19 @@ library
       , happy:happy           >= 1.19  && < 2
 
 executable bnfc3
+    import:           common-language-options
     hs-source-dirs:   main
     main-is:          Main.hs
 
-    default-language: Haskell2010
     build-depends:    base, BNFC3
 
 
 test-suite bnfc3-test
+    import:           common-language-options
     type:             exitcode-stdio-1.0
     hs-source-dirs:   test
     main-is:          Main.hs
     autogen-modules:  Paths_BNFC3
     other-modules:    Paths_BNFC3
 
-    default-language: Haskell2010
     build-depends:    base, BNFC3

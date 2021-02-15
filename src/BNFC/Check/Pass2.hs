@@ -57,11 +57,11 @@ checkDef def =
     A.PosToken   (Just p) x re           -> addTokenDef (toPosition p) x   PositionToken re
     A.Separator  (Just p) nonempty cat s -> checkList (toPosition p) nonempty cat (Separator  s)
     A.Terminator (Just p) nonempty cat s -> checkList (toPosition p) nonempty cat (Terminator s)
-    A.Delimiters (Just p) _ _ _ _ _      -> panic "Delimiters should have been filtered in Pass1"
+    A.Delimiters (Just _) _ _ _ _ _      -> panic "Delimiters should have been filtered in Pass1"
     A.Coercions  (Just p) x n            -> checkCoercions (toPosition p) x n
     A.Rules      (Just p) x rhss         -> checkRules (toPosition p) x rhss
 
-    A.Entryp     (Just p) cats           -> mapM_ (addEntryPoint <=< checkCat) cats
+    A.Entryp     (Just _) cats           -> mapM_ (addEntryPoint <=< checkCat) cats
       where
       addEntryPoint (WithPosition p c) = modifying lbnfEntryPoints $ Map.insertWith (<>) c $ singleton p
 
@@ -254,10 +254,6 @@ checkList p size cat0 sep0 = atPosition p $ do
   isSep = maybe False $ \case
     Separator{}  -> True
     Terminator{} -> False
-  isTerm = maybe False $ \case
-    Separator{}  -> False
-    Terminator{} -> True
-
 
 -- | Add rules from @coercion@ pragma.
 --

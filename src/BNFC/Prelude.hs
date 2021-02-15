@@ -45,7 +45,7 @@ module BNFC.Prelude
 -- Keep in order!
 -- By default, in alphabetical order.
 
-import Prelude
+import Prelude hiding (exp)
 
 import BNFC.Utils.Decoration
 import BNFC.Utils.List1             ( List1, pattern (:|), (<|), nonEmpty, String1, trim1 )
