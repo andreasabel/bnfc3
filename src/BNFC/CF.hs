@@ -48,9 +48,15 @@ data LBNF = LBNF
        -- ^ Checked functions from @define@ pragmas.
   , _lbnfASTRules      :: ASTRules
        -- ^ Per category, its rules ordered by label.
+  , _lbnfASTBuiltins   :: UsedBuiltins
+       -- ^ Builtin categories @Char, Integer, ...@ (non-overwritten) mentioned in the AST.
+       --   (Includes builtin categories only mentioned in 'Internal' rules.)
   --- Parser components
   , _lbnfParserRules   :: ParserRules
        -- ^ Per category, its 'Parseable' rules ordered by 'RHS'.
+  , _lbnfParserBuiltins :: UsedBuiltins
+       -- ^ Builtin categories @Char, Integer, ...@ mentioned in the 'Parseable' rules.
+       --   (and not overwritten).
   , _lbnfEntryPoints   :: EntryPoints
        -- ^ Collection of entry points for parser,
        --   each with the position(s) where it was declared entry point.
@@ -80,6 +86,7 @@ type Functions      = Map LabelName (WithPosition Function)
 type ASTRules       = Map Cat (Map Label (WithPosition ARuleRHS))
 type ParserRules    = Map Cat (Map RHS (WithPosition RuleLabel))
 type EntryPoints    = Map Cat (List1 Position)
+type UsedBuiltins   = Map BuiltinCat (List1 Position)
 type TokenDefs      = Map CatName (WithPosition TokenDef)
 type KeywordUses    = Map Keyword (List1 Position)
 type LineComments   = Map Position LineComment
@@ -88,18 +95,20 @@ type LayoutKeywords = Map Keyword Position
 
 initLBNF :: LBNF
 initLBNF = LBNF
-  { _lbnfSignature     = mempty
-  , _lbnfFunctions     = mempty
-  , _lbnfASTRules      = mempty
-  , _lbnfParserRules   = mempty
-  , _lbnfEntryPoints   = mempty
-  , _lbnfTokenDefs     = mempty
-  , _lbnfKeywords      = mempty
-  , _lbnfLineComments  = mempty
-  , _lbnfBlockComments = mempty
-  , _lbnfLayoutStart   = mempty
-  , _lbnfLayoutStop    = mempty
-  , _lbnfLayoutTop     = Nothing
+  { _lbnfSignature      = mempty
+  , _lbnfFunctions      = mempty
+  , _lbnfASTRules       = mempty
+  , _lbnfASTBuiltins    = mempty
+  , _lbnfParserRules    = mempty
+  , _lbnfParserBuiltins = mempty
+  , _lbnfEntryPoints    = mempty
+  , _lbnfTokenDefs      = mempty
+  , _lbnfKeywords       = mempty
+  , _lbnfLineComments   = mempty
+  , _lbnfBlockComments  = mempty
+  , _lbnfLayoutStart    = mempty
+  , _lbnfLayoutStop     = mempty
+  , _lbnfLayoutTop      = Nothing
   }
 
 -- -- | A (non-token) category is defined by one or more rules.

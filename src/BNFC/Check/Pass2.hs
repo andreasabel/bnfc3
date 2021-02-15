@@ -31,16 +31,46 @@ import BNFC.Check.Regex
 -- | Entry point for pass 2.
 
 checkLBNF :: A.Grammar -> Pass1 -> Check LBNF
-checkLBNF grammar (pass1@Pass1{ _stKeywords }) =
+checkLBNF grammar (pass1@Pass1{..}) =
   checkGrammar grammar `runReaderT` pass1 `execStateT` st
   where
   st = initLBNF
-    { _lbnfKeywords = _stKeywords
+    { _lbnfASTBuiltins    = Map.fromList $ map (second $ fmap wpPos) usedBuiltins
+    , _lbnfParserBuiltins = Map.fromList $
+         [ (b, ps)
+         | (b, occs) <- usedBuiltins
+         , ps <- maybeToList $ filterParseable occs
+         ]
+    , _lbnfKeywords       = _stKeywords
     }
   -- Note: we could add list categories which are used but not defined
   -- with their standard definition @terminator Cat ""@.
   -- See issue: BNFC/bnfc#336.
   -- These should be added before pass2 runs.
+
+  -- Get all builtins mentioned in the grammar that are not overwritten
+  -- by definitions.
+  usedBuiltins :: [(BuiltinCat, List1 (WithPosition Parseable))]
+  usedBuiltins =
+    [ (b, occs)
+    | (b, bx) <- builtinCats
+    , let icat = Cat bx
+    , Map.notMember icat _stDefinedCats
+        -- b should not be overwritten by a definition
+    , occs <- maybeToList $ Map.lookup icat _stUsedCats
+        -- b should be used somewhere
+    ]
+
+  -- Keep only the non-@internal@ uses.
+  filterParseable :: List1 (WithPosition Parseable) -> Maybe (List1 Position)
+  filterParseable = nonEmpty . mapMaybe isParseable . toList
+    where
+    isParseable (WithPosition pos p) =
+      case p of
+        Parseable -> Just pos
+        Internal  -> Nothing
+
+-- | The monad for pass2.
 
 type M = ReaderT Pass1 (StateT LBNF Check)
 
