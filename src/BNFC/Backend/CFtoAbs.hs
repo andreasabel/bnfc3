@@ -13,7 +13,7 @@ import BNFC.Prelude
 
 import BNFC.Types.Position
 
-import qualified Data.Map     as M
+import qualified Data.Map     as Map
 import           Data.List   (intersperse)
 import           Data.String (fromString)
 import Prettyprinter
@@ -57,47 +57,48 @@ docToString :: LayoutOptions -> Doc ann -> String
 docToString layoutOpts = renderString . layoutSmart layoutOpts
 
 printDatas :: ASTRules -> Doc ann
-printDatas = vsep . intersperse emptyDoc . fmap (uncurry printData) . M.toList . filterASTRules
+printDatas = vsep . intersperse emptyDoc . fmap (uncurry printData) . Map.toList . filterASTRules
 
 printData ::  Cat -> Map Label (WithPosition ARuleRHS) -> Doc ann
 printData category labelsRhs =
   vsep [ "data" <+> cat' <+> hang 0 constructorsBlock
        , printDeriving ]
-    where
-      cat' :: Doc ann
-      cat' = fromString $ getCatName category
-      lrhs :: [(Label, WithPosition ARuleRHS)]
-      lrhs = M.toList (filterLabels labelsRhs)
-      constructorsBlock :: Doc ann
-      constructorsBlock = vsep $
-        zipWith (\s c -> vsep [ s <+> (uncurry printConstructor c)
-                              , uncurry (printHaddock category) c]) 
-                ("=" : repeat "|")
-                lrhs
-
+  where
+    cat' :: Doc ann
+    cat' = fromString $ printCatName category
+    lrhs :: [(Label, WithPosition ARuleRHS)]
+    lrhs = Map.toList (filterLabels labelsRhs)
+    constructorsBlock :: Doc ann
+    constructorsBlock = vsep $ zipWith
+      (\s c -> vsep
+        [ s <+> (uncurry printConstructor c)
+        , uncurry (printHaddock category) c]) 
+      ("=" : repeat "|")
+      lrhs
+    
 printConstructor :: Label -> (WithPosition ARuleRHS) -> Doc ann
 printConstructor label (WithPosition _ (ARuleRHS _ _ arhs)) =
   hsep $ label' : rhsCatsNames
     where
-      label' = fromString $ getLabelName label
+      label' = fromString $ printLabelName label
       rhsCatsNames :: [Doc ann]
-      rhsCatsNames = map renderConstructor (getRhsCats arhs)
+      rhsCatsNames = map renderConstructor (printRhsCats arhs)
       renderConstructor :: (String, Bool) -> Doc ann
       renderConstructor (name, False) = fromString name
       renderConstructor (name, True)  = "[" <> fromString name <> "]"
 
 printHaddock :: Cat -> Label -> (WithPosition ARuleRHS) -> Doc ann
 printHaddock category _ (WithPosition _ arhs) =
-  "--^" <+> fromString (getCatName category) <+> "::=" <+> arhs2Doc arhs
+  "--^" <+> fromString (printCatName category) <+> "::=" <+> arhs2Doc arhs
     where
       arhs2Doc :: ARuleRHS -> Doc ann
       arhs2Doc (ARuleRHS _ _ items) = hsep (( fromString . printItem) <$> items)
 
 filterASTRules :: ASTRules -> ASTRules
-filterASTRules astRules = M.filterWithKey (\k _ -> predicate k) astRules
+filterASTRules astRules = Map.filterWithKey (\k _ -> predicate k) astRules
   where
     predicate :: Cat -> Bool
     predicate category = not (isCatCoerce category && isCatList category)
 
 filterLabels :: Map Label (WithPosition ARuleRHS) -> Map Label (WithPosition ARuleRHS)
-filterLabels labelsRhs = M.filterWithKey (\k _ -> isALabel k) labelsRhs
+filterLabels labelsRhs = Map.filterWithKey (\k _ -> isALabel k) labelsRhs
