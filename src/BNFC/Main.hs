@@ -7,13 +7,17 @@ import BNFC.Prelude
 import System.Environment (getArgs)
 import System.Exit (die, exitFailure, exitSuccess)
 
+import BNFC.CF
 import BNFC.Options (Options(..), options')
 
-import BNFC.Abs   (Grammar)
-import BNFC.Par   (myLexer, pGrammar)
-import BNFC.Print (printTree)
+import BNFC.Abs        (Grammar)
+import BNFC.Par        (myLexer, pGrammar)
+import BNFC.Print      (printTree)
+import System.FilePath (takeBaseName)
 
 import BNFC.Check.Run (checkGrammar)
+
+import BNFC.Backend.CFtoAbs
 
 type Err = Either String
 
@@ -79,9 +83,11 @@ runBnfcGrammar opts@Options{..} grammar = runWriter $ do
       output $ show fatal
       return False
     Right res -> do
-      output $ "Result: " ++ if null errs then "PASS" else "FAIL"
+      output $ "Result: "
+                ++ if null errs then "PASS \n"
+                ++ cf2abs res (takeBaseName optInput) else "FAIL"
       ruler
-      output $ show res
+      -- output $ show res
       return $ null errs
 
   where
@@ -89,6 +95,10 @@ runBnfcGrammar opts@Options{..} grammar = runWriter $ do
   output s = tell [s]
   ruler  = output $ replicate 70 '-'
   ruler2 = output $ replicate 70 '='
+
+-- temporary function to produce abstract syntax
+getAbs :: LBNF -> String
+getAbs res = undefined
 
 parseFile :: FilePath -> IO Grammar
 parseFile filename = dieIfError . pGrammar . myLexer =<< readFile filename

@@ -88,6 +88,8 @@ library
         BNFC.Utils.List2
         BNFC.Utils.Singleton
         BNFC.Utils.Panic
+        -- Backend
+        BNFC.Backend.CFtoAbs
 
     default-extensions:
       -- keep in sync with src/.ghci
@@ -140,6 +142,7 @@ library
       , mtl                  ^>= 2.2.2
       , filepath             ^>= 1.4
       , optparse-applicative ^>= 0.16
+      , prettyprinter        ^>= 1.7.0
       , string-qq            ^>= 0.0.4
 
     build-tool-depends:
