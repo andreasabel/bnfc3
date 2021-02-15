@@ -134,8 +134,8 @@ checkDef def =
   may :: M () -> Maybe A.Def -> M (Maybe A.Def)
   may m = traverse (<$ m)
 
-  addListCat ap acat  = addCat' (toPosition ap) KList (ListCat $ parseCat acat)
-  addCat ap kind acat = addCat' (toPosition ap) kind (parseCat acat)
+  addListCat apos acat  = addCat' (toPosition apos) KList (ListCat $ parseCat acat)
+  addCat apos kind acat = addCat' (toPosition apos) kind (parseCat acat)
   addCat' p kind cat = do
     lookupCat cat >>= \case
       Nothing -> storeCat kind
@@ -144,7 +144,7 @@ checkDef def =
           Right new -> storeCat new
           Left ()   -> failure p $ IncompatibleDefinition cat pold
     where
-    storeCat kind = keep $ modifying stDefinedCats $ Map.insert cat $ WithPosition p kind
+    storeCat k = keep $ modifying stDefinedCats $ Map.insert cat $ WithPosition p k
 
   addCoercions p (A.Identifier (_, x)) n = do
     case parseCoerceCat x of
@@ -223,7 +223,7 @@ instance AddKeywords A.RHS where
 instance AddKeywords A.Item where
   addKeywords = \case
     A.Terminal (Just p) s -> addKeywords (p, s)
-    A.Terminal Nothing  s -> panic "postion cannot be Nothing"
+    A.Terminal Nothing  _ -> panic "postion cannot be Nothing"
     A.NTerminal{}  -> return ()
 
 -- * Utilities

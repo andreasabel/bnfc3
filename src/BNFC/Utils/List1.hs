@@ -38,6 +38,7 @@ import qualified Data.List.NonEmpty ( NonEmpty )
 import           Data.List.NonEmpty as List1 hiding ( NonEmpty )
 
 -- | Non-empty list.
+-- TODO change to newtype?
 type List1   = Data.List.NonEmpty.NonEmpty
 
 -- | Non-empty 'String'.

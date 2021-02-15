@@ -54,9 +54,11 @@ instance ReifyRegex Regex where
     RSeqs (List2 r1 r2 rs) -> foldl arSeq (reifyRegex r1 `arSeq` reifyRegex r2) $ map reifyRegex rs
     RMinus r1 r2           -> reifyRegex r1 `arMinus` reifyRegex r2
 
+arAlt, arSeq, arMinus :: A.Reg' (Maybe a) -> A.Reg' (Maybe a) -> A.Reg' (Maybe a)
 arAlt   = A.RAlt   nop
 arSeq   = A.RSeq   nop
 arMinus = A.RMinus nop
+nop :: Maybe a
 nop    = Nothing
 
 instance ReifyRegex CharClass where
@@ -68,9 +70,9 @@ instance ReifyRegex CharClass where
 instance ReifyRegex CharClassUnion where
   reifyRegex CAny      = A.RAny nop
   reifyRegex (CAlt cs) = case rs of
-      []  -> A.RAlts nop ""
-      [r] -> r
-      rs  -> foldr1 arAlt rs
+      []   -> A.RAlts nop ""
+      [r]  -> r
+      rss  -> foldr1 arAlt rss
     where
     -- collect elements of cs into St
     start = St False False False []
