@@ -151,6 +151,30 @@ data BlockComment = BlockComment String1 String1
 type CatName = String1
 type Cat     = Cat' BaseCat
 
+-- | Gets @CatName@ from @Cat@
+
+getCatName :: Cat -> String
+getCatName = \case
+  Cat       b   -> getBaseCatName b
+  ListCat   c   -> getCatName c
+  CoerceCat c _ -> toList c
+  where
+    getBaseCatName :: BaseCat -> String
+    getBaseCatName = \case
+      BuiltinCat b -> show b
+      TokenCat   c -> toList c
+      BaseCat    c -> toList c
+
+-- | is @Cat@ coerced
+isCatCoerce :: Cat -> Bool
+isCatCoerce (CoerceCat _ _) = False
+isCatCoerce _               = True
+
+-- | is @Cat@ list category
+isCatList :: Cat -> Bool
+isCatList (ListCat _) = True
+isCatList  _          = False
+
 -- | Categories (non-terminals).
 
 data Cat' a
@@ -178,7 +202,13 @@ data BuiltinCat
   | BDouble  -- ^ @Double@
   | BInteger -- ^ @Integer@
   | BString  -- ^ @String@
-  deriving (Eq, Ord, Show, Bounded, Enum)
+  deriving (Eq, Ord, Bounded, Enum)
+
+instance Show BuiltinCat where
+  show BChar    = "Char"
+  show BDouble  = "Double"
+  show BInteger = "Integer"
+  show BString  = "String"
 
 -- * Types (categories in AST)
 ---------------------------------------------------------------------------
@@ -262,6 +292,19 @@ data Label
   | LSg            -- ^ singleton list @(:[])@ ("robot gorilla")
   deriving (Eq, Ord, Show)
 
+getLabelName :: Label -> String
+getLabelName = \case
+  LId  lname -> toList lname
+  LDef lname -> toList lname
+  _          -> panic "trying to get name from label with no name"
+
+-- Will the label be used to print the AST ?
+isALabel :: Label -> Bool
+isALabel = \case
+  LId  _ -> True
+  LDef _ -> True
+  _      -> False
+    
 -- * Rule definition
 ---------------------------------------------------------------------------
 
@@ -273,6 +316,18 @@ data Item' a
   | NTerminal Cat
       -- ^ Category (represented in AST).
   deriving (Eq, Ord, Show, Functor, Foldable, Traversable)
+
+-- | Get names of @Cat@ in a rhs
+getRhsCats :: [Item' a] -> [(String, Bool)]
+getRhsCats = mapMaybe getItemCat
+  where
+    getItemCat :: Item' a -> Maybe (String, Bool)
+    getItemCat (Terminal _)    = Nothing
+    getItemCat (NTerminal cat) = Just (getCatName cat, isCatList cat)
+
+printItem :: Item' String1 -> String
+printItem (Terminal s1)   = '"' : toList s1 ++ ['"'] --TODO check
+printItem (NTerminal cat) = getCatName cat
 
 type AItem = Item' String1  -- ^ AST/printer flavor.
 type Item  = Item' Keyword  -- ^ Parser flavor.
