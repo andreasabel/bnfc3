@@ -108,7 +108,7 @@ instance Print Double where
   prt _ x = doc (shows x)
 
 instance Print BNFC.Abs.Identifier where
-  prt _ (BNFC.Abs.Identifier (_,i)) = doc $ showString $ i
+  prt _ (BNFC.Abs.Identifier (_,i)) = doc $ showString i
 
 instance Print (BNFC.Abs.Grammar' a) where
   prt i = \case

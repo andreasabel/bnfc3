@@ -113,13 +113,13 @@ import BNFC.Lex
 %%
 
 Char    :: { (BNFC.Abs.BNFC'Position, Char) }
-Char     : L_charac { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), (read ((tokenText $1))) :: Char) }
+Char     : L_charac { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), (read (tokenText $1)) :: Char) }
 
 Double  :: { (BNFC.Abs.BNFC'Position, Double) }
-Double   : L_doubl  { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), (read ((tokenText $1))) :: Double) }
+Double   : L_doubl  { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), (read (tokenText $1)) :: Double) }
 
 Integer :: { (BNFC.Abs.BNFC'Position, Integer) }
-Integer  : L_integ  { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), (read ((tokenText $1))) :: Integer) }
+Integer  : L_integ  { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), (read (tokenText $1)) :: Integer) }
 
 String  :: { (BNFC.Abs.BNFC'Position, String) }
 String   : L_quoted { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), ((\(PT _ (TL s)) -> s) $1)) }
