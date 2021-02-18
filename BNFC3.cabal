@@ -94,8 +94,8 @@ library
     default-extensions:
       -- keep in sync with src/.ghci
         DefaultSignatures
-        DeriveFunctor
-        DeriveFoldable
+        -- DeriveFunctor   -- implied by DeriveTraversable
+        -- DeriveFoldable  -- implied by DeriveTraversable
         DeriveTraversable
         FlexibleContexts
         FlexibleInstances
@@ -111,7 +111,7 @@ library
         RankNTypes
         RecordWildCards
         TupleSections
-        TypeSynonymInstances
+        -- TypeSynonymInstances -- implied by FlexibleInstances
 
     other-extensions:
         CPP
