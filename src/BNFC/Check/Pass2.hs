@@ -213,10 +213,10 @@ addRule p origin parseable cat l items = atPosition p $ do
   case l of
     LId x -> do
       (Map.lookup (Cat x) <$> view stDefinedCats) >>= \case
-        Just (WithPosition p _) -> warn $ LabelClashesWithCategory x p
+        Just (WithPosition p1 _) -> warn $ LabelClashesWithCategory x p1
         Nothing -> do
           (Map.lookup (Cat x) <$> view stUsedCats) >>= \case
-            Just (WithPosition p _ :| _) -> warn $ LabelClashesWithCategory x p
+            Just (WithPosition p2 _ :| _) -> warn $ LabelClashesWithCategory x p2
             Nothing -> return ()
     _ -> return ()
 

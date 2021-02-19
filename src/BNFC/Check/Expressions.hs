@@ -43,7 +43,7 @@ makeLenses ''Env
 -- | Entry point to check contents of a 'A.Function'.
 
 checkFunction :: Position -> Signature -> LabelName -> [A.Arg] -> A.Exp -> FunType -> Check Function
-checkFunction p sig f params0 exp0 (FunType t ts) = atPosition p $ do
+checkFunction p sig _f params0 exp0 (FunType t ts) = atPosition p $ do
   (params, cxt) <- checkParameters params0 ts `runStateT` mempty
   -- let cxt = Map.fromList $ params <&> \ (Parameter x t) -> (x,t)
   exp    <- checkExp t exp0 `runReaderT` Env sig cxt p
