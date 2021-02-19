@@ -378,19 +378,19 @@ baseCatToIdentifier = \case
   TokenCat   x -> x
   BuiltinCat b -> printBuiltinCat b
 
--- | Prints @CatName@ from @Cat@
+-- | Prints @CatName@ from @Cat@ is AST generator
 
 printCatName :: Cat -> String
 printCatName = \case
   Cat       b   -> printBaseCatName b
   ListCat   c   -> printCatName c
   CoerceCat c _ -> toList c
-  where
-    printBaseCatName :: BaseCat -> String
-    printBaseCatName = \case
-      BuiltinCat b -> show b
-      TokenCat   c -> toList c
-      BaseCat    c -> toList c
+
+printBaseCatName :: BaseCat -> String
+printBaseCatName = \case
+  BuiltinCat b -> toList $ printBuiltinCat b
+  TokenCat   c -> toList c
+  BaseCat    c -> toList c
 
 -- | is @Cat@ coerced?
 
@@ -410,14 +410,6 @@ isCatList = \case
 
 -- ** Builtin categories
 ---------------------------------------------------------------------------
-
--- builtinCats :: [(String,BuiltinCat)]
--- builtinCats = Map.fromList
---   [ ("Char"   , BChar   )
---   , ("Double" , BDouble )
---   , ("Integer", BInteger)
---   , ("String" , BString )
---   ]
 
 builtinCats :: [(BuiltinCat, String1)]
 builtinCats = map (\ b -> (b, printBuiltinCat b)) [minBound..maxBound]
@@ -440,6 +432,13 @@ tDouble  = BaseType $ BuiltinCat BDouble
 tInteger = BaseType $ BuiltinCat BInteger
 tString  = BaseType $ BuiltinCat BString
 
+-- ** Types
+---------------------------------------------------------------------------
+
+printType :: Type -> String
+printType (BaseType b) = printBaseCatName b
+printType (ListType t) = printType t
+
 -- ** Labels
 ---------------------------------------------------------------------------
 
@@ -451,34 +450,68 @@ labelFromIdentifier x
   where
   c = List1.head x
 
--- | Print @Label@ name
+-- | Print @Label@ name.
 printLabelName :: Label -> String
 printLabelName = \case
   LId  lname -> toList lname
   LDef lname -> toList lname
-  _          -> panic "trying to print name from label with no name"
+  LWild      -> panicName        
+  LNil       -> panicName        
+  LCons      -> panicName
+  LSg        -> panicName
+  where
+    panicName = panic "trying to print name from label with no name"
 
--- Will the label be used to print the AST ?
+-- Will the @Label@ be used to print the AST ?
 isALabel :: Label -> Bool
 isALabel = \case
   LId  _ -> True
   LDef _ -> True
-  _      -> False
+  LWild  -> False         
+  LNil   -> False        
+  LCons  -> False  
+  LSg    -> False
 
 -- ** RHS
 ---------------------------------------------------------------------------
 
--- | Print names of @Cat@ in a rhs
-printRhsCats :: [Item' a] -> [(String, Bool)]
+-- | Print names of @Cat@ in a rhs.
+printRhsCats :: [Item' a] -> [String]
 printRhsCats = mapMaybe printItemCat
   where
-    printItemCat :: Item' a -> Maybe (String, Bool)
+    printItemCat :: Item' a -> Maybe String
     printItemCat (Terminal _)    = Nothing
-    printItemCat (NTerminal cat) = Just (printCatName cat, isCatList cat)
+    printItemCat (NTerminal cat) = Just $ printCatName cat
+
+ 
+-- | Get @Cat@s in a rhs.
+getRhsCats :: [Item' a] -> [Cat]
+getRhsCats = mapMaybe getItemCat
+  where
+    getItemCat :: Item' a -> Maybe Cat
+    getItemCat (Terminal _)    = Nothing
+    getItemCat (NTerminal cat) = Just cat
 
 printItem :: Item' String1 -> String
 printItem (Terminal s1)   = '"' : toList s1 ++ ['"']
 printItem (NTerminal cat) = printCatName cat
+
+-- ** Functions
+---------------------------------------------------------------------------
+
+-- | Print @Exp@ (function body in define pragma).
+
+printExp :: Exp -> String
+printExp = \case
+  (App label fType exps)
+    -> printLabelName label -- ++ printExp <$> 
+      ++ " "
+      ++ (\e -> printExp e ++ " ") `concatMap` exps
+  (Var p)        -> toList $ paramName p
+  (LitInteger i) -> show i
+  (LitDouble d)  -> show d
+  (LitChar c)    -> show c
+  (LitString s)  -> s
 
 -- ** Keywords
 ---------------------------------------------------------------------------
@@ -494,7 +527,7 @@ parseASeparator = traverse List1.nonEmpty
 trimSeparator :: ASeparator -> Maybe Separator
 trimSeparator = traverse $ parseKeyword . toList
 
--- ** Parser rules
+-- ** Parser rules.
 ---------------------------------------------------------------------------
 
 lookupRHS :: Cat -> RHS -> ParserRules -> Maybe (WithPosition RuleLabel)
