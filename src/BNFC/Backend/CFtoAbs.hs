@@ -33,7 +33,7 @@ cf2doc lbnf cfFileName usedBuiltins =
       tokenDefs = _lbnfTokenDefs lbnf
       functions = _lbnfFunctions lbnf
       fNames    = toList <$> Map.keys functions
-     
+
       datas  = if (Map.null astRules)
                then Nothing
                else Just $ printDatas fNames usedBuiltins astRules
@@ -43,7 +43,7 @@ cf2doc lbnf cfFileName usedBuiltins =
       funs   = if (Map.null functions)
                then Nothing
                else Just $ printFunctions $ _lbnfFunctions lbnf
-      
+
       toBePrinted = catMaybes [tokens, datas, funs]
 
 printModule :: String -> Doc ann
@@ -136,10 +136,10 @@ printData usedBuiltins category labelsRhs =
     constructorsBlock = vsep $ zipWith
       (\s c -> vsep
         [ s <+> (uncurry (printConstructor usedBuiltins) c)
-        , uncurry (printHaddockInData category) c]) 
+        , uncurry (printHaddockInData category) c])
       ("=" : repeat "|")
       lrhs
-    
+
 printConstructor :: [String] -> Label -> (WithPosition ARuleRHS) -> Doc ann
 printConstructor usedBuiltins label (WithPosition _ (ARuleRHS _ _ arhs)) =
   hsep $ label' : rhsCatsNames

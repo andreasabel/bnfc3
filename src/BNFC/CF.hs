@@ -254,7 +254,7 @@ data Label
   | LCons          -- ^ list constructor @(:)@
   | LSg            -- ^ singleton list @(:[])@ ("robot gorilla")
   deriving (Eq, Ord, Show)
-    
+
 -- * Rule definition
 ---------------------------------------------------------------------------
 
@@ -455,8 +455,8 @@ printLabelName :: Label -> String
 printLabelName = \case
   LId  lname -> toList lname
   LDef lname -> toList lname
-  LWild      -> panicName        
-  LNil       -> panicName        
+  LWild      -> panicName
+  LNil       -> panicName
   LCons      -> panicName
   LSg        -> panicName
   where
@@ -467,9 +467,9 @@ isALabel :: Label -> Bool
 isALabel = \case
   LId  _ -> True
   LDef _ -> True
-  LWild  -> False         
-  LNil   -> False        
-  LCons  -> False  
+  LWild  -> False
+  LNil   -> False
+  LCons  -> False
   LSg    -> False
 
 -- ** RHS
@@ -483,7 +483,7 @@ printRhsCats = mapMaybe printItemCat
     printItemCat (Terminal _)    = Nothing
     printItemCat (NTerminal cat) = Just $ printCatName cat
 
- 
+
 -- | Get @Cat@s in a rhs.
 getRhsCats :: [Item' a] -> [Cat]
 getRhsCats = mapMaybe getItemCat
@@ -503,8 +503,8 @@ printItem (NTerminal cat) = printCatName cat
 
 printExp :: Exp -> String
 printExp = \case
-  (App label fType exps)
-    -> printLabelName label -- ++ printExp <$> 
+  (App label _fType exps)
+    -> printLabelName label -- ++ printExp <$>
       ++ " "
       ++ (\e -> printExp e ++ " ") `concatMap` exps
   (Var p)        -> toList $ paramName p
