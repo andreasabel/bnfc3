@@ -92,12 +92,14 @@ options' args =
       $  long "outdir"
       <> short 'o'
       <> metavar "OUTDIR"
+      <> action "directory"
       <> help "Name of output directory."
 
   oInput :: Parser FilePath
   oInput =
     strArgument
       $  metavar "GRAMMARFILE"
+      <> action "file"
       <> help "The LBNF grammar file."
 
   foot = vcat $ map text $ concat
