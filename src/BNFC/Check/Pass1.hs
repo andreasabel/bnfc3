@@ -260,8 +260,9 @@ parseICat = \case
     asks (fmap wpThing . Map.lookup (Cat x)) >>= \case
       Nothing       -> do
         case parseBuiltinCat x of
-          Nothing   -> recoverableError $ UnknownCatName x
-          Just b    -> recoverableError $ CoerceBuiltinCat b
+          Nothing        -> recoverableError $ UnknownCatName x
+          Just (Left  i) -> recoverableError $ CoerceIdentCat i
+          Just (Right b) -> recoverableError $ CoerceBuiltinCat b
       Just KToken{} -> recoverableError $ CoerceTokenCat x
       Just KList{}  -> undefined -- recoverableError $ CoerceListCat x
       Just KRules{} -> return ()
@@ -273,7 +274,8 @@ parseICat = \case
       Just KList    -> panic "base category cannot have KList kind"
       Nothing       -> do
         case parseBuiltinCat x of
-          Just b  -> return $ BuiltinCat b
+          Just (Left  i) -> return $ IdentCat i
+          Just (Right b) -> return $ BuiltinCat b
           Nothing -> do
             recoverableError $ UnknownCatName x
             return $ BaseCat x  -- fallback

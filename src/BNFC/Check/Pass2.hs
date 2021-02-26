@@ -41,6 +41,7 @@ checkLBNF grammar (pass1@Pass1{..}) =
          | (b, occs) <- usedBuiltins
          , ps <- maybeToList $ filterParseable occs
          ]
+    , _lbnfUsedIdents     = Map.fromList usedIdents
     , _lbnfKeywords       = _stKeywords
     }
   -- Note: we could add list categories which are used but not defined
@@ -55,20 +56,33 @@ checkLBNF grammar (pass1@Pass1{..}) =
     [ (b, occs)
     | (b, bx) <- builtinCats
     , let icat = Cat bx
-    , Map.notMember icat _stDefinedCats
+    , Map.notMember icat  _stDefinedCats
         -- b should not be overwritten by a definition
-    , occs <- maybeToList $ Map.lookup icat _stUsedCats
+    , occs <- maybeToList $ Map.lookup icat  _stUsedCats
         -- b should be used somewhere
     ]
 
-  -- Keep only the non-@internal@ uses.
-  filterParseable :: List1 (WithPosition Parseable) -> Maybe (List1 Position)
-  filterParseable = nonEmpty . mapMaybe isParseable . toList
+  -- Add Ident to tokens if it is used as "builtin".
+  usedIdents :: [(IdentCat, List1 Position)]
+  usedIdents =
+    if (Map.notMember icat _stDefinedCats)
+    then case (Map.lookup icat _stUsedCats) of
+        Nothing -> []
+        Just p  -> [(BIdent, wpPos <$> p)]
+    else []
     where
-    isParseable (WithPosition pos p) =
-      case p of
-        Parseable -> Just pos
-        Internal  -> Nothing
+      icat = Cat identName
+      identName :: String1
+      identName = "Ident"
+
+-- Keep only the non-@internal@ uses.
+filterParseable :: List1 (WithPosition Parseable) -> Maybe (List1 Position)
+filterParseable = nonEmpty . mapMaybe isParseable . toList
+  where
+  isParseable (WithPosition pos p) =
+    case p of
+      Parseable -> Just pos
+      Internal  -> Nothing
 
 -- | The monad for pass2.
 

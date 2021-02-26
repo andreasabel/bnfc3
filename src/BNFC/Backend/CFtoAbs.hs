@@ -19,21 +19,24 @@ import Prettyprinter
 import Prettyprinter.Render.String
 
 cf2abs :: LBNF -> String -> String
-cf2abs lbnf cfName = docToString defaultLayoutOptions $ cf2doc lbnf cfName usedBuiltins
-  where
-    usedBuiltins = map (toList . printBuiltinCat) (Map.keys $ _lbnfParserBuiltins lbnf)
+cf2abs lbnf cfName = docToString defaultLayoutOptions $ cf2doc lbnf cfName
 
-cf2doc :: LBNF -> String -> [String] -> Doc ann
-cf2doc lbnf cfFileName usedBuiltins =
+cf2doc :: LBNF -> String -> Doc ann
+cf2doc lbnf cfFileName =
   (vsep . intersperse emptyDoc) $
     [ comment, printModule cfFileName
     , printImports ] ++ toBePrinted
     where
-      astRules  = _lbnfASTRules lbnf
-      tokenDefs = _lbnfTokenDefs lbnf
-      functions = _lbnfFunctions lbnf
-      fNames    = toList <$> Map.keys functions
+      astRules     = _lbnfASTRules lbnf
+      tokenDefs    = _lbnfTokenDefs lbnf
+      usedIdents   = _lbnfUsedIdents lbnf
+      usedBuiltins = map (toList . printBuiltinCat) (Map.keys $ _lbnfParserBuiltins lbnf)
+      functions    = _lbnfFunctions lbnf
+      fNames       = toList <$> Map.keys functions
 
+      identType = if (Map.null usedIdents)
+                  then Nothing
+                  else Just printIdentType
       datas  = if (Map.null astRules)
                then Nothing
                else Just $ printDatas fNames usedBuiltins astRules
@@ -44,7 +47,7 @@ cf2doc lbnf cfFileName usedBuiltins =
                then Nothing
                else Just $ printFunctions $ _lbnfFunctions lbnf
 
-      toBePrinted = catMaybes [tokens, datas, funs]
+      toBePrinted = catMaybes [identType, tokens, datas, funs]
 
 printModule :: String -> Doc ann
 printModule cfName = "module" <+> fromString cfName <> ".Abs" <+> "where"
@@ -53,6 +56,9 @@ printImports :: Doc ann
 printImports = vsep
   [ "import qualified Prelude as C" <+> tupled stdClasses
   , "import qualified Prelude as T" <+> tupled stdTypes ]
+
+printIdentType :: Doc ann
+printIdentType = "newtype Ident = Ident String"
 
 printDeriving :: Doc ann
 printDeriving =

@@ -97,8 +97,10 @@ data RecoverableError
       -- ^ This base category is not defined.
   | CoerceBuiltinCat BuiltinCat
       -- ^ Tried to make a precedence variant of a builtin category, like @Char3@.
+  | CoerceIdentCat IdentCat
+      -- ^ Tried to make a precedence variant of an ident category, like @Ident3@.
   | CoerceTokenCat CatName
-      -- ^ Tried to make a precedence variant of a token category, like @Ident3@.
+      -- ^ Tried to make a precedence variant of a token category, like @Id3@.
   --- Rule definition
   | DuplicateLabel LabelName Position
       -- ^ The label 'LabelName' has been defined already, at 'Position'.

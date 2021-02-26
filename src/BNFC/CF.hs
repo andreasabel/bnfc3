@@ -54,6 +54,8 @@ data LBNF = LBNF
   --- Parser components
   , _lbnfParserRules   :: ParserRules
        -- ^ Per category, its 'Parseable' rules ordered by 'RHS'.
+  , _lbnfUsedIdents    :: UsedIdents
+       -- ^ uses of @Ident@ as a "Builtin".
   , _lbnfParserBuiltins :: UsedBuiltins
        -- ^ Builtin categories @Char, Integer, ...@ mentioned in the 'Parseable' rules.
        --   (and not overwritten).
@@ -87,6 +89,7 @@ type ASTRules       = Map Cat (Map Label (WithPosition ARuleRHS))
 type ParserRules    = Map Cat (Map RHS (WithPosition RuleLabel))
 type EntryPoints    = Map Cat (List1 Position)
 type UsedBuiltins   = Map BuiltinCat (List1 Position)
+type UsedIdents     = Map IdentCat (List1 Position)
 type TokenDefs      = Map CatName (WithPosition TokenDef)
 type KeywordUses    = Map Keyword (List1 Position)
 type LineComments   = Map Position LineComment
@@ -101,6 +104,7 @@ initLBNF = LBNF
   , _lbnfASTBuiltins    = mempty
   , _lbnfParserRules    = mempty
   , _lbnfParserBuiltins = mempty
+  , _lbnfUsedIdents     = mempty
   , _lbnfEntryPoints    = mempty
   , _lbnfTokenDefs      = mempty
   , _lbnfKeywords       = mempty
@@ -165,6 +169,8 @@ data Cat' a
 data BaseCat
   = BuiltinCat BuiltinCat
       -- ^ @Char@, @Double@, @Integer@, @String@.
+  | IdentCat IdentCat
+      -- ^ @Ident@
   | TokenCat CatName
       -- ^ @Ident@ or user-defined @token@ category.
   | BaseCat  CatName
@@ -180,6 +186,10 @@ data BuiltinCat
   | BString  -- ^ @String@
   deriving (Eq, Ord, Show, Bounded, Enum)
 
+-- | Built-in token Ident, treated as a string.
+
+data IdentCat = BIdent -- ^ @Ident@
+  deriving(Eq, Ord, Show)
 
 -- * Types (categories in AST)
 ---------------------------------------------------------------------------
@@ -374,9 +384,10 @@ catToIdentifier = \case
 
 baseCatToIdentifier :: BaseCat -> String1
 baseCatToIdentifier = \case
-  BaseCat    x -> x
-  TokenCat   x -> x
   BuiltinCat b -> printBuiltinCat b
+  IdentCat   i -> printIdentCat i
+  TokenCat   x -> x
+  BaseCat    x -> x
 
 -- | Prints @CatName@ from @Cat@ is AST generator
 
@@ -389,6 +400,7 @@ printCatName = \case
 printBaseCatName :: BaseCat -> String
 printBaseCatName = \case
   BuiltinCat b -> toList $ printBuiltinCat b
+  IdentCat   i -> toList $ printIdentCat i
   TokenCat   c -> toList c
   BaseCat    c -> toList c
 
@@ -421,10 +433,22 @@ printBuiltinCat = \case
   BInteger -> "Integer"
   BString  -> "String"
 
-parseBuiltinCat :: String1 -> Maybe BuiltinCat
+printIdentCat :: IdentCat -> String1
+printIdentCat BIdent = "Ident"
+
+parseBuiltinCat :: String1 -> Maybe (Either IdentCat BuiltinCat)
 parseBuiltinCat = (`Map.lookup` dict)
   where
-  dict = Map.fromList $ map swap builtinCats
+  dict :: Map String1 (Either IdentCat BuiltinCat)
+  dict = Map.fromList $ map swap identBuiltinCats
+
+identBuiltinCats :: [(Either IdentCat BuiltinCat, String1)]
+identBuiltinCats =
+  [ (Right BChar,    "Char")
+  , (Right BDouble,  "Double")
+  , (Right BInteger, "Integer")
+  , (Right BString,  "String")
+  , (Left  BIdent,   "Ident") ]
 
 tChar, tDouble, tInteger, tString :: Type
 tChar    = BaseType $ BuiltinCat BChar
