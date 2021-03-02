@@ -99,6 +99,8 @@ data RecoverableError
       -- ^ Tried to make a precedence variant of a builtin category, like @Char3@.
   | CoerceIdentCat IdentCat
       -- ^ Tried to make a precedence variant of an ident category, like @Ident3@.
+  | CoerceListCat CatName
+      -- ^ Tried to make a precedence variant of a list category, like @[Arg3]@.
   | CoerceTokenCat CatName
       -- ^ Tried to make a precedence variant of a token category, like @Id3@.
   --- Rule definition

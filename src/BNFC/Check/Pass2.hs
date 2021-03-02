@@ -10,10 +10,12 @@ module BNFC.Check.Pass2 where
 import BNFC.Prelude
 import Lens.Micro.TH (makeLenses)
 
+import           Data.Maybe (isJust)
 import qualified Data.Map         as Map
+
 import qualified BNFC.Utils.List1 as List1
 
-import qualified BNFC.Abs as A
+import qualified BNFC.Abs         as A
 import BNFC.Abs (HasPosition(..))
 import BNFC.CF
 import BNFC.Types.Position
@@ -41,9 +43,27 @@ checkLBNF grammar (pass1@Pass1{..}) =
          | (b, occs) <- usedBuiltins
          , ps <- maybeToList $ filterParseable occs
          ]
-    , _lbnfUsedIdents     = Map.fromList usedIdents
     , _lbnfKeywords       = _stKeywords
+    , _lbnfTokenDefs      =
+        case identPositions of
+          Just ps -> Map.fromList
+            [("Ident",
+              WithPosition (minimum ps) (TokenDef NoPositionToken identRegex))]
+          Nothing -> mempty
     }
+  identRegex = RSeqs $
+    List2 upperLetter altStar []
+  upperLetter :: Regex
+  upperLetter = RChar $ CC (CAlt [CUpper])
+  letter :: Regex
+  letter = RChar $ CC (CAlt [CUpper, CLower])
+  digit :: Regex
+  digit = RChar $ CC (CAlt [CDigit])
+  chars :: [Regex]
+  chars = [(RChar $ CC (CAlt [CChar '_'])), (RChar $ CC (CAlt [CChar '\'']))]
+  altStar :: Regex
+  altStar = RStar ( RAlts $ List2 letter digit chars )
+
   -- Note: we could add list categories which are used but not defined
   -- with their standard definition @terminator Cat ""@.
   -- See issue: BNFC/bnfc#336.
@@ -56,20 +76,20 @@ checkLBNF grammar (pass1@Pass1{..}) =
     [ (b, occs)
     | (b, bx) <- builtinCats
     , let icat = Cat bx
-    , Map.notMember icat  _stDefinedCats
+    , Map.notMember icat _stDefinedCats
         -- b should not be overwritten by a definition
     , occs <- maybeToList $ Map.lookup icat  _stUsedCats
         -- b should be used somewhere
     ]
 
-  -- Add Ident to tokens if it is used as "builtin".
-  usedIdents :: [(IdentCat, List1 Position)]
-  usedIdents =
+  -- Positions of the uses of @Ident@ as category.
+  identPositions :: Maybe (List1 Position)
+  identPositions =
     if (Map.notMember icat _stDefinedCats)
     then case (Map.lookup icat _stUsedCats) of
-        Nothing -> []
-        Just p  -> [(BIdent, wpPos <$> p)]
-    else []
+        Nothing -> Nothing
+        Just p  -> Just $ wpPos <$> p
+    else Nothing
     where
       icat = Cat identName
       identName :: String1

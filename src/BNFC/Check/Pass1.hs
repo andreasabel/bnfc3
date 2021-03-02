@@ -264,7 +264,7 @@ parseICat = \case
           Just (Left  i) -> recoverableError $ CoerceIdentCat i
           Just (Right b) -> recoverableError $ CoerceBuiltinCat b
       Just KToken{} -> recoverableError $ CoerceTokenCat x
-      Just KList{}  -> undefined -- recoverableError $ CoerceListCat x
+      Just KList{}  -> recoverableError $ CoerceListCat x
       Just KRules{} -> return ()
     return $ CoerceCat x n
   c@(Cat x) -> Cat <$> do

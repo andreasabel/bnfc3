@@ -54,8 +54,6 @@ data LBNF = LBNF
   --- Parser components
   , _lbnfParserRules   :: ParserRules
        -- ^ Per category, its 'Parseable' rules ordered by 'RHS'.
-  , _lbnfUsedIdents    :: UsedIdents
-       -- ^ uses of @Ident@ as a "Builtin".
   , _lbnfParserBuiltins :: UsedBuiltins
        -- ^ Builtin categories @Char, Integer, ...@ mentioned in the 'Parseable' rules.
        --   (and not overwritten).
@@ -89,7 +87,6 @@ type ASTRules       = Map Cat (Map Label (WithPosition ARuleRHS))
 type ParserRules    = Map Cat (Map RHS (WithPosition RuleLabel))
 type EntryPoints    = Map Cat (List1 Position)
 type UsedBuiltins   = Map BuiltinCat (List1 Position)
-type UsedIdents     = Map IdentCat (List1 Position)
 type TokenDefs      = Map CatName (WithPosition TokenDef)
 type KeywordUses    = Map Keyword (List1 Position)
 type LineComments   = Map Position LineComment
@@ -104,7 +101,6 @@ initLBNF = LBNF
   , _lbnfASTBuiltins    = mempty
   , _lbnfParserRules    = mempty
   , _lbnfParserBuiltins = mempty
-  , _lbnfUsedIdents     = mempty
   , _lbnfEntryPoints    = mempty
   , _lbnfTokenDefs      = mempty
   , _lbnfKeywords       = mempty

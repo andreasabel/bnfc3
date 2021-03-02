@@ -29,14 +29,10 @@ cf2doc lbnf cfFileName =
     where
       astRules     = _lbnfASTRules lbnf
       tokenDefs    = _lbnfTokenDefs lbnf
-      usedIdents   = _lbnfUsedIdents lbnf
       usedBuiltins = map (toList . printBuiltinCat) (Map.keys $ _lbnfParserBuiltins lbnf)
       functions    = _lbnfFunctions lbnf
       fNames       = toList <$> Map.keys functions
 
-      identType = if (Map.null usedIdents)
-                  then Nothing
-                  else Just printIdentType
       datas  = if (Map.null astRules)
                then Nothing
                else Just $ printDatas fNames usedBuiltins astRules
@@ -47,7 +43,7 @@ cf2doc lbnf cfFileName =
                then Nothing
                else Just $ printFunctions $ _lbnfFunctions lbnf
 
-      toBePrinted = catMaybes [identType, tokens, datas, funs]
+      toBePrinted = catMaybes [ tokens, datas, funs ]
 
 printModule :: String -> Doc ann
 printModule cfName = "module" <+> fromString cfName <> ".Abs" <+> "where"
@@ -56,9 +52,6 @@ printImports :: Doc ann
 printImports = vsep
   [ "import qualified Prelude as C" <+> tupled stdClasses
   , "import qualified Prelude as T" <+> tupled stdTypes ]
-
-printIdentType :: Doc ann
-printIdentType = "newtype Ident = Ident String"
 
 printDeriving :: Doc ann
 printDeriving =
@@ -86,13 +79,15 @@ printTokens = vsep . intersperse emptyDoc . fmap (uncurry printToken) . Map.toLi
 
 printToken :: CatName -> (WithPosition TokenDef) -> (Doc ann)
 printToken catName (WithPosition _ tokenDef) = case tokenDef of
-  (TokenDef PositionToken _) ->
-    "newtype" <+> tName <+> "=" <+> tName <+>
-    "(" <> "(Int, Int)" <> "," <+> "String" <> ")"
+  (TokenDef PositionToken _) -> vsep
+    [ "newtype" <+> tName <+> "=" <+> tName <+>
+      "(" <> "(Int, Int)" <> "," <+> "String" <> ")"
+    , printDeriving ]
       where
         tName = (fromString . toList) catName
-  (TokenDef NoPositionToken _) ->
-    "newtype" <+> tName <+> "=" <+> tName <+> "String"
+  (TokenDef NoPositionToken _) -> vsep
+    [ "newtype" <+> tName <+> "=" <+> tName <+> "String"
+    , printDeriving ]
       where
         tName = fromString . toList $ catName
 
