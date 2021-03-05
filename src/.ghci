@@ -19,5 +19,19 @@
 :set -XTupleSections
 :set -XTypeSynonymInstances
 
--- :set -package monad-control
--- :set -package mtl
+-- keep in sync with the dependencies in .cabal file
+
+:set -package array
+:set -package containers
+:set -package deepseq
+:set -package directory
+:set -package extra
+:set -package microlens
+:set -package microlens-th
+:set -package microlens-mtl
+:set -package monad-control
+:set -package mtl
+:set -package filepath
+:set -package optparse-applicative
+:set -package prettyprinter
+:set -package string-qq

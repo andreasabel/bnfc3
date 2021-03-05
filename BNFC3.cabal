@@ -121,6 +121,7 @@ library
         TemplateHaskell
         TypeFamilies
 
+    -- keep dependencies in sync with src/.ghci file
     build-depends:
       , base                  >= 4.9 && < 5
       -- Not needed, as (<&>) is also in Lens.Micro
