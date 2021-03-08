@@ -51,18 +51,12 @@ checkLBNF grammar (pass1@Pass1{..}) =
               WithPosition (minimum ps) (TokenDef NoPositionToken identRegex))]
           Nothing -> mempty
     }
-  identRegex = RSeqs $
-    List2 upperLetter altStar []
+  identRegex :: Regex
+  identRegex = RSeqs $ List2 upperLetter (RStar letterDigitSpecial) []
   upperLetter :: Regex
-  upperLetter = RChar $ CC (CAlt [CUpper])
-  letter :: Regex
-  letter = RChar $ CC (CAlt [CUpper, CLower])
-  digit :: Regex
-  digit = RChar $ CC (CAlt [CDigit])
-  chars :: [Regex]
-  chars = [(RChar $ CC (CAlt [CChar '_'])), (RChar $ CC (CAlt [CChar '\'']))]
-  altStar :: Regex
-  altStar = RStar ( RAlts $ List2 letter digit chars )
+  upperLetter = RChar $ CC $ CAlt [CUpper]
+  letterDigitSpecial :: Regex
+  letterDigitSpecial = RChar $ CC $ CAlt [ CUpper, CLower, CDigit, CChar '_', CChar '\'' ]
 
   -- Note: we could add list categories which are used but not defined
   -- with their standard definition @terminator Cat ""@.
