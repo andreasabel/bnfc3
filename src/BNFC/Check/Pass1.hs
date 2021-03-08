@@ -148,11 +148,14 @@ checkDef def =
 
   addCoercions p (A.Identifier (_, x)) n = do
     case parseCoerceCat x of
-      Cat y       -> keep $ do
-        forM [1..n] $ \ i ->
-          addCat' (toPosition p) (ruleKind RCoercion) $ CoerceCat y i
+      c@(Cat y)   -> keep $ do
+        add c
+        mapM_ (add . CoerceCat y) [1..n]
       CoerceCat{} -> failure p CoercionsOfCoerceCat
       ListCat{}   -> panic "parseCoerceCat returned a list category"
+    where
+    add :: ICat -> M ()
+    add = void . addCat' (toPosition p) (ruleKind RCoercion)
 
   lookupCat :: ICat -> M (Maybe PCatKind)
   lookupCat cat = Map.lookup cat <$> use stDefinedCats
