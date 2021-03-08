@@ -20,17 +20,36 @@ main = do
 
 checkerSucceed :: IO ()
 checkerSucceed =
-  mapM_ (passFile <=< getDataFileName . ("test/check/succeed/" ++) . (++ ".cf")) $ concat
-    [ [ "CMM"
-      , "EmptyToken"
-      , "EmptyCommentDelimiter"
-      , "IntegerList"
-      , "DuplicateRHS"
+  mapM_ (passFile <=< getDataFileName . (++ ".cf")) $ concat
+    [ map ("test/check/succeed/" ++) $ concat
+      [ [ "CMM"
+        , "EmptyToken"
+        , "EmptyCommentDelimiter"
+        , "IntegerList"
+        , "DuplicateRHS"
+        ]
+      , map ("define/" ++)
+        [ "ParameterShouldBeLowerCase"
+        , "ShadowingParameter"
+        , "ShadowedByParameter"
+        ]
       ]
-    , map ("define/" ++)
-      [ "ParameterShouldBeLowerCase"
-      , "ShadowingParameter"
-      , "ShadowedByParameter"
+    , map ("examples/" ++)
+      [ "Alfa/Alfa"
+      , "C/C"
+      , "C/C4"
+      , "Calc"
+      -- , "define/DefinedRules"
+      , "GF/gf"
+      , "Java/java"
+      , "Javalette/JavaletteLight"
+      , "LBNF/LBNF"
+      , "OCL/OCL"
+      -- , "cpp/cpp"
+      , "cubicaltt/cubicaltt"
+      , "fstStudio/fstStudio"
+      , "haskell-core/Core"
+      , "prolog/Prolog"
       ]
     ]
 
