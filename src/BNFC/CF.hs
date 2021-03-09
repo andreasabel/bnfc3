@@ -416,6 +416,14 @@ isCatList = \case
   (ListCat _)     -> True
   (CoerceCat _ _) -> False
 
+-- | get @Cat@ coercion number, returns 0 if @Cat@ is not coerced.
+
+getCatPrec :: Cat -> Integer
+getCatPrec = \case
+  (Cat _)         -> 0
+  (ListCat _)     -> 0
+  (CoerceCat _ i) -> i
+
 -- ** Builtin categories
 ---------------------------------------------------------------------------
 
@@ -492,6 +500,15 @@ isALabel = \case
   LCons  -> False
   LSg    -> False
 
+-- | Filter @Label@s that will be printed in the AST datatypes.
+
+filterLabels :: [String]
+                -> Map Label (WithPosition ARuleRHS)
+                -> Map Label (WithPosition ARuleRHS)
+filterLabels fNames =
+  Map.filterWithKey
+  (\k _ -> isALabel k && (not(printLabelName k `elem` fNames)))
+
 -- ** RHS
 ---------------------------------------------------------------------------
 
@@ -512,9 +529,14 @@ getRhsCats = mapMaybe getItemCat
     getItemCat (Terminal _)    = Nothing
     getItemCat (NTerminal cat) = Just cat
 
-printItem :: Item' String1 -> String
-printItem (Terminal s1)   = '"' : toList s1 ++ ['"']
-printItem (NTerminal cat) = printCatName cat
+
+printItemName :: Item' String1 -> String
+printItemName (Terminal s1)   = '"' : toList s1 ++ ['"']
+printItemName (NTerminal cat) = printCatName cat
+
+isNTerminal :: Item' String1 -> Bool
+isNTerminal (Terminal _)  = False
+isNTerminal (NTerminal _) = True
 
 -- ** Functions
 ---------------------------------------------------------------------------
@@ -524,7 +546,7 @@ printItem (NTerminal cat) = printCatName cat
 printExp :: Exp -> String
 printExp = \case
   (App label _fType exps)
-    -> printLabelName label -- ++ printExp <$>
+    -> printLabelName label
       ++ " "
       ++ (\e -> printExp e ++ " ") `concatMap` exps
   (Var p)        -> toList $ paramName p

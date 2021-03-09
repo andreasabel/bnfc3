@@ -1,6 +1,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 
-module BNFC.Backend.CFtoAbs --for now, just Haskell abstract syntax
+module BNFC.Backend.Haskell.AbstractSyntax
   ( cf2abs
   , cf2doc
   )
@@ -173,7 +173,7 @@ printHaddockInData category _ (WithPosition _ arhs) =
   "--^" <+> fromString (printCatName category) <+> "::=" <+> arhs2Doc arhs
     where
       arhs2Doc :: ARuleRHS -> Doc ann
-      arhs2Doc (ARuleRHS _ _ items) = hsep (( fromString . printItem) <$> items)
+      arhs2Doc (ARuleRHS _ _ items) = hsep (( fromString . printItemName) <$> items)
 
 -- | Filter @Label@s and remove precedences from @Cat@s.
 
@@ -189,12 +189,3 @@ processASTRules fNames astRules = groupCategories
       (Cat a)         -> Cat a
       (ListCat c)     -> ListCat c
       (CoerceCat x _) -> Cat $ BaseCat x
-
--- | Filter @Label@s that will be printed in the AST datatypes.
-
-filterLabels :: [String]
-                -> Map Label (WithPosition ARuleRHS)
-                -> Map Label (WithPosition ARuleRHS)
-filterLabels fNames =
-  Map.filterWithKey
-  (\k _ -> isALabel k && (not(printLabelName k `elem` fNames)))
