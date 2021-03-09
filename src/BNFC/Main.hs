@@ -17,7 +17,8 @@ import System.FilePath (takeBaseName)
 
 import BNFC.Check.Run (checkGrammar)
 
-import BNFC.Backend.CFtoAbs
+import BNFC.Backend.Haskell.AbstractSyntax
+import BNFC.Backend.Haskell.Printer
 
 type Err = Either String
 
@@ -85,7 +86,8 @@ runBnfcGrammar opts@Options{..} grammar = runWriter $ do
     Right res -> do
       output $ "Result: "
                 ++ if null errs then "PASS \n"
-                ++ cf2abs res (takeBaseName optInput) else "FAIL"
+            --  ++ cf2abs res (takeBaseName optInput) else "FAIL"
+                ++ printer2string res (takeBaseName optInput) else "FAIL"
       ruler
       -- output $ show res
       return $ null errs

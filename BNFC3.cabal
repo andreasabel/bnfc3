@@ -90,7 +90,9 @@ library
         BNFC.Utils.Singleton
         BNFC.Utils.Panic
         -- Backend
-        BNFC.Backend.CFtoAbs
+        BNFC.Backend.Haskell.AbstractSyntax
+        BNFC.Backend.Haskell.Printer
+        BNFC.Backend.Haskell.Utils
 
     default-extensions:
       -- keep in sync with src/.ghci
@@ -145,6 +147,7 @@ library
       , filepath             ^>= 1.4
       , optparse-applicative ^>= 0.16
       , prettyprinter        ^>= 1.7.0
+      , pretty-show
       , string-qq            ^>= 0.0.4
 
     build-tool-depends:
