@@ -15,6 +15,9 @@ import           Data.String (fromString)
 
 import Prettyprinter
 
+import Debug.Trace
+import Text.Show.Pretty (ppShow)
+
 -- TODO add indexes, processing of ASTRules?
 
 parseCat :: Cat -> Doc ann
@@ -129,15 +132,20 @@ indexVars arhs = reverse $ removeIndexes withIndex
     itemToVar (Terminal  s1)       = (True, '"' : avoidReservedWords1 s1 ++ ['"'], 0)
     itemToVar (NTerminal category) = (False, catToVarName category, getCatPrec category)
 
+    nTerminals :: [String]
+    nTerminals =  (\(_,s,_) -> s) <$> filter (\(b,_,_) -> b == False) items
+
     -- remove index from singletons.
     removeIndexes :: (Map String Integer, [(String, Integer)])
                      -> [(String, Integer)]
     removeIndexes (m,l) =
       if null singletons
       then l
-      else concatMap (removeIndex l) singletons
+      else foldl' removeIndex l singletons
       where
-        singletons = Map.keys $ Map.filter (== 1) m
+        -- singletons that are non-terminal.
+        singletons = filter (`elem` nTerminals) (Map.keys $ Map.filter (== 1) m)
+
     removeIndex :: [(String, Integer)] -> String -> [(String, Integer)]
-    removeIndex l arg =
-      (\(s,i) -> if s == (arg ++ "1") then (init s, i) else (s,i)) <$> l
+    removeIndex vars arg =
+      (\(s,i) -> if s == (arg ++ "1") then (init s, i) else (s,i)) <$> vars
