@@ -105,6 +105,15 @@ library
         BNFC.Backend.Haskell.AbstractSyntax
         BNFC.Backend.Haskell.Printer
         BNFC.Backend.Haskell.PrinterUtils
+        -- Backends instances
+        BNFC.Backend.Agda
+        BNFC.Backend.C
+        BNFC.Backend.CPP
+        BNFC.Backend.Haskell
+        BNFC.Backend.Java
+        BNFC.Backend.Latex
+        BNFC.Backend.OCaml
+
 
     default-extensions:
       -- keep in sync with src/.ghci

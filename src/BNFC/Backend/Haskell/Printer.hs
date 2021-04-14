@@ -104,12 +104,12 @@ printCatInstance cfName category labelsRhs =
           <+> "where"
       , hang 2 $ vsep [ "prt i e = case e of", instances ]
       , listInstances ]
-  else 
+  else
     hang 2 $ vsep $
       [ "instance Print" <+> absModule <> cat'
           <+> "where"
       , hang 2 $ vsep [ "prt i e = case e of", instances ]
-      ] 
+      ]
   where
     cat' = parseCat category
     absModule = fstCharUpperDoc cfName <> "." <> "Abs" <> "."
@@ -236,8 +236,8 @@ printClass = hang 2 $ vsep
   , "prtList i = hsep $ map (prt i)" ]
 
 prtOverlappable :: Doc ()
-prtOverlappable = hang 2 $ vsep 
-  [ "instance {-# OVERLAPPABLE #-} Print a => Print [a] where" 
+prtOverlappable = hang 2 $ vsep
+  [ "instance {-# OVERLAPPABLE #-} Print a => Print [a] where"
   , "prt = prtList" ]
 
 printRenderTree :: Doc ()
