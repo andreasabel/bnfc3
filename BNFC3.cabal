@@ -90,9 +90,21 @@ library
         BNFC.Utils.Singleton
         BNFC.Utils.Panic
         -- Backend
+        -- Backend common functions
+        BNFC.Backend.Common
+        -- Backend common interface
+        BNFC.Backend.CommonInterface.Backend
+        BNFC.Backend.CommonInterface.FunctionalAbstractSyntax
+        BNFC.Backend.CommonInterface.LexerSpecification
+        BNFC.Backend.CommonInterface.Makefile
+        BNFC.Backend.CommonInterface.NamedVariables
+        BNFC.Backend.CommonInterface.OOAbstractSyntax
+        BNFC.Backend.CommonInterface.ParserSpecification
+        BNFC.Backend.CommonInterface.PrettyPrinter
+        -- Haskell backend
         BNFC.Backend.Haskell.AbstractSyntax
         BNFC.Backend.Haskell.Printer
-        BNFC.Backend.Haskell.Utils
+        BNFC.Backend.Haskell.PrinterUtils
 
     default-extensions:
       -- keep in sync with src/.ghci
@@ -136,23 +148,24 @@ library
           --   containers-0.6 comes first with ghc-8.6.
           --   So to allow this newer version on Haskell CI with e.g. ghc-8.0,
           --   flag it negatively at `installed` in `cabal.haskell-ci`.
-      , deepseq              ^>= 1.4.2.0
-      , directory            ^>= 1.3
-      , extra                ^>= 1.7.9
-      , microlens            ^>= 0.4.12
-      , microlens-th         ^>= 0.4.3.9
-      , microlens-mtl        ^>= 0.2.0.1
-      , monad-control        ^>= 1.0.2.3
-      , mtl                  ^>= 2.2.2
-      , filepath             ^>= 1.4
-      , optparse-applicative ^>= 0.16
-      , prettyprinter        ^>= 1.7.0
+      , deepseq                     ^>= 1.4.2.0
+      , directory                   ^>= 1.3
+      , extra                       ^>= 1.7.9
+      , microlens                   ^>= 0.4.12
+      , microlens-th                ^>= 0.4.3.9
+      , microlens-mtl               ^>= 0.2.0.1
+      , monad-control               ^>= 1.0.2.3
+      , mtl                         ^>= 2.2.2
+      , filepath                    ^>= 1.4
+      , optparse-applicative        ^>= 0.16
+      , prettyprinter               ^>= 1.7.0
+      , prettyprinter-ansi-terminal ^>= 1.1.2
       , pretty-show
-      , string-qq            ^>= 0.0.4
+      , string-qq                   ^>= 0.0.4
 
     build-tool-depends:
-      , alex:alex            ^>= 3.2.5
-      , happy:happy           >= 1.19  && < 2
+      , alex:alex                   ^>= 3.2.5
+      , happy:happy                 >= 1.19  && < 2
 
 executable bnfc3
     import:           common-language-options

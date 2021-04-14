@@ -78,6 +78,8 @@ data LBNF = LBNF
        --   Keywords are members of '_lbnfKeywords'.
   , _lbnfLayoutTop     :: Maybe Position
        -- ^ 'Position' of @layout toplevel@, if present.
+  , _listCats          :: [Cat]
+      -- ^ List of categories used as list categories (@ListCat@).
   }
   deriving Show
 
@@ -109,6 +111,7 @@ initLBNF = LBNF
   , _lbnfLayoutStart    = mempty
   , _lbnfLayoutStop     = mempty
   , _lbnfLayoutTop      = Nothing
+  , _listCats           = []
   }
 
 -- -- | A (non-token) category is defined by one or more rules.
@@ -393,6 +396,12 @@ printCatName = \case
   ListCat   c   -> printCatName c
   CoerceCat c _ -> toList c
 
+catToString :: Cat -> String
+catToString = \case
+  Cat       b   -> printBaseCatName b
+  ListCat   c   -> printCatName c
+  CoerceCat c i -> toList c ++ show i
+
 printBaseCatName :: BaseCat -> String
 printBaseCatName = \case
   BuiltinCat b -> toList $ printBuiltinCat b
@@ -402,8 +411,8 @@ printBaseCatName = \case
 
 -- | is @Cat@ coerced?
 
-isCatCoerce :: Cat -> Bool
-isCatCoerce = \case
+isCatCoerced :: Cat -> Bool
+isCatCoerced = \case
   (Cat _)         -> False
   (ListCat _)     -> False
   (CoerceCat _ _) -> True
@@ -423,6 +432,22 @@ getCatPrec = \case
   (Cat _)         -> 0
   (ListCat _)     -> 0
   (CoerceCat _ i) -> i
+
+-- | When given a list Cat, i.e. '[C]', it removes the square
+-- brackets, and adds the prefix List, i.e. 'ListC'.  (for Happy and
+-- Latex)
+identCat :: Cat -> String
+identCat c@(Cat _) = catToString c
+identCat (ListCat c) = "List" ++ identCat c
+identCat c@(CoerceCat _ _) = catToString c
+
+
+-- | When given a list Type, i.e. '[C]', it removes the square
+-- brackets, and adds the prefix List, i.e. 'ListC'.  (for Happy and
+-- Latex)
+identType :: Type -> String
+identType (BaseType b) = printBaseCatName b
+identType (ListType t) = "List" ++ identType t
 
 -- ** Builtin categories
 ---------------------------------------------------------------------------
@@ -537,6 +562,21 @@ printItemName (NTerminal cat) = printCatName cat
 isNTerminal :: Item' String1 -> Bool
 isNTerminal (Terminal _)  = False
 isNTerminal (NTerminal _) = True
+
+isItemListCat :: Item' String1 -> Bool
+isItemListCat (Terminal _)  = False
+isItemListCat (NTerminal cat) = case cat of
+  (Cat _)         -> False
+  (ListCat _)     -> True
+  (CoerceCat _ _) -> False
+
+
+-- ** Token definitions
+---------------------------------------------------------------------------
+
+-- | does a token definition contain a position token.
+isPositionToken :: WithPosition TokenDef -> Bool
+isPositionToken def = positionToken (wpThing def) == PositionToken
 
 -- ** Functions
 ---------------------------------------------------------------------------
