@@ -97,11 +97,19 @@ printCatInstance :: String
                     -> Map Label (Integer, WithPosition ARuleRHS)
                     -> Doc ()
 printCatInstance cfName category labelsRhs =
-  hang 2 $ vsep
-    [ "instance Print" <+> absModule <> cat'
-        <+> "where"
-    , hang 2 $ vsep [ "prt i e = case e of", instances ]
-    , prtListInstances ]
+  if isCatList category
+  then
+    hang 2 $ vsep $
+      [ "instance Print" <+> absModule <> cat'
+          <+> "where"
+      , hang 2 $ vsep [ "prt i e = case e of", instances ]
+      , listInstances ]
+  else 
+    hang 2 $ vsep $
+      [ "instance Print" <+> absModule <> cat'
+          <+> "where"
+      , hang 2 $ vsep [ "prt i e = case e of", instances ]
+      ] 
   where
     cat' = parseCat category
     absModule = fstCharUpperDoc cfName <> "." <> "Abs" <> "."
@@ -109,12 +117,13 @@ printCatInstance cfName category labelsRhs =
       (absModule <>)
       <$>
       fmap (uncurry printConstructorInstance) (Map.toList labelsRhs)
+    listInstances = prtListInstances
 
 prtListInstances :: Doc ()
 prtListInstances = vsep
   [ "prtList _ [] = emptyDoc"
   , "prtList _ [x] = prt i 0 x"
-  , "prtlist _ (x:xs) = hsep $ [prt 0 x, comma, prt 0 xs]"
+  , "prtlist _ (x:xs) = hsep $ [prt 0 x, prt 0 xs]"
   ]
 
 printConstructorInstance :: Label -> (Integer, WithPosition ARuleRHS) -> Doc ()
@@ -191,17 +200,17 @@ printModule s =
   hang 2 $ vsep
     [ "module" <+> fstCharUpperDoc s <> ".Print" <+> "where"
       , "(" <+> "printTree"
+      , "(" <+> "streamTree"
       , "," <+> "renderTree"
       , ")" ]
 
 printImports :: Doc ()
 printImports = vsep
-  [ "import Data.Text as Text"
+  [ "import Data.Text (unpack)"
   , emptyDoc
   , "import Prettyprinter"
   , "import Prettyprinter.Render.Util.SimpleDocTree"
-  , emptyDoc
-  , "import qualified System.Console.ANSI as ANSI" ]
+  , "import Prettyprinter.Render.Terminal" ]
 
 printTree :: Doc ()
 printTree = vsep
@@ -211,8 +220,8 @@ printTree = vsep
 
 streamTree :: Doc ()
 streamTree = vsep
-  [ "streamTree :: a -> SimpleDocStream Ann"
-  , "streamTree a = layoutSmart defaultLayoutOptions (docTree 0 a)" ]
+  [ "streamTree :: a -> SimpleDocStream AnsiStyle"
+  , "streamTree a = layoutSmart defaultLayoutOptions $ annToAnsiStyle (docTree 0 a)" ]
 
 printDocTree :: Doc ()
 printDocTree = vsep
@@ -233,25 +242,8 @@ prtOverlappable = hang 2 $ vsep
 
 printRenderTree :: Doc ()
 printRenderTree = vsep
-  [ renderTree
-  , hang 4 $ vsep
-            [ indent 2 "where"
-              , "renderTree' :: SimpleDocTree Ann -> String"
-            , renderTree' ] ]
-  where
-    renderTree :: Doc ()
-    renderTree = vsep
-      [ "renderTree :: SimpleDocStream Ann -> String"
-      , "renderTree = renderTree' . treeForm" ]
-    renderTree' :: Doc ()
-    renderTree' = hang 2 $ vsep
-      [ "renderTree' tree = case tree of"
-      , "STEmpty -> mempty"
-      , "STChar c -> [c]"
-      , "STText _ t -> show t"
-      , "STLine i -> concat $ take i $ repeat" <+> dquotes space
-      , "STAnn ann content -> renderTree content"
-      , "STConcat contents -> renderTree <$> contents" ]
+  [ "renderTree :: SimpleDocStream AnsiStyle -> String"
+  , "renderTree = unpack . renderLazy" ]
 
 prtPrec :: Doc ()
 prtPrec = vsep

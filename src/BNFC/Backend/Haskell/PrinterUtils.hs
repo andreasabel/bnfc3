@@ -90,11 +90,11 @@ printAnn :: [String] -> [String] -> Doc ()
 printAnn tkns cts = (vsep . intersperse emptyDoc) $
    docs ++ [annDoc
   , annotateKeyword, annotateLiteral, annotateToken
-  , annotateCategory ]
+  , annotateCategory,annToAnsiStyle ]
   where
     tokensDoc = if null tkns then Nothing else Just $ tokenDoc tkns
     catsDoc   = if null cts then Nothing else Just $ catDoc cts
-    docs = literalDoc : catMaybes [tokensDoc, catsDoc]
+    docs      = literalDoc : catMaybes [tokensDoc, catsDoc]
 
 parseCat :: Cat -> Doc ()
 parseCat = fromString . avoidReservedWords . printCatName
@@ -245,3 +245,17 @@ annotations items = ann <$> items
       (ListCat c) -> ann (NTerminal c)
       (CoerceCat c _) ->
         "category " ++ "(" ++ "Cat" ++ avoidReservedWords (toList c) ++ ")"
+
+annToAnsiStyle :: Doc ()
+annToAnsiStyle = vsep $
+  [ "annToAnsiStyle :: Doc Ann -> Doc AnsiStyle"
+  , hang 2 $ vsep
+    [ "annToAnsiStyle = annToColor"
+    , "where"
+    , "annToColor :: Ann -> AnsiStyle"
+    , "annToColor Keyword = color Magenta"
+    , "annToColor (Literal _) = color Cyan"
+    , "annToColor (Token _) = color Green"
+    , "annToColor (Category) = color Yellow"
+    ]
+  ]
