@@ -284,6 +284,9 @@ addRule p origin parseable cat l items = atPosition p $ do
   where
   panicRHS = "this RHS cannot exist in the map since we just looked it up"
 
+addListCat :: Cat -> M ()
+addListCat cat = modifying listCats ((++) [cat])
+
 -- addRule :: Position -> RuleOrigin -> Parseable -> Label -> Cat -> RHS -> M ()
 -- addRule p origin parseable l cat items = do
 --   modifying lbnfRules $ Map.insertWith (<>) cat $ singleton $ WithPosition p $ RuleBody
@@ -311,6 +314,7 @@ checkList p size cat0 sep0 = atPosition p $ do
       , [ (LCons, concat [[NTerminal cat], tsep, [NTerminal list], term]) ]
       ]
   mapM_ (uncurry $ addRule p FromList Parseable list) arules
+  addListCat cat
   where
   mayEmpty = case size of
     A.MEmpty    _ -> True
