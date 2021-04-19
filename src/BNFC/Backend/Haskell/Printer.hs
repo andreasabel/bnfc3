@@ -41,7 +41,11 @@ cf2printer lbnf cfName =
     fNames = toList <$> Map.keys (_lbnfFunctions lbnf)
     processedCats = Map.keys $ processASTRules fNames (_lbnfASTRules lbnf)
     astRules = fromString $ ppShow $ processASTRules fNames (_lbnfASTRules lbnf)
-    annUtilities = printAnn (tokens lbnf) (cats processedCats)
+    lstcts = _listCats lbnf
+    annUtilities = printAnn
+      (tokens lbnf)
+      (cats (Set.toList (Set.difference (Set.fromList processedCats) (Set.fromList lstcts))))
+      (listcats lstcts)
 
     overlapInstances =
       if null $ _listCats lbnf

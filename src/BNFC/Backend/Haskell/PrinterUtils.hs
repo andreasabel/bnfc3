@@ -22,6 +22,9 @@ import Text.Show.Pretty (ppShow)
 cats :: [Cat] -> [String]
 cats categories = ("Cat" ++ ) . printCatName <$> categories
 
+listcats :: [Cat] -> [String]
+listcats categories = ( ++ "List") . printCatName <$> categories
+
 -- list of user defined token names in the grammar.
 tokens :: LBNF -> [String]
 tokens lbnf = ("Tok" ++ ) . toList <$> Map.keys (_lbnfTokenDefs lbnf)
@@ -55,13 +58,20 @@ catDoc categories = hang 2 $ vsep $ "data Category " : constructors
   where
     constructors = zipWith (\a b -> fromString $ a ++ b) ("= " : repeat "| ") categories
 
+-- TODO
+listcatDoc :: [String] -> Doc ()
+listcatDoc lstcts = hang 2 $ vsep $ "data ListCat " : constructors
+  where
+    constructors = zipWith (\a b -> fromString $ a ++ b) ("= " : repeat "| ") lstcts
+
 annDoc :: Doc ()
 annDoc = hang 2 $ vsep
   [ "data Ann"
   , "= Keyword"
   , "| Literal Literal"
   , "| Token Token"
-  , "| Category Category" ]
+  , "| Category Category"
+  , "| ListCat ListCat" ]
 
 -- | Annotate keywords with Magenta color.
 annotateKeyword :: Doc ()
@@ -86,15 +96,22 @@ annotateCategory = vsep
   [ "category :: Category -> Doc Ann -> Doc Ann"
   , "category ct = annotate (Category ct)" ]
 
-printAnn :: [String] -> [String] -> Doc ()
-printAnn tkns cts = (vsep . intersperse emptyDoc) $
+annotateListCategory :: Doc ()
+annotateListCategory = vsep
+  [ "listcat :: Category -> Doc Ann -> Doc Ann"
+  , "listcat ct = annotate (ListCat ct)" ]
+
+printAnn :: [String] -> [String] -> [String] -> Doc ()
+printAnn tkns cts lstcts = (vsep . intersperse emptyDoc) $
    docs ++ [annDoc
   , annotateKeyword, annotateLiteral, annotateToken
-  , annotateCategory,annToAnsiStyle ]
+  , annotateCategory, annotateListCategory
+  , annToAnsiStyle ]
   where
     tokensDoc = if null tkns then Nothing else Just $ tokenDoc tkns
     catsDoc   = if null cts then Nothing else Just $ catDoc cts
-    docs      = literalDoc : catMaybes [tokensDoc, catsDoc]
+    listcatsDoc = if null lstcts then Nothing else Just $ listcatDoc lstcts
+    docs      = literalDoc : catMaybes [tokensDoc, catsDoc, listcatsDoc]
 
 parseCat :: Cat -> Doc ()
 parseCat = fromString . avoidReservedWords . printCatName
@@ -242,7 +259,8 @@ annotations items = ann <$> items
           "token " ++ "(" ++ "Tok" ++ avoidReservedWords (toList c) ++ ")"
         (BaseCat c) ->
           "category " ++ "(" ++ "Cat" ++ avoidReservedWords (toList c) ++ ")"
-      (ListCat c) -> ann (NTerminal c)
+      (ListCat c) ->
+        "listcat " ++ "(" ++ avoidReservedWords (printCatName c) ++ "List" ++ ")"
       (CoerceCat c _) ->
         "category " ++ "(" ++ "Cat" ++ avoidReservedWords (toList c) ++ ")"
 
@@ -256,6 +274,7 @@ annToAnsiStyle = vsep $
     , "annToColor Keyword = color Magenta"
     , "annToColor (Literal _) = color Cyan"
     , "annToColor (Token _) = color Green"
-    , "annToColor (Category) = color Yellow"
+    , "annToColor (Category _) = color Yellow"
+    , "annToColor (ListCat _) = color Yellow"
     ]
   ]
