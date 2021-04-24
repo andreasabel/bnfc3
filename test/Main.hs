@@ -27,6 +27,7 @@ checkerSucceed =
         , "EmptyCommentDelimiter"
         , "IntegerList"
         , "DuplicateRHS"
+        , "NonUniformList"
         ]
       , map ("define/" ++)
         [ "ParameterShouldBeLowerCase"

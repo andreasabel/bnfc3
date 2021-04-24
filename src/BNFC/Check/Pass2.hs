@@ -10,8 +10,8 @@ module BNFC.Check.Pass2 where
 import BNFC.Prelude
 import Lens.Micro.TH (makeLenses)
 
-import           Data.Maybe (isJust)
 import qualified Data.Map         as Map
+import           Debug.Trace
 
 import qualified BNFC.Utils.List1 as List1
 
@@ -171,11 +171,23 @@ checkItem = \case
     where p = maybe panicPositionNothing toPosition p0
   A.NTerminal _ cat -> Just . fmap NTerminal <$> checkCat cat
 
-rhsType :: RHS' a -> [Type]
-rhsType = mapMaybe $ \case
+-- | Get the non-terminals of a rhs in left-to-right order.
+--
+rhsCats :: RHS' a -> [Cat]
+rhsCats = mapMaybe $ \case
     Terminal{}  -> Nothing
-    NTerminal c -> Just $ catToType c
+    NTerminal c -> Just c
 
+-- | Get the types of a rhs.
+--
+rhsType :: RHS' a -> [Type]
+rhsType = map catToType . rhsCats
+
+-- | Check that
+--   (1) ordinary labels define ordinary types (not list types),
+--   (2) coercions are have identity type, and
+--   (3) list constructors have their respective types.
+--
 checkLabel :: WithPosition Label -> FunType -> M ()
 checkLabel (WithPosition p l) ft@(FunType t ts) = atPosition p $ do
   case l of
@@ -194,6 +206,33 @@ checkLabel (WithPosition p l) ft@(FunType t ts) = atPosition p $ do
     case t of
       ListType{} -> recoverableError $ InvalidListRule f
       BaseType{} -> k
+
+-- | Check list rules for uniform indexing.
+--   This flags rules like @(:).  [Exp] ::= Exp1 [Exp]@.
+--   Such rules make sense in the abstract syntax and the parser,
+--   but may lead to non-faithful printers.
+
+checkListLabelForUniformity
+  :: WithPosition Label  -- ^ Possibly a list label.
+  -> Cat                 -- ^ Lhs cat.
+  -> [Cat]               -- ^ Rhs cats.
+  -> M ()
+checkListLabelForUniformity (WithPosition p l) c cs = atPosition p $ do
+  case l of
+    LCons  -> tr $ elemCat $ \ b -> unless (cs == [b,c]) warning
+    LSg    -> tr $ elemCat $ \ b -> unless (cs == [b])   warning
+    _      -> return ()
+  where
+  tr = id
+  -- tr = trace (unwords [ "checkListLabelForUniformity", show l, ":", show c, "<-", show cs ])
+  warning   = warn $ NonUniformListRule c cs
+  elemCat k =
+    case c of
+      ListCat b   -> k b
+      CoerceCat{} -> return ()  -- Error already reported in checkLabel.
+      Cat{}       -> return ()  -- Error already reported in checkLabel.
+
+
 
 -- | Add label to signature, if it does not exist there yet.
 --   Otherwise, throw error.
@@ -225,8 +264,10 @@ checkRule p parseable l0 cat0 rhs0 = do
   items <- checkRHS rhs0
 
   -- Check (list, wild) or store (constructor, definition) type.
-  let ty = FunType (catToType cat) $ rhsType items
+  let cs = rhsCats items
+  let ty = FunType (catToType cat) $ map catToType cs
   checkLabel l ty
+  checkListLabelForUniformity l cat cs
 
   -- Add grammar rule with origin.
   addRule p FromOrdinary parseable  cat (wpThing l) items

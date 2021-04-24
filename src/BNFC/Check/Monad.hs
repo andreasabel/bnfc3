@@ -160,6 +160,9 @@ data Warning
   --- Coercions
   | IgnoringNullCoercions
       -- ^ @coercions _ 0@ does not add any rules.
+  | NonUniformListRule Cat [Cat]
+      -- ^ A list rule with different coercion levels of the base category.
+      --   Cannot implement faithful printer for such rules.
   --- Type checking expressions
   | ParameterShouldBeLowerCase VarName
       -- ^ Grammar permits upper case parameters, but this isn't Haskell-style
