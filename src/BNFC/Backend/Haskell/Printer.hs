@@ -33,14 +33,13 @@ docToString layoutOpts = renderString . layoutSmart layoutOpts
 cf2printer :: LBNF -> String -> Doc ()
 cf2printer lbnf cfName =
   (vsep . intersperse emptyDoc) $
-    [ astRules, printPragmas, printModule cfName, printImports
+    [ printPragmas, printModule cfName, printImports
     , annUtilities, printTree, streamTree, printDocTree
     , printRenderTree, prtPrec, printClass, prtOverlappable, prtInteger, prtDouble
     , prtChar ] ++ toBePrinted
   where
     fNames = toList <$> Map.keys (_lbnfFunctions lbnf)
     processedCats = Map.keys $ processASTRules fNames (_lbnfASTRules lbnf)
-    astRules = fromString $ ppShow $ processASTRules fNames (_lbnfASTRules lbnf)
     lstcts = _listCats lbnf
     annUtilities = printAnn
       (tokens lbnf)

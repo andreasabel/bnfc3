@@ -20,7 +20,7 @@ data OOPrinter = OOPrinter
   , prShowData :: ASTRules -> String
   , prShowRule :: ARuleRHS -> String
   , prShowCat :: String -> Either (Cat, Doc ()) String -> String -- Cat -> String
-  } 
+  }
 
 -- make .c/.C and .h/.H files for C/CPP
 type MakeFile = ASTRules -> String
