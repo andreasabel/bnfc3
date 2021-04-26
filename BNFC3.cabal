@@ -95,15 +95,20 @@ library
         -- Backend common interface
         BNFC.Backend.CommonInterface.Backend
         BNFC.Backend.CommonInterface.FunctionalAbstractSyntax
+        BNFC.Backend.CommonInterface.FunctionalPrinter
         BNFC.Backend.CommonInterface.LexerSpecification
         BNFC.Backend.CommonInterface.Makefile
         BNFC.Backend.CommonInterface.NamedVariables
         BNFC.Backend.CommonInterface.OOAbstractSyntax
+        BNFC.Backend.CommonInterface.OOPrinter
         BNFC.Backend.CommonInterface.ParserSpecification
-        BNFC.Backend.CommonInterface.PrettyPrinter
         -- Haskell backend
         BNFC.Backend.Haskell.AbstractSyntax
+        BNFC.Backend.Haskell.AbstractSyntax1
+         BNFC.Backend.Haskell.Lexer
+        BNFC.Backend.Haskell.Parser
         BNFC.Backend.Haskell.Printer
+        BNFC.Backend.Haskell.Printer1
         BNFC.Backend.Haskell.PrinterUtils
         -- Backends instances
         BNFC.Backend.Agda

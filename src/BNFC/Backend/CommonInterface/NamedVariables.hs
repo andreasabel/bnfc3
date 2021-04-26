@@ -9,9 +9,6 @@ import           Data.List     (nub)
 import qualified Data.Map      as Map
 import           Data.String   (fromString)
 
---import Text.PrettyPrint (Doc)
---import qualified Text.PrettyPrint as P
-
 import Prettyprinter
 
 import BNFC.CF

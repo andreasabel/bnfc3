@@ -1,15 +1,22 @@
 module BNFC.Backend.CommonInterface.LexerSpecification where
 
+import BNFC.CF
+
 import BNFC.Prelude
 
-data LexerSpecification = LexerSpec
-  { options :: [String]
-  , userCode :: String
-  , macros :: ()
-  , definitions :: Definitions
-  , lexerRules :: ()
-  , regex :: ()
-  }
+import BNFC.Types.Regex
 
-data Definitions = Defs
-  {}
+import Prettyprinter
+
+data LexerSpecification = LexerSpec
+  { prelude :: String
+  , macros :: String
+  , lexerSymbols :: KeywordUses -> String
+  , lexStrings :: String -> String -> String -> [String]
+  , lexChars :: String -> String -> [String]
+  , printRegex :: Regex -> String
+  , lexComments :: Doc ()
+  , restOfFlex :: Maybe String -> TokenDefs -> KeywordUses -> String
+  , render :: String
+  , userCode :: String
+  }
