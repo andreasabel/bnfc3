@@ -18,7 +18,7 @@ import Prelude
   , Int, Integer, Double, (+), (-), (*)
   , String, (++)
   , ShowS, showChar, showString
-  , all, dropWhile, elem, foldr, id, map, null, replicate, shows, span
+  , all, elem, foldr, id, map, null, replicate, shows, span
   )
 import Data.Char ( Char, isSpace )
 import qualified BNFC.Abs
@@ -34,19 +34,47 @@ doc :: ShowS -> Doc
 doc = (:)
 
 render :: Doc -> String
-render d = rend 0 (map ($ "") $ d []) "" where
-  rend i = \case
-    "["      :ts -> showChar '[' . rend i ts
-    "("      :ts -> showChar '(' . rend i ts
-    "{"      :ts -> showChar '{' . new (i+1) . rend (i+1) ts
-    "}" : ";":ts -> new (i-1) . space "}" . showChar ';' . new (i-1) . rend (i-1) ts
-    "}"      :ts -> new (i-1) . showChar '}' . new (i-1) . rend (i-1) ts
-    [";"]        -> showChar ';'
-    ";"      :ts -> showChar ';' . new i . rend i ts
-    t  : ts@(p:_) | closingOrPunctuation p -> showString t . rend i ts
-    t        :ts -> space t . rend i ts
-    _            -> id
-  new i     = showChar '\n' . replicateS (2*i) (showChar ' ') . dropWhile isSpace
+render d = rend 0 False (map ($ "") $ d []) ""
+  where
+  rend
+    :: Int        -- ^ Indentation level.
+    -> Bool       -- ^ Pending indentation to be output before next character?
+    -> [String]
+    -> ShowS
+  rend i p = \case
+      "["      :ts -> char '[' . rend i False ts
+      "("      :ts -> char '(' . rend i False ts
+      "{"      :ts -> onNewLine i     p . showChar '{'    . new (i+1) ts
+      "}" : ";":ts -> onNewLine (i-1) p . showString "};" . new (i-1) ts
+      "}"      :ts -> onNewLine (i-1) p . showChar '}'    . new (i-1) ts
+      [";"]        -> char ';'
+      ";"      :ts -> char ';' . new i ts
+      t  : ts@(s:_) | closingOrPunctuation s -> showString t . rend i False ts
+      t        :ts -> pending . space t . rend i False ts
+      []           -> id
+    where
+    -- Output character after pending indentation.
+    char :: Char -> ShowS
+    char c = pending . showChar c
+
+    -- Output pending indentation.
+    pending :: ShowS
+    pending = if p then indent i else id
+
+  -- Indentation (spaces) for given indentation level.
+  indent :: Int -> ShowS
+  indent i = replicateS (2*i) (showChar ' ')
+
+  -- Continue rendering in new line with new indentation.
+  new :: Int -> [String] -> ShowS
+  new j ts = showChar '\n' . rend j True ts
+
+  -- Make sure we are on a fresh line.
+  onNewLine :: Int -> Bool -> ShowS
+  onNewLine i p = (if p then id else showChar '\n') . indent i
+
+  -- Separate given string from following text by a space (if needed).
+  space :: String -> ShowS
   space t s =
     case (all isSpace t', null spc, null rest) of
       (True , _   , True ) -> []              -- remove trailing space
@@ -80,15 +108,18 @@ replicateS n f = concatS (replicate n f)
 
 class Print a where
   prt :: Int -> a -> Doc
-  prtList :: Int -> [a] -> Doc
-  prtList i = concatD . map (prt i)
 
 instance {-# OVERLAPPABLE #-} Print a => Print [a] where
-  prt = prtList
+  prt i = concatD . map (prt i)
 
 instance Print Char where
-  prt     _ s = doc (showChar '\'' . mkEsc '\'' s . showChar '\'')
-  prtList _ s = doc (showChar '"' . concatS (map (mkEsc '"') s) . showChar '"')
+  prt _ c = doc (showChar '\'' . mkEsc '\'' c . showChar '\'')
+
+instance Print String where
+  prt _ = printString
+
+printString :: String -> Doc
+printString s = doc (showChar '"' . concatS (map (mkEsc '"') s) . showChar '"')
 
 mkEsc :: Char -> Char -> ShowS
 mkEsc q = \case
@@ -109,57 +140,52 @@ instance Print Double where
 
 instance Print BNFC.Abs.Identifier where
   prt _ (BNFC.Abs.Identifier (_,i)) = doc $ showString i
-
 instance Print (BNFC.Abs.Grammar' a) where
   prt i = \case
     BNFC.Abs.Grammar _ defs -> prPrec i 0 (concatD [prt 0 defs])
 
 instance Print [BNFC.Abs.Def' a] where
-  prt = prtList
+  prt _ [] = concatD []
+  prt _ [x] = concatD [prt 0 x]
+  prt _ (x:xs) = concatD [prt 0 x, doc (showString ";"), prt 0 xs]
 
 instance Print (BNFC.Abs.Def' a) where
   prt i = \case
     BNFC.Abs.Rule _ label cat rhs -> prPrec i 0 (concatD [prt 0 label, doc (showString "."), prt 0 cat, doc (showString "::="), prt 0 rhs])
-    BNFC.Abs.Comment _ str -> prPrec i 0 (concatD [doc (showString "comment"), prt 0 str])
-    BNFC.Abs.Comments _ str1 str2 -> prPrec i 0 (concatD [doc (showString "comment"), prt 0 str1, prt 0 str2])
+    BNFC.Abs.Comment _ str -> prPrec i 0 (concatD [doc (showString "comment"), printString str])
+    BNFC.Abs.Comments _ str1 str2 -> prPrec i 0 (concatD [doc (showString "comment"), printString str1, printString str2])
     BNFC.Abs.Internal _ label cat rhs -> prPrec i 0 (concatD [doc (showString "internal"), prt 0 label, doc (showString "."), prt 0 cat, doc (showString "::="), prt 0 rhs])
     BNFC.Abs.Token _ identifier reg -> prPrec i 0 (concatD [doc (showString "token"), prt 0 identifier, prt 0 reg])
     BNFC.Abs.PosToken _ identifier reg -> prPrec i 0 (concatD [doc (showString "position"), doc (showString "token"), prt 0 identifier, prt 0 reg])
     BNFC.Abs.Entryp _ cats -> prPrec i 0 (concatD [doc (showString "entrypoints"), prt 0 cats])
-    BNFC.Abs.Separator _ minimumsize cat str -> prPrec i 0 (concatD [doc (showString "separator"), prt 0 minimumsize, prt 0 cat, prt 0 str])
-    BNFC.Abs.Terminator _ minimumsize cat str -> prPrec i 0 (concatD [doc (showString "terminator"), prt 0 minimumsize, prt 0 cat, prt 0 str])
-    BNFC.Abs.Delimiters _ cat str1 str2 separation minimumsize -> prPrec i 0 (concatD [doc (showString "delimiters"), prt 0 cat, prt 0 str1, prt 0 str2, prt 0 separation, prt 0 minimumsize])
+    BNFC.Abs.Separator _ minimumsize cat str -> prPrec i 0 (concatD [doc (showString "separator"), prt 0 minimumsize, prt 0 cat, printString str])
+    BNFC.Abs.Terminator _ minimumsize cat str -> prPrec i 0 (concatD [doc (showString "terminator"), prt 0 minimumsize, prt 0 cat, printString str])
+    BNFC.Abs.Delimiters _ cat str1 str2 separation minimumsize -> prPrec i 0 (concatD [doc (showString "delimiters"), prt 0 cat, printString str1, printString str2, prt 0 separation, prt 0 minimumsize])
     BNFC.Abs.Coercions _ identifier n -> prPrec i 0 (concatD [doc (showString "coercions"), prt 0 identifier, prt 0 n])
     BNFC.Abs.Rules _ identifier rhss -> prPrec i 0 (concatD [doc (showString "rules"), prt 0 identifier, doc (showString "::="), prt 0 rhss])
     BNFC.Abs.Function _ identifier args exp -> prPrec i 0 (concatD [doc (showString "define"), prt 0 identifier, prt 0 args, doc (showString "="), prt 0 exp])
     BNFC.Abs.Layout _ strs -> prPrec i 0 (concatD [doc (showString "layout"), prt 0 strs])
     BNFC.Abs.LayoutStop _ strs -> prPrec i 0 (concatD [doc (showString "layout"), doc (showString "stop"), prt 0 strs])
     BNFC.Abs.LayoutTop _ -> prPrec i 0 (concatD [doc (showString "layout"), doc (showString "toplevel")])
-  prtList _ [] = concatD []
-  prtList _ [x] = concatD [prt 0 x]
-
-  prtList _ (x:xs) = concatD [prt 0 x, doc (showString ";"), prt 0 xs]
 
 instance Print (BNFC.Abs.Item' a) where
   prt i = \case
-    BNFC.Abs.Terminal _ str -> prPrec i 0 (concatD [prt 0 str])
+    BNFC.Abs.Terminal _ str -> prPrec i 0 (concatD [printString str])
     BNFC.Abs.NTerminal _ cat -> prPrec i 0 (concatD [prt 0 cat])
-  prtList _ [] = concatD []
-  prtList _ (x:xs) = concatD [prt 0 x, prt 0 xs]
 
 instance Print [BNFC.Abs.Item' a] where
-  prt = prtList
+  prt _ [] = concatD []
+  prt _ (x:xs) = concatD [prt 0 x, prt 0 xs]
 
 instance Print (BNFC.Abs.Cat' a) where
   prt i = \case
     BNFC.Abs.ListCat _ cat -> prPrec i 0 (concatD [doc (showString "["), prt 0 cat, doc (showString "]")])
     BNFC.Abs.IdCat _ identifier -> prPrec i 0 (concatD [prt 0 identifier])
-  prtList _ [] = concatD []
-  prtList _ [x] = concatD [prt 0 x]
-  prtList _ (x:xs) = concatD [prt 0 x, doc (showString ","), prt 0 xs]
 
 instance Print [BNFC.Abs.Cat' a] where
-  prt = prtList
+  prt _ [] = concatD []
+  prt _ [x] = concatD [prt 0 x]
+  prt _ (x:xs) = concatD [prt 0 x, doc (showString ","), prt 0 xs]
 
 instance Print (BNFC.Abs.Label' a) where
   prt i = \case
@@ -172,20 +198,20 @@ instance Print (BNFC.Abs.Label' a) where
 instance Print (BNFC.Abs.Arg' a) where
   prt i = \case
     BNFC.Abs.Arg _ identifier -> prPrec i 0 (concatD [prt 0 identifier])
-  prtList _ [] = concatD []
-  prtList _ (x:xs) = concatD [prt 0 x, prt 0 xs]
 
 instance Print [BNFC.Abs.Arg' a] where
-  prt = prtList
+  prt _ [] = concatD []
+  prt _ (x:xs) = concatD [prt 0 x, prt 0 xs]
 
 instance Print (BNFC.Abs.Separation' a) where
   prt i = \case
     BNFC.Abs.SepNone _ -> prPrec i 0 (concatD [])
-    BNFC.Abs.SepTerm _ str -> prPrec i 0 (concatD [doc (showString "terminator"), prt 0 str])
-    BNFC.Abs.SepSepar _ str -> prPrec i 0 (concatD [doc (showString "separator"), prt 0 str])
+    BNFC.Abs.SepTerm _ str -> prPrec i 0 (concatD [doc (showString "terminator"), printString str])
+    BNFC.Abs.SepSepar _ str -> prPrec i 0 (concatD [doc (showString "separator"), printString str])
 
 instance Print [String] where
-  prt = prtList
+  prt _ [x] = concatD [printString x]
+  prt _ (x:xs) = concatD [printString x, doc (showString ","), prt 0 xs]
 
 instance Print (BNFC.Abs.Exp' a) where
   prt i = \case
@@ -194,26 +220,24 @@ instance Print (BNFC.Abs.Exp' a) where
     BNFC.Abs.Var _ identifier -> prPrec i 2 (concatD [prt 0 identifier])
     BNFC.Abs.LitInteger _ n -> prPrec i 2 (concatD [prt 0 n])
     BNFC.Abs.LitChar _ c -> prPrec i 2 (concatD [prt 0 c])
-    BNFC.Abs.LitString _ str -> prPrec i 2 (concatD [prt 0 str])
+    BNFC.Abs.LitString _ str -> prPrec i 2 (concatD [printString str])
     BNFC.Abs.LitDouble _ d -> prPrec i 2 (concatD [prt 0 d])
     BNFC.Abs.List _ exps -> prPrec i 2 (concatD [doc (showString "["), prt 0 exps, doc (showString "]")])
-  prtList 2 [x] = concatD [prt 2 x]
-  prtList 2 (x:xs) = concatD [prt 2 x, prt 2 xs]
-  prtList _ [] = concatD []
-  prtList _ [x] = concatD [prt 0 x]
-  prtList _ (x:xs) = concatD [prt 0 x, doc (showString ","), prt 0 xs]
 
 instance Print [BNFC.Abs.Exp' a] where
-  prt = prtList
+  prt 2 [x] = concatD [prt 2 x]
+  prt 2 (x:xs) = concatD [prt 2 x, prt 2 xs]
+  prt _ [] = concatD []
+  prt _ [x] = concatD [prt 0 x]
+  prt _ (x:xs) = concatD [prt 0 x, doc (showString ","), prt 0 xs]
 
 instance Print (BNFC.Abs.RHS' a) where
   prt i = \case
     BNFC.Abs.RHS _ items -> prPrec i 0 (concatD [prt 0 items])
-  prtList _ [x] = concatD [prt 0 x]
-  prtList _ (x:xs) = concatD [prt 0 x, doc (showString "|"), prt 0 xs]
 
 instance Print [BNFC.Abs.RHS' a] where
-  prt = prtList
+  prt _ [x] = concatD [prt 0 x]
+  prt _ (x:xs) = concatD [prt 0 x, doc (showString "|"), prt 0 xs]
 
 instance Print (BNFC.Abs.MinimumSize' a) where
   prt i = \case
@@ -230,11 +254,10 @@ instance Print (BNFC.Abs.Reg' a) where
     BNFC.Abs.ROpt _ reg -> prPrec i 3 (concatD [prt 3 reg, doc (showString "?")])
     BNFC.Abs.REps _ -> prPrec i 3 (concatD [doc (showString "eps")])
     BNFC.Abs.RChar _ c -> prPrec i 3 (concatD [prt 0 c])
-    BNFC.Abs.RAlts _ str -> prPrec i 3 (concatD [doc (showString "["), prt 0 str, doc (showString "]")])
-    BNFC.Abs.RSeqs _ str -> prPrec i 3 (concatD [doc (showString "{"), prt 0 str, doc (showString "}")])
+    BNFC.Abs.RAlts _ str -> prPrec i 3 (concatD [doc (showString "["), printString str, doc (showString "]")])
+    BNFC.Abs.RSeqs _ str -> prPrec i 3 (concatD [doc (showString "{"), printString str, doc (showString "}")])
     BNFC.Abs.RDigit _ -> prPrec i 3 (concatD [doc (showString "digit")])
     BNFC.Abs.RLetter _ -> prPrec i 3 (concatD [doc (showString "letter")])
     BNFC.Abs.RUpper _ -> prPrec i 3 (concatD [doc (showString "upper")])
     BNFC.Abs.RLower _ -> prPrec i 3 (concatD [doc (showString "lower")])
     BNFC.Abs.RAny _ -> prPrec i 3 (concatD [doc (showString "char")])
-
