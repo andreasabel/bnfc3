@@ -104,8 +104,7 @@ library
         BNFC.Backend.CommonInterface.ParserSpecification
         -- Haskell backend
         BNFC.Backend.Haskell.AbstractSyntax
-        BNFC.Backend.Haskell.AbstractSyntax1
-         BNFC.Backend.Haskell.Lexer
+        BNFC.Backend.Haskell.Lexer
         BNFC.Backend.Haskell.Parser
         BNFC.Backend.Haskell.Printer
         BNFC.Backend.Haskell.Printer1
@@ -144,10 +143,12 @@ library
 
     other-extensions:
         CPP
+        DataKinds
         MagicHash
         OverlappingInstances
         QuasiQuotes
         TemplateHaskell
+        TypeApplications
         TypeFamilies
 
     -- keep dependencies in sync with src/.ghci file
@@ -192,7 +193,7 @@ executable bnfc3
 test-suite bnfc3-test
     import:           common-language-options
     type:             exitcode-stdio-1.0
-    hs-source-dirs:   test
+    hs-source-dirs:   test/check
     main-is:          Main.hs
     autogen-modules:  Paths_BNFC3
     other-modules:    Paths_BNFC3

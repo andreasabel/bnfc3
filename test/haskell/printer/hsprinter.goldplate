@@ -1,0 +1,9 @@
+{
+    "command": "cabal run bnfc3 -- ",
+    "input_files": "good/*.cf",
+    "arguments": ["${GOLDPLATE_INPUT_FILE}"],
+    "asserts": [
+        {"exit_code": 0},
+        {"stdout": "${GOLDPLATE_INPUT_NAME}.stdout"}
+    ]
+}
