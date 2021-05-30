@@ -1,6 +1,8 @@
 {-# LANGUAGE OverloadedStrings #-}
 
-module BNFC.Backend.Haskell.PrinterUtils where
+-- | Utilies for the Haskell pretty printer.
+
+module BNFC.Backend.Haskell.Utilities.PrinterUtils where
 
 import BNFC.CF
 import BNFC.Prelude
@@ -8,22 +10,67 @@ import BNFC.Prelude
 import BNFC.Types.Position
 
 import           Data.Char
-import           Data.List (foldl', intersperse)
+import           Data.List (foldl', intersperse, sortBy)
 import           Data.Maybe
 import qualified Data.Map    as Map
 import           Data.String (fromString)
 
 import Prettyprinter
 
-import Debug.Trace
-import Text.Show.Pretty (ppShow)
+-- | process AST rules before generating the Pretty Printer.
+
+-- Process AST rules
+---------------------------------------------------------------------------
+
+processRules :: [String]
+                -> ASTRulesAP
+                -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
+processRules fNames rules = sorted
+  where
+    -- filtered AST rules.
+    filteredRules =
+      Map.filter (\a -> Map.size a /= 0) $ Map.map (filterLabels' fNames) rules
+
+    -- filtered AST rules list.
+    filteredList ::
+      [(Type, [(Label, ([Type], Map Integer (WithPosition ARHS)))])]
+    filteredList = (\(t,m) -> (t, Map.toList m)) <$> Map.toList filteredRules
+
+    -- get position of first rhs associate a rule.
+    minRhsPos :: (Type, [(Label, ([Type], Map Integer (WithPosition ARHS)))])
+                  -> Position
+    minRhsPos (_,l) = minimum $ wpPos <$> concatMap ( \(_,(_,m)) -> Map.elems m ) l
+
+    -- list sorted according to order categories are declaired in the .cf file.
+    sorted = (removePosition . snd)
+              <$>
+              sortBy (compare `on` fst) withMinPos
+
+    -- remove position from ARHS.
+    removePosition :: (Type, [(Label, ([Type], Map Integer (WithPosition ARHS)))])
+      -> (Type, [(Label, ([Type], Map Integer ARHS))])
+    removePosition (t,l) =
+      (t, ( \(la,(ts,m)) -> (la,(ts, Map.map (\(WithPosition _ arhs) -> arhs) m )) ) <$> l)
+
+    -- associate first rhs position to each category (type).
+    withMinPos ::
+      [(Position, (Type, [(Label, ([Type], Map Integer (WithPosition ARHS)))]))]
+    withMinPos = zip (minRhsPos <$> filteredList) filteredList
+
+---------------------------------------------------------------------------
 
 -- list of category names in the grammar.
-cats :: [Cat] -> [String]
-cats categories = ("Cat" ++ ) . printCatName <$> categories
+cats :: [Type] -> [String]
+cats types = ("Cat" ++ ) . printTypeName <$> types
 
-listcats :: [Cat] -> [String]
-listcats categories = ( ++ "List") . printCatName <$> categories
+cats' :: [Cat] -> [String]
+cats' cs = ("Cat" ++ ) . printCatName <$> cs
+
+listcats :: [Type] -> [String]
+listcats types = ( ++ "List") . printTypeName <$> types
+
+listcats' :: [Cat] -> [String]
+listcats' cs = ( ++ "List") . printCatName <$> cs
 
 -- list of user defined token names in the grammar.
 tokens :: LBNF -> [String]
@@ -115,6 +162,9 @@ printAnn tkns cts lstcts = (vsep . intersperse emptyDoc) $
 
 parseCat :: Cat -> Doc ()
 parseCat = fromString . avoidReservedWords . printCatName
+
+parseType :: Type -> Doc ()
+parseType = fromString . avoidReservedWords . printTypeName
 
 parseTokenName :: CatName -> Doc ()
 parseTokenName tName = fromString $ avoidReservedWords $ toList tName
@@ -252,17 +302,17 @@ annotations items = ann <$> items
     ann (NTerminal category) = case category of
       (Cat bc) -> case bc of
         (BuiltinCat b) ->
-          "literal " ++ "(" ++ "Lit" ++ toList (printBuiltinCat b) ++ ")"
+          "literal " ++ "Lit" ++ toList (printBuiltinCat b)
         (IdentCat i) ->
-          "token " ++ "(" ++ "Tok" ++ toList (printIdentCat i) ++ ")"
+          "token " ++ "Tok" ++ toList (printIdentCat i)
         (TokenCat c) ->
-          "token " ++ "(" ++ "Tok" ++ avoidReservedWords (toList c) ++ ")"
+          "token " ++ "Tok" ++ avoidReservedWords (toList c)
         (BaseCat c) ->
-          "category " ++ "(" ++ "Cat" ++ avoidReservedWords (toList c) ++ ")"
+          "category " ++ "Cat" ++ avoidReservedWords (toList c)
       (ListCat c) ->
-        "listcat " ++ "(" ++ avoidReservedWords (printCatName c) ++ "List" ++ ")"
+        "listcat " ++ avoidReservedWords (printCatName c) ++ "List"
       (CoerceCat c _) ->
-        "category " ++ "(" ++ "Cat" ++ avoidReservedWords (toList c) ++ ")"
+        "category " ++ "Cat" ++ avoidReservedWords (toList c)
 
 annToAnsiStyle :: Doc ()
 annToAnsiStyle = vsep $
