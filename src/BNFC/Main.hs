@@ -86,8 +86,8 @@ runBnfcGrammar opts@Options{..} grammar = runWriter $ do
     Right res -> do
       output $ "Result: "
                 ++ if null errs then "PASS \n"
-            --  ++ cf2abs res (takeBaseName optInput) else "FAIL"
-                ++ printer2string res (takeBaseName optInput) else "FAIL"
+              -- ++ cf2abs res (takeBaseName optInput) else "FAIL"
+                ++ cf2printer res (takeBaseName optInput) else "FAIL"
       ruler
       -- output $ show res
       return $ null errs

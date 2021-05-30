@@ -171,18 +171,6 @@ checkItem = \case
     where p = maybe panicPositionNothing toPosition p0
   A.NTerminal _ cat -> Just . fmap NTerminal <$> checkCat cat
 
--- | Get the non-terminals of a rhs in left-to-right order.
---
-rhsCats :: RHS' a -> [Cat]
-rhsCats = mapMaybe $ \case
-    Terminal{}  -> Nothing
-    NTerminal c -> Just c
-
--- | Get the types of a rhs.
---
-rhsType :: RHS' a -> [Type]
-rhsType = map catToType . rhsCats
-
 -- | Check that
 --   (1) ordinary labels define ordinary types (not list types),
 --   (2) coercions are have identity type, and
@@ -272,7 +260,7 @@ checkRule p parseable l0 cat0 rhs0 = do
   -- Add grammar rule with origin.
   addRule p FromOrdinary parseable  cat (wpThing l) items
 
--- | Add a well-typed rule to 'lnbfASTRules'
+-- | Add a well-typed rule to 'lnbfASTRules', 'lbnfASTRulesAP'
 --   and, if it is 'Parseable', to 'lbnfParserRules'.
 
 addRule :: Position -> RuleOrigin -> Parseable -> Cat -> Label -> ARHS -> M ()
@@ -301,6 +289,10 @@ addRule p origin parseable cat l items = atPosition p $ do
       , aruleRHS       = items
       }
 
+  -- ASTRulesAP :: Map Type (Map Label ([Type], Map Integer (WithPosition ARHS)))
+  modifying lbnfASTRulesAP $ Map.insertWith (Map.unionWith (\(ts,n) (_,o) -> (ts, Map.union n o))) (catToType cat) $
+    Map.singleton l (rhsType items, Map.singleton (getCatPrec cat) (WithPosition p items))
+
   when (parseable == Parseable) $ do
 
     -- Trim keywords in RHS.
@@ -320,7 +312,7 @@ addRule p origin parseable cat l items = atPosition p $ do
   panicRHS = "this RHS cannot exist in the map since we just looked it up"
 
 addListCat :: Cat -> M ()
-addListCat cat = modifying listCats ((++) [cat])
+addListCat cat = modifying listCats ((++) [catToType cat])
 
 -- addRule :: Position -> RuleOrigin -> Parseable -> Label -> Cat -> RHS -> M ()
 -- addRule p origin parseable l cat items = do
@@ -405,7 +397,6 @@ checkRules p (A.Identifier (_, x0)) rhss = do
         -- Otherwise, the label is @Cat_k@ where @k@ is the number of the generated rule.
         _             -> '_' :| show k
     addRule p FromRules Parseable cat (LId $ x <> l) arhs
-
 
 checkDefine :: Position -> A.Identifier -> [A.Arg] -> A.Exp -> M ()
 checkDefine p (A.Identifier (_, x0)) args exp = atPosition p $ do

@@ -48,6 +48,11 @@ data LBNF = LBNF
        -- ^ Checked functions from @define@ pragmas.
   , _lbnfASTRules      :: ASTRules
        -- ^ Per category, its rules ordered by label.
+  , _lbnfASTRulesAP    :: ASTRulesAP
+       -- ^ AST rules used to generate abstract syntax and printer.
+       -- Per type (category without precedence),
+       -- its rules non terminals and a map from category precedence 
+       -- to rhs, ordered by label.
   , _lbnfASTBuiltins   :: UsedBuiltins
        -- ^ Builtin categories @Char, Integer, ...@ (non-overwritten) mentioned in the AST.
        --   (Includes builtin categories only mentioned in 'Internal' rules.)
@@ -78,14 +83,15 @@ data LBNF = LBNF
        --   Keywords are members of '_lbnfKeywords'.
   , _lbnfLayoutTop     :: Maybe Position
        -- ^ 'Position' of @layout toplevel@, if present.
-  , _listCats          :: [Cat]
-      -- ^ List of categories used as list categories (@ListCat@).
+  , _listCats          :: [Type]
+      -- ^ List of types used as list (@ListType@).
   }
   deriving Show
 
 type Signature      = Map LabelName (WithPosition FunType)
 type Functions      = Map LabelName (WithPosition Function)
 type ASTRules       = Map Cat (Map Label (WithPosition ARuleRHS))
+type ASTRulesAP     = Map Type (Map Label ([Type], Map Integer (WithPosition ARHS)))
 type ParserRules    = Map Cat (Map RHS (WithPosition RuleLabel))
 type EntryPoints    = Map Cat (List1 Position)
 type UsedBuiltins   = Map BuiltinCat (List1 Position)
@@ -97,21 +103,22 @@ type LayoutKeywords = Map Keyword Position
 
 initLBNF :: LBNF
 initLBNF = LBNF
-  { _lbnfSignature      = mempty
-  , _lbnfFunctions      = mempty
-  , _lbnfASTRules       = mempty
-  , _lbnfASTBuiltins    = mempty
-  , _lbnfParserRules    = mempty
-  , _lbnfParserBuiltins = mempty
-  , _lbnfEntryPoints    = mempty
-  , _lbnfTokenDefs      = mempty
-  , _lbnfKeywords       = mempty
-  , _lbnfLineComments   = mempty
-  , _lbnfBlockComments  = mempty
-  , _lbnfLayoutStart    = mempty
-  , _lbnfLayoutStop     = mempty
-  , _lbnfLayoutTop      = Nothing
-  , _listCats           = []
+  { _lbnfSignature          = mempty
+  , _lbnfFunctions          = mempty
+  , _lbnfASTRules           = mempty
+  , _lbnfASTRulesAP         = mempty
+  , _lbnfASTBuiltins        = mempty
+  , _lbnfParserRules        = mempty
+  , _lbnfParserBuiltins     = mempty
+  , _lbnfEntryPoints        = mempty
+  , _lbnfTokenDefs          = mempty
+  , _lbnfKeywords           = mempty
+  , _lbnfLineComments       = mempty
+  , _lbnfBlockComments      = mempty
+  , _lbnfLayoutStart        = mempty
+  , _lbnfLayoutStop         = mempty
+  , _lbnfLayoutTop          = Nothing
+  , _listCats               = []
   }
 
 -- -- | A (non-token) category is defined by one or more rules.
@@ -253,6 +260,10 @@ type LabelName = String1
 
 -- | LBNF rule label (AST constructor).
 
+-- the constructors order is important as it will determine
+-- the order labels are matched in pattern match.
+-- (e.g. if LCons appears before LSg it would catch all cases
+-- that would belong to LCons)
 data Label
   = LId LabelName  -- ^ ordinary rule label (uppercase)
   | LDef LabelName -- ^ defined label (lowercase)
@@ -260,8 +271,8 @@ data Label
   | LWild          -- ^ coercion @_@
   -- List labels, mapped to the list constructors of the target language.
   | LNil           -- ^ empty list @[]@
-  | LCons          -- ^ list constructor @(:)@
   | LSg            -- ^ singleton list @(:[])@ ("robot gorilla")
+  | LCons          -- ^ list constructor @(:)@
   deriving (Eq, Ord, Show)
 
 -- * Rule definition
@@ -430,7 +441,7 @@ isCatList = \case
 getCatPrec :: Cat -> Integer
 getCatPrec = \case
   (Cat _)         -> 0
-  (ListCat _)     -> 0
+  (ListCat c)     -> getCatPrec c
   (CoerceCat _ i) -> i
 
 -- | When given a list Cat, i.e. '[C]', it removes the square
@@ -488,9 +499,13 @@ tString  = BaseType $ BuiltinCat BString
 -- ** Types
 ---------------------------------------------------------------------------
 
-printType :: Type -> String
-printType (BaseType b) = printBaseCatName b
-printType (ListType t) = printType t
+printTypeName :: Type -> String
+printTypeName (BaseType b) = printBaseCatName b
+printTypeName (ListType t) = printTypeName t
+
+isListType :: Type -> Bool
+isListType (BaseType _) = False
+isListType (ListType _) = True
 
 -- ** Labels
 ---------------------------------------------------------------------------
@@ -525,14 +540,33 @@ isALabel = \case
   LCons  -> False
   LSg    -> False
 
+-- Will the @Label@ be used to print the pretty printer ?
+isPLabel :: Label -> Bool
+isPLabel = \case
+  LId  _ -> True
+  LDef _ -> False
+  LWild  -> False
+  LNil   -> True
+  LCons  -> True
+  LSg    -> True
+
 -- | Filter @Label@s that will be printed in the AST datatypes.
 
 filterLabels :: [String]
-                -> Map Label (WithPosition ARuleRHS)
-                -> Map Label (WithPosition ARuleRHS)
+                -> (Map Label ([Type], Map Integer (WithPosition ARHS)))
+                -> (Map Label ([Type], Map Integer (WithPosition ARHS)))
 filterLabels fNames =
   Map.filterWithKey
   (\k _ -> isALabel k && (not(printLabelName k `elem` fNames)))
+
+-- | Filter @Label@s that will be printed in the Pretty printer.
+
+filterLabels' :: [String]
+                -> (Map Label ([Type], Map Integer (WithPosition ARHS)))
+                -> (Map Label ([Type], Map Integer (WithPosition ARHS)))
+filterLabels' fNames =
+  Map.filterWithKey
+  (\k _ -> isPLabel k && (not(printLabelName k `elem` fNames)))
 
 -- ** RHS
 ---------------------------------------------------------------------------
@@ -570,6 +604,17 @@ isItemListCat (NTerminal cat) = case cat of
   (ListCat _)     -> True
   (CoerceCat _ _) -> False
 
+-- | Get the non-terminals of a rhs in left-to-right order.
+--
+rhsCats :: RHS' a -> [Cat]
+rhsCats = mapMaybe $ \case
+    Terminal{}  -> Nothing
+    NTerminal c -> Just c
+
+-- | Get the types of a rhs.
+--
+rhsType :: RHS' a -> [Type]
+rhsType = map catToType . rhsCats
 
 -- ** Token definitions
 ---------------------------------------------------------------------------
@@ -577,6 +622,9 @@ isItemListCat (NTerminal cat) = case cat of
 -- | does a token definition contain a position token.
 isPositionToken :: WithPosition TokenDef -> Bool
 isPositionToken def = positionToken (wpThing def) == PositionToken
+
+anyPositionTokens :: TokenDefs -> Bool
+anyPositionTokens tokenDefs = any isPositionToken tokenDefs
 
 -- ** Functions
 ---------------------------------------------------------------------------
@@ -599,6 +647,11 @@ printExp = \case
 ---------------------------------------------------------------------------
 
 -- | All-whitespace strings (in particular, empty strings) give 'Nothing'.
+
+getKeyword :: Separator -> Keyword
+getKeyword = \case
+  (Separator k) -> k
+  (Terminator k) -> k
 
 parseKeyword :: String -> Maybe Keyword
 parseKeyword s = Keyword <$> trim1 s

@@ -107,8 +107,10 @@ library
         BNFC.Backend.Haskell.Lexer
         BNFC.Backend.Haskell.Parser
         BNFC.Backend.Haskell.Printer
-        BNFC.Backend.Haskell.Printer1
-        BNFC.Backend.Haskell.PrinterUtils
+        -- Haskel backend utilities
+        BNFC.Backend.Haskell.Utilities.PrinterUtils
+        BNFC.Backend.Haskell.Utilities.AbsUtils
+        BNFC.Backend.Haskell.Utilities.Utils
         -- Backends instances
         BNFC.Backend.Agda
         BNFC.Backend.C
