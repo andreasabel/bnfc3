@@ -1,11 +1,10 @@
 {
     "work_directory": "../../../",
     "command": "cabal",
-    "input_files": "good/*.cf",
-    "arguments": ["run", "bnfc3", "--", "test/haskell/abstractSyntax/${GOLDPLATE_INPUT_FILE}"],
+    "input_files": "test/haskell/abstractSyntax/good/*.cf",
+    "arguments": ["run", "-v0", "bnfc3", "--", "${GOLDPLATE_INPUT_FILE}"],
     "asserts": [
         {"exit_code" : 0},
-        {"stdout": "test/haskell/abstractSyntax/${GOLDPLATE_INPUT_NAME}.stdout"}
+        {"stdout": "${GOLDPLATE_INPUT_NAME}.stdout"}
     ]
 }
-
