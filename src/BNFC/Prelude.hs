@@ -22,6 +22,7 @@ module BNFC.Prelude
   , module Data.Containers.ListUtils
   , module Data.Either
   , module Data.Foldable
+  , module Data.Function
   , module Data.Functor
   -- , module Data.Functor.Compat
   , module Data.Maybe
@@ -66,6 +67,7 @@ import Data.Char
 import Data.Containers.ListUtils    ( nubOrd )
 import Data.Either
 import Data.Foldable                ( all, toList )
+import Data.Function                ( on )
 import Data.Functor
 -- (<&>) is also exported by Lens.Micro
 -- import Data.Functor.Compat          ( (<&>) )
