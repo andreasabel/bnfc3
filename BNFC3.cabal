@@ -94,14 +94,9 @@ library
         BNFC.Backend.Common
         -- Backend common interface
         BNFC.Backend.CommonInterface.Backend
-        BNFC.Backend.CommonInterface.FunctionalAbstractSyntax
-        BNFC.Backend.CommonInterface.FunctionalPrinter
-        BNFC.Backend.CommonInterface.LexerSpecification
         BNFC.Backend.CommonInterface.Makefile
         BNFC.Backend.CommonInterface.NamedVariables
         BNFC.Backend.CommonInterface.OOAbstractSyntax
-        BNFC.Backend.CommonInterface.OOPrinter
-        BNFC.Backend.CommonInterface.ParserSpecification
         -- Haskell backend
         BNFC.Backend.Haskell.AbstractSyntax
         BNFC.Backend.Haskell.Lexer

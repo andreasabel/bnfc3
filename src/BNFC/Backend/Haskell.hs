@@ -32,6 +32,8 @@ instance Backend 'TargetHaskell where
   lexer = undefined
   parser :: LBNF -> State (BackendState 'TargetHaskell) Result
   parser = undefined
+  abstractSyntax :: LBNF -> State (BackendState 'TargetHaskell) Result
+  abstractSyntax = undefined
   printer :: LBNF -> State (BackendState 'TargetHaskell) Result
   printer = undefined
   makefile :: State (BackendState 'TargetHaskell) Result

@@ -29,6 +29,8 @@ instance Backend 'TargetJava where
   lexer = undefined
   parser :: LBNF -> State (BackendState 'TargetJava) Result
   parser = undefined
+  abstractSyntax :: LBNF -> State (BackendState 'TargetJava) Result
+  abstractSyntax = undefined
   printer :: LBNF -> State (BackendState 'TargetJava) Result
   printer = undefined
   makefile :: State (BackendState 'TargetJava) Result

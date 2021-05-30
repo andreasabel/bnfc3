@@ -6,8 +6,6 @@ module BNFC.Backend.Haskell.Printer where
 import BNFC.Backend.Haskell.Utilities.PrinterUtils
 import BNFC.Backend.Haskell.Utilities.Utils
 
-import BNFC.Backend.CommonInterface.FunctionalPrinter
-
 import BNFC.CF
 
 import BNFC.Prelude

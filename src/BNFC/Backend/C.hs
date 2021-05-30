@@ -29,6 +29,8 @@ instance Backend 'TargetC where
   lexer = undefined
   parser :: LBNF -> State (BackendState 'TargetC) Result
   parser = undefined
+  abstractSyntax :: LBNF -> State (BackendState 'TargetC) Result
+  abstractSyntax = undefined
   printer :: LBNF -> State (BackendState 'TargetC) Result
   printer = undefined
   makefile :: State (BackendState 'TargetC) Result

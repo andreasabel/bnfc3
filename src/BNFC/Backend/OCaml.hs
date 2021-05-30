@@ -31,6 +31,8 @@ instance Backend 'TargetOCaml where
   lexer = undefined
   parser :: LBNF -> State (BackendState 'TargetOCaml) Result
   parser = undefined
+  abstractSyntax :: LBNF -> State (BackendState 'TargetOCaml) Result
+  abstractSyntax = undefined
   printer :: LBNF -> State (BackendState 'TargetOCaml) Result
   printer = undefined
   makefile :: State (BackendState 'TargetOCaml) Result
