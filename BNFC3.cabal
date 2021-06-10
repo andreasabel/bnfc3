@@ -97,6 +97,7 @@ library
         BNFC.Backend.CommonInterface.Makefile
         BNFC.Backend.CommonInterface.NamedVariables
         BNFC.Backend.CommonInterface.OOAbstractSyntax
+        BNFC.Backend.CommonInterface.Write
         -- Haskell backend
         BNFC.Backend.Haskell.AbstractSyntax
         BNFC.Backend.Haskell.Lexer

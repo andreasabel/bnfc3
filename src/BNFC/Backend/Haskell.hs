@@ -91,7 +91,5 @@ haskellParser = HaskellOpts
          <> help "Also generate Agda bindings for the abstract syntax" )
 
 data HaskellBackendState = HaskellSt
-  { filterLabels :: ASTRules
-  , astRulesAbstract :: ASTRules
-  , astRulesPrinter :: Map Cat (Map Label (Integer, WithPosition ARuleRHS))
+  {
   }

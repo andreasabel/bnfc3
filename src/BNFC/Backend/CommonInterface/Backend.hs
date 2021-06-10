@@ -1,7 +1,9 @@
-{-# LANGUAGE TypeFamilies #-}
-{-# LANGUAGE DataKinds #-}
 {-# LANGUAGE AllowAmbiguousTypes #-}
---{-# LANGUAGE TypeApplications #-}
+{-# LANGUAGE DataKinds #-}
+{-# LANGUAGE ScopedTypeVariables #-}
+{-# LANGUAGE TypeApplications #-}
+{-# LANGUAGE TypeFamilies #-}
+
 
 module BNFC.Backend.CommonInterface.Backend where
 
@@ -14,6 +16,7 @@ import Options.Applicative ( Parser )
 
 import System.Directory
 import System.FilePath
+import System.IO ( writeFile )
 
 import BNFC.CF
 import BNFC.Prelude
@@ -37,7 +40,7 @@ data Latex = Latex
 data Xml = Xml
   { xml :: LBNF -> Result }
 
--- Backend typeclass version
+-- Backend typeclass
 class Backend (target :: TargetLanguage) where
   type BackendOptions target
   type BackendState target
@@ -49,14 +52,16 @@ class Backend (target :: TargetLanguage) where
   printer :: LBNF -> State (BackendState target) Result
   makefile :: State (BackendState target) Result
 
-{-
-runBackend :: Backend () -> SharedOptions -> LBNF -> Result
-runBackend backend sharedOpts cf = undefined
+runBackend :: forall target. Backend target => SharedOptions -> LBNF -> Result
+runBackend sharedOpts cf =
   flip evalState st $ do
-  r1 <- lexer cf
-  ....
-  concatResults [r1,...]
+    lexSpec   <- lexer @target cf
+    parSpec   <- parser @target cf
+    absSpec   <- abstractSyntax @target cf
+    printSpec <- printer @target cf
+    makefile @target
+    return $ concat [lexSpec,parSpec,absSpec,printSpec]
   where
-  opts = runParser parseOpts
-  st = init sharedOpts opts
--}
+    opts = undefined --runParser parseOpts
+    st = initState @target sharedOpts opts
+
