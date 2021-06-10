@@ -64,7 +64,7 @@ printPrologue lbnf cfFileName = (vsep . intersperse emptyDoc) $
     lstcts = nubOrd (_listCats lbnf)
     annUtilities = printAnn
       (tokens lbnf)
-      (cats (processedCats \\ lstcts))  
+      (cats (processedCats \\ lstcts))
       (listcats lstcts)
 
     printPragmas :: Doc ()
@@ -191,7 +191,7 @@ printTokenInstance cfFileName cName (WithPosition _ tokenDef) =
 
 -- | Print cateries instances for the printer.
 
-printCatInstances :: [String] 
+printCatInstances :: [String]
                   -> String
                   -> ASTRulesAP
                   -> Doc ()
@@ -241,7 +241,7 @@ printCase absModule (label, (p, arhs)) = case label of
     <+> "hsep" <+> brackets (hsep (rhsToPrint arhs)))
     where
       lcons = parens $ head (printArgs arhs) <> ":" <> head (tail (printArgs arhs))
-  LSg -> 
+  LSg ->
     (p, "prt" <+> (fromString . show) p <+> brackets (hsep (printArgs arhs))
     <+> "=" <+> "prt" <+> (fromString . show) p <+> "x")
 

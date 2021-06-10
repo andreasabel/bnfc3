@@ -51,7 +51,7 @@ data LBNF = LBNF
   , _lbnfASTRulesAP    :: ASTRulesAP
        -- ^ AST rules used to generate abstract syntax and printer.
        -- Per type (category without precedence),
-       -- its rules non terminals and a map from category precedence 
+       -- its rules non terminals and a map from category precedence
        -- to rhs, ordered by label.
   , _lbnfASTBuiltins   :: UsedBuiltins
        -- ^ Builtin categories @Char, Integer, ...@ (non-overwritten) mentioned in the AST.

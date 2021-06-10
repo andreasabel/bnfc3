@@ -175,9 +175,9 @@ printData usedBuiltins t lableItems =
         , printHaddockInData t l arhs])
       ("=" : repeat "|")
       (f <$> lableItems)
-    
+
     f :: (Label, ([Type], Map Integer ARHS)) -> (Label, ([Type], ARHS))
-    f (l,(ts,m)) = (l,(ts, concat (Map.elems m))) 
+    f (l,(ts,m)) = (l,(ts, concat (Map.elems m)))
 
 -- | Print data type constructor and relative arguments
 
