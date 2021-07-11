@@ -4,17 +4,17 @@
 module BNFC.Backend.Haskell where
 
 import BNFC.CF
-import BNFC.Prelude hiding (option)
+import BNFC.Prelude
 
-import BNFC.Options
-
-import BNFC.Types.Position
+import BNFC.Options.GlobalOptions
+import BNFC.Options.Target
 
 import BNFC.Backend.CommonInterface.Backend
 
 import BNFC.Backend.Haskell.AbstractSyntax
 import BNFC.Backend.Haskell.Printer
 
+import Control.Monad.Except
 import Control.Monad.State
 
 import Control.Applicative ((<*>))
@@ -26,7 +26,7 @@ instance Backend 'TargetHaskell where
   type BackendState 'TargetHaskell = HaskellBackendState
   parseOpts :: Parser HaskellBackendOptions
   parseOpts = haskellParser
-  initState  :: SharedOptions -> BackendOptions 'TargetHaskell -> BackendState 'TargetHaskell
+  initState  :: LBNF -> GlobalOptions -> BackendOptions 'TargetHaskell -> Except String (BackendState 'TargetHaskell)
   initState = undefined
   lexer :: LBNF -> State (BackendState 'TargetHaskell) Result
   lexer = undefined
@@ -40,56 +40,97 @@ instance Backend 'TargetHaskell where
   makefile = undefined
 
 data HaskellBackendOptions = HaskellOpts
-  { inDir     :: Bool
-  , functor   :: Bool
-  , generic   :: Bool
-  , tokenText :: Bool
-  , glr       :: String -- deprecated
-  , xml       :: Int
-  , agda      :: Bool
+  { nameSpace   :: String
+  , inDir       :: Bool
+  , byteStrings :: Bool
+  , textToken   :: Bool
+  , stringToken :: Bool
+  , functor     :: Bool
+  , generic     :: Bool
+  , xmlt        :: Bool
+  , xml         :: Bool
+  , agda        :: Bool
   }
 
 haskellParser :: Parser HaskellBackendOptions
 haskellParser = HaskellOpts
+    <$> oNameSpace
+    <*> oInDir
+    <*> oByteStrings
+    <*> oTextToken
+    <*> oStringToken
+    <*> oFunctor
+    <*> oGeneric
+    <*> oXml
+    <*> oXmlt
+    <*> oAgda
+
+  where
+
+    -- name-space option
+    oNameSpace =
+      strOption
+          ( short 'p'
+          <> long "name-space"
+          <> help "Prepend NAMESPACE to the package/module name."
+          <> metavar "NAMESPACE")
 
     -- inDir option
-    <$> switch
+    oInDir =
+      switch
           ( short 'd'
-         <> help "Put Haskell code in modules LANG.* instead of LANG* (recommended)" )
+         <> help "Put Haskell code in modules LANG.* instead of LANG* (recommended)." )
 
-    -- fucntor option
-    <*> switch
+    -- bytestrings option
+    oByteStrings =
+      switch
+          ( long "bytestrings"
+         <> help "Use ByteString in Alex lexer." )
+
+    -- text-token option
+    oTextToken =
+      switch
+          ( long "text-token"
+         <> help "Use Text in Alex lexer." )
+
+    -- string-token options
+    oStringToken =
+      switch
+          ( long "text-string"
+         <> help "Use String in Alex lexer (default)." )
+
+    -- functor option
+    oFunctor =
+      switch
           ( long "functor"
-         <> help "Make the AST a functor and use it to store the position of the nodes" )
+         <> help "Make the AST a functor and use it to store the position of the nodes." )
 
     -- generic option
-    <*> switch
+    oGeneric =
+      switch
           ( long "generic"
-         <> help "Derive Data, Generic, and Typeable instances for AST types" )
-
-    -- tokenText option
-    <*> switch
-          ( long "token-text"
-         <> help "Use Text in Alex lexer" )
-
-    -- glr option
-    <*> strOption
-          ( long "glr"
-         <> help "Output Happy GLR parser [deprecated]" )
+         <> help "Derive Data, Generic, and Typeable instances for AST types." )
 
     -- xml option
-    <*> option auto
+    oXml =
+      switch
           ( long "xml"
-         <> help "Also generate a DTD and an XML printer"
-         <> showDefault
-         <> value 0
-         <> metavar "INT" )
+         <> help "Also generate a DTD and an XML printer." )
+
+    -- xmlt option
+    oXmlt =
+      switch
+          ( long "xmlt"
+         <> help "DTD and an XML printer, another encoding." )
 
     -- agda option
-    <*> switch
+    oAgda =
+      switch
           ( long "agda"
-         <> help "Also generate Agda bindings for the abstract syntax" )
+         <> help "Also generate Agda bindings for the abstract syntax." )
 
 data HaskellBackendState = HaskellSt
-  {
+  { tokens :: Token
   }
+
+data Token

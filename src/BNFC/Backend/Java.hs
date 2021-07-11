@@ -4,14 +4,13 @@
 module BNFC.Backend.Java where
 
 import BNFC.CF
-import BNFC.Prelude hiding (option)
-
-import BNFC.Options
-
-import BNFC.Types.Position
+import BNFC.Prelude
+import BNFC.Options.GlobalOptions
+import BNFC.Options.Target
 
 import BNFC.Backend.CommonInterface.Backend
 
+import Control.Monad.Except
 import Control.Monad.State
 
 import Control.Applicative ((<*>))
@@ -23,7 +22,7 @@ instance Backend 'TargetJava where
   type BackendState 'TargetJava = JavaBackendState
   parseOpts :: Parser JavaBackendOptions
   parseOpts = undefined
-  initState  :: SharedOptions -> BackendOptions 'TargetJava -> BackendState 'TargetJava
+  initState  :: LBNF -> GlobalOptions -> BackendOptions 'TargetJava -> Except String (BackendState 'TargetJava)
   initState = undefined
   lexer :: LBNF -> State (BackendState 'TargetJava) Result
   lexer = undefined
@@ -36,6 +35,55 @@ instance Backend 'TargetJava where
   makefile :: State (BackendState 'TargetJava) Result
   makefile = undefined
 
-data JavaBackendOptions
+data JavaBackendOptions = JavaOpts
+  { lineNumbers :: Bool
+  , nameSpace :: String
+  , jlex        :: Bool
+  , jflex       :: Bool
+  , antlr4      :: Bool
+  }
+
+javaParser :: Parser JavaBackendOptions
+javaParser = JavaOpts
+    <$> oLineNumbers
+    <*> oNameSpace
+    <*> oJLex
+    <*> oJFlex
+    <*> oAntlr4
+
+  where
+
+    -- line-numbers option
+    oLineNumbers =
+      switch
+          ( short 'l'
+         <> long "line-numbers"
+         <> help "Add and set line_number field for all syntax classes." )
+
+    -- name-space option
+    oNameSpace =
+      strOption
+          ( short 'p'
+         <> long "name-space"
+         <> help "Prepend NAMESPACE to the package/module name."
+         <> metavar "NAMESPACE")
+
+    -- jlex option
+    oJLex =
+      switch
+          ( long "jlex"
+         <> help "Lex with JLex, parse with CUP (default)." )
+
+    -- jflex option
+    oJFlex =
+      switch
+          ( long "jflex"
+         <> help "Lex with JFlex, parse with CUP." )
+
+   -- antlr4 option
+    oAntlr4 =
+      switch
+          ( long "antlr4"
+         <> help "Lex and parse with antlr4." )
 
 data JavaBackendState

@@ -7,6 +7,7 @@
 
 module BNFC.Backend.CommonInterface.Backend where
 
+import Control.Monad.Except
 import Control.Monad.Writer
 import Control.Monad.State
 
@@ -21,7 +22,8 @@ import System.IO ( writeFile )
 import BNFC.CF
 import BNFC.Prelude
 
-import BNFC.Options
+import BNFC.Options.GlobalOptions
+import BNFC.Options.Target
 
 import BNFC.Types.Position
 
@@ -45,23 +47,25 @@ class Backend (target :: TargetLanguage) where
   type BackendOptions target
   type BackendState target
   parseOpts :: Parser (BackendOptions target)
-  initState :: SharedOptions -> BackendOptions target -> BackendState target
+  initState :: LBNF -> GlobalOptions -> BackendOptions target
+    -> Except String (BackendState target)
   lexer :: LBNF -> State (BackendState target) Result
   parser :: LBNF -> State (BackendState target) Result
   abstractSyntax :: LBNF -> State (BackendState target) Result
   printer :: LBNF -> State (BackendState target) Result
   makefile :: State (BackendState target) Result
 
-runBackend :: forall target. Backend target => SharedOptions -> LBNF -> Result
-runBackend sharedOpts cf =
-  flip evalState st $ do
+runBackend ::
+  forall target. Backend target => GlobalOptions -> LBNF -> Except String Result
+runBackend sharedOpts cf = do
+  st <- initState @target cf sharedOpts opts
+  return $ flip evalState st $ do
     lexSpec   <- lexer @target cf
     parSpec   <- parser @target cf
     absSpec   <- abstractSyntax @target cf
     printSpec <- printer @target cf
-    makefile @target
-    return $ concat [lexSpec,parSpec,absSpec,printSpec]
+    mkfile    <- makefile @target
+    return $ concat [lexSpec,parSpec,absSpec,printSpec, mkfile]
   where
     opts = undefined --runParser parseOpts
-    st = initState @target sharedOpts opts
 

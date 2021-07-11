@@ -4,14 +4,14 @@
 module BNFC.Backend.CPP where
 
 import BNFC.CF
-import BNFC.Prelude hiding (option)
+import BNFC.Prelude
 
-import BNFC.Options
-
-import BNFC.Types.Position
+import BNFC.Options.GlobalOptions
+import BNFC.Options.Target
 
 import BNFC.Backend.CommonInterface.Backend
 
+import Control.Monad.Except
 import Control.Monad.State
 
 import Control.Applicative ((<*>))
@@ -19,11 +19,11 @@ import Control.Applicative ((<*>))
 import Options.Applicative
 
 instance Backend 'TargetCpp where
-  type BackendOptions 'TargetCpp = CPPBackendOptions
-  type BackendState 'TargetCpp = CPPBackendState
-  parseOpts :: Parser CPPBackendOptions
+  type BackendOptions 'TargetCpp = CppBackendOptions
+  type BackendState 'TargetCpp = CppBackendState
+  parseOpts :: Parser CppBackendOptions
   parseOpts = undefined
-  initState  :: SharedOptions -> BackendOptions 'TargetCpp -> BackendState 'TargetCpp
+  initState  :: LBNF -> GlobalOptions -> BackendOptions 'TargetCpp -> Except String (BackendState 'TargetCpp)
   initState = undefined
   lexer :: LBNF -> State (BackendState 'TargetCpp) Result
   lexer = undefined
@@ -36,6 +36,29 @@ instance Backend 'TargetCpp where
   makefile :: State (BackendState 'TargetCpp) Result
   makefile = undefined
 
-data CPPBackendOptions
+data CppBackendOptions = CppOpts
+  { lineNumbers :: Bool
+  , nameSpace   :: String
+  }
 
-data CPPBackendState
+cppParser :: Parser CppBackendOptions
+cppParser = CppOpts <$> oLineNumbers <*> oNameSpace
+
+  where
+
+    -- line-numbers option
+    oLineNumbers =
+      switch
+          ( short 'l'
+         <> long "line-numbers"
+         <> help "Add and set line_number field for all syntax classes." )
+
+    -- name-space option
+    oNameSpace =
+      strOption
+          ( short 'p'
+         <> long "name-space"
+         <> help "Prepend NAMESPACE to the package/module name."
+         <> metavar "NAMESPACE")
+
+data CppBackendState

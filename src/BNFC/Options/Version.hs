@@ -1,4 +1,4 @@
-module BNFC.Version ( version ) where
+module BNFC.Options.Version ( version ) where
 
 import Prelude      ( ($), String, map, show )
 

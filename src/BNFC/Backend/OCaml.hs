@@ -4,19 +4,17 @@
 module BNFC.Backend.OCaml where
 
 import BNFC.CF
-import BNFC.Prelude hiding (option)
+import BNFC.Prelude
 
-import BNFC.Options
-
-import BNFC.Types.Position
+import BNFC.Options.GlobalOptions
+import BNFC.Options.Target
 
 import BNFC.Backend.CommonInterface.Backend
 
+import Control.Monad.Except
 import Control.Monad.State
 
 import Control.Applicative ((<*>))
-
-import Options.Applicative
 
 import Options.Applicative
 
@@ -25,7 +23,7 @@ instance Backend 'TargetOCaml where
   type BackendState 'TargetOCaml = OcamlBackendState
   parseOpts :: Parser OcamlBackendOptions
   parseOpts = undefined
-  initState  :: SharedOptions -> BackendOptions 'TargetOCaml -> BackendState 'TargetOCaml
+  initState  :: LBNF ->GlobalOptions -> BackendOptions 'TargetOCaml -> Except String (BackendState 'TargetOCaml)
   initState = undefined
   lexer :: LBNF -> State (BackendState 'TargetOCaml) Result
   lexer = undefined
@@ -38,6 +36,17 @@ instance Backend 'TargetOCaml where
   makefile :: State (BackendState 'TargetOCaml) Result
   makefile = undefined
 
-data OcamlBackendOptions
+newtype OcamlBackendOptions = OcamlOpts Bool
+
+ocamlParser :: Parser OcamlBackendOptions
+ocamlParser = OcamlOpts <$> oMenhir
+  where
+
+    -- menhir option
+    oMenhir =
+      switch
+        ( long "menhir"
+       <> help "Output OCaml code for use with ocamllex and menhir."
+        )
 
 data OcamlBackendState

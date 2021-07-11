@@ -4,14 +4,14 @@
 module BNFC.Backend.C where
 
 import BNFC.CF
-import BNFC.Prelude hiding (option)
+import BNFC.Prelude
 
-import BNFC.Options
-
-import BNFC.Types.Position
+import BNFC.Options.GlobalOptions
+import BNFC.Options.Target
 
 import BNFC.Backend.CommonInterface.Backend
 
+import Control.Monad.Except
 import Control.Monad.State
 
 import Control.Applicative ((<*>))
@@ -23,7 +23,7 @@ instance Backend 'TargetC where
   type BackendState 'TargetC = CBackendState
   parseOpts :: Parser CBackendOptions
   parseOpts = undefined
-  initState  :: SharedOptions -> BackendOptions 'TargetC -> BackendState 'TargetC
+  initState  :: LBNF -> GlobalOptions -> BackendOptions 'TargetC -> Except String (BackendState 'TargetC)
   initState = undefined
   lexer :: LBNF -> State (BackendState 'TargetC) Result
   lexer = undefined
@@ -36,6 +36,18 @@ instance Backend 'TargetC where
   makefile :: State (BackendState 'TargetC) Result
   makefile = undefined
 
-data CBackendOptions
+newtype CBackendOptions = COpts Bool
+
+cParser :: Parser CBackendOptions
+cParser = COpts <$> oLineNumbers
+
+  where
+
+    -- line-numbers option
+    oLineNumbers =
+      switch
+          ( short 'l'
+         <> long "line-numbers"
+         <> help "Add and set line_number field for all syntax classes." )
 
 data CBackendState

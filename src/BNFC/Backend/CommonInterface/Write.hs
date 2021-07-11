@@ -21,8 +21,8 @@ import BNFC.Prelude
 import BNFC.Backend.CommonInterface.Backend
 
 writeFiles :: FilePath -> Result -> IO ()
-writeFiles root concatRes =
-  mapM_ (writeFile' root) concatRes
+writeFiles root =
+  mapM_ (writeFile' root)
 
 -- writes file and creates directory if missing
 writeFile' :: FilePath -> (FilePath, String) -> IO ()

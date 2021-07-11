@@ -70,8 +70,12 @@ library
         -- Entrypoints
         BNFC.Main
         -- Option handling
+        BNFC.Options.Commands
+        BNFC.Options.GlobalOptions
+        BNFC.Options.InfoOptions
+        BNFC.Options.Target
+        BNFC.Options.Version
         BNFC.Options
-        BNFC.Version
         -- Core
         BNFC.Prelude
         BNFC.CF

@@ -1,5 +1,3 @@
-{-# LANGUAGE RecordWildCards #-}
-
 module BNFC.Main where
 
 import BNFC.Prelude
@@ -8,7 +6,7 @@ import System.Environment (getArgs)
 import System.Exit (die, exitFailure, exitSuccess)
 
 import BNFC.CF
-import BNFC.Options (Options(..), options')
+import BNFC.Options (Options(..), getOptInput, options')
 
 import BNFC.Abs        (Grammar)
 import BNFC.Par        (myLexer, pGrammar)
@@ -59,13 +57,13 @@ runBnfcArgs = runBnfcOptions <=< options'
 -- | Entrypoint with parsed options.
 
 runBnfcOptions :: Options -> IO (Bool, Msgs)
-runBnfcOptions opts@Options{..} = runBnfcGrammar opts <$> parseFile optInput
+runBnfcOptions opts = runBnfcGrammar opts <$> parseFile (getOptInput opts)
 
 -- | Entrypoint with parsed options and grammar.
 
 runBnfcGrammar :: Options -> Grammar -> (Bool, Msgs)
-runBnfcGrammar opts@Options{..} grammar = runWriter $ do
-  output $ unwords ["Checking", optInput]
+runBnfcGrammar opts grammar = runWriter $ do
+  output $ unwords ["Checking", getOptInput opts]
   ruler2
   -- output . printTree $ grammar
   unless (null warns) $ do
@@ -87,7 +85,7 @@ runBnfcGrammar opts@Options{..} grammar = runWriter $ do
       output $ "Result: "
                 ++ if null errs then "PASS \n"
               -- ++ cf2abs res (takeBaseName optInput) else "FAIL"
-                ++ cf2printer res (takeBaseName optInput) else "FAIL"
+                ++ cf2printer res (takeBaseName (getOptInput opts)) else "FAIL"
       ruler
       -- output $ show res
       return $ null errs
