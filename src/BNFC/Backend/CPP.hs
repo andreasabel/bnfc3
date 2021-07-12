@@ -38,7 +38,7 @@ instance Backend 'TargetCpp where
 
 data CppBackendOptions = CppOpts
   { lineNumbers :: Bool
-  , nameSpace   :: String
+  , nameSpace   :: Maybe String
   }
 
 cppParser :: Parser CppBackendOptions
@@ -55,6 +55,7 @@ cppParser = CppOpts <$> oLineNumbers <*> oNameSpace
 
     -- name-space option
     oNameSpace =
+      optional $
       strOption
           ( short 'p'
          <> long "name-space"

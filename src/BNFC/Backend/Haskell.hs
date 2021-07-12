@@ -40,7 +40,7 @@ instance Backend 'TargetHaskell where
   makefile = undefined
 
 data HaskellBackendOptions = HaskellOpts
-  { nameSpace   :: String
+  { nameSpace   :: Maybe String
   , inDir       :: Bool
   , byteStrings :: Bool
   , textToken   :: Bool
@@ -69,6 +69,7 @@ haskellParser = HaskellOpts
 
     -- name-space option
     oNameSpace =
+      optional $
       strOption
           ( short 'p'
           <> long "name-space"

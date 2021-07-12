@@ -37,7 +37,7 @@ instance Backend 'TargetJava where
 
 data JavaBackendOptions = JavaOpts
   { lineNumbers :: Bool
-  , nameSpace :: String
+  , nameSpace   :: Maybe String
   , jlex        :: Bool
   , jflex       :: Bool
   , antlr4      :: Bool
@@ -62,6 +62,7 @@ javaParser = JavaOpts
 
     -- name-space option
     oNameSpace =
+      optional $
       strOption
           ( short 'p'
          <> long "name-space"
