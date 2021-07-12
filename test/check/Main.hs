@@ -106,6 +106,6 @@ failFile = testFile False
 
 testFile :: Bool -> FilePath -> IO ()
 testFile expected filename = do
-  (result, msgs) <- runBnfcArgs [ filename]
+  (result, msgs) <- runBnfcArgs [ filename, "check"]
   mapM_ putStrLn msgs
   unless (result == expected) exitFailure

@@ -31,6 +31,8 @@ commandsParser = subparser
     (progDesc "Output LaTeX code to generate a PDF description of the language"))
 
   <> command "ocaml" (info (OCaml <$> ocamlParser) (progDesc "Output Ocaml code"))
+
+  <> command "check" (info (pure Check) (progDesc "Just check the input LBNF file. No output."))
   )
 
 data Command
@@ -40,3 +42,4 @@ data Command
   | Java JavaBackendOptions
   | Latex LatexBackendOptions
   | OCaml OcamlBackendOptions
+  | Check
