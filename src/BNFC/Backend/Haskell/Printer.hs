@@ -3,14 +3,22 @@
 
 module BNFC.Backend.Haskell.Printer where
 
-import BNFC.Backend.Haskell.Utilities.PrinterUtils
-import BNFC.Backend.Haskell.Utilities.Utils
+import BNFC.Backend.Haskell.Utilities.Printer
+import BNFC.Backend.Haskell.Utilities.InitState
 
 import BNFC.CF
+
+import BNFC.Backend.Haskell.State
+
+import BNFC.Backend.CommonInterface.Backend
+
+import BNFC.Options.GlobalOptions
 
 import BNFC.Prelude
 
 import BNFC.Types.Position
+
+import Control.Monad.State
 
 import           Data.Char
 import           Data.Containers.ListUtils (nubOrd)
@@ -21,39 +29,53 @@ import           Data.String               (fromString)
 import Prettyprinter
 import Prettyprinter.Render.String
 
-import Debug.Trace
-import Text.Show.Pretty (ppShow)
+import System.FilePath (takeBaseName)
 
-cf2printer :: LBNF -> String -> String
-cf2printer lbnf cfName = docToString defaultLayoutOptions $ cf2doc lbnf cfName
+haskellPrinter :: LBNF -> State HaskellBackendState Result
+haskellPrinter lbnf = do
+  st <- get
+  let grammarFile   = optInput $ globalOpt st
+      astRules      = processedASTRrules st
+      tks          = sortedTokens st
+      prettyPrinter = cf2printer lbnf (takeBaseName grammarFile) astRules tks
+  return [(grammarFile, prettyPrinter)]
+
+cf2printer :: LBNF
+           -> String
+           -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
+           -> [(CatName,TokenDef)]
+           -> String
+cf2printer lbnf cfName astRules tks =
+  docToString defaultLayoutOptions $ cf2doc lbnf cfName astRules tks
 
 docToString :: LayoutOptions -> Doc () -> String
 docToString layoutOpts = renderString . layoutSmart layoutOpts
 
-cf2doc :: LBNF -> String -> Doc ()
-cf2doc lbnf cfFileName =
+cf2doc :: LBNF
+       -> String
+       -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
+       -> [(CatName,TokenDef)]
+       -> Doc ()
+cf2doc lbnf cfFileName astRules tks =
   (vsep . intersperse emptyDoc) $
-    [prologue] ++ toBePrinted
+    prologue : toBePrinted
   where
     prologue = printPrologue lbnf cfFileName
-
-    fNames = toList <$> Map.keys (_lbnfFunctions lbnf)
 
     tokenPrintInstances =
       if Map.null $ _lbnfTokenDefs lbnf
       then Nothing
-      else Just $ printTokenInstances cfFileName $ _lbnfTokenDefs lbnf
+      else Just $ printTokenInstances cfFileName tks
 
     catPrintInstances =
       if Map.null $ _lbnfASTRules lbnf
       then Nothing
-      else Just $ printCatInstances fNames cfFileName
-        $ _lbnfASTRulesAP lbnf
+      else Just $ printCatInstances cfFileName astRules
 
     toBePrinted = catMaybes [tokenPrintInstances, catPrintInstances]
 
 printPrologue :: LBNF -> String -> Doc ()
-printPrologue lbnf cfFileName = (vsep . intersperse emptyDoc) $
+printPrologue lbnf cfFileName = (vsep . intersperse emptyDoc)
   [ printPragmas, printModule cfFileName, printImports
   , annUtilities, printTree, streamTree, printDocTree
   , printRenderTree, prtPrec, printClass, printClassOverlappable
@@ -63,7 +85,7 @@ printPrologue lbnf cfFileName = (vsep . intersperse emptyDoc) $
     processedCats = fst <$> processRules fNames (_lbnfASTRulesAP lbnf)
     lstcts = nubOrd (_listCats lbnf)
     annUtilities = printAnn
-      (tokens lbnf)
+      (toks lbnf)
       (cats (processedCats \\ lstcts))
       (listcats lstcts)
 
@@ -126,7 +148,7 @@ printPrologue lbnf cfFileName = (vsep . intersperse emptyDoc) $
     printClassOverlappable :: Doc ()
     printClassOverlappable = hang 2 $ vsep
       [ "instance {-# OVERLAPPABLE #-} Print a => Print [a] where"
-      , "prt i = hsep $map (prt i)" ]
+      , "prt i as = hsep $ map (prt i) as" ]
 
     printRenderTree :: Doc ()
     printRenderTree = vsep
@@ -165,12 +187,12 @@ printPrologue lbnf cfFileName = (vsep . intersperse emptyDoc) $
 
 -- | Print tokens instances for the printer.
 
-printTokenInstances :: String -> TokenDefs -> Doc ()
+printTokenInstances :: String -> [(CatName,TokenDef)] -> Doc ()
 printTokenInstances cfName =
-  vsep . intersperse emptyDoc . fmap (uncurry (printTokenInstance cfName)) . Map.toList
+  vsep . intersperse emptyDoc . fmap (printTokenInstance cfName)
 
-printTokenInstance :: String -> CatName -> WithPosition TokenDef -> Doc ()
-printTokenInstance cfFileName cName (WithPosition _ tokenDef) =
+printTokenInstance :: String -> (CatName,TokenDef) -> Doc ()
+printTokenInstance cfFileName (cName, tokenDef) =
   case tokenDef of
     (TokenDef PositionToken _)   ->
       hang 2 $ vsep
@@ -191,22 +213,20 @@ printTokenInstance cfFileName cName (WithPosition _ tokenDef) =
 
 -- | Print cateries instances for the printer.
 
-printCatInstances :: [String]
-                  -> String
-                  -> ASTRulesAP
+printCatInstances :: String
+                  -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
                   -> Doc ()
-printCatInstances fNames cfFileName =
+printCatInstances cfFileName =
   vsep .
   intersperse emptyDoc .
-  fmap (uncurry (printCatInstance cfFileName)) .
-  processRules fNames
+  fmap (uncurry (printCatInstance cfFileName))
 
 printCatInstance :: String
                  -> Type
                  -> [(Label, ([Type], Map Integer ARHS))]
                  -> Doc ()
 printCatInstance cfName t labelsRhs =
-  hang 2 $ vsep $
+  hang 2 $ vsep
     [ "instance Print" <+> name t
         <+> "where"
     , instances ]

@@ -1,79 +1,105 @@
 {-# LANGUAGE OverloadedStrings #-}
 
 module BNFC.Backend.Haskell.AbstractSyntax
-  ( cf2abs )
+  ( haskellAbstractSyntax, cf2abs )
 
   where
 
 import BNFC.CF
 
-import BNFC.Backend.Haskell.Utilities.Utils
-import BNFC.Backend.Haskell.Utilities.AbsUtils
+import BNFC.Backend.Haskell.State
+
+import BNFC.Backend.CommonInterface.Backend
+
+import BNFC.Options.GlobalOptions
 
 import BNFC.Prelude
 
 import BNFC.Types.Position
 
+import Control.Monad.State
+
 import qualified Data.Map     as Map
 import           Data.List   (intersperse, sortBy)
 import           Data.String (fromString)
+
 import Prettyprinter
 import Prettyprinter.Render.String
 
-import Text.Show.Pretty (ppShow)
+import System.FilePath (takeBaseName)
 
-cf2abs :: LBNF -> String -> String
-cf2abs lbnf cfName = docToString defaultLayoutOptions $ cf2doc lbnf cfName
+haskellAbstractSyntax :: LBNF -> State HaskellBackendState Result
+haskellAbstractSyntax lbnf = do
+  st <- get
+  let grammarFile    = optInput $ globalOpt st
+      astRules       = processedASTRrules st
+      functions      = sortedFunctions st
+      toks           = sortedTokens st
+      abstraxtSynatx =
+        cf2abs lbnf (takeBaseName grammarFile) astRules functions toks
+  return [(grammarFile,abstraxtSynatx)]
+
+cf2abs :: LBNF
+       -> String
+       -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
+       -> [(LabelName,Function)]
+       -> [(CatName,TokenDef)]
+       -> String
+cf2abs lbnf cfName astRules functions toks =
+  docToString defaultLayoutOptions $ cf2doc lbnf cfName astRules functions toks
 
 docToString :: LayoutOptions -> Doc () -> String
 docToString layoutOpts = renderString . layoutSmart layoutOpts
 
-cf2doc :: LBNF -> String -> Doc ()
-cf2doc lbnf cfFileName =
+cf2doc :: LBNF
+       -> String
+       -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
+       -> [(LabelName,Function)]
+       -> [(CatName,TokenDef)]
+       -> Doc ()
+cf2doc lbnf cfFileName astRules functions toks =
   (vsep . intersperse emptyDoc) $
-    [ prologue lbnf usedBuiltins cfFileName ]
-    ++ toBePrinted
+    prologue lbnf usedBuiltins cfFileName : toBePrinted
   where
     rules        = _lbnfASTRulesAP lbnf
     tokenDefs    = _lbnfTokenDefs lbnf
     usedBuiltins = map (toList . printBuiltinCat) (Map.keys $ _lbnfParserBuiltins lbnf)
-    functions    = _lbnfFunctions lbnf
-    fNames       = toList <$> Map.keys functions
 
     datas   = if Map.null rules
               then Nothing
-              else Just $ printDatas fNames usedBuiltins rules
+              else Just $ printDatas usedBuiltins astRules
 
-    funs    = if Map.null functions
+    funs    = if Map.null (_lbnfFunctions lbnf)
               then Nothing
-              else Just $ printFunctions $ _lbnfFunctions lbnf
+              else Just $ printFunctions functions
 
     tokens  = if Map.null tokenDefs
               then Nothing
-              else Just $ printTokens tokenDefs
+              else Just $ printTokens toks
 
     bnfcPos = if any isPositionToken tokenDefs
-              then Just $ bnfcPosition
+              then Just bnfcPosition
               else Nothing
 
     toBePrinted = catMaybes [ datas, funs, tokens, bnfcPos ]
 
 prologue :: LBNF -> [String] -> String -> Doc ()
-prologue lbnf usedBuiltins cfFileName =
-  if Map.null (_lbnfTokenDefs lbnf) -- are there any tokens defined?
-  then (vsep . intersperse emptyDoc) $
-       [ comment, astForLanguage cfFileName,
-        printModule cfFileName, printImports usedBuiltins]
-  else
-    if any isPositionToken (_lbnfTokenDefs lbnf)
-    then (vsep . intersperse emptyDoc) $
-      [ comment, pragmasDoc, astForLanguage cfFileName
-      , printModule cfFileName, printImportsPosTokens usedBuiltins]
-    else (vsep . intersperse emptyDoc) $
-      [ comment, pragmasDoc, astForLanguage cfFileName
-      , printModule cfFileName, printImports usedBuiltins]
+prologue lbnf usedBuiltins cfFileName
+  | Map.null (_lbnfTokenDefs lbnf) -- are there any tokens defined?
+  = (vsep . intersperse emptyDoc)
+      [comment, astForLanguage cfFileName, printModule cfFileName,
+       printImports usedBuiltins]
+  | any isPositionToken (_lbnfTokenDefs lbnf)
+  = (vsep . intersperse emptyDoc)
+      [comment, pragmasDoc, astForLanguage cfFileName,
+       printModule cfFileName, printImportsPosTokens usedBuiltins]
+  | otherwise
+  = (vsep . intersperse emptyDoc)
+      [comment, pragmasDoc, astForLanguage cfFileName,
+       printModule cfFileName, printImports usedBuiltins]
   where
-    pragmasDoc = vsep (fromString <$> pragmas lbnf)
+      pragmasDoc = vsep (fromString <$> pragmas lbnf)
+
 
 comment :: Doc ()
 comment =
@@ -152,14 +178,12 @@ bnfcPosition = vsep
 -- | Print Haskell datatypes defined by AST rules.
 
 printDatas :: [String]
-              -> [String]
-              -> ASTRulesAP
+              -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
               -> Doc ()
-printDatas fNames usedBuiltins =
+printDatas usedBuiltins =
   vsep .
   intersperse emptyDoc .
-  fmap (uncurry (printData usedBuiltins)) .
-  processRules fNames
+  fmap (uncurry (printData usedBuiltins))
 
 printData :: [String] -> Type -> [(Label, ([Type], Map Integer ARHS))] -> Doc ()
 printData usedBuiltins t lableItems =
@@ -217,8 +241,8 @@ printHaddockInData t _ items =
 
 -- | Print functions given by the define pragma.
 
-printFunctions :: Functions -> Doc ()
-printFunctions = vsep . intersperse emptyDoc . fmap (uncurry printFunction) . sortFunctions
+printFunctions :: [(LabelName,Function)] -> Doc ()
+printFunctions = vsep . intersperse emptyDoc . fmap (uncurry printFunction)
 
 printFunction :: LabelName -> Function -> Doc ()
 printFunction label fun = vsep [ haddock, withHeader, withBody ]
@@ -240,8 +264,8 @@ printFunction label fun = vsep [ haddock, withHeader, withBody ]
 
 -- | Print user defined tokens.
 
-printTokens :: TokenDefs -> Doc ()
-printTokens = vsep . intersperse emptyDoc . fmap (uncurry printToken) . sortTokens
+printTokens :: [(CatName,TokenDef)] -> Doc ()
+printTokens = vsep . intersperse emptyDoc . fmap (uncurry printToken)
 
 printToken :: CatName -> TokenDef -> Doc ()
 printToken catName tokenDef = case tokenDef of

@@ -2,9 +2,12 @@
 
 -- | Utilies for the Haskell pretty printer.
 
-module BNFC.Backend.Haskell.Utilities.PrinterUtils where
+module BNFC.Backend.Haskell.Utilities.Printer where
 
 import BNFC.CF
+
+import BNFC.Backend.Haskell.Utilities.ReservedWords
+
 import BNFC.Prelude
 
 import BNFC.Types.Position
@@ -17,66 +20,22 @@ import           Data.String (fromString)
 
 import Prettyprinter
 
--- | process AST rules before generating the Pretty Printer.
-
--- Process AST rules
----------------------------------------------------------------------------
-
-processRules :: [String]
-                -> ASTRulesAP
-                -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
-processRules fNames rules = sorted
-  where
-    -- filtered AST rules.
-    filteredRules =
-      Map.filter (\a -> Map.size a /= 0) $ Map.map (filterLabels' fNames) rules
-
-    -- filtered AST rules list.
-    filteredList ::
-      [(Type, [(Label, ([Type], Map Integer (WithPosition ARHS)))])]
-    filteredList = (\(t,m) -> (t, Map.toList m)) <$> Map.toList filteredRules
-
-    -- get position of first rhs associate a rule.
-    minRhsPos :: (Type, [(Label, ([Type], Map Integer (WithPosition ARHS)))])
-                  -> Position
-    minRhsPos (_,l) = minimum $ wpPos <$> concatMap ( \(_,(_,m)) -> Map.elems m ) l
-
-    -- list sorted according to order categories are declaired in the .cf file.
-    sorted = (removePosition . snd)
-              <$>
-              sortBy (compare `on` fst) withMinPos
-
-    -- remove position from ARHS.
-    removePosition :: (Type, [(Label, ([Type], Map Integer (WithPosition ARHS)))])
-      -> (Type, [(Label, ([Type], Map Integer ARHS))])
-    removePosition (t,l) =
-      (t, ( \(la,(ts,m)) -> (la,(ts, Map.map (\(WithPosition _ arhs) -> arhs) m )) ) <$> l)
-
-    -- associate first rhs position to each category (type).
-    withMinPos ::
-      [(Position, (Type, [(Label, ([Type], Map Integer (WithPosition ARHS)))]))]
-    withMinPos = zip (minRhsPos <$> filteredList) filteredList
 
 ---------------------------------------------------------------------------
+-- Annotations utilities
 
 -- list of category names in the grammar.
 cats :: [Type] -> [String]
 cats types = ("Cat" ++ ) . printTypeName <$> types
 
-cats' :: [Cat] -> [String]
-cats' cs = ("Cat" ++ ) . printCatName <$> cs
-
 listcats :: [Type] -> [String]
 listcats types = ( ++ "List") . printTypeName <$> types
 
-listcats' :: [Cat] -> [String]
-listcats' cs = ( ++ "List") . printCatName <$> cs
-
 -- list of user defined token names in the grammar.
-tokens :: LBNF -> [String]
-tokens lbnf = ("Tok" ++ ) . toList <$> Map.keys (_lbnfTokenDefs lbnf)
+toks :: LBNF -> [String]
+toks lbnf = ("Tok" ++ ) . toList <$> Map.keys (_lbnfTokenDefs lbnf)
 
--- list of kewords used in the grammar
+-- list of keywords used in the grammar
 keywords :: LBNF -> [String]
 keywords lbnf = toList . theKeyword <$> Map.keys (_lbnfKeywords lbnf)
 
@@ -160,61 +119,11 @@ printAnn tkns cts lstcts = (vsep . intersperse emptyDoc) $
     listcatsDoc = if null lstcts then Nothing else Just $ listcatDoc lstcts
     docs      = literalDoc : catMaybes [tokensDoc, catsDoc, listcatsDoc]
 
-parseCat :: Cat -> Doc ()
-parseCat = fromString . avoidReservedWords . printCatName
-
 parseType :: Type -> Doc ()
 parseType = fromString . avoidReservedWords . printTypeName
 
 parseTokenName :: CatName -> Doc ()
 parseTokenName tName = fromString $ avoidReservedWords $ toList tName
-
--- | Haskell's reserved words.
-
-hsReservedWords :: [String]
-hsReservedWords =
-    [ "as"
-    , "case"
-    , "class"
-    , "data"
-    , "default"
-    , "deriving"
-    , "do"
-    , "else"
-    , "family"
-    , "forall"
-    , "foreign"
-    , "hiding"
-    , "if"
-    , "import"
-    , "in"
-    , "infix"
-    , "infixl"
-    , "infixr"
-    , "instance"
-    , "let"
-    , "mdo"
-    , "module"
-    , "newtype"
-    , "of"
-    , "pattern"
-    , "proc"
-    , "qualified"
-    , "rec"
-    , "then"
-    , "type"
-    , "where"
-    ]
-
--- | Modifier to avoid clashes in definition.
-
-avoidReservedWords :: String -> String
-avoidReservedWords  x
-  | x `elem` hsReservedWords = x ++ "'"
-  | otherwise                = x
-
-avoidReservedWords1 :: String1 -> String
-avoidReservedWords1 = avoidReservedWords . toList
 
 fstCharUpper :: String -> String
 fstCharUpper (x:xs) =
