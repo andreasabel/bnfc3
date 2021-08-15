@@ -36,13 +36,16 @@ type Log = Writer String
 -- output type, inclusive of the backend result and logging.
 type Output = WriterT Result Log ()
 
-data Latex = Latex
+{-
+newtype Latex = Latex
   { latex :: LBNF -> Result }
 
-data Xml = Xml
+newtype Xml = Xml
   { xml :: LBNF -> Result }
+-}
 
--- Backend typeclass
+-- | Backend typeclass.
+
 class Backend (target :: TargetLanguage) where
   type BackendOptions target
   type BackendState target
@@ -53,19 +56,18 @@ class Backend (target :: TargetLanguage) where
   parser :: LBNF -> State (BackendState target) Result
   abstractSyntax :: LBNF -> State (BackendState target) Result
   printer :: LBNF -> State (BackendState target) Result
-  makefile :: State (BackendState target) Result
+  makefile :: LBNF -> State (BackendState target) Result
 
 runBackend ::
-  forall target. Backend target => GlobalOptions -> LBNF -> Except String Result
-runBackend sharedOpts cf = do
-  st <- initState @target cf sharedOpts opts
+  forall target. Backend target =>
+  GlobalOptions -> BackendOptions target -> LBNF -> Except String Result
+runBackend globalOpts backendOpts cf = do
+  st <- initState @target cf globalOpts backendOpts
   return $ flip evalState st $ do
     lexSpec   <- lexer @target cf
     parSpec   <- parser @target cf
     absSpec   <- abstractSyntax @target cf
     printSpec <- printer @target cf
-    mkfile    <- makefile @target
-    return $ concat [lexSpec,parSpec,absSpec,printSpec, mkfile]
-  where
-    opts = undefined --runParser parseOpts
+    mkfile    <- makefile @target cf
+    return $ concat [lexSpec, parSpec, absSpec, printSpec, mkfile]
 

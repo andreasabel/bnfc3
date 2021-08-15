@@ -33,7 +33,7 @@ instance Backend 'TargetOCaml where
   abstractSyntax = undefined
   printer :: LBNF -> State (BackendState 'TargetOCaml) Result
   printer = undefined
-  makefile :: State (BackendState 'TargetOCaml) Result
+  makefile :: LBNF -> State (BackendState 'TargetOCaml) Result
   makefile = undefined
 
 newtype OcamlBackendOptions = OcamlOpts Bool

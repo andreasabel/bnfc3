@@ -32,7 +32,7 @@ instance Backend 'TargetJava where
   abstractSyntax = undefined
   printer :: LBNF -> State (BackendState 'TargetJava) Result
   printer = undefined
-  makefile :: State (BackendState 'TargetJava) Result
+  makefile :: LBNF -> State (BackendState 'TargetJava) Result
   makefile = undefined
 
 data JavaBackendOptions = JavaOpts

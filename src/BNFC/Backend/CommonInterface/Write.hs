@@ -2,7 +2,7 @@
 -- defines useful functions to write
 -- the backend output to files.
 
-module BNFC.Backend.CommonInterface.Write where
+module BNFC.Backend.CommonInterface.Write (writeFiles) where
 
 import Control.Monad.Writer
 

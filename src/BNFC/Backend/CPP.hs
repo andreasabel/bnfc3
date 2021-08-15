@@ -33,7 +33,7 @@ instance Backend 'TargetCpp where
   abstractSyntax = undefined
   printer :: LBNF -> State (BackendState 'TargetCpp) Result
   printer = undefined
-  makefile :: State (BackendState 'TargetCpp) Result
+  makefile :: LBNF -> State (BackendState 'TargetCpp) Result
   makefile = undefined
 
 data CppBackendOptions = CppOpts

@@ -33,7 +33,7 @@ instance Backend 'TargetC where
   abstractSyntax = undefined
   printer :: LBNF -> State (BackendState 'TargetC) Result
   printer = undefined
-  makefile :: State (BackendState 'TargetC) Result
+  makefile :: LBNF -> State (BackendState 'TargetC) Result
   makefile = undefined
 
 newtype CBackendOptions = COpts Bool

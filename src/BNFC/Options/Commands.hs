@@ -4,12 +4,12 @@ module BNFC.Options.Commands where
 
 import BNFC.Prelude
 
-import BNFC.Backend.C       ( CBackendOptions, cParser )
-import BNFC.Backend.CPP     ( CppBackendOptions, cppParser )
-import BNFC.Backend.Haskell ( HaskellBackendOptions, haskellParser )
-import BNFC.Backend.Java    ( JavaBackendOptions, javaParser )
-import BNFC.Backend.Latex   ( LatexBackendOptions, latexParser )
-import BNFC.Backend.OCaml   ( OcamlBackendOptions, ocamlParser )
+import BNFC.Backend.C               ( CBackendOptions, cParser )
+import BNFC.Backend.CPP             ( CppBackendOptions, cppParser )
+import BNFC.Backend.Haskell.Options ( HaskellBackendOptions, haskellParser )
+import BNFC.Backend.Java            ( JavaBackendOptions, javaParser )
+import BNFC.Backend.Latex           ( LatexBackendOptions, latexParser )
+import BNFC.Backend.OCaml           ( OcamlBackendOptions, ocamlParser )
 
 import Options.Applicative
 
