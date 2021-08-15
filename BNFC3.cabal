@@ -184,7 +184,7 @@ library
       , prettyprinter-ansi-terminal ^>= 1.1.2
       , pretty-show
       , string-qq                   ^>= 0.0.4
-      , transformers                ^>= 0.5.6
+      , transformers                ^>= 0.5.2
 
     build-tool-depends:
       , alex:alex                   ^>= 3.2.5
