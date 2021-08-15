@@ -1,3 +1,6 @@
+{-# LANGUAGE DataKinds #-}
+{-# LANGUAGE TypeApplications #-}
+
 module BNFC.Main where
 
 import BNFC.Prelude
@@ -7,16 +10,26 @@ import System.Exit (die, exitFailure, exitSuccess)
 
 import BNFC.CF
 import BNFC.Options (Options(..), getOptInput, options')
+import BNFC.Options.GlobalOptions
+import BNFC.Options.Commands
+import BNFC.Options.Target
 
-import BNFC.Abs        (Grammar)
-import BNFC.Par        (myLexer, pGrammar)
-import BNFC.Print      (printTree)
-import System.FilePath (takeBaseName)
+import BNFC.Backend.CommonInterface.Backend
+import BNFC.Backend.CommonInterface.Write
 
-import BNFC.Check.Run (checkGrammar)
+import BNFC.Backend.Haskell
+import BNFC.Backend.Haskell.Options
 
-import BNFC.Backend.Haskell.AbstractSyntax
-import BNFC.Backend.Haskell.Printer
+import BNFC.Abs         (Grammar)
+import BNFC.Par         (myLexer, pGrammar)
+import BNFC.Print       (printTree)
+import System.FilePath  (takeBaseName)
+import System.Directory (getCurrentDirectory)
+
+import BNFC.Check.Run  (checkGrammar)
+
+import Control.Monad.Except
+import Control.Monad.Trans.Except
 
 type Err = Either String
 
@@ -44,57 +57,79 @@ bnfcGrammar opts = execRun . runBnfcGrammar opts
 
 type Msgs = [String]
 
-execRun :: (Bool, Msgs) -> IO ()
-execRun (success, msgs) = do
+execRun :: ((Maybe Result, Maybe FilePath), Msgs) -> IO ()
+execRun (result, msgs) = do
   mapM_ putStrLn msgs
-  if success then exitSuccess else exitFailure
+  case result of
+    (Nothing, _)    -> exitFailure
+    (Just res, dir) -> do
+      writeResult dir res
+      exitSuccess
+
 
 -- | Entrypoint with argument vector.
 
-runBnfcArgs :: [String] -> IO (Bool, Msgs)
+runBnfcArgs :: [String] -> IO ((Maybe Result, Maybe FilePath), Msgs)
 runBnfcArgs = runBnfcOptions <=< options'
 
 -- | Entrypoint with parsed options.
 
-runBnfcOptions :: Options -> IO (Bool, Msgs)
+runBnfcOptions :: Options -> IO ((Maybe Result, Maybe FilePath), Msgs)
 runBnfcOptions opts = runBnfcGrammar opts <$> parseFile (getOptInput opts)
 
 -- | Entrypoint with parsed options and grammar.
 
-runBnfcGrammar :: Options -> Grammar -> (Bool, Msgs)
+runBnfcGrammar :: Options -> Grammar -> ((Maybe Result, Maybe FilePath), Msgs)
 runBnfcGrammar opts grammar = runWriter $ do
   output $ unwords ["Checking", getOptInput opts]
   ruler2
-  -- output . printTree $ grammar
   unless (null warns) $ do
-    output $ "Warnings"
+    output "Warnings"
     ruler
     mapM_ (output . show) warns
     ruler
-  unless (null errs) $ do
-    output $ "Errors"
+  if null errs
+  then do
+    let result = runExcept $ do
+          lbnf <- withExcept show $ except eitherLBNF
+          case command opts of
+              Check -> return []
+              C cOpts -> undefined
+              Cpp cppOpts -> undefined
+              Haskell hsOpts-> runBackend @'TargetHaskell (globalOptions opts) hsOpts lbnf
+              Java javaOpts -> undefined
+              Latex latexOpts -> undefined
+              OCaml ocamlOpts -> undefined
+    case result of
+      Left fatal -> do
+        output "Fatal error:"
+        output fatal
+        return (Nothing, outputDir)
+      Right files -> do
+        return (Just files, outputDir)
+  else do
+    output "Errors"
     ruler
     mapM_ (output . show) errs
-    ruler
-  case result of
-    Left fatal -> do
-      output "Fatal error:"
-      output $ show fatal
-      return False
-    Right res -> do
-      output $ "Result: "
-                ++ if null errs then "PASS \n"
-              -- ++ cf2abs res (takeBaseName optInput) else "FAIL"
-                ++ cf2printer res (takeBaseName (getOptInput opts)) else "FAIL"
-      ruler
-      -- output $ show res
-      return $ null errs
+    return (Nothing, outputDir)
+
 
   where
-  (warns, errs, result) = checkGrammar grammar
+  (warns, errs, eitherLBNF) = checkGrammar grammar
   output s = tell [s]
   ruler  = output $ replicate 70 '-'
   ruler2 = output $ replicate 70 '='
+  outputDir = optOutDir (globalOptions opts)
+
+-- | Write to files.
+
+writeResult :: Maybe FilePath -> Result -> IO ()
+writeResult maybePath result = case maybePath of
+  Just dir -> do
+    writeFiles dir result
+  Nothing  -> do
+    dir <- getCurrentDirectory
+    writeFiles dir result
 
 -- temporary function to produce abstract syntax
 getAbs :: LBNF -> String
