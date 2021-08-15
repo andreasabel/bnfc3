@@ -9,7 +9,9 @@
 module BNFC.CF where
 
 import BNFC.Prelude
+
 import qualified BNFC.Utils.List1 as List1
+
 import qualified Data.Map         as Map
 
 import Lens.Micro.TH (makeLenses)
@@ -70,6 +72,8 @@ data LBNF = LBNF
        -- ^ User-defined token categories.
   , _lbnfKeywords      :: KeywordUses
        -- ^ Keywords and their occurrences in rhss. Computed by pass 1.
+  , _lbnfSymbols       :: SymbolUses
+       -- ^ Symbols and their occurrences in rhss. Computed by pass 1.
   , _lbnfLineComments  :: LineComments
        -- ^ Line comment pragmas by position, e.g. @comment "--"@.
   , _lbnfBlockComments :: BlockComments
@@ -97,6 +101,7 @@ type EntryPoints    = Map Cat (List1 Position)
 type UsedBuiltins   = Map BuiltinCat (List1 Position)
 type TokenDefs      = Map CatName (WithPosition TokenDef)
 type KeywordUses    = Map Keyword (List1 Position)
+type SymbolUses     = Map Keyword (List1 Position)
 type LineComments   = Map Position LineComment
 type BlockComments  = Map Position BlockComment
 type LayoutKeywords = Map Keyword Position
@@ -113,6 +118,7 @@ initLBNF = LBNF
   , _lbnfEntryPoints        = mempty
   , _lbnfTokenDefs          = mempty
   , _lbnfKeywords           = mempty
+  , _lbnfSymbols            = mempty
   , _lbnfLineComments       = mempty
   , _lbnfBlockComments      = mempty
   , _lbnfLayoutStart        = mempty
@@ -146,6 +152,12 @@ instance Show Keyword where
   showsPrec i (Keyword (c:|s)) = showString "Data.List.NonEmpty.fromList" . shows (c:s)
     -- TODO: parentheses
 
+newtype Symbol = Symbol { theSymbol :: List1 Char }
+  deriving (Eq, Ord)
+
+instance Show Symbol where
+  showsPrec i (Symbol (c:|s)) = showString "Data.List.NonEmpty.fromList" . shows (c:s)
+    -- TODO: parentheses
 
 newtype LineComment = LineComment String1
   deriving (Show)

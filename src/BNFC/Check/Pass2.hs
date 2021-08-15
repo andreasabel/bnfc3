@@ -33,7 +33,7 @@ import BNFC.Check.Regex
 -- | Entry point for pass 2.
 
 checkLBNF :: A.Grammar -> Pass1 -> Check LBNF
-checkLBNF grammar (pass1@Pass1{..}) =
+checkLBNF grammar pass1@Pass1{..} =
   checkGrammar grammar `runReaderT` pass1 `execStateT` st
   where
   st = initLBNF
@@ -43,7 +43,8 @@ checkLBNF grammar (pass1@Pass1{..}) =
          | (b, occs) <- usedBuiltins
          , ps <- maybeToList $ filterParseable occs
          ]
-    , _lbnfKeywords       = _stKeywords
+    , _lbnfKeywords       = keywords
+    , _lbnfSymbols        = symbols
     , _lbnfTokenDefs      =
         case identPositions of
           Just ps -> Map.fromList
@@ -51,6 +52,12 @@ checkLBNF grammar (pass1@Pass1{..}) =
               WithPosition (minimum ps) (TokenDef NoPositionToken identRegex))]
           Nothing -> mempty
     }
+  -- partion keywords and symbols.
+  (keywords, symbols) = Map.partitionWithKey (\k _ -> isKeyword k) _stKeywords
+  -- a keyword contains only alpha numeric characters.
+  isKeyword :: Keyword -> Bool
+  isKeyword (Keyword k) = all isAlphaNum k
+
   identRegex :: Regex
   identRegex = RSeqs $ List2 upperLetter (RStar letterDigitSpecial) []
   upperLetter :: Regex
@@ -79,8 +86,8 @@ checkLBNF grammar (pass1@Pass1{..}) =
   -- Positions of the uses of @Ident@ as category.
   identPositions :: Maybe (List1 Position)
   identPositions =
-    if (Map.notMember icat _stDefinedCats)
-    then case (Map.lookup icat _stUsedCats) of
+    if Map.notMember icat _stDefinedCats
+    then case Map.lookup icat _stUsedCats of
         Nothing -> Nothing
         Just p  -> Just $ wpPos <$> p
     else Nothing
@@ -289,7 +296,6 @@ addRule p origin parseable cat l items = atPosition p $ do
       , aruleRHS       = items
       }
 
-  -- ASTRulesAP :: Map Type (Map Label ([Type], Map Integer (WithPosition ARHS)))
   modifying lbnfASTRulesAP $ Map.insertWith (Map.unionWith (\(ts,n) (_,o) -> (ts, Map.union n o))) (catToType cat) $
     Map.singleton l (rhsType items, Map.singleton (getCatPrec cat) (WithPosition p items))
 
