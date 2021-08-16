@@ -16,7 +16,7 @@ import Options.Applicative
 
 -- | subcommands parser.
 commandsParser :: Parser Command
-commandsParser = subparser
+commandsParser = hsubparser
 
   (  command "c" (info (C <$> cParser) (progDesc "Output C code"))
 

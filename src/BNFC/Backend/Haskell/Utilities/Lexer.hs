@@ -48,8 +48,7 @@ data TokenText
   = StringToken      -- ^ Represent strings as @String@.
   | ByteStringToken  -- ^ Represent strings as @ByteString@.
   | TextToken        -- ^ Represent strings as @Data.Text@.
-  deriving (Eq, Ord, Show)
-
+  deriving (Bounded , Enum, Eq, Ord, Show)
 
 -- * Parameterization by 'TokenText'.
 

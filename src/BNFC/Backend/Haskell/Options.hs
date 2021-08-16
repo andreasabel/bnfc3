@@ -1,15 +1,17 @@
 module BNFC.Backend.Haskell.Options where
 
-import BNFC.Prelude
+import BNFC.Backend.Haskell.Utilities.Lexer
+
+import BNFC.Prelude hiding (option)
+
+import Data.List (intercalate)
 
 import Options.Applicative
 
 data HaskellBackendOptions = HaskellOpts
   { nameSpace   :: Maybe String
   , inDir       :: Bool
-  , byteStrings :: Bool
-  , textToken   :: Bool
-  , stringToken :: Bool
+  , tokenText   :: TokenText
   , functor     :: Bool
   , generic     :: Bool
   , xmlt        :: Bool
@@ -21,9 +23,7 @@ haskellParser :: Parser HaskellBackendOptions
 haskellParser = HaskellOpts
     <$> oNameSpace
     <*> oInDir
-    <*> oByteStrings
-    <*> oTextToken
-    <*> oStringToken
+    <*> oTokenText
     <*> oFunctor
     <*> oGeneric
     <*> oXml
@@ -47,23 +47,15 @@ haskellParser = HaskellOpts
           ( short 'd'
          <> help "Put Haskell code in modules LANG.* instead of LANG* (recommended)." )
 
-    -- bytestrings option
-    oByteStrings =
-      switch
-          ( long "bytestrings"
-         <> help "Use ByteString in Alex lexer." )
-
-    -- text-token option
-    oTextToken =
-      switch
-          ( long "text-token"
-         <> help "Use Text in Alex lexer." )
-
-    -- string-token options
-    oStringToken =
-      switch
-          ( long "text-string"
-         <> help "Use String in Alex lexer (default)." )
+    -- tokenText option
+    oTokenText =
+      option tokenTextReader
+          ( long "token-text"
+         <> value StringToken
+         <> showDefaultWith showTokenText
+         <> metavar "TYPE"
+         <> help ("How to represent token content in the Haskell backend ("
+          ++ intercalate ", " (map showTokenText [minBound..maxBound]) ++ ")"))
 
     -- functor option
     oFunctor =
@@ -94,3 +86,16 @@ haskellParser = HaskellOpts
       switch
           ( long "agda"
          <> help "Also generate Agda bindings for the abstract syntax." )
+
+tokenTextReader :: ReadM TokenText
+tokenTextReader = maybeReader $ \case
+  "string"     -> Just StringToken
+  "bytestring" -> Just ByteStringToken
+  "text"       -> Just TextToken
+  _            -> Nothing
+
+showTokenText :: TokenText -> String
+showTokenText = \case
+  StringToken     -> "string"
+  ByteStringToken -> "bytestring"
+  TextToken       -> "text"

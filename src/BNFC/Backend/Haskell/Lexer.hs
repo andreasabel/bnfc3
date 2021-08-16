@@ -4,6 +4,7 @@ module BNFC.Backend.Haskell.Lexer where
 
 import BNFC.Prelude
 
+import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State
 
 import BNFC.Backend.CommonInterface.Backend
@@ -35,7 +36,7 @@ import System.FilePath (takeBaseName)
 haskellLexer :: LBNF -> State HaskellBackendState Result
 haskellLexer lbnf = do
   st <- get
-  let tt = tokenText st
+  let tt = tokenText $ haskellOpts st
       toks = tokens st
       grammarFile = optInput $ globalOpt st
       lexerSpecification = cf2lexer lbnf (takeBaseName grammarFile) tt toks

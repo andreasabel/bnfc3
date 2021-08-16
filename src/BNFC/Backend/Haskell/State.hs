@@ -14,7 +14,6 @@ data HaskellBackendState = HaskellSt
   { globalOpt :: GlobalOptions
   , haskellOpts :: HaskellBackendOptions
   , tokens :: [Token]
-  , tokenText :: TokenText
   , processedASTRrules :: [(Type, [(Label, ([Type], Map Integer ARHS))])]
   , sortedFunctions :: [(LabelName,Function)]
   , sortedTokens :: [(CatName,TokenDef)]

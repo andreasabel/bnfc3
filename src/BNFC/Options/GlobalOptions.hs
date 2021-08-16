@@ -16,19 +16,19 @@ data GlobalOptions = GlobalOptions
   , optDryRun         :: Bool
   , optForce          :: Bool
   , optOutDir         :: Maybe FilePath
-  , optInput          :: FilePath
   , optMakeFile       :: Bool
+  , optInput          :: FilePath
   } deriving Show
 
 -- | Global options parser.
 globalOptionsParser :: Parser GlobalOptions
 globalOptionsParser = GlobalOptions
     <$> oVerbose
-      <*> oDryRun
-      <*> oForce
-      <*> oOutDir
-      <*> oInput
-      <*> oMakeFile
+    <*> oDryRun
+    <*> oForce
+    <*> oOutDir
+    <*> oMakeFile
+    <*> oInput
   where
 
     oForce =
