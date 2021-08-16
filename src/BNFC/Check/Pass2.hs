@@ -53,10 +53,13 @@ checkLBNF grammar pass1@Pass1{..} =
           Nothing -> mempty
     }
   -- partion keywords and symbols.
-  (keywords, symbols) = Map.partitionWithKey (\k _ -> isKeyword k) _stKeywords
-  -- a keyword contains only alpha numeric characters.
-  isKeyword :: Keyword -> Bool
-  isKeyword (Keyword k) = all isAlphaNum k
+  (symbols, keywords) = Map.partitionWithKey (\k _ -> notIdentifier k) _stKeywords
+
+  notIdentifier :: Keyword -> Bool
+  notIdentifier (Keyword k) = notIdent $ toList k
+    where
+    notIdent s = null s || not (isAlpha (head s)) || (not . all isIdentRest) s
+    isIdentRest c = isAlphaNum c || c == '_' || c == '\''
 
   identRegex :: Regex
   identRegex = RSeqs $ List2 upperLetter (RStar letterDigitSpecial) []
