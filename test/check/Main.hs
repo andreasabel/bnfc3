@@ -10,9 +10,9 @@ import Paths_BNFC3 (getDataFileName)
 
 main :: IO ()
 main = do
-  --putStr $ unlines [ "", "Expect SUCCESS", "" ]
-  --testOwnGrammar
-  --checkerSucceed
+  putStr $ unlines [ "", "Expect SUCCESS", "" ]
+  testOwnGrammar
+  checkerSucceed
   putStr $ unlines [ "", "Expect FAILURE", "" ]
   checkerFail
 
@@ -108,5 +108,4 @@ testFile :: Bool -> FilePath -> IO ()
 testFile expected filename = do
   ((maybeRes, _), msgs) <- runBnfcArgs [ filename, "check"]
   mapM_ putStrLn msgs
-  putStrLn $ "expected " ++ show expected ++ " got " ++ show maybeRes
   unless (isJust maybeRes == expected) exitFailure
