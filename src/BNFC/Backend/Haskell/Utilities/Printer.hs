@@ -4,9 +4,12 @@
 
 module BNFC.Backend.Haskell.Utilities.Printer where
 
+import BNFC.Backend.Common.StringUtils
+
 import BNFC.CF
 
 import BNFC.Backend.Haskell.Utilities.ReservedWords
+import BNFC.Backend.Haskell.Utilities.Utils
 
 import BNFC.Prelude
 
@@ -125,43 +128,6 @@ parseType = fromString . avoidReservedWords . printTypeName
 parseTokenName :: CatName -> Doc ()
 parseTokenName tName = fromString $ avoidReservedWords $ toList tName
 
-fstCharUpper :: String -> String
-fstCharUpper (x:xs) =
-  if isUpper x then x : xs else toUpper x : xs
-fstCharUpper [] = panic "Name string is empty"
-
-fstCharUpperDoc :: String -> Doc ()
-fstCharUpperDoc = fromString . fstCharUpper
-
-fstCharLower :: String -> String
-fstCharLower (x:xs) =
-  if isLower x then x : xs else toLower x : xs
-fstCharLower [] = panic "Name string is empty"
-
-charToString :: Char -> String
-charToString c = [c]
-
--- | Make a variable name for a category.
-
-catToVarName :: Cat -> String
-catToVarName = avoidReservedWords . toVarName
-  where
-    toVarName :: Cat -> String
-    toVarName = \case
-      (Cat bc) -> case bc of
-        (BuiltinCat b)  -> builtinToVar b
-        (IdentCat _)    -> "x"
-        (TokenCat name) -> fstCharLower $ toList name
-        (BaseCat name)  -> fstCharLower $ toList name
-      (ListCat c) -> fstCharLower $ printCatName c ++ "s"
-      (CoerceCat name _) -> fstCharLower $ toList name
-    builtinToVar :: BuiltinCat -> String
-    builtinToVar = \case
-      BChar    -> "c"
-      BDouble  -> "d"
-      BInteger -> "n"
-      BString  -> "str"
-
 -- Turn (non-terminal) items into indexed variables.
 indexVars :: [Item' String1] -> [(String, Integer)]
 indexVars arhs = reverse $ removeIndexes withIndex
@@ -182,7 +148,7 @@ indexVars arhs = reverse $ removeIndexes withIndex
             occ = show $ fromJust $ Map.lookup s m
 
     itemToVar :: Item' String1 -> (Bool, String, Integer)
-    itemToVar (Terminal  s1)       = (True, '"' : avoidReservedWords1 s1 ++ ['"'], 0)
+    itemToVar (Terminal  s1)       = (True, '"' : avoidReservedWords' s1 ++ ['"'], 0)
     itemToVar (NTerminal category) = (False, catToVarName category, getCatPrec category)
 
     nTerminals :: [String]

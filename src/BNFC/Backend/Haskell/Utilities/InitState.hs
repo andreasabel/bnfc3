@@ -1,9 +1,13 @@
+{-# LANGUAGE OverloadedStrings #-}
+
 -- | Utilies for Haskell state initialitation.
 
 module BNFC.Backend.Haskell.Utilities.InitState where
 
 import BNFC.Backend.Haskell.State
-import BNFC.Backend.Haskell.Utilities.Lexer
+
+import BNFC.Backend.Haskell.Utilities.ReservedWords
+import BNFC.Backend.Haskell.Utilities.Utils
 
 import BNFC.CF
 
@@ -16,16 +20,15 @@ import qualified Data.Map as Map
 
 -- | Process AST rules to generate Abstract Syntax and Printer.
 
-processRules :: [String]
-                -> ASTRulesAP
-                -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
-processRules fNames rules = sorted
+processRules :: ASTRulesAP
+             -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
+processRules rules = sorted
   where
 
     -- list sorted according to order categories are declaired in the .cf file.
     sorted = removePosition . snd
-              <$>
-              sortBy (compare `on` fst) withMinPos
+             <$>
+             sortBy (compare `on` fst) withMinPos
 
     -- remove position from ARHS.
     removePosition :: (Type, [(Label, ([Type], Map Integer (WithPosition ARHS)))])
@@ -36,23 +39,57 @@ processRules fNames rules = sorted
     -- associate first rhs position to each category (type).
     withMinPos ::
       [(Position, (Type, [(Label, ([Type], Map Integer (WithPosition ARHS)))]))]
-    withMinPos = zip (minRhsPos <$> filteredList) filteredList
+    withMinPos = zip (minRhsPos <$> rulesList) rulesList
 
      -- get position of first rhs associated to a rule.
     minRhsPos :: (Type, [(Label, ([Type], Map Integer (WithPosition ARHS)))])
                   -> Position
     minRhsPos (_,l) = minimum $ wpPos <$> concatMap ( \(_,(_,m)) -> Map.elems m ) l
 
-    -- filtered AST rules list.
-    filteredList ::
+    -- AST rules list.
+    rulesList ::
       [(Type, [(Label, ([Type], Map Integer (WithPosition ARHS)))])]
-    filteredList = (\(t,m) -> (t, Map.toList m)) <$> Map.toList filteredRules
+    rulesList = (\(t,m) -> (t, Map.toList m)) <$> Map.toList rules
 
-    -- filtered AST rules.
-    filteredRules =
-      Map.filter (\a -> Map.size a /= 0) $ Map.map (filterLabels' fNames) rules
+-- | Sort tokens (token pragma) according to their
+-- definition order in the .cf file.
 
--- | sort functions (define pragma) according to their
+sortTokens :: TokenDefs -> [(CatName,TokenDef)]
+sortTokens defs = sorted
+  where
+    sorted :: [(CatName, TokenDef)]
+    sorted = removePosition . snd <$> sortBy (compare `on` fst) withPos
+    removePosition :: (CatName, WithPosition TokenDef) -> (CatName, TokenDef)
+    removePosition (c,pt) = (c, wpThing pt)
+    withPos :: [(Position, (CatName, WithPosition TokenDef))]
+    withPos = zip ( wpPos . snd <$> Map.toList defs) (Map.toList defs)
+
+-- | Get grammar tokens for lexer specification generation.
+
+getTokens :: LBNF -> [Token]
+getTokens lbnf = builtins ++ userDefined
+  where
+    builtins :: [Token]
+    builtins =
+      if ('I':|"dent") `elem` Map.keys (_lbnfTokenDefs lbnf)
+      then Identifier : (Builtin <$> usedBuiltins)
+      else  Builtin <$> usedBuiltins
+
+    userDefined :: [Token]
+    userDefined =
+      UserDefined . fst
+      <$>
+      sortTokens (Map.delete ('I':|"dent") (_lbnfTokenDefs lbnf))
+
+    usedBuiltins :: [BuiltinCat]
+    usedBuiltins = Map.keys $ _lbnfParserBuiltins lbnf
+
+-- | Sort functions (define pragma) and avoid reserved words.
+
+processFunctions :: Functions -> [(LabelName,Function)]
+processFunctions funs = checkFunction <$> sortFunctions funs
+
+-- | Sort functions (define pragma) according to their
 -- definition order in the .cf file.
 
 sortFunctions :: Functions -> [(LabelName,Function)]
@@ -66,36 +103,67 @@ sortFunctions funs = sorted
     withPos :: [(Position, (LabelName, WithPosition Function))]
     withPos = zip ( wpPos . snd <$> Map.toList funs) (Map.toList funs)
 
--- | sort tokens (token pragma) according to their
+-- | Sort parser rules and avoid reserved words.
+
+processParserRules :: ParserRules -> [(Cat, Map RHS RuleLabel)]
+processParserRules rules =
+  (\(c,rhs) -> (c, Map.map checkRuleLabel rhs)) <$> sortParserRules rules
+
+-- | Sort parser rules according to their
 -- definition order in the .cf file.
 
-sortTokens :: TokenDefs -> [(CatName,TokenDef)]
-sortTokens defs = sorted
+sortParserRules :: ParserRules -> [(Cat, Map RHS RuleLabel)]
+sortParserRules rules = sorted
   where
-    sorted :: [(CatName, TokenDef)]
-    sorted = removePosition . snd <$> sortBy (compare `on` fst) withPos
-    removePosition :: (CatName, WithPosition TokenDef) -> (CatName, TokenDef)
-    removePosition (c,pt) = (c, wpThing pt)
-    withPos :: [(Position, (CatName, WithPosition TokenDef))]
-    withPos = zip ( wpPos . snd <$> Map.toList defs) (Map.toList defs)
-
--- | get grammar tokens for lexer specification generation.
-
-getTokens :: LBNF -> [Token]
-getTokens lbnf = builtins ++ userDefined
-  where
-    builtins :: [Token]
-    builtins =
-      if ('I':|"dent") `elem` Map.keys (_lbnfTokenDefs lbnf)
-      then (Builtin <$> usedBuiltins) ++ [Identifier]
-      else  Builtin <$> usedBuiltins
-
-    userDefined :: [Token]
-    userDefined =
-      UserDefined . ("T_" ++) . toList . fst
+    sorted :: [(Cat, Map RHS RuleLabel)]
+    sorted =
+      removePosition . snd
       <$>
-      sortTokens (Map.delete ('I':|"dent") (_lbnfTokenDefs lbnf))
+      sortBy (compare `on` fst) withMinPos
 
-    usedBuiltins :: [BuiltinCat]
-    usedBuiltins = Map.keys $ _lbnfASTBuiltins lbnf
+    removePosition :: (Cat, Map RHS (WithPosition RuleLabel))
+                   -> (Cat, Map RHS RuleLabel)
+    removePosition (c,m) = (c, Map.map wpThing m)
 
+    getMinPos :: (Cat, Map RHS (WithPosition RuleLabel)) -> Position
+    getMinPos (_,m) = minimum $ map wpPos (Map.elems m)
+
+    withMinPos :: [(Position, (Cat, Map RHS (WithPosition RuleLabel)))]
+    withMinPos = zip ( getMinPos <$> Map.toList rules) (Map.toList rules)
+
+-- | Avoid reserved words in functions from @define@ pragmas.
+
+checkFunction :: (LabelName, Function)
+              -> (LabelName, Function)
+checkFunction (l,f) = (avoidReservedWords1 l, checkFun f)
+
+checkFun :: Function -> Function
+checkFun f@Function {funPars=params, funBody=body} =
+  f {funPars = checkPars params, funBody = checkBody body}
+
+checkPars :: [Parameter] -> [Parameter]
+checkPars pars = checkPar <$> pars
+
+checkPar :: Parameter -> Parameter
+checkPar p = p { paramName = avoidReservedWords1 $ paramName p}
+
+checkBody :: Exp -> Exp
+checkBody (App l t exps)   = App (checkLabel l) t (checkBody <$> exps)
+checkBody (Var p)          = Var $ checkPar p
+checkBody e@(LitInteger _) = e
+checkBody e@(LitDouble _)  = e
+checkBody e@(LitChar _)    = e
+checkBody e@(LitString _)  = e
+
+-- | Avoid reserved words in parser rules labels.
+
+checkRuleLabel :: RuleLabel -> RuleLabel
+checkRuleLabel rl = rl { ruleLabel = checkLabel $ ruleLabel rl}
+
+checkLabel :: Label -> Label
+checkLabel l@(LId _) = l
+checkLabel (LDef lName) = LDef $ avoidReservedWords1 lName
+checkLabel LWild = LWild
+checkLabel LNil = LNil
+checkLabel LSg = LSg
+checkLabel LCons = LCons

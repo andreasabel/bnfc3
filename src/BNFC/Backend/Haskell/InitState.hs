@@ -19,7 +19,6 @@ import Control.Monad.Except
 
 import qualified Data.Map as Map
 
--- avoid reserved words for categories, labels, tokens.
 
 haskellInitState :: LBNF -> GlobalOptions -> HaskellBackendOptions -> Except String HaskellBackendState
 haskellInitState lbnf globalOpts hsOpts = do
@@ -29,8 +28,9 @@ haskellInitState lbnf globalOpts hsOpts = do
       globalOpts
       hsOpts
       (getTokens lbnf)
-      (processRules (toList <$> Map.keys (_lbnfFunctions lbnf)) (_lbnfASTRulesAP lbnf))
-      (sortFunctions (_lbnfFunctions  lbnf))
+      (processRules (_lbnfASTRulesAP lbnf))
+      (processParserRules (_lbnfParserRules lbnf))
+      (processFunctions (_lbnfFunctions  lbnf))
       (sortTokens (_lbnfTokenDefs lbnf))
 
 

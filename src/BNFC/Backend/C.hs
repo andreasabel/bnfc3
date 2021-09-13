@@ -38,8 +38,8 @@ instance Backend 'TargetC where
 
 newtype CBackendOptions = COpts Bool
 
-cParser :: Parser CBackendOptions
-cParser = COpts <$> oLineNumbers
+cOptionsParser :: Parser CBackendOptions
+cOptionsParser = COpts <$> oLineNumbers
 
   where
 

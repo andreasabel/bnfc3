@@ -31,6 +31,7 @@ import BNFC.Check.Run  (checkGrammar)
 import Control.Monad.Except
 import Control.Monad.Trans.Except
 
+
 type Err = Either String
 
 -- | BNFC main.
@@ -93,13 +94,13 @@ runBnfcGrammar opts grammar = runWriter $ do
     let result = runExcept $ do
           lbnf <- withExcept show $ except eitherLBNF
           case command opts of
-              Check -> return []
-              C cOpts -> undefined
-              Cpp cppOpts -> undefined
-              Haskell hsOpts-> runBackend @'TargetHaskell (globalOptions opts) hsOpts lbnf
-              Java javaOpts -> undefined
-              Latex latexOpts -> undefined
-              OCaml ocamlOpts -> undefined
+            Check -> return []
+            C cOpts -> undefined
+            Cpp cppOpts -> undefined
+            Haskell hsOpts-> runBackend @'TargetHaskell (globalOptions opts) hsOpts lbnf
+            Java javaOpts -> undefined
+            Latex latexOpts -> undefined
+            OCaml ocamlOpts -> undefined
     case result of
       Left fatal -> do
         output "Fatal error:"
@@ -112,7 +113,6 @@ runBnfcGrammar opts grammar = runWriter $ do
     ruler
     mapM_ (output . show) errs
     return (Nothing, outputDir)
-
 
   where
   (warns, errs, eitherLBNF) = checkGrammar grammar

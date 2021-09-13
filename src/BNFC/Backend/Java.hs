@@ -43,8 +43,8 @@ data JavaBackendOptions = JavaOpts
   , antlr4      :: Bool
   }
 
-javaParser :: Parser JavaBackendOptions
-javaParser = JavaOpts
+javaOptionsParser :: Parser JavaBackendOptions
+javaOptionsParser = JavaOpts
     <$> oLineNumbers
     <*> oNameSpace
     <*> oJLex

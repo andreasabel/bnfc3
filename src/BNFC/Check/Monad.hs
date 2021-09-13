@@ -89,8 +89,11 @@ data RecoverableError
   | CoercionsOfBuiltinCat
       -- ^ Trying to apply @coercions@ pragma to a 'BuiltinCat', e.g. @coercions Integer 2@.
       --   Pragma is ignored.
+  | CoercionsOfIdentCat
+      -- ^ Trying to apply @coercions@ pragma to a 'IdentCat', e.g. @coercions Ident 2@.
+      --   Pragma is ignored.
   | CoercionsOfTokenCat
-      -- ^ Trying to apply @coercions@ pragma to a 'TokenCat', e.g. @coercions Ident 2@.
+      -- ^ Trying to apply @coercions@ pragma to a 'TokenCat', e.g. @coercions Id 2@.
       --   Pragma is ignored.
   --- Category resolution
   | UnknownCatName CatName

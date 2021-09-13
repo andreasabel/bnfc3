@@ -10,8 +10,11 @@ module BNFC.CF where
 
 import BNFC.Prelude
 
+import BNFC.Backend.Common.StringUtils (escapeChars)
+
 import qualified BNFC.Utils.List1 as List1
 
+import           Data.List        (intersperse)
 import qualified Data.Map         as Map
 
 import Lens.Micro.TH (makeLenses)
@@ -52,9 +55,9 @@ data LBNF = LBNF
        -- ^ Per category, its rules ordered by label.
   , _lbnfASTRulesAP    :: ASTRulesAP
        -- ^ AST rules used to generate abstract syntax and printer.
-       -- Per type (category without precedence),
-       -- its rules non terminals and a map from category precedence
-       -- to rhs, ordered by label.
+       --   Per type (category without precedence),
+       --   its rules non terminals and a map from category precedence
+       --   to rhs, ordered by label.
   , _lbnfASTBuiltins   :: UsedBuiltins
        -- ^ Builtin categories @Char, Integer, ...@ (non-overwritten) mentioned in the AST.
        --   (Includes builtin categories only mentioned in 'Internal' rules.)
@@ -88,7 +91,7 @@ data LBNF = LBNF
   , _lbnfLayoutTop     :: Maybe Position
        -- ^ 'Position' of @layout toplevel@, if present.
   , _listCats          :: [Type]
-      -- ^ List of types used as list (@ListType@).
+       -- ^ List of types used as list (@ListType@).
   }
   deriving Show
 
@@ -181,7 +184,7 @@ data Cat' a
   | ListCat (Cat' a)
       -- ^ List non-terminals, e.g., @[Ident]@, @[Exp]@, @[Exp1]@.
   | CoerceCat CatName Integer
-       -- ^ E.g. @Exp1@, @Exp2@.
+      -- ^ E.g. @Exp1@, @Exp2@.
   deriving (Eq, Ord, Show)
 
 data BaseCat
@@ -190,7 +193,7 @@ data BaseCat
   | IdentCat IdentCat
       -- ^ @Ident@
   | TokenCat CatName
-      -- ^ @Ident@ or user-defined @token@ category.
+      -- ^ User-defined @token@ category.
   | BaseCat  CatName
       -- ^ Base category defined by CFG, like @Exp@.
   deriving (Eq, Ord, Show)
@@ -419,6 +422,12 @@ printCatName = \case
   ListCat   c   -> printCatName c
   CoerceCat c _ -> toList c
 
+printCatNamePrec :: Cat -> String
+printCatNamePrec = \case
+  Cat       b   -> printBaseCatName b
+  ListCat   c   -> "List" ++ printCatNamePrec c
+  CoerceCat c i -> toList c ++ show i
+
 catToString :: Cat -> String
 catToString = \case
   Cat       b   -> printBaseCatName b
@@ -542,11 +551,48 @@ printLabelName = \case
   where
     panicName = panic "trying to print name from label with no name"
 
+-- Print parser rule name.
+printRuleName :: Label -> String
+printRuleName = \case
+  LId  lname -> toList lname
+  LDef lname -> toList lname
+  LWild      -> "_"
+  LNil       -> "[]"
+  LCons      -> "(:)"
+  LSg        -> "(:[])"
+
+isDef :: Label -> Bool
+isDef = \case
+  LId  _ -> False
+  LDef _ -> True
+  LWild  -> False
+  LNil   -> False
+  LCons  -> False
+  LSg    -> False
+
+isCoercion :: Label -> Bool
+isCoercion = \case
+  LId  _ -> False
+  LDef _ -> False
+  LWild  -> True
+  LNil   -> False
+  LCons  -> False
+  LSg    -> False
+
+isList :: Label -> Bool
+isList = \case
+  LId  _ -> False
+  LDef _ -> False
+  LWild  -> False
+  LNil   -> True
+  LCons  -> True
+  LSg    -> True
+
 -- Will the @Label@ be used to print the AST ?
 isALabel :: Label -> Bool
 isALabel = \case
   LId  _ -> True
-  LDef _ -> True
+  LDef _ -> False
   LWild  -> False
   LNil   -> False
   LCons  -> False
@@ -564,21 +610,19 @@ isPLabel = \case
 
 -- | Filter @Label@s that will be printed in the AST datatypes.
 
-filterLabels :: [String]
-                -> (Map Label ([Type], Map Integer (WithPosition ARHS)))
-                -> (Map Label ([Type], Map Integer (WithPosition ARHS)))
-filterLabels fNames =
-  Map.filterWithKey
-  (\k _ -> isALabel k && (not(printLabelName k `elem` fNames)))
+filterLabelsAST :: [String]
+                -> [(Label, ([Type], Map Integer ARHS))]
+                -> [(Label, ([Type], Map Integer ARHS))]
+filterLabelsAST fNames =
+  filter (\(l,_) -> isALabel l && notElem (printLabelName l) fNames)
 
 -- | Filter @Label@s that will be printed in the Pretty printer.
 
-filterLabels' :: [String]
-                -> (Map Label ([Type], Map Integer (WithPosition ARHS)))
-                -> (Map Label ([Type], Map Integer (WithPosition ARHS)))
-filterLabels' fNames =
-  Map.filterWithKey
-  (\k _ -> isPLabel k && (not(printLabelName k `elem` fNames)))
+filterLabelsPrinter :: [String]
+                    -> [(Label, ([Type], Map Integer ARHS))]
+                    -> [(Label, ([Type], Map Integer ARHS))]
+filterLabelsPrinter fNames =
+  filter (\(l,_) -> isPLabel l && notElem (printLabelName l) fNames)
 
 -- ** RHS
 ---------------------------------------------------------------------------
@@ -590,6 +634,14 @@ printRhsCats = mapMaybe printItemCat
     printItemCat :: Item' a -> Maybe String
     printItemCat (Terminal _)    = Nothing
     printItemCat (NTerminal cat) = Just $ printCatName cat
+
+-- | Print rhs @Item@s, both non terminals and terminals.
+printRHS :: [Item' Keyword] -> [String]
+printRHS items = printItem <$> items
+  where
+  printItem :: Item' Keyword -> String
+  printItem (Terminal k)    = "'" ++ (escapeChars . toList . theKeyword) k ++ "'"
+  printItem (NTerminal cat) = printCatNamePrec cat
 
 
 -- | Get @Cat@s in a rhs.
@@ -605,11 +657,11 @@ printItemName :: Item' String1 -> String
 printItemName (Terminal s1)   = '"' : toList s1 ++ ['"']
 printItemName (NTerminal cat) = printCatName cat
 
-isNTerminal :: Item' String1 -> Bool
+isNTerminal :: Item' a -> Bool
 isNTerminal (Terminal _)  = False
 isNTerminal (NTerminal _) = True
 
-isItemListCat :: Item' String1 -> Bool
+isItemListCat :: Item' a -> Bool
 isItemListCat (Terminal _)  = False
 isItemListCat (NTerminal cat) = case cat of
   (Cat _)         -> False
@@ -631,24 +683,33 @@ rhsType = map catToType . rhsCats
 -- ** Token definitions
 ---------------------------------------------------------------------------
 
--- | does a token definition contain a position token.
+-- | does a token definition contain a no position token.
+isNoPositionToken :: WithPosition TokenDef -> Bool
+isNoPositionToken def = positionToken (wpThing def) == NoPositionToken
+
+-- | does a token definition contain (with position) a position token.
 isPositionToken :: WithPosition TokenDef -> Bool
 isPositionToken def = positionToken (wpThing def) == PositionToken
 
-anyPositionTokens :: TokenDefs -> Bool
-anyPositionTokens tokenDefs = any isPositionToken tokenDefs
+-- | does a token definition contain a position token.
+isPosToken :: TokenDef -> Bool
+isPosToken def = positionToken def == PositionToken
+
+anyPositionToken :: TokenDefs -> Bool
+anyPositionToken = any isNoPositionToken
 
 -- ** Functions
 ---------------------------------------------------------------------------
 
 -- | Print @Exp@ (function body in define pragma).
 
-printExp :: Exp -> String
-printExp = \case
+printExp :: Bool -> Exp -> String
+printExp functor exp = case exp of
   (App label _fType exps)
     -> printLabelName label
-      ++ " "
-      ++ (\e -> printExp e ++ " ") `concatMap` exps
+      ++ if functor then " _a " else " "
+      -- TODO parens
+      ++ (\e -> printExp functor e ++ " ") `concatMap` exps
   (Var p)        -> toList $ paramName p
   (LitInteger i) -> show i
   (LitDouble d)  -> show d

@@ -1,15 +1,18 @@
 {-# LANGUAGE OverloadedStrings #-}
 
 module BNFC.Backend.Haskell.AbstractSyntax
-  ( haskellAbstractSyntax, cf2abs )
+  ( haskellAbstractSyntax, cf2abs, printFunctions )
 
   where
 
 import BNFC.CF
 
+import BNFC.Backend.CommonInterface.Backend
+
+import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State
 
-import BNFC.Backend.CommonInterface.Backend
+import BNFC.Backend.Haskell.Utilities.Utils as Utils
 
 import BNFC.Options.GlobalOptions
 
@@ -20,7 +23,7 @@ import BNFC.Types.Position
 import Control.Monad.State
 
 import qualified Data.Map     as Map
-import           Data.List   (intersperse, sortBy)
+import           Data.List   (intersperse)
 import           Data.String (fromString)
 
 import Prettyprinter
@@ -31,132 +34,247 @@ import System.FilePath (takeBaseName)
 haskellAbstractSyntax :: LBNF -> State HaskellBackendState Result
 haskellAbstractSyntax lbnf = do
   st <- get
-  let grammarFile    = optInput $ globalOpt st
-      astRules       = processedASTRrules st
-      functions      = sortedFunctions st
-      toks           = sortedTokens st
-      abstraxtSynatx =
-        cf2abs lbnf (takeBaseName grammarFile) astRules functions toks
-  return [(grammarFile,abstraxtSynatx)]
+  let cfName         = takeBaseName $ optInput $ globalOpt st
+      rules          = filterRules $ astRules st
+      hasData        = not $ null rules
+      funs           = functions st
+      toks           = tokens st
+      inDirectory    = inDir $ haskellOpts st
+      tt             = tokenText $ haskellOpts st
+      funct          = functor $ haskellOpts st
+      gen            = generic $ haskellOpts st
+      abstraxtSyntax =
+        cf2abs lbnf cfName inDirectory rules funs toks funct gen hasData tt
+  return [(mkOutputPath inDirectory cfName "Abs" "hs", abstraxtSyntax)]
+  where
+    filterRules :: [(Type, [(Label, ([Type], Map Integer ARHS))])]
+                -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
+    filterRules rules =
+      filter
+      (\(_,l) -> not (null l))
+      ((\(f,s) -> (f, filterLabelsAST fNames s)) <$> rules)
+
+    -- Functions names.
+    fNames :: [String]
+    fNames = toList <$> Map.keys (_lbnfFunctions lbnf)
 
 cf2abs :: LBNF
        -> String
+       -> Bool
        -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
        -> [(LabelName,Function)]
        -> [(CatName,TokenDef)]
+       -> Bool
+       -> Bool
+       -> Bool
+       -> TokenText
        -> String
-cf2abs lbnf cfName astRules functions toks =
-  docToString defaultLayoutOptions $ cf2doc lbnf cfName astRules functions toks
+cf2abs lbnf cfName inDir astRules functions toks functor generic hasData tokenText =
+  docToString defaultLayoutOptions $
+    cf2doc lbnf cfName inDir astRules functions toks functor generic hasData tokenText
 
 docToString :: LayoutOptions -> Doc () -> String
 docToString layoutOpts = renderString . layoutSmart layoutOpts
 
 cf2doc :: LBNF
        -> String
+       -> Bool
        -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
        -> [(LabelName,Function)]
        -> [(CatName,TokenDef)]
+       -> Bool
+       -> Bool
+       -> Bool
+       -> TokenText
        -> Doc ()
-cf2doc lbnf cfFileName astRules functions toks =
+cf2doc lbnf cfName inDir astRules functions toks functor generic hasData tokenText =
   (vsep . intersperse emptyDoc) $
-    prologue lbnf usedBuiltins cfFileName : toBePrinted
+    prologue lbnf usedBuiltins cfName inDir functor generic hasData tokenText
+    :
+    toBePrinted
   where
     rules        = _lbnfASTRulesAP lbnf
     tokenDefs    = _lbnfTokenDefs lbnf
     usedBuiltins = map (toList . printBuiltinCat) (Map.keys $ _lbnfParserBuiltins lbnf)
+    tokenNames   = toList <$> Map.keys (_lbnfTokenDefs lbnf)
+    -- @defPosition@: should the @BNCF'Position@ type be defined?
+    defPosition  = hasPosTokens || functor
+    -- @hasPosition@: should the @HasPosition@ class be defined?
+    hasPosition  = hasPosTokens || (functor && hasData)
+    hasPosTokens = any isPositionToken (_lbnfTokenDefs lbnf)
+    posTokens    = filter (isPosToken . snd) toks
 
-    datas   = if Map.null rules
-              then Nothing
-              else Just $ printDatas usedBuiltins astRules
+    datas = if Map.null rules
+            then Nothing
+            else Just $ printDatas usedBuiltins tokenNames functor generic astRules
 
-    funs    = if Map.null (_lbnfFunctions lbnf)
-              then Nothing
-              else Just $ printFunctions functions
+    funs = if Map.null (_lbnfFunctions lbnf)
+           then Nothing
+           else Just $ printFunctions functor functions
 
-    tokens  = if Map.null tokenDefs
-              then Nothing
-              else Just $ printTokens toks
+    tokens = if Map.null tokenDefs
+             then Nothing
+             else Just $ printTokens functor generic toks
 
-    bnfcPos = if any isPositionToken tokenDefs
-              then Just bnfcPosition
-              else Nothing
+    posDef = if defPosition
+             then Just positionDef
+             else Nothing
 
-    toBePrinted = catMaybes [ datas, funs, tokens, bnfcPos ]
+    posInstances =
+      if hasPosition
+      then Just $ positionInstances astRules posTokens
+      else Nothing
 
-prologue :: LBNF -> [String] -> String -> Doc ()
-prologue lbnf usedBuiltins cfFileName
-  | Map.null (_lbnfTokenDefs lbnf) -- are there any tokens defined?
-  = (vsep . intersperse emptyDoc)
-      [comment, astForLanguage cfFileName, printModule cfFileName,
-       printImports usedBuiltins]
-  | any isPositionToken (_lbnfTokenDefs lbnf)
-  = (vsep . intersperse emptyDoc)
-      [comment, pragmasDoc, astForLanguage cfFileName,
-       printModule cfFileName, printImportsPosTokens usedBuiltins]
-  | otherwise
-  = (vsep . intersperse emptyDoc)
-      [comment, pragmasDoc, astForLanguage cfFileName,
-       printModule cfFileName, printImports usedBuiltins]
-  where
-      pragmasDoc = vsep (fromString <$> pragmas lbnf)
+    toBePrinted = catMaybes [ datas, funs, tokens, posDef, posInstances ]
 
-
-comment :: Doc ()
-comment =
+prologue :: LBNF
+         -> [String]
+         -> String
+         -> Bool
+         -> Bool
+         -> Bool
+         -> Bool
+         -> TokenText
+         -> Doc ()
+prologue lbnf usedBuiltins cfName inDir functor generic hasData tokenText =
   vsep
-    [ "-- Haskel data types for the abstract syntax."
-    , "-- Generated by the BNF converter." ]
+    [ comment
+    , pragmas lbnf functor generic hasData hasPosTokens hasIdentAndNoPos tokenText
+    , "-- | The abstract syntax of language" <+> fromString cfName <> dot
+    , emptyDoc
+    , "module" <+> fromString (mkModuleName inDir cfName "Abs") <> ".Abs" <+> "where"
+    , imports usedBuiltins functor generic tokenText hasData hasPosTokens
+      hasIdentAndNoPos hasTokens
+    ]
 
-astForLanguage :: String -> Doc ()
-astForLanguage cfFileName =
-  "-- | The abstract syntax of language"
-        <+> fromString cfFileName <> dot
+  where
+    comment :: Doc ()
+    comment = vsep
+      [ "-- Haskel data types for the abstract syntax."
+      , "-- Generated by the BNF converter." ]
 
-pragmas :: LBNF -> [String]
-pragmas lbnf =
-  if any isPositionToken (_lbnfTokenDefs lbnf)
-  then ["{-# LANGUAGE GeneralizedNewtypeDeriving #-}"
-        , "{-# LANGUAGE PatternSynonyms #-}" ]
-  else ["{-# LANGUAGE GeneralizedNewtypeDeriving #-}"]
+    hasPosTokens :: Bool
+    hasPosTokens = any isPositionToken (_lbnfTokenDefs lbnf)
 
-printModule :: String -> Doc ()
-printModule cfFileName =
-  "module" <+> fromString cfFileName <> ".Abs" <+> "where"
+    hasTokens :: Bool
+    hasTokens = not $ Map.null $ _lbnfTokenDefs lbnf
 
--- imports when no position tokens are defined
-printImports :: [String] -> Doc ()
-printImports usedBuiltins = vsep
-  [ "import qualified Prelude as T" <+> tupled (fromString <$> usedBuiltins)
-  , "import qualified Prelude as C" <+> tupled stdClasses ]
+    -- grammar presents @Ident@ builtin and no positions tokens.
+    hasIdentAndNoPos :: Bool
+    hasIdentAndNoPos = hasIdent || any isNoPositionToken (_lbnfTokenDefs lbnf)
 
--- imports when position tokens are defined
-printImportsPosTokens :: [String] -> Doc ()
-printImportsPosTokens usedBuiltins = vsep
-  [ "import qualified Prelude as T" <+>
-    tupled (fromString <$> usedBuiltins)
-  , hang 2 $ vsep [ "import qualified Prelude as C"
-    , hsep [ encloseSep lparen emptyDoc (comma <> space) stdClasses ]
-    , hsep [ comma <+> "Int" <> comma <+> "Maybe(..)"]
-    , ")" ]
-  , "import qualified Data.String" ]
+    hasIdent :: Bool
+    hasIdent = 'I':|"dent" `elem` Map.keys (_lbnfTokenDefs lbnf)
+
+pragmas :: LBNF -> Bool -> Bool -> Bool -> Bool -> Bool -> TokenText -> Doc ()
+pragmas lbnf functor generic hasData hasPosTokens hasIdentAndNoPos tokenText = vsep $ concat
+  [ [ emptyDoc ]
+  , Utils.when (generic && hasData)
+    [ "{-# LANGUAGE DeriveDataTypeable #-}"
+    , "{-# LANGUAGE DeriveGeneric #-}"
+    ]
+  , Utils.when (functor && hasData)
+    [ "{-# LANGUAGE DeriveTraversable #-}"
+    , "{-# LANGUAGE FlexibleInstances #-}"
+    ]
+  , Utils.when hasIdentAndNoPos
+    [ "{-# LANGUAGE GeneralizedNewtypeDeriving #-}" ]
+  , Utils.when (functor && hasData)
+    [ "{-# LANGUAGE LambdaCase #-}" ]
+  , Utils.when (functor && hasPosTokens)
+    [ "{-# LANGUAGE PatternSynonyms #-}" ]
+  , Utils.when (anyFunction && notString)
+    [ "{-# LANGUAGE OverloadedStrings #-}" ]
+  , Utils.when ( (generic && hasData) || (functor && hasData) || hasIdentAndNoPos ||
+                (functor && hasPosTokens) || (anyFunction && notString) )
+    [ emptyDoc ]
+  ]
+
+  where
+
+  notString :: Bool
+  notString = tokenText /= StringToken
+
+  anyFunction :: Bool
+  anyFunction = not $ Map.null $ _lbnfFunctions lbnf
+
+
+imports :: [String]
+        -> Bool
+        -> Bool
+        -> TokenText
+        -> Bool
+        -> Bool
+        -> Bool
+        -> Bool
+        -> Doc ()
+imports
+  usedBuiltins functor generic tokenText hasData hasPosTokens hasIdentAndNoPos hasTokens =
+  vsep $ concat
+    [ [ emptyDoc ]
+    , Utils.when (not $ null builtinsToImport)
+      [ "import qualified Prelude as T" <+> tupled builtinsToImport ]
+    , Utils.when (not $ null qualifiedPreludeImports)
+      [ "import qualified Prelude as C" <+> tupled qualifiedPreludeImports ]
+    , Utils.when (generic && hasData)
+      [ emptyDoc
+      , "import qualified Data.Data    as C (Data, Typeable)"
+      , "import qualified GHC.Generics as C (Generic)"
+      ]
+    , Utils.when hasIdentAndNoPos
+      [ emptyDoc
+      , "import qualified Data.String"
+      ]
+    , Utils.when (hasTokens && (tokenText /= StringToken))
+      [ emptyDoc
+      , tokenTextImport tokenText
+      ]
+    , Utils.when (generic && hasData)
+      [ emptyDoc
+      , "import qualified Data.Data    as C (Data, Typeable)"
+      , "import qualified GHC.Generics as C (Generic)"
+      ]
+    ]
+  where
+    builtinsToImport :: [Doc ()]
+    builtinsToImport =
+      fromString
+      <$>
+      filter
+      (\b -> b `elem` usedBuiltins && hasData
+        || hasTokens && tokenText == StringToken && b == "String")
+      ["Char", "Double", "Integer", "String"]
+
+    qualifiedPreludeImports :: [Doc ()]
+    qualifiedPreludeImports =
+      Utils.when (hasData && hasTokens) stdClasses
+      ++
+      Utils.when (functor && hasData) funClasses
+      ++
+      Utils.when (functor && hasPosTokens) ["Int, Maybe(..)"]
+
+funClasses :: [Doc ()]
+funClasses = [ "Functor", "Foldable", "Traversable" ]
+
+genClasses :: [Doc ()]
+genClasses = [ "Data", "Typeable", "Generic" ]
 
 stdClasses :: [Doc ()]
 stdClasses = [ "Eq", "Ord", "Show", "Read" ]
 
-printDeriving :: Doc ()
-printDeriving =
-  indent 2 $
-    "deriving" <+>
-    tupled [ "C.Eq", "C.Ord", "C.Show", "C.Read" ]
+derivingClasses :: Bool -> Bool -> Bool -> Doc ()
+derivingClasses functor generic noPosToken = indent 2 $ "deriving" <+> tupled toBeDerived
+  where
+    toBeDerived :: [Doc ()]
+    toBeDerived = map ("C." <+>) $ concat
+      [ stdClasses
+      , Utils.when functor funClasses
+      , Utils.when generic genClasses
+      , Utils.when noPosToken ["Data.String.IsString"]
+      ]
 
-printDerivingNoPosToken :: Doc ()
-printDerivingNoPosToken =
-  indent 2 $
-    "deriving" <+>
-    tupled [ "C.Eq", "C.Ord", "C.Show", "C.Read", "C.Data.String.IsString" ]
-
-bnfcPosition :: Doc ()
-bnfcPosition = vsep
+positionDef :: Doc ()
+positionDef = vsep
   [ "-- | Start position (line, column) of something."
   , emptyDoc
   , "type BNFC'Position = C.Maybe (C.Int, C.Int)"
@@ -171,31 +289,89 @@ bnfcPosition = vsep
   , emptyDoc
   , "class HasPosition a where"
   , indent 2 "hasPosition :: a -> BNFC'Position"
-  , emptyDoc
-  , "instance HasPosition PIdent where"
-  , indent 2 "hasPosition (PIdent (p, _)) = C.Just p" ]
+  ]
+
+-- | Instances of the @HasPosition@ class.
+
+positionInstances :: [(Type, [(Label, ([Type], Map Integer ARHS))])]
+                  -> [(CatName,TokenDef)]
+                  -> Doc ()
+positionInstances rules posTokens = (vsep . intersperse emptyDoc) $
+    -- categories instances.
+    Utils.when (not (null rules)) (catPosInstance <$> rules')
+    ++
+    -- position tokens instances
+    Utils.when (not (null posTokens)) (tokenPosInstance <$> posTokens)
+
+  where
+    -- Get rid of ARHS.
+    rules' :: [(Type, [(Label, [Type])])]
+    rules' = ( \(t,ls) -> (t, ( \(l,(ts, _)) -> (l,ts)) <$> ls ) )
+             <$>
+             rules
+
+    -- HasPosition instance coming from category (ordinary rule).
+
+    catPosInstance :: (Type, [(Label, [Type])]) -> Doc ()
+    catPosInstance (t, lts) = vsep
+      [ "instance HasPosition" <+> fromString (printTypeName t) <+> "where"
+      , "hasPosition =" <+> backslash <> "case"
+      , indent 2 $ vsep $ instanceCase <$> lts
+      ]
+      where
+        instanceCase :: (Label, [Type]) -> Doc ()
+        instanceCase (l, ts) = fromString (printLabelName l) <+> "p" <+>
+          fromString (replicate (length ts) '_') <+> "-> p"
+
+    -- HasPosition instance coming from podition tokens.
+
+    tokenPosInstance :: (CatName,TokenDef) -> Doc ()
+    tokenPosInstance (c, _) = vsep
+      [ "instance HasPosition" <+> fromString (toList c) <+> "where"
+      , "hasPosition =" <+> parens (fromString (toList c) <+> "(p, _)") <+>
+        "= C.Just p"
+      ]
 
 -- | Print Haskell datatypes defined by AST rules.
 
 printDatas :: [String]
-              -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
-              -> Doc ()
-printDatas usedBuiltins =
+           -> [String]
+           -> Bool
+           -> Bool
+           -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
+           -> Doc ()
+printDatas usedBuiltins tokenNames functor generic =
   vsep .
   intersperse emptyDoc .
-  fmap (uncurry (printData usedBuiltins))
+  fmap (uncurry (printData usedBuiltins tokenNames functor generic))
 
-printData :: [String] -> Type -> [(Label, ([Type], Map Integer ARHS))] -> Doc ()
-printData usedBuiltins t lableItems =
-  vsep [ hang 4 $ vsep [ "data" <+> t', constructorsBlock ]
-       , printDeriving ]
+printData :: [String]
+          -> [String]
+          -> Bool
+          -> Bool
+          -> Type
+          -> [(Label, ([Type], Map Integer ARHS))]
+          -> Doc ()
+printData usedBuiltins tokenNames functor generic t lableItems =
+  vsep $ concat
+  [ Utils.when functor
+    [ "type" <+> unprimedType <+> "=" <+> primedType <+> fromString posType ]
+  , [ hang 4 $ vsep [ "data" <+> dataType, constructorsBlock] ]
+  , [ derivingClasses functor generic False ]
+  ]
   where
-    t' :: Doc ()
-    t' = fromString $ printTypeName t
+    unprimedType :: Doc ()
+    unprimedType = fromString $ printTypeName t
+    primedType = unprimedType <> "'"
+    dataType :: Doc ()
+    dataType =
+      if functor
+      then primedType <+> "a"
+      else unprimedType
     constructorsBlock :: Doc ()
     constructorsBlock = vsep $ zipWith
       (\s (l,(ts,arhs)) -> vsep
-        [ s <+> printConstructor usedBuiltins l ts
+        [ s <+> printConstructor usedBuiltins tokenNames functor l ts
         , printHaddockInData t l arhs])
       ("=" : repeat "|")
       (f <$> lableItems)
@@ -205,30 +381,37 @@ printData usedBuiltins t lableItems =
 
 -- | Print data type constructor and relative arguments
 
-printConstructor :: [String] -> Label -> [Type] -> Doc ()
-printConstructor usedBuiltins label items =
-    hsep $ label' : rhsTypesNames
+printConstructor :: [String] -> [String] -> Bool -> Label -> [Type] -> Doc ()
+printConstructor usedBuiltins tokenNames functor label items =
+    hsep $ constructor : arguments
     where
-      label' :: Doc ()
-      label' = fromString $ printLabelName label
-      rhsTypesNames :: [Doc ()]
-      rhsTypesNames = printType <$> items
+      constructor :: Doc ()
+      constructor = fromString $ printLabelName label
+      arguments :: [Doc ()]
+      arguments = printArg <$> items
 
-      printType :: Type -> Doc ()
-      printType t =
-        applyWhen (isListType t) addBrackets
-        $ applyWhen (isTypeBuiltin t) addQualified
-        $ fromString $ printTypeName t
+      printArg :: Type -> Doc ()
+      printArg t =
+        if functor
+        then applyWhen (isListType t) brackets $
+             applyWhen (isTypeBuiltin t) addQualified $
+             applyWhen (isCat t) mkFunctor $
+             fromString $ printTypeName t
+        else applyWhen (isListType t) brackets $
+             applyWhen (isTypeBuiltin t) addQualified $
+             fromString $ printTypeName t
 
       applyWhen :: Bool -> (a -> a) -> a -> a
       applyWhen True  f x = f x
       applyWhen False _ x = x
-      addBrackets :: Doc () -> Doc ()
-      addBrackets name  = "[" <> name <> "]"
       addQualified :: Doc () -> Doc ()
       addQualified name = "T." <> name
       isTypeBuiltin :: Type -> Bool
       isTypeBuiltin t = printTypeName t `elem` usedBuiltins
+      isCat :: Type -> Bool
+      isCat t = isTypeBuiltin t && notElem (printTypeName t) tokenNames
+      mkFunctor :: Doc () -> Doc ()
+      mkFunctor t = t <> "'" <+> "a"
 
 -- | Print Rule from which a datatype constructor came from as haddock comment.
 
@@ -241,43 +424,60 @@ printHaddockInData t _ items =
 
 -- | Print functions given by the define pragma.
 
-printFunctions :: [(LabelName,Function)] -> Doc ()
-printFunctions = vsep . intersperse emptyDoc . fmap (uncurry printFunction)
+printFunctions :: Bool -> [(LabelName,Function)] -> Doc ()
+printFunctions functor = vsep . intersperse emptyDoc . fmap (uncurry (printFunction functor))
 
-printFunction :: LabelName -> Function -> Doc ()
-printFunction label fun = vsep [ haddock, withHeader, withBody ]
+printFunction :: Bool -> LabelName -> Function -> Doc ()
+printFunction functor label fun = vsep [ haddock, header, withBody ]
   where
-    label' :: Doc ()
-    label' = fromString $ toList label
+    name :: Doc ()
+    name = fromString $ toList label
     haddock :: Doc ()
-    haddock = "-- |" <+> "define" <+> withBody
-    withHeader :: Doc ()
-    withHeader = label' <+> "::" <+> hsep (intersperse "->" paramsTypes) <+>
-                 "->" <+> (fromString . printTypeName . funType) fun
-    paramsTypes :: [Doc ()]
-    paramsTypes = fromString . printTypeName . paramType <$> funPars fun
+    haddock = "-- |" <+> "define" <+> name <+> hsep paramsNames
+      <+> "=" <+> (fromString . printExp False . funBody) fun
+    header :: Doc ()
+    header = name <+> "::" <+> paramsTypes <+> "->" <+> returnType
+    paramsTypes :: Doc ()
+    paramsTypes =
+      if functor
+      then "a ->" <+> hsep (intersperse "->" ((<> "' a") <$> types))
+      else hsep (intersperse "->" types)
+      where
+        types :: [Doc ()]
+        types = fromString . printTypeName . paramType <$> funPars fun
+    returnType :: Doc ()
+    returnType =
+      if functor
+      then (fromString . printTypeName . funType) fun <> "' a"
+      else (fromString . printTypeName . funType) fun
     paramsNames :: [Doc ()]
     paramsNames = fromString . toList . paramName <$> funPars fun
     withBody :: Doc ()
-    withBody = label' <+> hsep (intersperse "->" paramsNames) <+>
-               "=" <+> (fromString . printExp . funBody) fun
+    withBody =
+      name <+> bodyArgs <+> "=" <+> (fromString . printExp functor . funBody) fun
+    bodyArgs :: Doc ()
+    bodyArgs =
+      if functor
+      then hsep ("_a" : paramsNames)
+      else hsep paramsNames
 
 -- | Print user defined tokens.
 
-printTokens :: [(CatName,TokenDef)] -> Doc ()
-printTokens = vsep . intersperse emptyDoc . fmap (uncurry printToken)
+printTokens ::  Bool -> Bool -> [(CatName,TokenDef)] -> Doc ()
+printTokens functor generic =
+  vsep . intersperse emptyDoc . fmap (uncurry (printToken functor generic))
 
-printToken :: CatName -> TokenDef -> Doc ()
-printToken catName tokenDef = case tokenDef of
+printToken ::  Bool -> Bool -> CatName -> TokenDef -> Doc ()
+printToken functor generic catName tokenDef = case tokenDef of
   (TokenDef PositionToken _) -> vsep
     [ hang 4 $ vsep ["newtype" <+> tName
       ,"=" <+> tName <+> "(" <> "(C.Int, C.Int)" <> "," <+> "T.String" <> ")"]
-    , printDeriving ]
+    , derivingClasses functor generic False]
       where
         tName = (fromString . toList) catName
   (TokenDef NoPositionToken _) -> vsep
     [ hang 4 $ vsep [ "newtype" <+> tName
       , "=" <+> tName <+> "T.String" ]
-    , printDerivingNoPosToken ]
+    , derivingClasses functor generic True ]
       where
         tName = fromString . toList $ catName

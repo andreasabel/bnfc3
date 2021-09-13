@@ -38,8 +38,8 @@ instance Backend 'TargetOCaml where
 
 newtype OcamlBackendOptions = OcamlOpts Bool
 
-ocamlParser :: Parser OcamlBackendOptions
-ocamlParser = OcamlOpts <$> oMenhir
+ocamlOptionsParser :: Parser OcamlBackendOptions
+ocamlOptionsParser = OcamlOpts <$> oMenhir
   where
 
     -- menhir option

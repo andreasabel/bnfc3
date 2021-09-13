@@ -4,7 +4,7 @@ import Options.Applicative
 
 data LatexBackendOptions = LatexOpts
 
-latexParser :: Parser LatexBackendOptions
-latexParser = pure LatexOpts
+latexOptionsParser :: Parser LatexBackendOptions
+latexOptionsParser = pure LatexOpts
 
 data LatexBackendState

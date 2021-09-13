@@ -309,7 +309,7 @@ cDigit, cLower, cUpper, cLetter, cAny :: CharClass
 cDigit  = cAtom CDigit
 cLower  = cAtom CLower
 cUpper  = cAtom CUpper
-cLetter = CC $ CAlt $ [ CLower, CUpper ]
+cLetter = CC $ CAlt [ CLower, CUpper ]
 cAny    = CC CAny
 
 -- Embeddings.
@@ -324,7 +324,7 @@ ccuMinus :: CharClassUnion -> CharClassUnion -> Either CharClass CharClassUnion
 ccuMinus = curry $ \case
   (_      , CAny)   -> Right mempty
   (c1@CAny, c2  )
-    | c2 == mempty  -> Right $ c1
+    | c2 == mempty  -> Right c1
     | otherwise     -> Left  $ c1 `CMinus` c2
   (CAlt cs1, CAlt cs2)
     | null cs1' ||

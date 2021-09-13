@@ -48,7 +48,7 @@ checkLBNF grammar pass1@Pass1{..} =
     , _lbnfTokenDefs      =
         case identPositions of
           Just ps -> Map.fromList
-            [("Ident",
+            [('I':|"dent",
               WithPosition (minimum ps) (TokenDef NoPositionToken identRegex))]
           Nothing -> mempty
     }
@@ -378,8 +378,9 @@ checkCoercions p (A.Identifier (_, x)) n = atPosition p $ do
   case c0 of
     ListCat{}           -> panic "Identifier cannot resolve to ListCat"
     CoerceCat{}         -> return ()  -- this has been flagged already in pass 1
-    Cat (BuiltinCat{})  -> recoverableError $ CoercionsOfBuiltinCat
-    Cat (TokenCat  {})  -> recoverableError $ CoercionsOfTokenCat
+    Cat BuiltinCat{}    -> recoverableError CoercionsOfBuiltinCat
+    Cat (IdentCat  _)   -> recoverableError CoercionsOfIdentCat
+    Cat TokenCat  {}    -> recoverableError CoercionsOfTokenCat
     Cat (BaseCat ident) -> do
       let c = CoerceCat ident
       mapM_ (\ (cat, rhs) -> addRule p FromCoercions Parseable cat LWild rhs) $ concat

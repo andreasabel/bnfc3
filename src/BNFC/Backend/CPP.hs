@@ -41,8 +41,8 @@ data CppBackendOptions = CppOpts
   , nameSpace   :: Maybe String
   }
 
-cppParser :: Parser CppBackendOptions
-cppParser = CppOpts <$> oLineNumbers <*> oNameSpace
+cppOptionsParser :: Parser CppBackendOptions
+cppOptionsParser = CppOpts <$> oLineNumbers <*> oNameSpace
 
   where
 

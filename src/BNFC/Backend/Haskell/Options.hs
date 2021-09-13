@@ -1,7 +1,5 @@
 module BNFC.Backend.Haskell.Options where
 
-import BNFC.Backend.Haskell.Utilities.Lexer
-
 import BNFC.Prelude hiding (option)
 
 import Data.List (intercalate)
@@ -17,10 +15,11 @@ data HaskellBackendOptions = HaskellOpts
   , xmlt        :: Bool
   , xml         :: Bool
   , agda        :: Bool
+  , gadt        :: Bool
   }
 
-haskellParser :: Parser HaskellBackendOptions
-haskellParser = HaskellOpts
+haskellOptionsParser :: Parser HaskellBackendOptions
+haskellOptionsParser = HaskellOpts
     <$> oNameSpace
     <*> oInDir
     <*> oTokenText
@@ -29,6 +28,7 @@ haskellParser = HaskellOpts
     <*> oXml
     <*> oXmlt
     <*> oAgda
+    <*> oGadt
 
   where
 
@@ -87,6 +87,12 @@ haskellParser = HaskellOpts
           ( long "agda"
          <> help "Also generate Agda bindings for the abstract syntax." )
 
+    -- gadt option
+    oGadt =
+      switch
+          ( long "gadt"
+         <> help "Output Haskell code which uses GADTs." )
+
 tokenTextReader :: ReadM TokenText
 tokenTextReader = maybeReader $ \case
   "string"     -> Just StringToken
@@ -99,3 +105,11 @@ showTokenText = \case
   StringToken     -> "string"
   ByteStringToken -> "bytestring"
   TextToken       -> "text"
+
+-- | How to represent token content in the Haskell backend?
+
+data TokenText
+  = StringToken      -- ^ Represent strings as @String@.
+  | ByteStringToken  -- ^ Represent strings as @ByteString@.
+  | TextToken        -- ^ Represent strings as @Data.Text@.
+  deriving (Bounded , Enum, Eq, Ord, Show)

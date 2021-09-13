@@ -39,7 +39,7 @@ checkerSucceed =
       [ "Alfa/Alfa"
       , "C/C"
       , "C/C4"
-      , "Calc"
+      , "Calc/Calc"
       -- , "define/DefinedRules"
       , "GF/gf"
       , "Java/java"
