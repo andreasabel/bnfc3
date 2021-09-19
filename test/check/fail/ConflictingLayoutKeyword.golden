@@ -1,0 +1,4 @@
+======================================================================
+Errors
+----------------------------------------------------------------------
+WithPosition' {wpPos' = Just (Position {posLine = 7, posCol = 1}), wpThing' = ConflictingUsesOfLayoutKeyword Data.List.NonEmpty.fromList"bar" (Position {posLine = 6, posCol = 1})}

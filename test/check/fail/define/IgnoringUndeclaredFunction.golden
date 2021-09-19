@@ -1,0 +1,4 @@
+======================================================================
+Errors
+----------------------------------------------------------------------
+WithPosition' {wpPos' = Just (Position {posLine = 6, posCol = 1}), wpThing' = IgnoringUndeclaredFunction}

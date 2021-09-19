@@ -43,7 +43,13 @@ extra-source-files:
     README.md
     examples/**/*.cf
     src/BNFC.cf
+
+data-files:
+    src/BNFC.cf
     test/check/**/*.cf
+    test/check/**/*.golden
+    examples/**/*.cf
+    examples/**/*.golden
 
 source-repository head
   type:     git
@@ -215,4 +221,10 @@ test-suite bnfc3-test-check
     autogen-modules:  Paths_BNFC3
     other-modules:    Paths_BNFC3
 
-    build-depends:    base, BNFC3
+    build-depends:
+        , base
+        , BNFC3
+        , filepath      ^>= 1.4
+        , tasty         ^>= 1.4.2
+        , tasty-silver  ^>= 3.2.3
+        , text          ^>= 1.2.3.1

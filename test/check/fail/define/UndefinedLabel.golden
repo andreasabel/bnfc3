@@ -1,0 +1,3 @@
+======================================================================
+Fatal error:
+WithPosition' {wpPos' = Just (Position {posLine = 6, posCol = 14}), wpThing' = UndefinedLabel ('E' :| "Par")}

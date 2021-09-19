@@ -1,0 +1,4 @@
+======================================================================
+Errors
+----------------------------------------------------------------------
+WithPosition' {wpPos' = Just (Position {posLine = 7, posCol = 15}), wpThing' = DroppingSpuriousArguments ('E' :| "Int") (Var (Just (7,22)) (Identifier ((7,22),"e")) :| [])}

@@ -1,0 +1,5 @@
+======================================================================
+Errors
+----------------------------------------------------------------------
+WithPosition' {wpPos' = Just (Position {posLine = 4, posCol = 7}), wpThing' = CoerceTokenCat ('I' :| "d")}
+WithPosition' {wpPos' = Just (Position {posLine = 5, posCol = 15}), wpThing' = CoerceTokenCat ('I' :| "d")}

@@ -8,6 +8,7 @@
 *.rej
 *.save*
 .ghc.environment.*
+cabal.project.local
 
 /bnfc3
 /dist-newstyle
