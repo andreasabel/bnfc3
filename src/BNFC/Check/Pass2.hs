@@ -340,18 +340,25 @@ checkList p size cat0 sep0 = atPosition p $ do
   WithPosition _ cat <- checkCat cat0
   let
     list = ListCat cat
+    -- @asep@ is the separator including whitespace (Nothing for "")
     asep = parseASeparator sep0
+    -- @sep@ is the separator with whitespace trimmed (Nothing for @all isSpace@)
     sep  = trimSeparator =<< asep
+    -- Only one of these two is not null:
     term = [ Terminal s | Terminator s <- maybeToList asep ]
     tsep = [ Terminal s | Separator  s <- maybeToList asep ]
     arules = concat
       [ [ (LNil , []                  ) | mayEmpty ]
+        -- If either the list is required to be @nonempty@
+        -- or its is @separator@ which isn't just whitespace,
+        -- then we need an extra rule for the singleton list (that may have a terminator):
       , [ (LSg  , NTerminal cat : term) | not mayEmpty || isSep sep ]
-      , [ (LCons, concat [[NTerminal cat], tsep, [NTerminal list], term]) ]
+      , [ (LCons, concat [ [NTerminal cat], tsep, term, [NTerminal list] ]) ]
       ]
   mapM_ (uncurry $ addRule p FromList Parseable list) arules
   addListCat cat
   where
+  -- Are empty lists allowed?
   mayEmpty = case size of
     A.MEmpty    _ -> True
     A.MNonEmpty _ -> False
