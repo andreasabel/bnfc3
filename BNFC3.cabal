@@ -199,7 +199,7 @@ library
       , prettyprinter-ansi-terminal ^>= 1.1.2
       , pretty-show
       , string-qq                   ^>= 0.0.4
-      , transformers                ^>= 0.5.2
+      , transformers                 >= 0.5.2
 
     build-tool-depends:
       , alex:alex                   ^>= 3.2.5
@@ -226,5 +226,5 @@ test-suite bnfc3-test-check
         , BNFC3
         , filepath      ^>= 1.4
         , tasty         ^>= 1.4.2
-        , tasty-silver  ^>= 3.2.3
+        , tasty-silver   >= 3.2.3
         , text          ^>= 1.2.3.1
