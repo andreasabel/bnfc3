@@ -83,6 +83,7 @@ failChecks dir = map ((dir </> "test/check/fail/") </>) $
   , "MixingListAndOrdinary"
   , "MixingTokenAndRules"
   , "BothSeparatorAndTerminator"
+  , "EmptyToken"
   , "NullableToken"
   , "IllformedBlockComment"
   , "ConflictingLayoutKeyword"
