@@ -48,8 +48,10 @@ data-files:
     src/BNFC.cf
     test/check/**/*.cf
     test/check/**/*.golden
-    examples/*.cf
+    examples/**/*.cf
     test/haskell/**/*.golden
+    test/latex/**/*.golden
+    test/txt2tags/**/*.golden
 
 source-repository head
   type:     git
