@@ -6,11 +6,13 @@ import BNFC.CF
 
 import BNFC.Backend.CommonInterface.Backend
 
+import BNFC.Backend.Common.Utils as Utils
+
 import BNFC.Backend.Haskell.AbstractSyntax (printFunctions)
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State
 
-import BNFC.Backend.Haskell.Utilities.Utils as Utils
+import BNFC.Backend.Haskell.Utilities.Utils
 
 import BNFC.Options.GlobalOptions
 
@@ -23,7 +25,6 @@ import           Data.List   (intersperse)
 import           Data.String (fromString)
 
 import Prettyprinter
-import Prettyprinter.Render.String
 
 import System.FilePath (takeBaseName, takeDirectory)
 
@@ -58,9 +59,6 @@ cf2abs :: LBNF
 cf2abs lbnf cfName astRules functions toks tokenText =
   docToString defaultLayoutOptions $
     cf2doc lbnf cfName astRules functions toks tokenText
-
-docToString :: LayoutOptions -> Doc () -> String
-docToString layoutOpts = renderString . layoutSmart layoutOpts
 
 cf2doc :: LBNF
        -> String
@@ -201,10 +199,10 @@ printTree usedBuiltins astRules toks = vsep
         isTypeBuiltin ty = printTypeName ty `elem` usedBuiltins
 
     tokenField :: (CatName,TokenDef) -> Doc ()
-    tokenField (cName, TokenDef PositionToken _)   =
+    tokenField (cName, TokenDef PositionToken _ _)   =
       (fromString . toList) cName <+> ":: ((Int,Int),String) ->" <+> "Tree" <+>
       (fromString . toList) ("'" ++ toList cName ++ "_")
-    tokenField (cName, TokenDef NoPositionToken _) =
+    tokenField (cName, TokenDef NoPositionToken _ _) =
       (fromString . toList) cName <+> ":: String ->" <+> "Tree" <+>
       (fromString . toList) ("'" ++ toList cName ++ "_")
 

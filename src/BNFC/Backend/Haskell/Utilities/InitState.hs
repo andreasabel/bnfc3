@@ -69,9 +69,12 @@ sortTokens defs = sorted
 getTokens :: LBNF -> [Token]
 getTokens lbnf = builtins ++ userDefined
   where
+    hasIdent :: Bool
+    hasIdent = hasIdentifier $ _lbnfTokenDefs lbnf
+
     builtins :: [Token]
     builtins =
-      if ('I':|"dent") `elem` Map.keys (_lbnfTokenDefs lbnf)
+      if hasIdent
       then Identifier : (Builtin <$> usedBuiltins)
       else  Builtin <$> usedBuiltins
 
@@ -79,7 +82,10 @@ getTokens lbnf = builtins ++ userDefined
     userDefined =
       UserDefined . fst
       <$>
-      sortTokens (Map.delete ('I':|"dent") (_lbnfTokenDefs lbnf))
+      sortTokens (
+        if hasIdent
+        then Map.delete ('I':|"dent") (_lbnfTokenDefs lbnf)
+        else _lbnfTokenDefs lbnf )
 
     usedBuiltins :: [BuiltinCat]
     usedBuiltins = Map.keys $ _lbnfParserBuiltins lbnf

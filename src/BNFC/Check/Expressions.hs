@@ -20,6 +20,7 @@ import BNFC.Types.Position
 
 import BNFC.Check.Monad
 
+
 -- | State of the type checker.
 
 data Env = Env

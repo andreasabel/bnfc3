@@ -50,8 +50,16 @@ avoidReservedWords  x
   | x `elem` hsReservedWords = x ++ "'"
   | otherwise                = x
 
+avoidReservedWordsArgs :: String -> String
+avoidReservedWordsArgs x
+  | x `elem` hsReservedWords = x ++ "_"
+  | otherwise                = x
+
 avoidReservedWords' :: String1 -> String
 avoidReservedWords' = avoidReservedWords . toList
+
+avoidReservedWordsArgs' :: String1 -> String
+avoidReservedWordsArgs' = avoidReservedWordsArgs . toList
 
 avoidReservedWords1 :: String1 -> String1
 avoidReservedWords1 x =

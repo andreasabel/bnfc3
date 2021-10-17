@@ -18,6 +18,7 @@ import BNFC.Backend.Haskell.Lexer
 import BNFC.Backend.Haskell.Makefile
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.Parser
+import BNFC.Backend.Haskell.Test
 import BNFC.Backend.Haskell.Printer
 import BNFC.Backend.Haskell.State
 
@@ -37,6 +38,8 @@ instance Backend 'TargetHaskell where
   lexer = haskellLexer
   parser :: LBNF -> State (BackendState 'TargetHaskell) Result
   parser = haskellParser
+  parserTest :: LBNF -> State (BackendState 'TargetHaskell) Result
+  parserTest = haskellParserTest
   abstractSyntax :: LBNF -> State (BackendState 'TargetHaskell) Result
   abstractSyntax lbnf = do
     st <- get

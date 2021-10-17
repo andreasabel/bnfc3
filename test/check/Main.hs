@@ -43,7 +43,7 @@ checkFile testName =
 
 succeedChecks :: FilePath -> [String]
 succeedChecks dir = map (dir </>) $
-    map ("test/check/succeed/" ++)
+    map ("test/check/succeed" </>)
     ( [ "CMM"
       , "EmptyToken"
       , "EmptyCommentDelimiter"
@@ -52,33 +52,33 @@ succeedChecks dir = map (dir </>) $
       , "NonUniformList"
       ]
       ++
-      map ("define/" </>)
+      map ("define" </>)
         [ "ParameterShouldBeLowerCase"
         , "ShadowingParameter"
         , "ShadowedByParameter"
         ]
     )
     ++
-    map ("examples/" </>)
-      [ "Alfa/Alfa"
-      , "C/C"
-      , "C/C4"
-      , "Calc/Calc"
-      -- , "define/DefinedRules"
-      , "GF/gf"
-      , "Java/java"
-      , "Javalette/JavaletteLight"
-      , "LBNF/LBNF"
-      , "OCL/OCL"
-      , "cpp/cpp"
-      , "cubicaltt/cubicaltt"
-      , "fstStudio/fstStudio"
-      , "haskell-core/Core"
-      , "prolog/Prolog"
+    map ("test/check/examples" </>)
+      [ "Alfa"
+      , "C"
+      , "C4"
+      , "Calc"
+   -- , "DefinedRules"
+      , "GF"
+      , "Java"
+      , "JavaletteLight"
+      , "LBNF"
+      , "OCL"
+      , "Cpp"
+      , "Cubicaltt"
+      , "FstStudio"
+      , "Core"
+      , "Prolog"
       ]
 
 failChecks :: FilePath -> [String]
-failChecks dir = map ((dir </> "test/check/fail/") </>) $
+failChecks dir = map ((dir </> "test/check/fail") </>) $
   [ "delimiters"
   , "MixingListAndOrdinary"
   , "MixingTokenAndRules"
@@ -107,7 +107,7 @@ failChecks dir = map ((dir </> "test/check/fail/") </>) $
   , "InvalidLabelWild"
   ]
   ++
-  map ("define/" ++)
+  map ("define" </>)
     [ "DroppingSpuriousArguments"
     , "DroppingSpuriousParameters"
     , "ExpectedVsInferredType"

@@ -107,7 +107,7 @@ annotateCategory = vsep
 
 annotateListCategory :: Doc ()
 annotateListCategory = vsep
-  [ "listcat :: Category -> Doc Ann -> Doc Ann"
+  [ "listcat :: ListCat -> Doc Ann -> Doc Ann"
   , "listcat ct = annotate (ListCat ct)" ]
 
 printAnn :: [String] -> [String] -> [String] -> Doc ()
@@ -117,57 +117,16 @@ printAnn tkns cts lstcts = (vsep . intersperse emptyDoc) $
   , annotateCategory, annotateListCategory
   , annToAnsiStyle ]
   where
-    tokensDoc = if null tkns then Nothing else Just $ tokenDoc tkns
-    catsDoc   = if null cts then Nothing else Just $ catDoc cts
-    listcatsDoc = if null lstcts then Nothing else Just $ listcatDoc lstcts
-    docs      = literalDoc : catMaybes [tokensDoc, catsDoc, listcatsDoc]
+    tokensDoc   = if null tkns then "data Token" else tokenDoc tkns
+    catsDoc     = if null cts then "data Category" else catDoc cts
+    listcatsDoc = if null lstcts then "data ListCat" else listcatDoc lstcts
+    docs        = literalDoc : [tokensDoc, catsDoc, listcatsDoc]
 
 parseType :: Type -> Doc ()
 parseType = fromString . avoidReservedWords . printTypeName
 
 parseTokenName :: CatName -> Doc ()
 parseTokenName tName = fromString $ avoidReservedWords $ toList tName
-
--- Turn (non-terminal) items into indexed variables.
-indexVars :: [Item' String1] -> [(String, Integer)]
-indexVars arhs = reverse $ removeIndexes withIndex
-  where
-    items :: [(Bool, String, Integer)]
-    items = itemToVar <$> arhs
-    withIndex = foldl' f (Map.empty, []) items
-      where
-        f :: (Map String Integer, [(String, Integer)])
-              -> (Bool, String, Integer)
-              -> (Map String Integer, [(String, Integer)])
-        f b (nt, s, i) =
-          if nt
-          then ( m, (s, i) : snd b )
-          else ( m, (s ++ occ, i) : snd b )
-          where
-            m = Map.alter (Just . maybe 1 (+1)) s (fst b)
-            occ = show $ fromJust $ Map.lookup s m
-
-    itemToVar :: Item' String1 -> (Bool, String, Integer)
-    itemToVar (Terminal  s1)       = (True, '"' : avoidReservedWords' s1 ++ ['"'], 0)
-    itemToVar (NTerminal category) = (False, catToVarName category, getCatPrec category)
-
-    nTerminals :: [String]
-    nTerminals =  (\(_,s,_) -> s) <$> filter (\(b,_,_) -> not b) items
-
-    -- remove index from singletons.
-    removeIndexes :: (Map String Integer, [(String, Integer)])
-                     -> [(String, Integer)]
-    removeIndexes (m,l) =
-      if null singletons
-      then l
-      else foldl' removeIndex l singletons
-      where
-        -- singletons that are non-terminal.
-        singletons = filter (`elem` nTerminals) (Map.keys $ Map.filter (== 1) m)
-
-    removeIndex :: [(String, Integer)] -> String -> [(String, Integer)]
-    removeIndex vars arg =
-      (\(s,i) -> if s == (arg ++ "1") then (init s, i) else (s,i)) <$> vars
 
 annotations :: [Item' String1] -> [String]
 annotations items = ann <$> items
@@ -190,10 +149,10 @@ annotations items = ann <$> items
         "category " ++ "Cat" ++ avoidReservedWords (toList c)
 
 annToAnsiStyle :: Doc ()
-annToAnsiStyle = vsep $
+annToAnsiStyle = vsep
   [ "annToAnsiStyle :: Doc Ann -> Doc AnsiStyle"
   , hang 2 $ vsep
-    [ "annToAnsiStyle = annToColor"
+    [ "annToAnsiStyle = reAnnotate annToColor"
     , "where"
     , "annToColor :: Ann -> AnsiStyle"
     , "annToColor Keyword = color Magenta"

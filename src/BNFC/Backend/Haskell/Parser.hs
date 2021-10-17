@@ -5,7 +5,7 @@ module BNFC.Backend.Haskell.Parser where
 import BNFC.Prelude
 
 import BNFC.Backend.Common.StringUtils (escapeChars)
-import BNFC.Backend.Common.Utils
+import BNFC.Backend.Common.Utils as Utils
 
 import BNFC.Backend.CommonInterface.Backend
 
@@ -14,7 +14,7 @@ import BNFC.Backend.Haskell.State
 
 import BNFC.Backend.Haskell.Utilities.Parser
 import BNFC.Backend.Haskell.Utilities.ReservedWords
-import BNFC.Backend.Haskell.Utilities.Utils as Utils
+import BNFC.Backend.Haskell.Utilities.Utils
 
 import BNFC.CF
 
@@ -25,7 +25,6 @@ import BNFC.Types.Position
 import Control.Monad.State
 
 import Prettyprinter
-import Prettyprinter.Render.String
 
 import           Data.List   (intersperse)
 import qualified Data.Map    as Map
@@ -45,14 +44,11 @@ haskellParser lbnf = do
       tt          = tokenText $ haskellOpts st
       parserSpecification =
         cf2parser lbnf rules cfName inDirectory tt toks funct
-  return [(mkOutputPath inDirectory cfName "Par" "y", parserSpecification)]
+  return [(mkFilePath inDirectory cfName "Par" "y", parserSpecification)]
 
 cf2parser :: LBNF -> [(Cat, Map RHS RuleLabel)] -> String -> Bool -> TokenText -> [Token] -> Bool -> String
 cf2parser lbnf rules cfName inDir tokenText tokens functor =
   docToString defaultLayoutOptions $ cf2doc lbnf rules cfName inDir tokenText tokens functor
-
-docToString :: LayoutOptions -> Doc () -> String
-docToString layoutOpts = renderString . layoutSmart layoutOpts
 
 cf2doc :: LBNF -> [(Cat, Map RHS RuleLabel)] -> String -> Bool -> TokenText -> [Token] -> Bool -> Doc ()
 cf2doc lbnf rules cfName inDir tokenText tokens functor = (vsep . intersperse emptyDoc)
@@ -67,11 +63,11 @@ cf2doc lbnf rules cfName inDir tokenText tokens functor = (vsep . intersperse em
   ]
   where
     parName :: ModuleName
-    parName = mkModuleName inDir cfName "Par"
+    parName = mkModule inDir cfName "Par"
     absName :: ModuleName
-    absName = mkModuleName inDir cfName "Abs"
+    absName = mkModule inDir cfName "Abs"
     lexName :: ModuleName
-    lexName = mkModuleName inDir cfName "Lex"
+    lexName = mkModule inDir cfName "Lex"
     -- Grammar declaired entrypoints, or, iff no entrypoints are declaired,
     -- all parsable categories.
     entryPoints :: [Cat]
@@ -132,10 +128,10 @@ tokensList :: LBNF -> [Token] -> Bool -> Doc ()
 tokensList lbnf tokens functor
   -- Andreas, 2019-01-02: "%token" followed by nothing is a Happy parse error.
   -- Thus, if we have no tokens, do not output anything.
-  | null symbolsKeywords && null tokens = emptyDoc
+  | Map.null (_lbnfSymbolsKeywords lbnf) && null tokens = emptyDoc
   | otherwise = hang 2 $ vsep
     [ "%token"
-    , vsep $ printToken <$> symbolsKeywords
+    , vsep $ printToken <$> Map.toList (_lbnfSymbolsKeywords lbnf)
     , vsep (printSpecialTokens <$> tokens)
     ]
   where
@@ -145,15 +141,6 @@ tokensList lbnf tokens functor
     printToken (token, n) =
       squotes (fromString $ escapeChars token) <+>
       braces (space <> "PT _" <+> parens ("TS _" <+> fromString (show n)) <> space)
-
-    symbolsKeywords :: [(String, Int)]
-    symbolsKeywords = zip
-      -- Keywords.
-      ( (toList . theKeyword <$> Map.keys (_lbnfKeywords lbnf))
-      ++
-      -- Symbols.
-      (toList . theKeyword <$> Map.keys (_lbnfSymbols lbnf)) )
-      [1..]
 
     -- Print tokens coming from builtin categories and user defined tokens.
     printSpecialTokens :: Token -> Doc ()
@@ -181,7 +168,7 @@ specialRules :: LBNF -> ModuleName -> TokenText -> Bool -> [Token] -> Doc ()
 specialRules lbnf absName tokenText functor tks = (vsep . intersperse emptyDoc) $
   specialRule lbnf absName tokenText functor <$> tks
 
--- Happy rules for used builtin categories and user defined tokens.
+-- Happy rules for builtin categories, indentifier and user defined tokens.
 specialRule :: LBNF -> ModuleName -> TokenText -> Bool -> Token -> Doc ()
 specialRule lbnf absName tokenText functor t = case t of
   Builtin b -> case b of
@@ -202,7 +189,7 @@ specialRule lbnf absName tokenText functor t = case t of
       ]
   Identifier -> vsep
       [ "Ident :: {" <+> mkType (qualify absName tokenCat) <+> "}"
-      , "Ident  : L_Ident  {" <+> mkBody <+> "}"
+      , "Ident  : L_Ident {" <+> mkBody <+> "}"
       ]
   UserDefined s -> vsep
       [ fromString (toList s) <+> ":: {" <+> mkType (qualify absName tokenCat) <+> "}"
@@ -257,7 +244,7 @@ specialRule lbnf absName tokenText functor t = case t of
           case Map.lookup s (_lbnfTokenDefs lbnf) of
             Nothing   -> panic $ "Token " ++ toList s ++ " is not found in _lbnfTokenDefs"
             Just pDef ->
-              if isPositionToken pDef || functor
+              if isPositionToken pDef
               then fromString (qualify absName (toList s)) <+> "(mkPosToken $1)"
               else fromString (qualify absName (toList s)) <+> "(tokenText $1)"
         else
@@ -305,7 +292,10 @@ printRule absName functor category rhs = vsep
         qualifiedCat :: Doc ()
         qualifiedCat =
           if isCatList category
-          then brackets $ fromString $ qualify absName $ printCatName category
+          then
+            if isCatBuiltin category
+            then brackets $ fromString $ printCatName category
+            else brackets $ fromString $ qualify absName $ printCatName category
           else fromString $ qualify absName $ printCatName category
 
     ruleCases :: [Doc ()]
@@ -365,7 +355,7 @@ footer absName tokenText functor entryPoints = vsep
   , indent 4 "[Err _] -> \" due to lexer error\""
   , indent 4 "t:_     -> \" before `\"" <+> "++" <+> "(prToken t)" <+> "++" <+> "\"'\""
   , emptyDoc
-  , "myLexer ::" <+> tokenTextType tokenText <+> "-> [" <+> tokenName <+> "]"
+  , "myLexer ::" <+> tokenTextType tokenText <+> "-> [" <> tokenName <> "]"
   , "myLexer = tokens"
   , vsep $
     emptyDoc

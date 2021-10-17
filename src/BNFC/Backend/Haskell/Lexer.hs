@@ -5,6 +5,7 @@ module BNFC.Backend.Haskell.Lexer where
 import BNFC.Prelude
 
 import BNFC.Backend.Common.StringUtils (escapeChars)
+import BNFC.Backend.Common.Utils as Utils
 
 import BNFC.Backend.CommonInterface.Backend
 
@@ -12,7 +13,7 @@ import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State
 
 import BNFC.Backend.Haskell.Utilities.Lexer
-import BNFC.Backend.Haskell.Utilities.Utils as Utils
+import BNFC.Backend.Haskell.Utilities.Utils
 
 import BNFC.CF
 
@@ -27,12 +28,11 @@ import qualified BNFC.Utils.List2 as List2
 
 import Control.Monad.State
 
-import           Data.List   (intersperse)
+import           Data.List   (intersperse, sort)
 import qualified Data.Map    as Map
 import           Data.String (fromString)
 
 import Prettyprinter
-import Prettyprinter.Render.String
 
 import System.FilePath (takeBaseName)
 
@@ -45,14 +45,11 @@ haskellLexer lbnf = do
       tt            = tokenText $ haskellOpts st
       toks          = lexerParserTokens st
       lexerSpecification = cf2lexer lbnf cfName inDirectory tt toks
-  return [(mkOutputPath inDirectory cfName "Lex" "x", lexerSpecification)]
+  return [(mkFilePath inDirectory cfName "Lex" "x", lexerSpecification)]
 
 cf2lexer :: LBNF -> String -> Bool -> TokenText -> [Token] -> String
 cf2lexer lbnf name inDir tokenText toks =
   docToString defaultLayoutOptions $ cf2doc lbnf name inDir tokenText toks
-
-docToString :: LayoutOptions -> Doc () -> String
-docToString layoutOpts = renderString . layoutSmart layoutOpts
 
 cf2doc :: LBNF -> String -> Bool -> TokenText -> [Token] -> Doc ()
 cf2doc lbnf cfName inDir tokenText toks = (vsep . intersperse emptyDoc)
@@ -74,7 +71,7 @@ prelude cfName inDir tokenText = vsep $
   , emptyDoc
   , "{-# LANGUAGE PatternSynonyms #-}"
   , emptyDoc
-  , "module" <+> fromString (mkModuleName inDir cfName "Lex")  <+> "where"
+  , "module" <+> fromString (mkModule inDir cfName "Lex")  <+> "where"
   , emptyDoc
   , "import Prelude"
   , emptyDoc
@@ -154,13 +151,11 @@ restOfAlex tokenText toks lbnf = vsep
         , indent 4 "{ tok (eitherResIdent TV) }"
         , emptyDoc
         ]
-      , Utils.when (not (null (Map.delete ('I' :| "dent") (_lbnfTokenDefs lbnf))))
+      , Utils.when (not (null lbnfTokens))
         [ userDefTokenTypes
         , emptyDoc
         ]
-      , Utils.when
-        (not (null (_lbnfKeywords lbnf)) || 'I':|"dent" `elem` Map.keys (_lbnfTokenDefs lbnf))
-        [ "-- Keywords and Ident"
+      , [ "-- Keywords and Ident"
         , "$l $i*"
         , indent 4 "{ tok (eitherResIdent TV) }"
         , emptyDoc
@@ -192,20 +187,20 @@ restOfAlex tokenText toks lbnf = vsep
       ]
     , lbrace
     , "-- | Create a token with position."
-    , "tok :: (" <+> stringType <+> " -> Tok) -> (Posn -> " <+> stringType <+> " -> Token)"
+    , "tok :: (" <> stringType <> " -> Tok) -> (Posn -> " <> stringType <> " -> Token)"
     , "tok f p = PT p . f"
     , emptyDoc
     , "-- | Token without position."
     , tokDataTypes toks
     , emptyDoc
     , "-- | Smart constructor for 'Tok' for the sake of backwards compatibility."
-    , "pattern TS :: " <+> stringType <+> " -> Int -> Tok"
+    , "pattern TS :: " <> stringType <> " -> Int -> Tok"
     , "pattern TS t i = TK (TokSymbol t i)"
     , emptyDoc
     , "-- | Keyword or symbol tokens have a unique ID."
     , "data TokSymbol = TokSymbol"
     , indent 2 $ vsep
-      [ "{ tsText :: " <+> stringType
+      [ "{ tsText :: " <> stringType
       , indent 4 "-- ^ Keyword or symbol text."
       , ", tsID   :: !Int"
       , indent 4 "-- ^ Unique ID."
@@ -246,7 +241,7 @@ restOfAlex tokenText toks lbnf = vsep
     , "posLineCol (Pn _ l c) = (l,c)"
     , emptyDoc
     , "-- | Convert a token into \"position token\" form."
-    , "mkPosToken :: Token -> ((Int, Int), " <+> stringType <+> ")"
+    , "mkPosToken :: Token -> ((Int, Int), " <> stringType <> ")"
     , "mkPosToken t = (tokenLineCol t, tokenText t)"
     , emptyDoc
     , tokenTextfunction
@@ -266,7 +261,7 @@ restOfAlex tokenText toks lbnf = vsep
       ]
     , emptyDoc
     , "-- | Convert potential keyword into token or use fallback conversion."
-    , "eitherResIdent :: (" <+> stringType <+> " -> Tok) -> " <+> stringType <+> " -> Tok"
+    , "eitherResIdent :: (" <> stringType <+> "-> Tok) ->" <+> stringType <+> "-> Tok"
     , "eitherResIdent tv s = treeFind resWords"
     , indent 2 $ vsep
       [ "where"
@@ -285,7 +280,7 @@ restOfAlex tokenText toks lbnf = vsep
     , "-- | The keywords and symbols of the language organized as binary search tree."
     , "resWords :: BTree"
     , "resWords ="
-    , btree2doc (sorted2tree symbolsKeywords)
+    , btree2doc $ sorted2tree symbolsKeywords
     , vsep $ Utils.unless (null symbolsKeywords)
       [ indent 2 "where"
       , indent 2 "b s n = B bs (TS bs n)"
@@ -294,9 +289,9 @@ restOfAlex tokenText toks lbnf = vsep
       ]
     , emptyDoc
     , "-- | Unquote string literal."
-    , "unescapeInitTail ::" <+> stringType <+> "-> " <+> stringType
+    , "unescapeInitTail ::" <+> stringType <+> "->" <+> stringType
     , "unescapeInitTail =" <+> fromString stringPack <+>
-      ". unesc . tail . " <+> fromString stringUnpack
+      ". unesc . tail . " <> fromString stringUnpack
     , "  where"
     , "  unesc s = case s of"
     , "    '\\\\':c:cs | elem c ['\\\"', '\\\\', '\\\''] -> c : unesc cs"
@@ -331,7 +326,7 @@ restOfAlex tokenText toks lbnf = vsep
       [ "( Posn     -- current position"
       , ", Char     -- previous char"
       , ", [Byte]   -- pending bytes on the current char"
-      ,  comma <+> stringType <+> ")   -- current input string"
+      ,  comma <+> stringType <+> ") -- current input string"
       ]
     , emptyDoc
     , "tokens ::" <+> stringType <+> "-> [Token]"
@@ -364,7 +359,7 @@ restOfAlex tokenText toks lbnf = vsep
         , indent 2 $ vsep
           [ "let p'     = alexMove p c"
           , indent 4 "(b:bs) = utf8Encode c"
-          , "in p' `seq` Just (b, (p', c, bs, s)"
+          , "in p' `seq` Just (b, (p', c, bs, s))"
           ]
         ]
       ]
@@ -397,15 +392,11 @@ restOfAlex tokenText toks lbnf = vsep
 
   where
 
-    symbolsKeywords :: [(Doc(), Int)]
+    symbolsKeywords :: [(Doc (), Int)]
     symbolsKeywords =
-      zip
-      -- Symbols.
-      ( (fromString . escapeChars . toList . theKeyword <$> Map.keys (_lbnfSymbols lbnf))
-      ++
-      -- Keywords.
-      (fromString . escapeChars . toList . theKeyword <$> Map.keys (_lbnfKeywords lbnf)) )
-      [1..]
+      fmap
+      (\(s,i) -> (fromString (escapeChars s), i))
+      (Map.toList $ _lbnfSymbolsKeywords lbnf)
 
     lineComment :: LineComment -> Doc ()
     lineComment (LineComment s) = vsep
@@ -417,24 +408,31 @@ restOfAlex tokenText toks lbnf = vsep
         s' = dquotes (fromString (toList s))
 
     blockComment :: BlockComment -> Doc ()
-    blockComment (BlockComment s1 s2) = vsep
-      [ "Block comment" <+>
+    blockComment (BlockComment s1 s2) =
+      vsep
+      [ "-- Block comment" <+>
         dquotes (fromString (toList s1)) <+>
         dquotes (fromString (toList s2))
       , printRegAlex (mkRegMultilineComment (toList s1) (toList s2)) <> semi
       ]
 
+    lbnfTokens :: TokenDefs
+    lbnfTokens =
+      if hasIdentifier $ _lbnfTokenDefs lbnf
+      then Map.delete ('I' :| "dent") (_lbnfTokenDefs lbnf)
+      else _lbnfTokenDefs lbnf
+
     userDefTokenTypes :: Doc ()
     userDefTokenTypes = (vsep . intersperse emptyDoc) $
       userDefTokenType . (\(a,b) -> (a, (regexToken . wpThing) b))
       <$>
-      Map.toList (Map.delete ('I' :| "dent") (_lbnfTokenDefs lbnf))
+      Map.toList lbnfTokens
 
     userDefTokenType :: (CatName, Regex) -> Doc ()
     userDefTokenType (name, regex) = vsep
       [ "-- token" <+> fromString (toList name)
       , printRegAlex regex
-      , indent 4 $ braces $ space <> "tok" <+> lparen <> "eitherResIdent T_" <+>
+      , indent 4 $ braces $ space <> "tok" <+> lparen <> "eitherResIdent T_" <>
         fromString (toList name) <> rparen <> space
       ]
 
@@ -445,8 +443,13 @@ restOfAlex tokenText toks lbnf = vsep
     tokDataTypes tokens = vsep $
       [ "data Tok"
       , indent 2 "= TK {-# UNPACK #-} !TokSymbol  -- ^ Reserved word or symbol."
-      ]
-      ++ (indent 2 . tokDataType <$> tokens)
+      , indent 2 "| TL !String                    -- ^ String literal."
+      , indent 2 "| TI !String                    -- ^ Integer literal."
+      , indent 2 "| TV !String                    -- ^ Identifier."
+      , indent 2 "| TD !String                    -- ^ Float literal."
+      , indent 2 "| TC !String                    -- ^ Character literal."
+          ]
+      ++ (indent 2 . tokDataType <$> filter isUserDefined tokens)
       ++ [space <> space <> "deriving (Eq, Show, Ord)"]
 
     tokDataType :: Token -> Doc ()
@@ -455,43 +458,26 @@ restOfAlex tokenText toks lbnf = vsep
       ]
 
     tokenTextfunction :: Doc ()
-    tokenTextfunction =
-      if ('I':|"dent") `elem` Map.keys (_lbnfTokenDefs lbnf)
-      then vsep $
-        [ "-- | Convert a token to its text."
-        , "tokenText :: Token -> " <+> stringType
-        , "tokenText t = case t of"
-        , indent 2 $ vsep
-          [ "PT _ (TS s _) -> s"
-          , "PT _ (TL s)   -> " <> applyP stringPack "show s"
-          , "PT _ (TI s)   -> s"
-          , "PT _ (TV s)   -> s"
-          , "PT _ (TD s)   -> s"
-          , "PT _ (TC s)   -> s"
-          , "Err _         -> " <> apply stringPack "\"#error\""
-          ]
+    tokenTextfunction = vsep $
+      [ "-- | Convert a token to its text."
+      , "tokenText :: Token -> " <> stringType
+      , "tokenText t = case t of"
+      , indent 2 $ vsep
+        [ "PT _ (TS s _) -> s"
+        , "PT _ (TL s)   -> " <> applyP stringPack "show s"
+        , "PT _ (TI s)   -> s"
+        , "PT _ (TV s)   -> s"
+        , "PT _ (TD s)   -> s"
+        , "PT _ (TC s)   -> s"
+        , "Err _         -> " <> apply stringPack "\"#error\""
         ]
-        ++ [ indent 2 "PT _ (T" <+> tokenName token <+> " s) -> s"
-           | token <- filter isUserDefined toks ]
-      else vsep $
-        [ "-- | Convert a token to its text."
-        , "tokenText :: Token -> " <+> stringType
-        , "tokenText t = case t of"
-        , indent 2 $ vsep
-          [ "PT _ (TS s _) -> s"
-          , "PT _ (TL s)   -> " <+> applyP stringPack "show s"
-          , "PT _ (TI s)   -> s"
-          , "PT _ (TD s)   -> s"
-          , "PT _ (TC s)   -> s"
-          , "Err _         -> " <+> apply stringPack "\"#error\""
-          ]
-        ]
-        ++ [ indent 2 "PT _ (" <+> tokenName token <+> " s) -> s" | token <- filter isUserDefined toks ]
+      ]
+      ++ [ indent 2 "PT _ (" <> tokenName token <+> "s) -> s"
+          | token <- filter isUserDefined toks ]
 
     (stringType, stringTake, stringUncons, stringPack, stringUnpack, stringNilP, stringConsP) =
       case tokenText of
         StringToken     -> ("String",        "take",    "",          "id",      "id",        "[]",      "(c:s)"     )
-        ByteStringToken -> ("BS.ByteString", "BS.take", "BS.uncons", "BS.pack", "BS.unpack", "Nothing", "Just (c,s)")
         TextToken       -> ("Data.Text.Text", "Data.Text.take", "Data.Text.uncons", "Data.Text.pack", "Data.Text.unpack", "Nothing", "Just (c,s)")
 
 
@@ -566,18 +552,22 @@ instance Print Char where
     c | isPrint c    -> fromString $ '\\':[c]
     c                -> fromString $ '\\':show (ord c)
 
-prPrec :: Int -> Int -> Doc () -> Doc ()
-prPrec i j d = if i < j then parens d else d
-
 instance Print Regex where
   prt i e = case e of
 
-    RChar c ->
-      lbracket <+>
-      prt 2 (ccYes c) <+>
-      fromString "#" <+>
-      prt 2 (ccNo c) <+>
-      rbracket
+    RChar (CMinus yes no) ->
+      if isEmpty no
+      then
+        if onlyOneChar yes
+        then prt 2 yes
+        else
+          lbracket <+> prt 2 yes <+> rbracket
+      else
+        lbracket <+>
+        prt 2 yes <+>
+        fromString "#" <+>
+        prt 2 no <+>
+        rbracket
 
     RAlts  regs -> prPrec i 1 $ hsep $ intersperse "|" $
       map (prt 1) $ List2.toList regs
@@ -593,17 +583,16 @@ instance Print Regex where
 
     RSeqs  regs -> prPrec i 2 $ prt 2 $ List2.toList regs
 
-    RStar  reg  -> prPrec i 3 $ prt 3 reg <> fromString "*"
+    RStar  reg  -> prPrec i 3 (prt 3 reg) <> fromString "*"
 
-    RPlus  reg  -> prPrec i 3 $ prt 3 reg <> fromString "+"
+    RPlus  reg  -> prPrec i 3 (prt 3 reg) <> fromString "+"
 
-    ROpt   reg  -> prPrec i 3 $ prt 3 reg <> fromString "?"
+    ROpt   reg  -> prPrec i 3 (prt 3 reg) <> fromString "?"
 
 instance Print CharClassUnion where
   prt i e = case e of
     CAny      -> "$u"
-    CAlt []   -> "\\"
-    CAlt alts -> prt i alts
+    CAlt alts -> hsep $ map (prt i) alts
 
 instance Print CharClassAtom where
   prt _ e = case e of

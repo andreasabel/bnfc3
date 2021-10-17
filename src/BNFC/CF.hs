@@ -22,6 +22,8 @@ import Lens.Micro.TH (makeLenses)
 import BNFC.Types.Position
 import BNFC.Types.Regex
 
+import Data.List (sort)
+
 -- | The internal representation of a LBNF grammar.
 --
 -- The name is an abbreviation of Context-Free (Grammar).
@@ -47,67 +49,68 @@ import BNFC.Types.Regex
 
 data LBNF = LBNF
   --- Typing and definitions
-  { _lbnfSignature     :: Signature
+  { _lbnfSignature      :: Signature
        -- ^ Type for each AST constructor and defined function.
-  , _lbnfFunctions     :: Functions
+  , _lbnfFunctions      :: Functions
        -- ^ Checked functions from @define@ pragmas.
-  , _lbnfASTRules      :: ASTRules
+  , _lbnfASTRules       :: ASTRules
        -- ^ Per category, its rules ordered by label.
-  , _lbnfASTRulesAP    :: ASTRulesAP
+  , _lbnfASTRulesAP     :: ASTRulesAP
        -- ^ AST rules used to generate abstract syntax and printer.
        --   Per type (category without precedence),
        --   its rules non terminals and a map from category precedence
        --   to rhs, ordered by label.
-  , _lbnfASTBuiltins   :: UsedBuiltins
+  , _lbnfASTBuiltins    :: UsedBuiltins
        -- ^ Builtin categories @Char, Integer, ...@ (non-overwritten) mentioned in the AST.
        --   (Includes builtin categories only mentioned in 'Internal' rules.)
   --- Parser components
-  , _lbnfParserRules   :: ParserRules
+  , _lbnfParserRules    :: ParserRules
        -- ^ Per category, its 'Parseable' rules ordered by 'RHS'.
   , _lbnfParserBuiltins :: UsedBuiltins
        -- ^ Builtin categories @Char, Integer, ...@ mentioned in the 'Parseable' rules.
        --   (and not overwritten).
-  , _lbnfEntryPoints   :: EntryPoints
+  , _lbnfEntryPoints    :: EntryPoints
        -- ^ Collection of entry points for parser,
        --   each with the position(s) where it was declared entry point.
   --- Lexer components
-  , _lbnfTokenDefs     :: TokenDefs
+  , _lbnfTokenDefs      :: TokenDefs
        -- ^ User-defined token categories.
-  , _lbnfKeywords      :: KeywordUses
+  , _lbnfKeywords       :: KeywordUses
        -- ^ Keywords and their occurrences in rhss. Computed by pass 1.
-  , _lbnfSymbols       :: SymbolUses
+  , _lbnfSymbols        :: SymbolUses
        -- ^ Symbols and their occurrences in rhss. Computed by pass 1.
-  , _lbnfLineComments  :: LineComments
+  , _lbnfSymbolsKeywords :: SymbolsKeywords
+       -- ^ Symbols and keywords used in lexer and parser specifications
+  , _lbnfLineComments   :: LineComments
        -- ^ Line comment pragmas by position, e.g. @comment "--"@.
-  , _lbnfBlockComments :: BlockComments
+  , _lbnfBlockComments  :: BlockComments
        -- ^ Block comment pragmas by position, e.g. @comment "{-" "-}"@.
-  , _lbnfLayoutStart   :: LayoutKeywords
+  , _lbnfLayoutStart    :: LayoutKeywords
        -- ^ @layout@ start keywords with the pragma position.
        --   Keywords are members of '_lbnfKeywords'.
-  , _lbnfLayoutStop    :: LayoutKeywords
+  , _lbnfLayoutStop     :: LayoutKeywords
        -- ^ @layout stop@ keywords with the pragma position.
        --   Disjoint from '_lbnfLayout'.
        --   Keywords are members of '_lbnfKeywords'.
-  , _lbnfLayoutTop     :: Maybe Position
+  , _lbnfLayoutTop      :: Maybe Position
        -- ^ 'Position' of @layout toplevel@, if present.
-  , _listCats          :: [Type]
-       -- ^ List of types used as list (@ListType@).
   }
   deriving Show
 
-type Signature      = Map LabelName (WithPosition FunType)
-type Functions      = Map LabelName (WithPosition Function)
-type ASTRules       = Map Cat (Map Label (WithPosition ARuleRHS))
-type ASTRulesAP     = Map Type (Map Label ([Type], Map Integer (WithPosition ARHS)))
-type ParserRules    = Map Cat (Map RHS (WithPosition RuleLabel))
-type EntryPoints    = Map Cat (List1 Position)
-type UsedBuiltins   = Map BuiltinCat (List1 Position)
-type TokenDefs      = Map CatName (WithPosition TokenDef)
-type KeywordUses    = Map Keyword (List1 Position)
-type SymbolUses     = Map Keyword (List1 Position)
-type LineComments   = Map Position LineComment
-type BlockComments  = Map Position BlockComment
-type LayoutKeywords = Map Keyword Position
+type Signature       = Map LabelName (WithPosition FunType)
+type Functions       = Map LabelName (WithPosition Function)
+type ASTRules        = Map Cat (Map Label (WithPosition ARuleRHS))
+type ASTRulesAP      = Map Type (Map Label ([Type], Map Integer (WithPosition ARHS)))
+type ParserRules     = Map Cat (Map RHS (WithPosition RuleLabel))
+type EntryPoints     = Map Cat (List1 Position)
+type UsedBuiltins    = Map BuiltinCat (List1 Position)
+type TokenDefs       = Map CatName (WithPosition TokenDef)
+type KeywordUses     = Map Keyword (List1 Position)
+type SymbolUses      = Map Keyword (List1 Position)
+type SymbolsKeywords = Map String Int
+type LineComments    = Map Position LineComment
+type BlockComments   = Map Position BlockComment
+type LayoutKeywords  = Map Keyword Position
 
 initLBNF :: LBNF
 initLBNF = LBNF
@@ -122,12 +125,12 @@ initLBNF = LBNF
   , _lbnfTokenDefs          = mempty
   , _lbnfKeywords           = mempty
   , _lbnfSymbols            = mempty
+  , _lbnfSymbolsKeywords    = mempty
   , _lbnfLineComments       = mempty
   , _lbnfBlockComments      = mempty
   , _lbnfLayoutStart        = mempty
   , _lbnfLayoutStop         = mempty
   , _lbnfLayoutTop          = Nothing
-  , _listCats               = []
   }
 
 -- -- | A (non-token) category is defined by one or more rules.
@@ -141,6 +144,8 @@ data TokenDef = TokenDef
       -- ^ Is it a @position token@?
   , regexToken    :: Regex
       -- ^ The defining regular expression.
+  , isIdent       :: Bool
+      -- ^ Is it the @Ident@ token?
   } deriving Show
 
 -- | Keywords are non-empty 'trim'med strings.
@@ -414,7 +419,7 @@ baseCatToIdentifier = \case
   TokenCat   x -> x
   BaseCat    x -> x
 
--- | Prints @CatName@ from @Cat@ is AST generator
+-- | Print @CatName@ from @Cat@ in AST generator.
 
 printCatName :: Cat -> String
 printCatName = \case
@@ -457,6 +462,19 @@ isCatList = \case
   (ListCat _)     -> True
   (CoerceCat _ _) -> False
 
+-- | is @Cat@ between used builtins.
+
+isCatBuiltin :: Cat -> Bool
+isCatBuiltin = \case
+  (Cat bcat)         -> case bcat of
+    BuiltinCat _ -> True
+    IdentCat _   -> False
+    TokenCat _   -> False
+    BaseCat _    -> False
+  (ListCat c)     -> isCatBuiltin c
+  (CoerceCat _ _) -> False
+  
+
 -- | get @Cat@ coercion number, returns 0 if @Cat@ is not coerced.
 
 getCatPrec :: Cat -> Integer
@@ -473,13 +491,21 @@ identCat c@(Cat _) = catToString c
 identCat (ListCat c) = "List" ++ identCat c
 identCat c@(CoerceCat _ _) = catToString c
 
+-- Is a @BaseCat@ a builtin category.
+isBuiltin :: BaseCat -> Bool
+isBuiltin = \case
+  BuiltinCat _ -> True
+  IdentCat   _ -> False
+  TokenCat   _ -> False
+  BaseCat    _ -> False
 
--- | When given a list Type, i.e. '[C]', it removes the square
--- brackets, and adds the prefix List, i.e. 'ListC'.  (for Happy and
--- Latex)
-identType :: Type -> String
-identType (BaseType b) = printBaseCatName b
-identType (ListType t) = "List" ++ identType t
+-- Is a @BaseCat@ a token category.
+isToken :: BaseCat -> Bool
+isToken = \case
+  BuiltinCat _ -> False
+  IdentCat   _ -> False
+  TokenCat   _ -> True
+  BaseCat    _ -> False
 
 -- ** Builtin categories
 ---------------------------------------------------------------------------
@@ -524,9 +550,24 @@ printTypeName :: Type -> String
 printTypeName (BaseType b) = printBaseCatName b
 printTypeName (ListType t) = printTypeName t
 
+-- | When given a list Type, i.e. '[C]', it removes the square
+-- brackets, and adds the prefix List, i.e. 'ListC'.  (for Happy and
+-- Latex)
+identType :: Type -> String
+identType (BaseType b) = printBaseCatName b
+identType (ListType t) = "List" ++ identType t
+
 isListType :: Type -> Bool
 isListType (BaseType _) = False
 isListType (ListType _) = True
+
+isBuiltinType :: Type -> Bool
+isBuiltinType (BaseType b) = isBuiltin b
+isBuiltinType (ListType t) = isBuiltinType t
+
+isTokenType :: Type -> Bool
+isTokenType (BaseType b) = isToken b
+isTokenType (ListType t) = isTokenType t
 
 -- ** Labels
 ---------------------------------------------------------------------------
@@ -654,7 +695,7 @@ getRhsCats = mapMaybe getItemCat
 
 
 printItemName :: Item' String1 -> String
-printItemName (Terminal s1)   = '"' : toList s1 ++ ['"']
+printItemName (Terminal s1)   = '"' : (escapeChars . toList) s1 ++ ['"']
 printItemName (NTerminal cat) = printCatName cat
 
 isNTerminal :: Item' a -> Bool
@@ -695,8 +736,11 @@ isPositionToken def = positionToken (wpThing def) == PositionToken
 isPosToken :: TokenDef -> Bool
 isPosToken def = positionToken def == PositionToken
 
-anyPositionToken :: TokenDefs -> Bool
-anyPositionToken = any isNoPositionToken
+hasIdentifier :: TokenDefs -> Bool 
+hasIdentifier defs =
+  length
+  (filter (== True) (isIdent . wpThing <$> Map.elems defs))
+  == 1
 
 -- ** Functions
 ---------------------------------------------------------------------------
@@ -704,17 +748,64 @@ anyPositionToken = any isNoPositionToken
 -- | Print @Exp@ (function body in define pragma).
 
 printExp :: Bool -> Exp -> String
-printExp functor exp = case exp of
+printExp functor exp =
+  if functor
+  then printExp2 exp
+  else printExp1 exp
+
+printExp1 :: Exp -> String
+printExp1 = \case
   (App label _fType exps)
     -> printLabelName label
-      ++ if functor then " _a " else " "
-      -- TODO parens
-      ++ (\e -> printExp functor e ++ " ") `concatMap` exps
+       ++ concatMap
+          (\e ->
+          if isApp1 e
+          then " (" ++ printExp1 e ++ ")"
+          else ((" " ++) . printExp1) e)
+          exps
   (Var p)        -> toList $ paramName p
   (LitInteger i) -> show i
   (LitDouble d)  -> show d
-  (LitChar c)    -> show c
-  (LitString s)  -> s
+  (LitChar c)    -> "\"" ++ show c ++ "\""
+  (LitString s)  -> "\"" ++ s ++ "\""
+
+printExp2 :: Exp -> String
+printExp2 = \case
+  (App label fType exps)
+    -> if isTokenType $ targetType fType
+       then printLabelName label
+       else printLabelName label ++ " _a"
+        ++ concatMap
+          (\e ->
+          if isApp2 e
+          then " (" ++ printExp2 e ++ ")"
+          else ((" " ++) . printExp2) e)
+          exps
+  (Var p)        -> toList $ paramName p
+  (LitInteger i) -> show i
+  (LitDouble d)  -> show d
+  (LitChar c)    -> "\"" ++ show c ++ "\""
+  (LitString s)  -> "\"" ++ s ++ "\""
+
+-- Is @Exp@ an application containing a non emtpy list of expressions.
+isApp1 :: Exp -> Bool
+isApp1 = \case
+  App _ _ exps -> not $ null exps
+  Var _ -> False
+  LitInteger _ -> False
+  LitDouble _ -> False
+  LitChar _ -> False
+  LitString _ -> False
+
+-- Is @Exp@ an application.
+isApp2 :: Exp -> Bool
+isApp2 = \case
+  App _ _ _ -> True
+  Var _ -> False
+  LitInteger _ -> False
+  LitDouble _ -> False
+  LitChar _ -> False
+  LitString _ -> False
 
 -- ** Keywords
 ---------------------------------------------------------------------------
@@ -734,6 +825,7 @@ parseASeparator = traverse List1.nonEmpty
 
 trimSeparator :: ASeparator -> Maybe Separator
 trimSeparator = traverse $ parseKeyword . toList
+
 
 -- ** Parser rules.
 ---------------------------------------------------------------------------

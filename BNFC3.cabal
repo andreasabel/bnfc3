@@ -48,8 +48,8 @@ data-files:
     src/BNFC.cf
     test/check/**/*.cf
     test/check/**/*.golden
-    examples/**/*.cf
-    examples/**/*.golden
+    examples/*.cf
+    test/haskell/**/*.golden
 
 source-repository head
   type:     git
@@ -103,14 +103,22 @@ library
         BNFC.Utils.Panic
         -- Backend
         -- Backend common functions
+        BNFC.Backend.Common.Makefile
         BNFC.Backend.Common.StringUtils
         BNFC.Backend.Common.Utils
+        BNFC.Backend.Common.Xml        
         -- Backend common interface
         BNFC.Backend.CommonInterface.Backend
         BNFC.Backend.CommonInterface.Makefile
         BNFC.Backend.CommonInterface.NamedVariables
         BNFC.Backend.CommonInterface.OOAbstractSyntax
         BNFC.Backend.CommonInterface.Write
+        BNFC.Backend.CommonInterface.Types
+        -- Latex backend
+        BNFC.Backend.Latex.InitState
+        BNFC.Backend.Latex.Latex
+        BNFC.Backend.Latex.Makefile
+        BNFC.Backend.Latex.State
         -- Haskell backend
         BNFC.Backend.Haskell.AbstractSyntax
         BNFC.Backend.Haskell.InitState
@@ -120,6 +128,8 @@ library
         BNFC.Backend.Haskell.Parser
         BNFC.Backend.Haskell.Printer
         BNFC.Backend.Haskell.State
+        BNFC.Backend.Haskell.Template
+        BNFC.Backend.Haskell.Test
         -- Haskell GADTs
         BNFC.Backend.Haskell.GADT.AbstractSyntax
         BNFC.Backend.Haskell.GADT.Printer
@@ -131,6 +141,12 @@ library
         BNFC.Backend.Haskell.Utilities.Printer
         BNFC.Backend.Haskell.Utilities.ReservedWords
         BNFC.Backend.Haskell.Utilities.Utils
+        -- Txt2Tags backend
+        BNFC.Backend.Txt2Tags.InitState
+        BNFC.Backend.Txt2Tags.Makefile
+        BNFC.Backend.Txt2Tags.Options
+        BNFC.Backend.Txt2Tags.State
+        BNFC.Backend.Txt2Tags.Txt2Tags
         -- Backends instances
         BNFC.Backend.Agda
         BNFC.Backend.C
@@ -139,6 +155,7 @@ library
         BNFC.Backend.Java
         BNFC.Backend.Latex
         BNFC.Backend.OCaml
+        BNFC.Backend.Txt2Tags
 
 
     default-extensions:
@@ -198,6 +215,7 @@ library
       , prettyprinter               ^>= 1.7.0
       , prettyprinter-ansi-terminal ^>= 1.1.2
       , pretty-show
+      , split                       ^>= 0.2.3.4
       , string-qq                   ^>= 0.0.4
       , transformers                 >= 0.5.2
 
@@ -227,4 +245,66 @@ test-suite bnfc3-test-check
         , filepath      ^>= 1.4
         , tasty         ^>= 1.4.2
         , tasty-silver   >= 3.2.3
+        , text          ^>= 1.2.3.1
+
+test-suite bnfc3-test-haskell
+    import:           common-language-options
+    type:             exitcode-stdio-1.0
+    hs-source-dirs:   test/haskell
+    main-is:          Main.hs
+    autogen-modules:  Paths_BNFC3
+    other-modules:    Paths_BNFC3
+
+    build-depends:
+        , base
+        , BNFC3
+        , filepath      ^>= 1.4
+        , tasty         ^>= 1.4.2
+        , tasty-silver  ^>= 3.2.3
+        , text          ^>= 1.2.3.1
+
+test-suite bnfc3-test-haskell-printer
+    import:           common-language-options
+    type:             exitcode-stdio-1.0
+    hs-source-dirs:   test/haskell/printer
+    main-is:          Main.hs
+    autogen-modules:  Paths_BNFC3
+    other-modules:    Paths_BNFC3
+
+    build-depends:
+        , base
+        , BNFC3
+        , filepath      ^>= 1.4
+        , text          ^>= 1.2.3.1
+
+test-suite bnfc3-test-latex
+    import:           common-language-options
+    type:             exitcode-stdio-1.0
+    hs-source-dirs:   test/latex
+    main-is:          Main.hs
+    autogen-modules:  Paths_BNFC3
+    other-modules:    Paths_BNFC3
+
+    build-depends:
+        , base
+        , BNFC3
+        , filepath      ^>= 1.4
+        , tasty         ^>= 1.4.2
+        , tasty-silver  ^>= 3.2.3
+        , text          ^>= 1.2.3.1
+
+test-suite bnfc3-test-txt2tags
+    import:           common-language-options
+    type:             exitcode-stdio-1.0
+    hs-source-dirs:   test/txt2tags
+    main-is:          Main.hs
+    autogen-modules:  Paths_BNFC3
+    other-modules:    Paths_BNFC3
+
+    build-depends:
+        , base
+        , BNFC3
+        , filepath      ^>= 1.4
+        , tasty         ^>= 1.4.2
+        , tasty-silver  ^>= 3.2.3
         , text          ^>= 1.2.3.1

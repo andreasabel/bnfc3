@@ -28,6 +28,8 @@ instance Backend 'TargetJava where
   lexer = undefined
   parser :: LBNF -> State (BackendState 'TargetJava) Result
   parser = undefined
+  parserTest :: LBNF -> State (BackendState 'TargetJava) Result
+  parserTest = undefined
   abstractSyntax :: LBNF -> State (BackendState 'TargetJava) Result
   abstractSyntax = undefined
   printer :: LBNF -> State (BackendState 'TargetJava) Result
@@ -58,7 +60,7 @@ javaOptionsParser = JavaOpts
       switch
           ( short 'l'
          <> long "line-numbers"
-         <> help "Add and set line_number field for all syntax classes." )
+         <> help "Add and set line_number field for all syntax classes" )
 
     -- name-space option
     oNameSpace =
@@ -66,25 +68,25 @@ javaOptionsParser = JavaOpts
       strOption
           ( short 'p'
          <> long "name-space"
-         <> help "Prepend NAMESPACE to the package/module name."
+         <> help "Prepend NAMESPACE to the package/module name"
          <> metavar "NAMESPACE")
 
     -- jlex option
     oJLex =
       switch
           ( long "jlex"
-         <> help "Lex with JLex, parse with CUP (default)." )
+         <> help "Lex with JLex, parse with CUP (default)" )
 
     -- jflex option
     oJFlex =
       switch
           ( long "jflex"
-         <> help "Lex with JFlex, parse with CUP." )
+         <> help "Lex with JFlex, parse with CUP" )
 
    -- antlr4 option
     oAntlr4 =
       switch
           ( long "antlr4"
-         <> help "Lex and parse with antlr4." )
+         <> help "Lex and parse with antlr4" )
 
 data JavaBackendState

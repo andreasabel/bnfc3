@@ -333,3 +333,14 @@ ccuMinus = curry $ \case
     where
     cs1' = cs1 List.\\ cs2
     cs2' = cs2 List.\\ cs1
+
+
+--------------------------------------------------------------------
+
+onlyOneChar :: CharClassUnion -> Bool
+onlyOneChar CAny         = True
+onlyOneChar (CAlt atoms) = length atoms == 1
+
+isEmpty :: CharClassUnion -> Bool
+isEmpty CAny         = False
+isEmpty (CAlt atoms) = null atoms

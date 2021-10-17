@@ -20,6 +20,9 @@ import BNFC.Backend.CommonInterface.Write
 import BNFC.Backend.Haskell
 import BNFC.Backend.Haskell.Options
 
+import BNFC.Backend.Txt2Tags
+import BNFC.Backend.Txt2Tags.Options ()
+
 import BNFC.Abs         (Grammar)
 import BNFC.Par         (myLexer, pGrammar)
 import BNFC.Print       (printTree)
@@ -65,7 +68,7 @@ execRun (result, msgs) = do
     (Nothing, _)    -> exitFailure
     (Just res, dir) -> do
       writeResult dir res
-      exitSuccess
+      --exitSuccess
 
 
 -- | Entrypoint with argument vector.
@@ -98,8 +101,9 @@ runBnfcGrammar opts grammar = runWriter $ do
             C cOpts -> undefined
             Cpp cppOpts -> undefined
             Haskell hsOpts-> runBackend @'TargetHaskell (globalOptions opts) hsOpts lbnf
+            Txt2Tags txt2tagsOpts -> runBackend @'TargetTxt2Tags (globalOptions opts) txt2tagsOpts lbnf
             Java javaOpts -> undefined
-            Latex latexOpts -> undefined
+            Latex latexOpts -> runBackend @'TargetLatex (globalOptions opts) latexOpts lbnf
             OCaml ocamlOpts -> undefined
     case result of
       Left fatal -> do

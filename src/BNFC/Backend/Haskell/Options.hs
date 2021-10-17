@@ -38,14 +38,14 @@ haskellOptionsParser = HaskellOpts
       strOption
           ( short 'p'
           <> long "name-space"
-          <> help "Prepend NAMESPACE to the package/module name."
+          <> help "Prepend NAMESPACE to the package/module name"
           <> metavar "NAMESPACE")
 
     -- inDir option
     oInDir =
       switch
           ( short 'd'
-         <> help "Put Haskell code in modules LANG.* instead of LANG* (recommended)." )
+         <> help "Put Haskell code in modules LANG.* instead of LANG* (recommended)" )
 
     -- tokenText option
     oTokenText =
@@ -61,55 +61,52 @@ haskellOptionsParser = HaskellOpts
     oFunctor =
       switch
           ( long "functor"
-         <> help "Make the AST a functor and use it to store the position of the nodes." )
+         <> help "Make the AST a functor and use it to store the position of the nodes" )
 
     -- generic option
     oGeneric =
       switch
           ( long "generic"
-         <> help "Derive Data, Generic, and Typeable instances for AST types." )
+         <> help "Derive Data, Generic, and Typeable instances for AST types" )
 
     -- xml option
     oXml =
       switch
           ( long "xml"
-         <> help "Also generate a DTD and an XML printer." )
+         <> help "Also generate a DTD and an XML printer" )
 
     -- xmlt option
     oXmlt =
       switch
           ( long "xmlt"
-         <> help "DTD and an XML printer, another encoding." )
+         <> help "DTD and an XML printer, another encoding" )
 
     -- agda option
     oAgda =
       switch
           ( long "agda"
-         <> help "Also generate Agda bindings for the abstract syntax." )
+         <> help "Also generate Agda bindings for the abstract syntax" )
 
     -- gadt option
     oGadt =
       switch
           ( long "gadt"
-         <> help "Output Haskell code which uses GADTs." )
+         <> help "Output Haskell code which uses GADTs" )
 
 tokenTextReader :: ReadM TokenText
 tokenTextReader = maybeReader $ \case
   "string"     -> Just StringToken
-  "bytestring" -> Just ByteStringToken
   "text"       -> Just TextToken
   _            -> Nothing
 
 showTokenText :: TokenText -> String
 showTokenText = \case
   StringToken     -> "string"
-  ByteStringToken -> "bytestring"
   TextToken       -> "text"
 
 -- | How to represent token content in the Haskell backend?
 
 data TokenText
   = StringToken      -- ^ Represent strings as @String@.
-  | ByteStringToken  -- ^ Represent strings as @ByteString@.
   | TextToken        -- ^ Represent strings as @Data.Text@.
   deriving (Bounded , Enum, Eq, Ord, Show)

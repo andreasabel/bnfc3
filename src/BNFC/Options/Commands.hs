@@ -4,12 +4,13 @@ module BNFC.Options.Commands where
 
 import BNFC.Prelude
 
-import BNFC.Backend.C               ( CBackendOptions, cOptionsParser )
-import BNFC.Backend.CPP             ( CppBackendOptions, cppOptionsParser )
-import BNFC.Backend.Haskell.Options ( HaskellBackendOptions, haskellOptionsParser )
-import BNFC.Backend.Java            ( JavaBackendOptions, javaOptionsParser )
-import BNFC.Backend.Latex           ( LatexBackendOptions, latexOptionsParser )
-import BNFC.Backend.OCaml           ( OcamlBackendOptions, ocamlOptionsParser )
+import BNFC.Backend.C                ( CBackendOptions, cOptionsParser )
+import BNFC.Backend.CPP              ( CppBackendOptions, cppOptionsParser )
+import BNFC.Backend.Haskell.Options  ( HaskellBackendOptions, haskellOptionsParser )
+import BNFC.Backend.Txt2Tags.Options ( Txt2TagsBackendOptions, txt2tagsOptionsParser )
+import BNFC.Backend.Java             ( JavaBackendOptions, javaOptionsParser )
+import BNFC.Backend.Latex            ( LatexBackendOptions, latexOptionsParser )
+import BNFC.Backend.OCaml            ( OcamlBackendOptions, ocamlOptionsParser )
 
 import Options.Applicative
 
@@ -32,6 +33,9 @@ commandsParser = hsubparser
 
   <> command "ocaml" (info (OCaml <$> ocamlOptionsParser) (progDesc "Output Ocaml code"))
 
+  <> command "txt2tags" (info (Txt2Tags <$> txt2tagsOptionsParser)
+    (progDesc "Output a text file to feed to txt2tags"))
+
   <> command "check" (info (pure Check) (progDesc "Just check the input LBNF file. No output."))
   )
 
@@ -42,4 +46,5 @@ data Command
   | Java JavaBackendOptions
   | Latex LatexBackendOptions
   | OCaml OcamlBackendOptions
+  | Txt2Tags Txt2TagsBackendOptions
   | Check
