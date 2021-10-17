@@ -1,6 +1,0 @@
-======================================================================
-Warnings
-----------------------------------------------------------------------
-WithPosition' {wpPos' = Just (Position {posLine = 20, posCol = 1}), wpThing' = LabelClashesWithCategory ('B' :| "inding") (Position {posLine = 109, posCol = 1})}
-WithPosition' {wpPos' = Just (Position {posLine = 126, posCol = 1}), wpThing' = LabelClashesWithCategory ('I' :| "mport") (Position {posLine = 126, posCol = 1})}
-----------------------------------------------------------------------
