@@ -14,15 +14,13 @@ import BNFC.Backend.Common.StringUtils (escapeChars)
 
 import qualified BNFC.Utils.List1 as List1
 
-import           Data.List        (intersperse)
+import           Data.List        (intersperse, sort)
 import qualified Data.Map         as Map
 
 import Lens.Micro.TH (makeLenses)
 
 import BNFC.Types.Position
 import BNFC.Types.Regex
-
-import Data.List (sort)
 
 -- | The internal representation of a LBNF grammar.
 --
