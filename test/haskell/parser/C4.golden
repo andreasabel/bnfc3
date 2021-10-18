@@ -7,22 +7,7 @@
 module ParC4
   ( happyError
   , myLexer
-  , pDec
-  , pExp
-  , pOp
   , pProgr
-  , pStm
-  , pTyp
-  , pListIdent
-  , pListDec
-  , pListStm
-  , pExp0
-  , pExp1
-  , pExp2
-  , pExp3
-  , pOp0
-  , pOp1
-  , pOp2
   ) where
 
 import Prelude
@@ -32,22 +17,7 @@ import LexC4
 
 }
 
-%name pDec Dec
-%name pExp Exp
-%name pOp Op
 %name pProgr Progr
-%name pStm Stm
-%name pTyp Typ
-%name pListIdent ListIdent
-%name pListDec ListDec
-%name pListStm ListStm
-%name pExp0 Exp0
-%name pExp1 Exp1
-%name pExp2 Exp2
-%name pExp3 Exp3
-%name pOp0 Op0
-%name pOp1 Op1
-%name pOp2 Op2
 %monad { Err } { (>>=) } { return }
 %tokentype {Token}
 

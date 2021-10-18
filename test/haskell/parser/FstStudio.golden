@@ -7,16 +7,7 @@
 module ParFstStudio
   ( happyError
   , myLexer
-  , pDef
-  , pExp
   , pProgram
-  , pListIdent
-  , pListDef
-  , pListExp
-  , pExp1
-  , pExp2
-  , pExp3
-  , pExp4
   ) where
 
 import Prelude
@@ -26,16 +17,7 @@ import LexFstStudio
 
 }
 
-%name pDef Def
-%name pExp Exp
 %name pProgram Program
-%name pListIdent ListIdent
-%name pListDef ListDef
-%name pListExp ListExp
-%name pExp1 Exp1
-%name pExp2 Exp2
-%name pExp3 Exp3
-%name pExp4 Exp4
 %monad { Err } { (>>=) } { return }
 %tokentype {Token}
 

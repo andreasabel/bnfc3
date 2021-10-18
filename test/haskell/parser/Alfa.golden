@@ -7,41 +7,7 @@
 module ParAlfa
   ( happyError
   , myLexer
-  , pAIdent
-  , pArrow
-  , pBinding
-  , pBound
-  , pBranch
-  , pConstructor
-  , pDecl
-  , pDef
-  , pDefAttr
-  , pExp
-  , pFieldDecl
-  , pImport
-  , pIndConstructor
-  , pOpenArg
-  , pPackageBody
-  , pTyping
-  , pVarDecl
-  , pListAIdent
-  , pListBinding
-  , pListBound
-  , pListBranch
-  , pListConstructor
   , pListDecl
-  , pListDef
-  , pListDefAttr
-  , pListFieldDecl
-  , pListIndConstructor
-  , pListOpenArg
-  , pListTyping
-  , pListVarDecl
-  , pListExp2
-  , pExp1
-  , pExp2
-  , pExp3
-  , pExp4
   ) where
 
 import Prelude
@@ -51,41 +17,7 @@ import LexAlfa
 
 }
 
-%name pAIdent AIdent
-%name pArrow Arrow
-%name pBinding Binding
-%name pBound Bound
-%name pBranch Branch
-%name pConstructor Constructor
-%name pDecl Decl
-%name pDef Def
-%name pDefAttr DefAttr
-%name pExp Exp
-%name pFieldDecl FieldDecl
-%name pImport Import
-%name pIndConstructor IndConstructor
-%name pOpenArg OpenArg
-%name pPackageBody PackageBody
-%name pTyping Typing
-%name pVarDecl VarDecl
-%name pListAIdent ListAIdent
-%name pListBinding ListBinding
-%name pListBound ListBound
-%name pListBranch ListBranch
-%name pListConstructor ListConstructor
 %name pListDecl ListDecl
-%name pListDef ListDef
-%name pListDefAttr ListDefAttr
-%name pListFieldDecl ListFieldDecl
-%name pListIndConstructor ListIndConstructor
-%name pListOpenArg ListOpenArg
-%name pListTyping ListTyping
-%name pListVarDecl ListVarDecl
-%name pListExp2 ListExp2
-%name pExp1 Exp1
-%name pExp2 Exp2
-%name pExp3 Exp3
-%name pExp4 Exp4
 %monad { Err } { (>>=) } { return }
 %tokentype {Token}
 

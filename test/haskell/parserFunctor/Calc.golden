@@ -8,8 +8,6 @@ module ParCalc
   ( happyError
   , myLexer
   , pExp
-  , pExp1
-  , pExp2
   ) where
 
 import Prelude
@@ -20,8 +18,6 @@ import LexCalc
 }
 
 %name pExp_internal Exp
-%name pExp1_internal Exp1
-%name pExp2_internal Exp2
 %monad { Err } { (>>=) } { return }
 %tokentype {Token}
 
@@ -75,10 +71,4 @@ myLexer = tokens
 
 pExp :: [Token] -> Err AbsCalc.Exp
 pExp = fmap snd . pExp_internal
-
-pExp1 :: [Token] -> Err AbsCalc.Exp
-pExp1 = fmap snd . pExp1_internal
-
-pExp2 :: [Token] -> Err AbsCalc.Exp
-pExp2 = fmap snd . pExp2_internal
 }

@@ -8,8 +8,6 @@ module ParCalc
   ( happyError
   , myLexer
   , pExp
-  , pExp1
-  , pExp2
   ) where
 
 import Prelude
@@ -20,8 +18,6 @@ import LexCalc
 }
 
 %name pExp Exp
-%name pExp1 Exp1
-%name pExp2 Exp2
 %monad { Err } { (>>=) } { return }
 %tokentype {Token}
 

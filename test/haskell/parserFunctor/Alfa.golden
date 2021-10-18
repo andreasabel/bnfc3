@@ -7,41 +7,7 @@
 module ParAlfa
   ( happyError
   , myLexer
-  , pAIdent
-  , pArrow
-  , pBinding
-  , pBound
-  , pBranch
-  , pConstructor
-  , pDecl
-  , pDef
-  , pDefAttr
-  , pExp
-  , pFieldDecl
-  , pImport
-  , pIndConstructor
-  , pOpenArg
-  , pPackageBody
-  , pTyping
-  , pVarDecl
-  , pListAIdent
-  , pListBinding
-  , pListBound
-  , pListBranch
-  , pListConstructor
   , pListDecl
-  , pListDef
-  , pListDefAttr
-  , pListFieldDecl
-  , pListIndConstructor
-  , pListOpenArg
-  , pListTyping
-  , pListVarDecl
-  , pListExp2
-  , pExp1
-  , pExp2
-  , pExp3
-  , pExp4
   ) where
 
 import Prelude
@@ -51,41 +17,7 @@ import LexAlfa
 
 }
 
-%name pAIdent_internal AIdent
-%name pArrow_internal Arrow
-%name pBinding_internal Binding
-%name pBound_internal Bound
-%name pBranch_internal Branch
-%name pConstructor_internal Constructor
-%name pDecl_internal Decl
-%name pDef_internal Def
-%name pDefAttr_internal DefAttr
-%name pExp_internal Exp
-%name pFieldDecl_internal FieldDecl
-%name pImport_internal Import
-%name pIndConstructor_internal IndConstructor
-%name pOpenArg_internal OpenArg
-%name pPackageBody_internal PackageBody
-%name pTyping_internal Typing
-%name pVarDecl_internal VarDecl
-%name pListAIdent_internal ListAIdent
-%name pListBinding_internal ListBinding
-%name pListBound_internal ListBound
-%name pListBranch_internal ListBranch
-%name pListConstructor_internal ListConstructor
 %name pListDecl_internal ListDecl
-%name pListDef_internal ListDef
-%name pListDefAttr_internal ListDefAttr
-%name pListFieldDecl_internal ListFieldDecl
-%name pListIndConstructor_internal ListIndConstructor
-%name pListOpenArg_internal ListOpenArg
-%name pListTyping_internal ListTyping
-%name pListVarDecl_internal ListVarDecl
-%name pListExp2_internal ListExp2
-%name pExp1_internal Exp1
-%name pExp2_internal Exp2
-%name pExp3_internal Exp3
-%name pExp4_internal Exp4
 %monad { Err } { (>>=) } { return }
 %tokentype {Token}
 
@@ -388,108 +320,6 @@ myLexer = tokens
 
 -- Entrypoints
 
-pAIdent :: [Token] -> Err AbsAlfa.AIdent
-pAIdent = fmap snd . pAIdent_internal
-
-pArrow :: [Token] -> Err AbsAlfa.Arrow
-pArrow = fmap snd . pArrow_internal
-
-pBinding :: [Token] -> Err AbsAlfa.Binding
-pBinding = fmap snd . pBinding_internal
-
-pBound :: [Token] -> Err AbsAlfa.Bound
-pBound = fmap snd . pBound_internal
-
-pBranch :: [Token] -> Err AbsAlfa.Branch
-pBranch = fmap snd . pBranch_internal
-
-pConstructor :: [Token] -> Err AbsAlfa.Constructor
-pConstructor = fmap snd . pConstructor_internal
-
-pDecl :: [Token] -> Err AbsAlfa.Decl
-pDecl = fmap snd . pDecl_internal
-
-pDef :: [Token] -> Err AbsAlfa.Def
-pDef = fmap snd . pDef_internal
-
-pDefAttr :: [Token] -> Err AbsAlfa.DefAttr
-pDefAttr = fmap snd . pDefAttr_internal
-
-pExp :: [Token] -> Err AbsAlfa.Exp
-pExp = fmap snd . pExp_internal
-
-pFieldDecl :: [Token] -> Err AbsAlfa.FieldDecl
-pFieldDecl = fmap snd . pFieldDecl_internal
-
-pImport :: [Token] -> Err AbsAlfa.Import
-pImport = fmap snd . pImport_internal
-
-pIndConstructor :: [Token] -> Err AbsAlfa.IndConstructor
-pIndConstructor = fmap snd . pIndConstructor_internal
-
-pOpenArg :: [Token] -> Err AbsAlfa.OpenArg
-pOpenArg = fmap snd . pOpenArg_internal
-
-pPackageBody :: [Token] -> Err AbsAlfa.PackageBody
-pPackageBody = fmap snd . pPackageBody_internal
-
-pTyping :: [Token] -> Err AbsAlfa.Typing
-pTyping = fmap snd . pTyping_internal
-
-pVarDecl :: [Token] -> Err AbsAlfa.VarDecl
-pVarDecl = fmap snd . pVarDecl_internal
-
-pListAIdent :: [Token] -> Err AbsAlfa.AIdent
-pListAIdent = fmap snd . pListAIdent_internal
-
-pListBinding :: [Token] -> Err AbsAlfa.Binding
-pListBinding = fmap snd . pListBinding_internal
-
-pListBound :: [Token] -> Err AbsAlfa.Bound
-pListBound = fmap snd . pListBound_internal
-
-pListBranch :: [Token] -> Err AbsAlfa.Branch
-pListBranch = fmap snd . pListBranch_internal
-
-pListConstructor :: [Token] -> Err AbsAlfa.Constructor
-pListConstructor = fmap snd . pListConstructor_internal
-
 pListDecl :: [Token] -> Err AbsAlfa.Decl
 pListDecl = fmap snd . pListDecl_internal
-
-pListDef :: [Token] -> Err AbsAlfa.Def
-pListDef = fmap snd . pListDef_internal
-
-pListDefAttr :: [Token] -> Err AbsAlfa.DefAttr
-pListDefAttr = fmap snd . pListDefAttr_internal
-
-pListFieldDecl :: [Token] -> Err AbsAlfa.FieldDecl
-pListFieldDecl = fmap snd . pListFieldDecl_internal
-
-pListIndConstructor :: [Token] -> Err AbsAlfa.IndConstructor
-pListIndConstructor = fmap snd . pListIndConstructor_internal
-
-pListOpenArg :: [Token] -> Err AbsAlfa.OpenArg
-pListOpenArg = fmap snd . pListOpenArg_internal
-
-pListTyping :: [Token] -> Err AbsAlfa.Typing
-pListTyping = fmap snd . pListTyping_internal
-
-pListVarDecl :: [Token] -> Err AbsAlfa.VarDecl
-pListVarDecl = fmap snd . pListVarDecl_internal
-
-pListExp2 :: [Token] -> Err AbsAlfa.Exp
-pListExp2 = fmap snd . pListExp2_internal
-
-pExp1 :: [Token] -> Err AbsAlfa.Exp
-pExp1 = fmap snd . pExp1_internal
-
-pExp2 :: [Token] -> Err AbsAlfa.Exp
-pExp2 = fmap snd . pExp2_internal
-
-pExp3 :: [Token] -> Err AbsAlfa.Exp
-pExp3 = fmap snd . pExp3_internal
-
-pExp4 :: [Token] -> Err AbsAlfa.Exp
-pExp4 = fmap snd . pExp4_internal
 }

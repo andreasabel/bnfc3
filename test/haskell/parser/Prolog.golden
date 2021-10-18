@@ -7,16 +7,7 @@
 module ParProlog
   ( happyError
   , myLexer
-  , pAtom
-  , pClause
   , pDatabase
-  , pList
-  , pPredicate
-  , pTerm
-  , pVar
-  , pListClause
-  , pListPredicate
-  , pListTerm
   ) where
 
 import Prelude
@@ -26,16 +17,7 @@ import LexProlog
 
 }
 
-%name pAtom Atom
-%name pClause Clause
 %name pDatabase Database
-%name pList List
-%name pPredicate Predicate
-%name pTerm Term
-%name pVar Var
-%name pListClause ListClause
-%name pListPredicate ListPredicate
-%name pListTerm ListTerm
 %monad { Err } { (>>=) } { return }
 %tokentype {Token}
 

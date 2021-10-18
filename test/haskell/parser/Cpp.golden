@@ -7,32 +7,7 @@
 module ParCpp
   ( happyError
   , myLexer
-  , pArg
-  , pDef
-  , pExp
   , pProgram
-  , pStm
-  , pType
-  , pListId
-  , pListArg
-  , pListDef
-  , pListExp
-  , pListStm
-  , pExp1
-  , pExp2
-  , pExp3
-  , pExp4
-  , pExp5
-  , pExp6
-  , pExp7
-  , pExp8
-  , pExp9
-  , pExp10
-  , pExp11
-  , pExp12
-  , pExp13
-  , pExp14
-  , pExp15
   ) where
 
 import Prelude
@@ -42,32 +17,7 @@ import LexCpp
 
 }
 
-%name pArg Arg
-%name pDef Def
-%name pExp Exp
 %name pProgram Program
-%name pStm Stm
-%name pType Type
-%name pListId ListId
-%name pListArg ListArg
-%name pListDef ListDef
-%name pListExp ListExp
-%name pListStm ListStm
-%name pExp1 Exp1
-%name pExp2 Exp2
-%name pExp3 Exp3
-%name pExp4 Exp4
-%name pExp5 Exp5
-%name pExp6 Exp6
-%name pExp7 Exp7
-%name pExp8 Exp8
-%name pExp9 Exp9
-%name pExp10 Exp10
-%name pExp11 Exp11
-%name pExp12 Exp12
-%name pExp13 Exp13
-%name pExp14 Exp14
-%name pExp15 Exp15
 %monad { Err } { (>>=) } { return }
 %tokentype {Token}
 

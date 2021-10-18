@@ -7,38 +7,7 @@
 module ParCore
   ( happyError
   , myLexer
-  , pATbind
-  , pAlt
-  , pBind
-  , pCdef
-  , pExp
-  , pKind
-  , pLit
-  , pMaybeTy
   , pModule
-  , pQualIdent
-  , pTbind
-  , pTdef
-  , pTy
-  , pTyt
-  , pVbind
-  , pVdef
-  , pVdefg
-  , pListATbind
-  , pListAlt
-  , pListBind
-  , pListCdef
-  , pListTbind
-  , pListTdef
-  , pListTyt
-  , pListVbind
-  , pListVdef
-  , pListVdefg
-  , pExp1
-  , pExp2
-  , pKind1
-  , pTy1
-  , pTy2
   ) where
 
 import Prelude
@@ -48,38 +17,7 @@ import LexCore
 
 }
 
-%name pATbind ATbind
-%name pAlt Alt
-%name pBind Bind
-%name pCdef Cdef
-%name pExp Exp
-%name pKind Kind
-%name pLit Lit
-%name pMaybeTy MaybeTy
 %name pModule Module
-%name pQualIdent QualIdent
-%name pTbind Tbind
-%name pTdef Tdef
-%name pTy Ty
-%name pTyt Tyt
-%name pVbind Vbind
-%name pVdef Vdef
-%name pVdefg Vdefg
-%name pListATbind ListATbind
-%name pListAlt ListAlt
-%name pListBind ListBind
-%name pListCdef ListCdef
-%name pListTbind ListTbind
-%name pListTdef ListTdef
-%name pListTyt ListTyt
-%name pListVbind ListVbind
-%name pListVdef ListVdef
-%name pListVdefg ListVdefg
-%name pExp1 Exp1
-%name pExp2 Exp2
-%name pKind1 Kind1
-%name pTy1 Ty1
-%name pTy2 Ty2
 %monad { Err } { (>>=) } { return }
 %tokentype {Token}
 

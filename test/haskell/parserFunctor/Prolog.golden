@@ -7,16 +7,7 @@
 module ParProlog
   ( happyError
   , myLexer
-  , pAtom
-  , pClause
   , pDatabase
-  , pList
-  , pPredicate
-  , pTerm
-  , pVar
-  , pListClause
-  , pListPredicate
-  , pListTerm
   ) where
 
 import Prelude
@@ -26,16 +17,7 @@ import LexProlog
 
 }
 
-%name pAtom_internal Atom
-%name pClause_internal Clause
 %name pDatabase_internal Database
-%name pList_internal List
-%name pPredicate_internal Predicate
-%name pTerm_internal Term
-%name pVar_internal Var
-%name pListClause_internal ListClause
-%name pListPredicate_internal ListPredicate
-%name pListTerm_internal ListTerm
 %monad { Err } { (>>=) } { return }
 %tokentype {Token}
 
@@ -139,33 +121,6 @@ myLexer = tokens
 
 -- Entrypoints
 
-pAtom :: [Token] -> Err AbsProlog.Atom
-pAtom = fmap snd . pAtom_internal
-
-pClause :: [Token] -> Err AbsProlog.Clause
-pClause = fmap snd . pClause_internal
-
 pDatabase :: [Token] -> Err AbsProlog.Database
 pDatabase = fmap snd . pDatabase_internal
-
-pList :: [Token] -> Err AbsProlog.List
-pList = fmap snd . pList_internal
-
-pPredicate :: [Token] -> Err AbsProlog.Predicate
-pPredicate = fmap snd . pPredicate_internal
-
-pTerm :: [Token] -> Err AbsProlog.Term
-pTerm = fmap snd . pTerm_internal
-
-pVar :: [Token] -> Err AbsProlog.Var
-pVar = fmap snd . pVar_internal
-
-pListClause :: [Token] -> Err AbsProlog.Clause
-pListClause = fmap snd . pListClause_internal
-
-pListPredicate :: [Token] -> Err AbsProlog.Predicate
-pListPredicate = fmap snd . pListPredicate_internal
-
-pListTerm :: [Token] -> Err AbsProlog.Term
-pListTerm = fmap snd . pListTerm_internal
 }

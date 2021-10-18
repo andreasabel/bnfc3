@@ -7,38 +7,7 @@
 module ParCore
   ( happyError
   , myLexer
-  , pATbind
-  , pAlt
-  , pBind
-  , pCdef
-  , pExp
-  , pKind
-  , pLit
-  , pMaybeTy
   , pModule
-  , pQualIdent
-  , pTbind
-  , pTdef
-  , pTy
-  , pTyt
-  , pVbind
-  , pVdef
-  , pVdefg
-  , pListATbind
-  , pListAlt
-  , pListBind
-  , pListCdef
-  , pListTbind
-  , pListTdef
-  , pListTyt
-  , pListVbind
-  , pListVdef
-  , pListVdefg
-  , pExp1
-  , pExp2
-  , pKind1
-  , pTy1
-  , pTy2
   ) where
 
 import Prelude
@@ -48,38 +17,7 @@ import LexCore
 
 }
 
-%name pATbind_internal ATbind
-%name pAlt_internal Alt
-%name pBind_internal Bind
-%name pCdef_internal Cdef
-%name pExp_internal Exp
-%name pKind_internal Kind
-%name pLit_internal Lit
-%name pMaybeTy_internal MaybeTy
 %name pModule_internal Module
-%name pQualIdent_internal QualIdent
-%name pTbind_internal Tbind
-%name pTdef_internal Tdef
-%name pTy_internal Ty
-%name pTyt_internal Tyt
-%name pVbind_internal Vbind
-%name pVdef_internal Vdef
-%name pVdefg_internal Vdefg
-%name pListATbind_internal ListATbind
-%name pListAlt_internal ListAlt
-%name pListBind_internal ListBind
-%name pListCdef_internal ListCdef
-%name pListTbind_internal ListTbind
-%name pListTdef_internal ListTdef
-%name pListTyt_internal ListTyt
-%name pListVbind_internal ListVbind
-%name pListVdef_internal ListVdef
-%name pListVdefg_internal ListVdefg
-%name pExp1_internal Exp1
-%name pExp2_internal Exp2
-%name pKind1_internal Kind1
-%name pTy1_internal Ty1
-%name pTy2_internal Ty2
 %monad { Err } { (>>=) } { return }
 %tokentype {Token}
 
@@ -320,99 +258,6 @@ myLexer = tokens
 
 -- Entrypoints
 
-pATbind :: [Token] -> Err AbsCore.ATbind
-pATbind = fmap snd . pATbind_internal
-
-pAlt :: [Token] -> Err AbsCore.Alt
-pAlt = fmap snd . pAlt_internal
-
-pBind :: [Token] -> Err AbsCore.Bind
-pBind = fmap snd . pBind_internal
-
-pCdef :: [Token] -> Err AbsCore.Cdef
-pCdef = fmap snd . pCdef_internal
-
-pExp :: [Token] -> Err AbsCore.Exp
-pExp = fmap snd . pExp_internal
-
-pKind :: [Token] -> Err AbsCore.Kind
-pKind = fmap snd . pKind_internal
-
-pLit :: [Token] -> Err AbsCore.Lit
-pLit = fmap snd . pLit_internal
-
-pMaybeTy :: [Token] -> Err AbsCore.MaybeTy
-pMaybeTy = fmap snd . pMaybeTy_internal
-
 pModule :: [Token] -> Err AbsCore.Module
 pModule = fmap snd . pModule_internal
-
-pQualIdent :: [Token] -> Err AbsCore.QualIdent
-pQualIdent = fmap snd . pQualIdent_internal
-
-pTbind :: [Token] -> Err AbsCore.Tbind
-pTbind = fmap snd . pTbind_internal
-
-pTdef :: [Token] -> Err AbsCore.Tdef
-pTdef = fmap snd . pTdef_internal
-
-pTy :: [Token] -> Err AbsCore.Ty
-pTy = fmap snd . pTy_internal
-
-pTyt :: [Token] -> Err AbsCore.Tyt
-pTyt = fmap snd . pTyt_internal
-
-pVbind :: [Token] -> Err AbsCore.Vbind
-pVbind = fmap snd . pVbind_internal
-
-pVdef :: [Token] -> Err AbsCore.Vdef
-pVdef = fmap snd . pVdef_internal
-
-pVdefg :: [Token] -> Err AbsCore.Vdefg
-pVdefg = fmap snd . pVdefg_internal
-
-pListATbind :: [Token] -> Err AbsCore.ATbind
-pListATbind = fmap snd . pListATbind_internal
-
-pListAlt :: [Token] -> Err AbsCore.Alt
-pListAlt = fmap snd . pListAlt_internal
-
-pListBind :: [Token] -> Err AbsCore.Bind
-pListBind = fmap snd . pListBind_internal
-
-pListCdef :: [Token] -> Err AbsCore.Cdef
-pListCdef = fmap snd . pListCdef_internal
-
-pListTbind :: [Token] -> Err AbsCore.Tbind
-pListTbind = fmap snd . pListTbind_internal
-
-pListTdef :: [Token] -> Err AbsCore.Tdef
-pListTdef = fmap snd . pListTdef_internal
-
-pListTyt :: [Token] -> Err AbsCore.Tyt
-pListTyt = fmap snd . pListTyt_internal
-
-pListVbind :: [Token] -> Err AbsCore.Vbind
-pListVbind = fmap snd . pListVbind_internal
-
-pListVdef :: [Token] -> Err AbsCore.Vdef
-pListVdef = fmap snd . pListVdef_internal
-
-pListVdefg :: [Token] -> Err AbsCore.Vdefg
-pListVdefg = fmap snd . pListVdefg_internal
-
-pExp1 :: [Token] -> Err AbsCore.Exp
-pExp1 = fmap snd . pExp1_internal
-
-pExp2 :: [Token] -> Err AbsCore.Exp
-pExp2 = fmap snd . pExp2_internal
-
-pKind1 :: [Token] -> Err AbsCore.Kind
-pKind1 = fmap snd . pKind1_internal
-
-pTy1 :: [Token] -> Err AbsCore.Ty
-pTy1 = fmap snd . pTy1_internal
-
-pTy2 :: [Token] -> Err AbsCore.Ty
-pTy2 = fmap snd . pTy2_internal
 }

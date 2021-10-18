@@ -7,32 +7,7 @@
 module ParCpp
   ( happyError
   , myLexer
-  , pArg
-  , pDef
-  , pExp
   , pProgram
-  , pStm
-  , pType
-  , pListId
-  , pListArg
-  , pListDef
-  , pListExp
-  , pListStm
-  , pExp1
-  , pExp2
-  , pExp3
-  , pExp4
-  , pExp5
-  , pExp6
-  , pExp7
-  , pExp8
-  , pExp9
-  , pExp10
-  , pExp11
-  , pExp12
-  , pExp13
-  , pExp14
-  , pExp15
   ) where
 
 import Prelude
@@ -42,32 +17,7 @@ import LexCpp
 
 }
 
-%name pArg_internal Arg
-%name pDef_internal Def
-%name pExp_internal Exp
 %name pProgram_internal Program
-%name pStm_internal Stm
-%name pType_internal Type
-%name pListId_internal ListId
-%name pListArg_internal ListArg
-%name pListDef_internal ListDef
-%name pListExp_internal ListExp
-%name pListStm_internal ListStm
-%name pExp1_internal Exp1
-%name pExp2_internal Exp2
-%name pExp3_internal Exp3
-%name pExp4_internal Exp4
-%name pExp5_internal Exp5
-%name pExp6_internal Exp6
-%name pExp7_internal Exp7
-%name pExp8_internal Exp8
-%name pExp9_internal Exp9
-%name pExp10_internal Exp10
-%name pExp11_internal Exp11
-%name pExp12_internal Exp12
-%name pExp13_internal Exp13
-%name pExp14_internal Exp14
-%name pExp15_internal Exp15
 %monad { Err } { (>>=) } { return }
 %tokentype {Token}
 
@@ -286,81 +236,6 @@ myLexer = tokens
 
 -- Entrypoints
 
-pArg :: [Token] -> Err AbsCpp.Arg
-pArg = fmap snd . pArg_internal
-
-pDef :: [Token] -> Err AbsCpp.Def
-pDef = fmap snd . pDef_internal
-
-pExp :: [Token] -> Err AbsCpp.Exp
-pExp = fmap snd . pExp_internal
-
 pProgram :: [Token] -> Err AbsCpp.Program
 pProgram = fmap snd . pProgram_internal
-
-pStm :: [Token] -> Err AbsCpp.Stm
-pStm = fmap snd . pStm_internal
-
-pType :: [Token] -> Err AbsCpp.Type
-pType = fmap snd . pType_internal
-
-pListId :: [Token] -> Err AbsCpp.Id
-pListId = fmap snd . pListId_internal
-
-pListArg :: [Token] -> Err AbsCpp.Arg
-pListArg = fmap snd . pListArg_internal
-
-pListDef :: [Token] -> Err AbsCpp.Def
-pListDef = fmap snd . pListDef_internal
-
-pListExp :: [Token] -> Err AbsCpp.Exp
-pListExp = fmap snd . pListExp_internal
-
-pListStm :: [Token] -> Err AbsCpp.Stm
-pListStm = fmap snd . pListStm_internal
-
-pExp1 :: [Token] -> Err AbsCpp.Exp
-pExp1 = fmap snd . pExp1_internal
-
-pExp2 :: [Token] -> Err AbsCpp.Exp
-pExp2 = fmap snd . pExp2_internal
-
-pExp3 :: [Token] -> Err AbsCpp.Exp
-pExp3 = fmap snd . pExp3_internal
-
-pExp4 :: [Token] -> Err AbsCpp.Exp
-pExp4 = fmap snd . pExp4_internal
-
-pExp5 :: [Token] -> Err AbsCpp.Exp
-pExp5 = fmap snd . pExp5_internal
-
-pExp6 :: [Token] -> Err AbsCpp.Exp
-pExp6 = fmap snd . pExp6_internal
-
-pExp7 :: [Token] -> Err AbsCpp.Exp
-pExp7 = fmap snd . pExp7_internal
-
-pExp8 :: [Token] -> Err AbsCpp.Exp
-pExp8 = fmap snd . pExp8_internal
-
-pExp9 :: [Token] -> Err AbsCpp.Exp
-pExp9 = fmap snd . pExp9_internal
-
-pExp10 :: [Token] -> Err AbsCpp.Exp
-pExp10 = fmap snd . pExp10_internal
-
-pExp11 :: [Token] -> Err AbsCpp.Exp
-pExp11 = fmap snd . pExp11_internal
-
-pExp12 :: [Token] -> Err AbsCpp.Exp
-pExp12 = fmap snd . pExp12_internal
-
-pExp13 :: [Token] -> Err AbsCpp.Exp
-pExp13 = fmap snd . pExp13_internal
-
-pExp14 :: [Token] -> Err AbsCpp.Exp
-pExp14 = fmap snd . pExp14_internal
-
-pExp15 :: [Token] -> Err AbsCpp.Exp
-pExp15 = fmap snd . pExp15_internal
 }

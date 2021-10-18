@@ -7,28 +7,7 @@
 module ParLBNF
   ( happyError
   , myLexer
-  , pCat
-  , pDef
   , pGrammar
-  , pIntList
-  , pItem
-  , pLabel
-  , pLabelId
-  , pMinimumSize
-  , pProfItem
-  , pRHS
-  , pReg
-  , pListInteger
-  , pListString
-  , pListIdent
-  , pListDef
-  , pListIntList
-  , pListItem
-  , pListProfItem
-  , pListRHS
-  , pReg1
-  , pReg2
-  , pReg3
   ) where
 
 import Prelude
@@ -38,28 +17,7 @@ import LexLBNF
 
 }
 
-%name pCat Cat
-%name pDef Def
 %name pGrammar Grammar
-%name pIntList IntList
-%name pItem Item
-%name pLabel Label
-%name pLabelId LabelId
-%name pMinimumSize MinimumSize
-%name pProfItem ProfItem
-%name pRHS RHS
-%name pReg Reg
-%name pListInteger ListInteger
-%name pListString ListString
-%name pListIdent ListIdent
-%name pListDef ListDef
-%name pListIntList ListIntList
-%name pListItem ListItem
-%name pListProfItem ListProfItem
-%name pListRHS ListRHS
-%name pReg1 Reg1
-%name pReg2 Reg2
-%name pReg3 Reg3
 %monad { Err } { (>>=) } { return }
 %tokentype {Token}
 

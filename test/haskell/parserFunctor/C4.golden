@@ -7,22 +7,7 @@
 module ParC4
   ( happyError
   , myLexer
-  , pDec
-  , pExp
-  , pOp
   , pProgr
-  , pStm
-  , pTyp
-  , pListIdent
-  , pListDec
-  , pListStm
-  , pExp0
-  , pExp1
-  , pExp2
-  , pExp3
-  , pOp0
-  , pOp1
-  , pOp2
   ) where
 
 import Prelude
@@ -32,22 +17,7 @@ import LexC4
 
 }
 
-%name pDec_internal Dec
-%name pExp_internal Exp
-%name pOp_internal Op
 %name pProgr_internal Progr
-%name pStm_internal Stm
-%name pTyp_internal Typ
-%name pListIdent_internal ListIdent
-%name pListDec_internal ListDec
-%name pListStm_internal ListStm
-%name pExp0_internal Exp0
-%name pExp1_internal Exp1
-%name pExp2_internal Exp2
-%name pExp3_internal Exp3
-%name pOp0_internal Op0
-%name pOp1_internal Op1
-%name pOp2_internal Op2
 %monad { Err } { (>>=) } { return }
 %tokentype {Token}
 
@@ -207,51 +177,6 @@ myLexer = tokens
 
 -- Entrypoints
 
-pDec :: [Token] -> Err AbsC4.Dec
-pDec = fmap snd . pDec_internal
-
-pExp :: [Token] -> Err AbsC4.Exp
-pExp = fmap snd . pExp_internal
-
-pOp :: [Token] -> Err AbsC4.Op
-pOp = fmap snd . pOp_internal
-
 pProgr :: [Token] -> Err AbsC4.Progr
 pProgr = fmap snd . pProgr_internal
-
-pStm :: [Token] -> Err AbsC4.Stm
-pStm = fmap snd . pStm_internal
-
-pTyp :: [Token] -> Err AbsC4.Typ
-pTyp = fmap snd . pTyp_internal
-
-pListIdent :: [Token] -> Err AbsC4.Ident
-pListIdent = fmap snd . pListIdent_internal
-
-pListDec :: [Token] -> Err AbsC4.Dec
-pListDec = fmap snd . pListDec_internal
-
-pListStm :: [Token] -> Err AbsC4.Stm
-pListStm = fmap snd . pListStm_internal
-
-pExp0 :: [Token] -> Err AbsC4.Exp
-pExp0 = fmap snd . pExp0_internal
-
-pExp1 :: [Token] -> Err AbsC4.Exp
-pExp1 = fmap snd . pExp1_internal
-
-pExp2 :: [Token] -> Err AbsC4.Exp
-pExp2 = fmap snd . pExp2_internal
-
-pExp3 :: [Token] -> Err AbsC4.Exp
-pExp3 = fmap snd . pExp3_internal
-
-pOp0 :: [Token] -> Err AbsC4.Op
-pOp0 = fmap snd . pOp0_internal
-
-pOp1 :: [Token] -> Err AbsC4.Op
-pOp1 = fmap snd . pOp1_internal
-
-pOp2 :: [Token] -> Err AbsC4.Op
-pOp2 = fmap snd . pOp2_internal
 }
