@@ -17,33 +17,35 @@ import System.FilePath ((</>), (<.>))
 main :: IO ()
 main = do
   dir <- getDataDir
-  defaultMain (tests dir)
+  defaultMain $ tests $ dir </> "test/check"
 
 tests :: FilePath -> TestTree
 tests dir = testGroup "Tests" [checksSucceed dir, checksFail dir]
 
 checksSucceed :: FilePath -> TestTree
-checksSucceed dir = testGroup "Succeed" $ map checkFile (succeedChecks dir)
+checksSucceed dir = testGroup "Succeed" $ map (checkFile dir) succeedChecks
 
 checksFail :: FilePath -> TestTree
-checksFail dir = testGroup "Fail" $ map checkFile (failChecks dir)
+checksFail dir = testGroup "Fail" $ map (checkFile dir) failChecks
 
-checkFile :: String
-          -> TestTree
-checkFile testName =
-  goldenVsAction testName golden action (pack . unlines . drop 1)
+checkFile
+  :: FilePath  -- ^ Data (= base) directory.
+  -> FilePath  -- ^ Path to test file, also serving as test name.
+  -> TestTree
+checkFile dir file =
+  goldenVsAction file golden action (pack . unlines . drop 1)
   where
     golden :: FilePath
-    golden = testName <.> "golden"
+    golden = dir </> file <.> "golden"
     action :: IO Msgs
     action = do
-      let filename = testName <.> "cf"
+      let filename = dir </> file <.> "cf"
       ((_, _), msgs) <- runBnfcArgs [ filename, "check"]
       return msgs
 
-succeedChecks :: FilePath -> [String]
-succeedChecks dir = map (dir </>) $
-    map ("test/check/succeed" </>)
+succeedChecks :: [String]
+succeedChecks =
+    map ("succeed" </>)
     ( [ "CMM"
       , "EmptyToken"
       , "EmptyCommentDelimiter"
@@ -59,7 +61,7 @@ succeedChecks dir = map (dir </>) $
         ]
     )
     ++
-    map ("test/check/examples" </>)
+    map ("examples" </>)
       [ "Alfa"
       , "C"
       , "C4"
@@ -77,8 +79,8 @@ succeedChecks dir = map (dir </>) $
       , "Prolog"
       ]
 
-failChecks :: FilePath -> [String]
-failChecks dir = map ((dir </> "test/check/fail") </>) $
+failChecks :: [String]
+failChecks = map ("fail" </>) $
   [ "delimiters"
   , "MixingListAndOrdinary"
   , "MixingTokenAndRules"
