@@ -123,7 +123,28 @@ type M = ReaderT Pass1 (StateT LBNF Check)
 
 
 checkGrammar :: A.Grammar -> M ()
-checkGrammar (A.Grammar _ defs) = mapM_ checkDef defs
+checkGrammar (A.Grammar _ defs) = do
+  mapM_ checkDef defs
+  checkEntryPoints
+
+-- | If no entrypoints are given explicitly, take the first non-terminal.
+-- If no non-terminal is defined, raise an error
+checkEntryPoints :: M ()
+checkEntryPoints = do
+  eps <- use lbnfEntryPoints
+  when (Map.null eps) $ do
+    rules <- use lbnfParserRules
+    if Map.null rules then recoverableError EmptyGrammar
+    else do
+      -- Find non-terminal defined first (least Position value of RuleLabel).
+      -- ParserRules = Map Cat (Map RHS (WithPosition RuleLabel))
+      -- EntryPoints = Map Cat (List1 Position)
+      let WithPosition pos ep = Map.foldlWithKey f (WithPosition maxBound dummyCat) rules
+      lbnfEntryPoints .= Map.singleton ep (singleton pos)
+  where
+  f :: WithPosition Cat -> Cat -> Map a (WithPosition b) -> WithPosition Cat
+  f x cat = Map.foldl (\ y (WithPosition pos _) -> y `min` WithPosition pos cat) x
+  dummyCat = Cat $ BaseCat $ "Internal error in checkEntryPoints: no non-terminals"
 
 checkDef :: A.Def -> M ()
 checkDef def =

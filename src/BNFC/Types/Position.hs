@@ -4,21 +4,25 @@ module BNFC.Types.Position where
 import BNFC.Prelude
 
 data WithPosition a = WithPosition
-  { wpPos   :: Position
+  { wpPos   :: !Position
   , wpThing :: a
-  } deriving (Show, Functor, Foldable, Traversable)
+  } deriving (Eq, Ord, Show, Functor, Foldable, Traversable)
 
 data WithPosition' a = WithPosition'
-  { wpPos'   :: Position'
+  { wpPos'   :: !Position'
   , wpThing' :: a
   } deriving (Show, Functor, Foldable, Traversable)
 
 type Position' = Maybe Position
 data Position = Position
-  { posLine :: Int  -- ^ Starting at line.
-  , posCol  :: Int  -- ^ Starting at column.
+  { posLine :: !Int  -- ^ Starting at line, counting from 1.  (0 for invalid line.)
+  , posCol  :: !Int  -- ^ Starting at column, counting from 1.  (0 for invalid column.)
   }
   deriving (Eq, Ord, Show)
+
+instance Bounded Position where
+  minBound = Position 0 0
+  maxBound = Position maxBound maxBound
 
 -- | Something that can be parsed into a 'Position'.
 

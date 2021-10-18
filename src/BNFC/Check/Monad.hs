@@ -151,6 +151,13 @@ data RecoverableError
   | ConflictingUsesOfLayoutKeyword Keyword Position
       -- ^ A keyword appears both in @layout@ and @layout stop@.
       --   The redefinition is ignored.
+  -- Final checks
+  | EmptyGrammar
+      -- ^ No entrypoints have been defined.
+      --   This is an error that does not block any other checks,
+      --   so it is "recoverable".
+      --   But it makes flags failure of the check phase,
+      --   because later phases (e.g. parser generation) will crash.
   deriving Show
 
 -- | Any of these warnings drops the useless or redundant definition.

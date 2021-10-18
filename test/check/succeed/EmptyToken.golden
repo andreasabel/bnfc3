@@ -3,3 +3,6 @@ Warnings
 ----------------------------------------------------------------------
 WithPosition' {wpPos' = Just (Position {posLine = 4, posCol = 1}), wpThing' = EmptyToken ('E' :| "mpty") (RChar (CMinus {ccYes = CAlt [], ccNo = CAlt []}))}
 ----------------------------------------------------------------------
+Errors
+----------------------------------------------------------------------
+WithPosition' {wpPos' = Nothing, wpThing' = EmptyGrammar}
