@@ -41,7 +41,7 @@ haskellmakefile lbnf = do
 cf2makefile :: LBNF -> String -> Bool -> Maybe FilePath -> FilePath -> String
 cf2makefile lbnf cfName inDir outDir pathToGrammar  =
   renderString . layoutSmart defaultLayoutOptions $
-    makefileDoc lbnf cfName inDir outDir pathToGrammar 
+    makefileDoc lbnf cfName inDir outDir pathToGrammar
 
 makefileDoc :: LBNF -> String -> Bool -> Maybe FilePath -> FilePath -> Doc ()
 makefileDoc lbnf cfName inDir outDir pathToGrammar  = vsep . intersperse emptyDoc $

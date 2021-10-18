@@ -473,7 +473,7 @@ isCatBuiltin = \case
     BaseCat _    -> False
   (ListCat c)     -> isCatBuiltin c
   (CoerceCat _ _) -> False
-  
+
 
 -- | get @Cat@ coercion number, returns 0 if @Cat@ is not coerced.
 
@@ -736,7 +736,7 @@ isPositionToken def = positionToken (wpThing def) == PositionToken
 isPosToken :: TokenDef -> Bool
 isPosToken def = positionToken def == PositionToken
 
-hasIdentifier :: TokenDefs -> Bool 
+hasIdentifier :: TokenDefs -> Bool
 hasIdentifier defs =
   length
   (filter (== True) (isIdent . wpThing <$> Map.elems defs))

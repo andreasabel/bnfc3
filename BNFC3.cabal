@@ -108,7 +108,7 @@ library
         BNFC.Backend.Common.Makefile
         BNFC.Backend.Common.StringUtils
         BNFC.Backend.Common.Utils
-        BNFC.Backend.Common.Xml        
+        BNFC.Backend.Common.Xml
         -- Backend common interface
         BNFC.Backend.CommonInterface.Backend
         BNFC.Backend.CommonInterface.Makefile
