@@ -13,13 +13,13 @@ module AbsCpp where
 
 import qualified Prelude as T (Double, Integer, String)
 import qualified Prelude as C ( Eq
-, Ord
-, Show
-, Read
-, Functor
-, Foldable
-, Traversable
-, Int, Maybe(..) )
+  , Ord
+  , Show
+  , Read
+  , Functor
+  , Foldable
+  , Traversable
+  , Int, Maybe(..) )
 
 import Data.String
 
@@ -149,60 +149,60 @@ class HasPosition a where
   hasPosition :: a -> BNFC'Position
 
 instance HasPosition Program where
-hasPosition = \case
-  PDefs p _ -> p
+  hasPosition = \case
+    PDefs p _ -> p
 
 instance HasPosition Def where
-hasPosition = \case
-  DFun p _ _ _ _ -> p
+  hasPosition = \case
+    DFun p _ _ _ _ -> p
 
 instance HasPosition Arg where
-hasPosition = \case
-  ADecl p _ _ -> p
+  hasPosition = \case
+    ADecl p _ _ -> p
 
 instance HasPosition Stm where
-hasPosition = \case
-  SBlock p _ -> p
-  SDecls p _ _ -> p
-  SExp p _ -> p
-  SIfElse p _ _ _ -> p
-  SInit p _ _ _ -> p
-  SReturn p _ -> p
-  SReturnVoid p -> p
-  SWhile p _ _ -> p
+  hasPosition = \case
+    SBlock p _ -> p
+    SDecls p _ _ -> p
+    SExp p _ -> p
+    SIfElse p _ _ _ -> p
+    SInit p _ _ _ -> p
+    SReturn p _ -> p
+    SReturnVoid p -> p
+    SWhile p _ _ -> p
 
 instance HasPosition Exp where
-hasPosition = \case
-  EAnd p _ _ -> p
-  EApp p _ _ -> p
-  EAss p _ _ -> p
-  EDecr p _ -> p
-  EDiv p _ _ -> p
-  EDouble p _ -> p
-  EEq p _ _ -> p
-  EFalse p -> p
-  EGt p _ _ -> p
-  EGtEq p _ _ -> p
-  EId p _ -> p
-  EIncr p _ -> p
-  EInt p _ -> p
-  ELt p _ _ -> p
-  ELtEq p _ _ -> p
-  EMinus p _ _ -> p
-  ENEq p _ _ -> p
-  EOr p _ _ -> p
-  EPDecr p _ -> p
-  EPIncr p _ -> p
-  EPlus p _ _ -> p
-  EString p _ -> p
-  ETimes p _ _ -> p
-  ETrue p -> p
-  ETyped p _ _ -> p
+  hasPosition = \case
+    EAnd p _ _ -> p
+    EApp p _ _ -> p
+    EAss p _ _ -> p
+    EDecr p _ -> p
+    EDiv p _ _ -> p
+    EDouble p _ -> p
+    EEq p _ _ -> p
+    EFalse p -> p
+    EGt p _ _ -> p
+    EGtEq p _ _ -> p
+    EId p _ -> p
+    EIncr p _ -> p
+    EInt p _ -> p
+    ELt p _ _ -> p
+    ELtEq p _ _ -> p
+    EMinus p _ _ -> p
+    ENEq p _ _ -> p
+    EOr p _ _ -> p
+    EPDecr p _ -> p
+    EPIncr p _ -> p
+    EPlus p _ _ -> p
+    EString p _ -> p
+    ETimes p _ _ -> p
+    ETrue p -> p
+    ETyped p _ _ -> p
 
 instance HasPosition Type where
-hasPosition = \case
-  Type_bool p -> p
-  Type_double p -> p
-  Type_int p -> p
-  Type_string p -> p
-  Type_void p -> p
+  hasPosition = \case
+    Type_bool p -> p
+    Type_double p -> p
+    Type_int p -> p
+    Type_string p -> p
+    Type_void p -> p

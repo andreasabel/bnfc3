@@ -61,10 +61,10 @@ import LexAlfa
   '|' { PT _ (TS _ 37) }
   '|->' { PT _ (TS _ 38) }
   '}' { PT _ (TS _ 39) }
-  L_charac { PT _ (TC _}
-  L_doubl { PT _ (TD _}
-  L_integ { PT _ (TI _}
-  L_quoted { PT _ (TL _}
+  L_charac { PT _ (TC _)}
+  L_doubl { PT _ (TD _)}
+  L_integ { PT _ (TI _)}
+  L_quoted { PT _ (TL _)}
   L_Comment { PT _ (T_Comment _) }
   L_Infix { PT _ (T_Infix _) }
   L_PIdent { PT _ (T_PIdent _) }
@@ -72,25 +72,25 @@ import LexAlfa
 %%
 
 Char :: { (AbsAlfa.BNFC'Position, Char) }
-Char  : L_charac { {(uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Char)} }
+Char  : L_charac { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Char) }
 
 Double :: { (AbsAlfa.BNFC'Position, Double) }
-Double  : L_doubl  { {(uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Double)} }
+Double  : L_doubl  { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Double) }
 
 Integer :: { (AbsAlfa.BNFC'Position, Integer) }
-Integer  : L_integ  { {(uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Integer)} }
+Integer  : L_integ  { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Integer) }
 
 String :: { (AbsAlfa.BNFC'Position, String) }
-String  : L_quoted { {(uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), ((\(PT _ (TL s)) -> s) $1))} }
+String  : L_quoted { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), ((\(PT _ (TL s)) -> s) $1)) }
 
 Comment :: { (AbsAlfa.BNFC'Position, AbsAlfa.Comment) }
-Comment : L_Comment { {(uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.Comment (tokenText $1))} }
+Comment : L_Comment { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.Comment (tokenText $1)) }
 
 Infix :: { (AbsAlfa.BNFC'Position, AbsAlfa.Infix) }
-Infix : L_Infix { {(uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.Infix (tokenText $1))} }
+Infix : L_Infix { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.Infix (tokenText $1)) }
 
 PIdent :: { (AbsAlfa.BNFC'Position, AbsAlfa.PIdent) }
-PIdent : L_PIdent { {(uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.PIdent (mkPosToken $1))} }
+PIdent : L_PIdent { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.PIdent (mkPosToken $1)) }
 
 ListDecl :: { (AbsAlfa.BNFC'Position, [AbsAlfa.Decl]) }
 ListDecl
@@ -320,6 +320,6 @@ myLexer = tokens
 
 -- Entrypoints
 
-pListDecl :: [Token] -> Err AbsAlfa.Decl
+pListDecl :: [Token] -> Err [AbsAlfa.Decl]
 pListDecl = fmap snd . pListDecl_internal
 }

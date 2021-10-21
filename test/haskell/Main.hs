@@ -29,6 +29,7 @@ tests dir = testGroup "Tests"
   , parser dir
   , parserFunctor dir
   , template dir
+  , templateFunctor dir
   ]
 
 abstractSyntax :: FilePath -> TestTree
@@ -48,6 +49,9 @@ parserFunctor dir = testGroup "Parser --functor" $ map (checkParserFunctor dir) 
 
 template :: FilePath -> TestTree
 template dir = testGroup "Template" $ map (checkTemplate dir) examples
+
+templateFunctor :: FilePath -> TestTree
+templateFunctor dir = testGroup "Template -- functor" $ map (checkTemplateFunctor dir) examples
 
 checkAbs :: FilePath
          -> (String, String)
@@ -126,6 +130,19 @@ checkTemplate dir (testName, testPath) =
     action = do
       let filename = dir </> "examples" </> testPath <.> "cf"
       ((Just result, _), _) <- runBnfcArgs [ filename, "haskell" ]
+      let (Just file) = lookup ("Skel" ++ testName <.> "hs") result
+      return file
+
+checkTemplateFunctor :: FilePath -> (String, String) -> TestTree
+checkTemplateFunctor dir (testName, testPath) =
+  goldenVsAction testName golden action pack
+  where
+    golden :: FilePath
+    golden = dir </> "test/haskell/templateFunctor" </> testName <.> "golden"
+    action :: IO String
+    action = do
+      let filename = dir </> "examples" </> testPath <.> "cf"
+      ((Just result, _), _) <- runBnfcArgs [ filename, "haskell", "--functor" ]
       let (Just file) = lookup ("Skel" ++ testName <.> "hs") result
       return file
 

@@ -23,9 +23,9 @@ import BNFC.Prelude
 
 import Control.Monad.State
 
-import qualified Data.Map     as Map
-import           Data.List   (intersperse)
-import           Data.String (fromString)
+import qualified Data.Map        as Map
+import           Data.List       (intersperse)
+import           Data.String     (fromString)
 
 import Prettyprinter
 
@@ -217,8 +217,8 @@ imports
     [ [ emptyDoc ]
     , Utils.when (not $ null builtinsToImport)
       [ "import qualified Prelude as T" <+> tupled builtinsToImport ]
-    , Utils.when (not $ null qualifiedPreludeImports)
-      [ "import qualified Prelude as C" <+> tupled qualifiedPreludeImports ]
+    , Utils.when (not $ null preludeImports)
+      [ "import qualified Prelude as C" <> softline <> qPreludeImports ]
     , Utils.when (generic && hasData)
       [ emptyDoc
       , "import qualified Data.Data    as C (Data, Typeable)"
@@ -228,7 +228,7 @@ imports
       [ emptyDoc
       , "import Data.String"
       ]
-    , Utils.when ((hasTokens || hasIdent) && (tokenText /= StringToken)) -- ok
+    , Utils.when ((hasTokens || hasIdent) && (tokenText /= StringToken))
       [ emptyDoc
       , tokenTextImport tokenText
       ]
@@ -252,8 +252,11 @@ imports
         && b == "String") )
       ["Char", "Double", "Integer", "String"]
 
-    qualifiedPreludeImports :: [Doc ()]
-    qualifiedPreludeImports =
+    qPreludeImports :: Doc ()
+    qPreludeImports = nest 2 $ tupled preludeImports
+
+    preludeImports :: [Doc ()]
+    preludeImports =
       Utils.when (hasData || hasIdent || hasTokens) stdClasses
       ++
       Utils.when (functor && hasData) funClasses
@@ -330,8 +333,8 @@ positionInstances rules posTokens functor = (vsep . intersperse emptyDoc) $
     catPosInstance :: (Type, [(Label, [Type])]) -> Doc ()
     catPosInstance (t, lts) = vsep
       [ "instance HasPosition" <+> fromString (printTypeName t) <+> "where"
-      , "hasPosition =" <+> backslash <> "case"
-      , indent 2 $ vsep $ instanceCase <$> lts
+      , indent 2 $ "hasPosition =" <+> backslash <> "case"
+      , indent 4 $ vsep $ instanceCase <$> lts
       ]
       where
         instanceCase :: (Label, [Type]) -> Doc ()

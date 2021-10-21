@@ -52,6 +52,9 @@ import Prolog.Par
 import Prolog.Abs
 import Prolog.Print
 
+import Test
+
+
 import Data.Text.Lazy (unpack)
 
 import Prettyprinter.Render.Text
@@ -61,7 +64,7 @@ import System.FilePath ((</>))
 
 
 main :: IO ()
-main = mapM_ runTest exampleGrammars
+main = mapM_ runTestFunctor exampleGrammars
 
 runTest :: Example FilePath -> IO ()
 runTest (Example grammar examples parser printer) = do
@@ -79,11 +82,25 @@ runTest (Example grammar examples parser printer) = do
           do
             putStrLn $ "Second parsing failed for " ++ grammar ++ "\n" ++ msg
             exitFailure
-        Right abs2 ->
-          if abs1 == abs2
-          then do
-            putStrLn $ "Test was SUCCESSFUL for " ++ grammar
-          else exitFailure
+        Right abs2 -> Test.final (abs1 == abs2) grammar
+
+runTestFunctor :: Example FilePath -> IO ()
+runTestFunctor (Example grammar examples parser printer) = do
+  files <- mapM readFile examples
+  let parsed1 = mapM parser files
+  case parsed1 of
+    Left msg -> do
+      putStrLn $ "First parsing failed for " ++ grammar ++ "\n" ++ msg
+      exitFailure
+    Right abs1 -> do
+      let printed = map printer abs1
+          parsed2 = mapM parser printed
+      case parsed2 of
+        Left msg ->
+          do
+            putStrLn $ "Second parsing failed for " ++ grammar ++ "\n" ++ msg
+            exitFailure
+        Right abs2 -> putStrLn $ "Test was SUCCESSFUL for " ++ grammar
 
 
 data Example a = forall b . Eq b => Example
@@ -114,29 +131,31 @@ exampleGrammars = map (fmap prefix)
   where
   prefix file = "../../../../examples" </> file
 
+-- Printers and parsers.
+
 cParser = C.Par.pProgram . C.Par.myLexer
-cPrinter = unpack . renderLazy . C.Print.streamTree
+cPrinter = unpack . renderLazy . C.Print.streamTree C.Print.annToAnsiStyle
 
 c4Parser = C4.Par.pProgr . C4.Par.myLexer
-c4Printer = unpack . renderLazy . C4.Print.streamTree
+c4Printer = unpack . renderLazy . C4.Print.streamTree C4.Print.annToAnsiStyle
 
 calcParser = Calc.Par.pExp . Calc.Par.myLexer
-calcPrinter = unpack . renderLazy . Calc.Print.streamTree
+calcPrinter = unpack . renderLazy . Calc.Print.streamTree Calc.Print.annToAnsiStyle
 
 cppParser =  Cpp.Par.pProgram . Cpp.Par.myLexer
-cppPrinter = unpack . renderLazy . Cpp.Print.streamTree
+cppPrinter = unpack . renderLazy . Cpp.Print.streamTree Cpp.Print.annToAnsiStyle
 
 gfParser = GF.Par.pGrammar . GF.Par.myLexer
-gfPrinter = unpack . renderLazy . GF.Print.streamTree
+gfPrinter = unpack . renderLazy . GF.Print.streamTree GF.Print.annToAnsiStyle
 
 javaletteParser =JavaletteLight.Par.pProg . JavaletteLight.Par.myLexer
-javalettePrinter = unpack . renderLazy . JavaletteLight.Print.streamTree
+javalettePrinter = unpack . renderLazy . JavaletteLight.Print.streamTree JavaletteLight.Print.annToAnsiStyle
 
 lbnfParser = LBNF.Par.pGrammar . LBNF.Par.myLexer
-lbnfPrinter = unpack . renderLazy . LBNF.Print.streamTree
+lbnfPrinter = unpack . renderLazy . LBNF.Print.streamTree LBNF.Print.annToAnsiStyle
 
 oclParser = OCL.Par.pOCLfile . OCL.Par.myLexer
-oclPrinter = unpack . renderLazy . OCL.Print.streamTree
+oclPrinter = unpack . renderLazy . OCL.Print.streamTree OCL.Print.annToAnsiStyle
 
 prologParser = Prolog.Par.pDatabase . Prolog.Par.myLexer
-prologPrinter = unpack . renderLazy . Prolog.Print.streamTree
+prologPrinter = unpack . renderLazy . Prolog.Print.streamTree Prolog.Print.annToAnsiStyle

@@ -13,13 +13,13 @@ module AbsLBNF where
 
 import qualified Prelude as T (Char, Integer, String)
 import qualified Prelude as C ( Eq
-, Ord
-, Show
-, Read
-, Functor
-, Foldable
-, Traversable
-, Int, Maybe(..) )
+  , Ord
+  , Show
+  , Read
+  , Functor
+  , Foldable
+  , Traversable
+  , Int, Maybe(..) )
 
 import Data.String
 
@@ -183,82 +183,82 @@ class HasPosition a where
   hasPosition :: a -> BNFC'Position
 
 instance HasPosition Grammar where
-hasPosition = \case
-  MkGrammar p _ -> p
+  hasPosition = \case
+    MkGrammar p _ -> p
 
 instance HasPosition Def where
-hasPosition = \case
-  Coercions p _ _ -> p
-  Comment p _ -> p
-  Comments p _ _ -> p
-  Entryp p _ -> p
-  Internal p _ _ _ -> p
-  Layout p _ -> p
-  LayoutStop p _ -> p
-  LayoutTop p -> p
-  PosToken p _ _ -> p
-  Rule p _ _ _ -> p
-  Rules p _ _ -> p
-  Separator p _ _ _ -> p
-  Terminator p _ _ _ -> p
-  Token p _ _ -> p
+  hasPosition = \case
+    Coercions p _ _ -> p
+    Comment p _ -> p
+    Comments p _ _ -> p
+    Entryp p _ -> p
+    Internal p _ _ _ -> p
+    Layout p _ -> p
+    LayoutStop p _ -> p
+    LayoutTop p -> p
+    PosToken p _ _ -> p
+    Rule p _ _ _ -> p
+    Rules p _ _ -> p
+    Separator p _ _ _ -> p
+    Terminator p _ _ _ -> p
+    Token p _ _ -> p
 
 instance HasPosition Item where
-hasPosition = \case
-  NTerminal p _ -> p
-  Terminal p _ -> p
+  hasPosition = \case
+    NTerminal p _ -> p
+    Terminal p _ -> p
 
 instance HasPosition Cat where
-hasPosition = \case
-  IdCat p _ -> p
-  ListCat p _ -> p
+  hasPosition = \case
+    IdCat p _ -> p
+    ListCat p _ -> p
 
 instance HasPosition Label where
-hasPosition = \case
-  LabF p _ _ -> p
-  LabNoP p _ -> p
-  LabP p _ _ -> p
-  LabPF p _ _ _ -> p
+  hasPosition = \case
+    LabF p _ _ -> p
+    LabNoP p _ -> p
+    LabP p _ _ -> p
+    LabPF p _ _ _ -> p
 
 instance HasPosition LabelId where
-hasPosition = \case
-  Id p _ -> p
-  ListCons p -> p
-  ListE p -> p
-  ListOne p -> p
-  Wild p -> p
+  hasPosition = \case
+    Id p _ -> p
+    ListCons p -> p
+    ListE p -> p
+    ListOne p -> p
+    Wild p -> p
 
 instance HasPosition ProfItem where
-hasPosition = \case
-  ProfIt p _ _ -> p
+  hasPosition = \case
+    ProfIt p _ _ -> p
 
 instance HasPosition IntList where
-hasPosition = \case
-  Ints p _ -> p
+  hasPosition = \case
+    Ints p _ -> p
 
 instance HasPosition RHS where
-hasPosition = \case
-  MkRHS p _ -> p
+  hasPosition = \case
+    MkRHS p _ -> p
 
 instance HasPosition MinimumSize where
-hasPosition = \case
-  MEmpty p -> p
-  MNonempty p -> p
+  hasPosition = \case
+    MEmpty p -> p
+    MNonempty p -> p
 
 instance HasPosition Reg where
-hasPosition = \case
-  RAlt p _ _ -> p
-  RAlts p _ -> p
-  RAny p -> p
-  RChar p _ -> p
-  RDigit p -> p
-  REps p -> p
-  RLetter p -> p
-  RLower p -> p
-  RMinus p _ _ -> p
-  ROpt p _ -> p
-  RPlus p _ -> p
-  RSeq p _ _ -> p
-  RSeqs p _ -> p
-  RStar p _ -> p
-  RUpper p -> p
+  hasPosition = \case
+    RAlt p _ _ -> p
+    RAlts p _ -> p
+    RAny p -> p
+    RChar p _ -> p
+    RDigit p -> p
+    REps p -> p
+    RLetter p -> p
+    RLower p -> p
+    RMinus p _ _ -> p
+    ROpt p _ -> p
+    RPlus p _ -> p
+    RSeq p _ _ -> p
+    RSeqs p _ -> p
+    RStar p _ -> p
+    RUpper p -> p

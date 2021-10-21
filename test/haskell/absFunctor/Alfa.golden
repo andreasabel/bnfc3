@@ -13,13 +13,13 @@ module AbsAlfa where
 
 import qualified Prelude as T (Char, Double, Integer, String)
 import qualified Prelude as C ( Eq
-, Ord
-, Show
-, Read
-, Functor
-, Foldable
-, Traversable
-, Int, Maybe(..) )
+  , Ord
+  , Show
+  , Read
+  , Functor
+  , Foldable
+  , Traversable
+  , Int, Maybe(..) )
 
 import Data.String
 
@@ -253,122 +253,122 @@ class HasPosition a where
   hasPosition :: a -> BNFC'Position
 
 instance HasPosition Decl where
-hasPosition = \case
-  DDef p _ _ -> p
-  DImp p _ -> p
+  hasPosition = \case
+    DDef p _ _ -> p
+    DImp p _ -> p
 
 instance HasPosition Def where
-hasPosition = \case
-  Axiom p _ _ _ -> p
-  Binding p _ _ -> p
-  Commt p _ -> p
-  Data p _ _ _ -> p
-  Mutual p _ -> p
-  Open p _ _ -> p
-  Package p _ _ _ -> p
-  Type p _ _ _ -> p
-  Value p _ _ _ _ -> p
+  hasPosition = \case
+    Axiom p _ _ _ -> p
+    Binding p _ _ -> p
+    Commt p _ -> p
+    Data p _ _ _ -> p
+    Mutual p _ -> p
+    Open p _ _ -> p
+    Package p _ _ _ -> p
+    Type p _ _ _ -> p
+    Value p _ _ _ _ -> p
 
 instance HasPosition Exp where
-hasPosition = \case
-  EAbs p _ _ _ -> p
-  EAbsUnt p _ _ _ -> p
-  EApp p _ _ -> p
-  ECase p _ _ -> p
-  EChar p _ -> p
-  ECommL p _ _ -> p
-  ECommR p _ _ -> p
-  ECon p _ -> p
-  EConst p _ -> p
-  EDouble p _ -> p
-  EFun p _ _ _ -> p
-  EIData p _ _ -> p
-  EInfix p _ _ _ -> p
-  EInt p _ -> p
-  ELet p _ _ -> p
-  EMeta p -> p
-  EMetaN p _ -> p
-  EMetaU p -> p
-  EOpen p _ _ _ -> p
-  EPi p _ _ _ -> p
-  EProj p _ _ -> p
-  ESet p -> p
-  ESig p _ -> p
-  EStar p _ -> p
-  EStr p _ -> p
-  EString p _ -> p
-  ESum p _ -> p
-  EType p -> p
-  EVar p _ -> p
+  hasPosition = \case
+    EAbs p _ _ _ -> p
+    EAbsUnt p _ _ _ -> p
+    EApp p _ _ -> p
+    ECase p _ _ -> p
+    EChar p _ -> p
+    ECommL p _ _ -> p
+    ECommR p _ _ -> p
+    ECon p _ -> p
+    EConst p _ -> p
+    EDouble p _ -> p
+    EFun p _ _ _ -> p
+    EIData p _ _ -> p
+    EInfix p _ _ _ -> p
+    EInt p _ -> p
+    ELet p _ _ -> p
+    EMeta p -> p
+    EMetaN p _ -> p
+    EMetaU p -> p
+    EOpen p _ _ _ -> p
+    EPi p _ _ _ -> p
+    EProj p _ _ -> p
+    ESet p -> p
+    ESig p _ -> p
+    EStar p _ -> p
+    EStr p _ -> p
+    EString p _ -> p
+    ESum p _ -> p
+    EType p -> p
+    EVar p _ -> p
 
 instance HasPosition Arrow where
-hasPosition = \case
-  AHide p -> p
-  AShow p -> p
+  hasPosition = \case
+    AHide p -> p
+    AShow p -> p
 
 instance HasPosition Typing where
-hasPosition = \case
-  TDecl p _ -> p
-  TExp p _ -> p
+  hasPosition = \case
+    TDecl p _ -> p
+    TExp p _ -> p
 
 instance HasPosition VarDecl where
-hasPosition = \case
-  VDecl p _ _ -> p
+  hasPosition = \case
+    VDecl p _ _ -> p
 
 instance HasPosition Bound where
-hasPosition = \case
-  BHide p _ -> p
-  BVar p _ -> p
+  hasPosition = \case
+    BHide p _ -> p
+    BVar p _ -> p
 
 instance HasPosition FieldDecl where
-hasPosition = \case
-  FDecl p _ _ -> p
+  hasPosition = \case
+    FDecl p _ _ -> p
 
 instance HasPosition Branch where
-hasPosition = \case
-  BranchCon p _ _ _ -> p
-  BranchInf p _ _ _ _ -> p
-  BranchVar p _ _ -> p
+  hasPosition = \case
+    BranchCon p _ _ _ -> p
+    BranchInf p _ _ _ _ -> p
+    BranchVar p _ _ -> p
 
 instance HasPosition Constructor where
-hasPosition = \case
-  Cnstr p _ _ -> p
+  hasPosition = \case
+    Cnstr p _ _ -> p
 
 instance HasPosition IndConstructor where
-hasPosition = \case
-  ICnstr p _ _ _ -> p
+  hasPosition = \case
+    ICnstr p _ _ _ -> p
 
 instance HasPosition Binding where
-hasPosition = \case
-  Bind p _ _ -> p
+  hasPosition = \case
+    Bind p _ _ -> p
 
 instance HasPosition PackageBody where
-hasPosition = \case
-  PackageDef p _ -> p
-  PackageInst p _ -> p
+  hasPosition = \case
+    PackageDef p _ -> p
+    PackageInst p _ -> p
 
 instance HasPosition OpenArg where
-hasPosition = \case
-  OArg p _ _ -> p
-  OArgD p _ _ _ -> p
-  OArgT p _ _ _ -> p
-  OArgTD p _ _ _ _ -> p
+  hasPosition = \case
+    OArg p _ _ -> p
+    OArgD p _ _ _ -> p
+    OArgT p _ _ _ -> p
+    OArgTD p _ _ _ _ -> p
 
 instance HasPosition DefAttr where
-hasPosition = \case
-  Abstract p -> p
-  Concrete p -> p
-  Private p -> p
-  Public p -> p
+  hasPosition = \case
+    Abstract p -> p
+    Concrete p -> p
+    Private p -> p
+    Public p -> p
 
 instance HasPosition Import where
-hasPosition = \case
-  Import p _ -> p
+  hasPosition = \case
+    Import p _ -> p
 
 instance HasPosition AIdent where
-hasPosition = \case
-  F p _ -> p
-  I p _ -> p
+  hasPosition = \case
+    F p _ -> p
+    I p _ -> p
 
 instance HasPosition PIdent where
   hasPosition (PIdent (p, _)) = C.Just p

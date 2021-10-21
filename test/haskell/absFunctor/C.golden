@@ -13,13 +13,13 @@ module AbsC where
 
 import qualified Prelude as T (Char, Double, Integer, String)
 import qualified Prelude as C ( Eq
-, Ord
-, Show
-, Read
-, Functor
-, Foldable
-, Traversable
-, Int, Maybe(..) )
+  , Ord
+  , Show
+  , Read
+  , Functor
+  , Foldable
+  , Traversable
+  , Int, Maybe(..) )
 
 import Data.String
 
@@ -633,307 +633,307 @@ class HasPosition a where
   hasPosition :: a -> BNFC'Position
 
 instance HasPosition Program where
-hasPosition = \case
-  Progr p _ -> p
+  hasPosition = \case
+    Progr p _ -> p
 
 instance HasPosition External_declaration where
-hasPosition = \case
-  Afunc p _ -> p
-  Global p _ -> p
+  hasPosition = \case
+    Afunc p _ -> p
+    Global p _ -> p
 
 instance HasPosition Function_def where
-hasPosition = \case
-  NewFunc p _ _ _ -> p
-  NewFuncInt p _ _ -> p
-  OldFunc p _ _ _ _ -> p
-  OldFuncInt p _ _ _ -> p
+  hasPosition = \case
+    NewFunc p _ _ _ -> p
+    NewFuncInt p _ _ -> p
+    OldFunc p _ _ _ _ -> p
+    OldFuncInt p _ _ _ -> p
 
 instance HasPosition Dec where
-hasPosition = \case
-  Declarators p _ _ -> p
-  NoDeclarator p _ -> p
+  hasPosition = \case
+    Declarators p _ _ -> p
+    NoDeclarator p _ -> p
 
 instance HasPosition Declaration_specifier where
-hasPosition = \case
-  SpecProp p _ -> p
-  Storage p _ -> p
-  Type p _ -> p
+  hasPosition = \case
+    SpecProp p _ -> p
+    Storage p _ -> p
+    Type p _ -> p
 
 instance HasPosition Init_declarator where
-hasPosition = \case
-  InitDecl p _ _ -> p
-  OnlyDecl p _ -> p
+  hasPosition = \case
+    InitDecl p _ _ -> p
+    OnlyDecl p _ -> p
 
 instance HasPosition Type_specifier where
-hasPosition = \case
-  Tchar p -> p
-  Tdouble p -> p
-  Tenum p _ -> p
-  Tfloat p -> p
-  Tint p -> p
-  Tlong p -> p
-  Tname p -> p
-  Tshort p -> p
-  Tsigned p -> p
-  Tstruct p _ -> p
-  Tunsigned p -> p
-  Tvoid p -> p
+  hasPosition = \case
+    Tchar p -> p
+    Tdouble p -> p
+    Tenum p _ -> p
+    Tfloat p -> p
+    Tint p -> p
+    Tlong p -> p
+    Tname p -> p
+    Tshort p -> p
+    Tsigned p -> p
+    Tstruct p _ -> p
+    Tunsigned p -> p
+    Tvoid p -> p
 
 instance HasPosition Storage_class_specifier where
-hasPosition = \case
-  GlobalPrograms p -> p
-  LocalBlock p -> p
-  LocalProgram p -> p
-  LocalReg p -> p
-  MyType p -> p
+  hasPosition = \case
+    GlobalPrograms p -> p
+    LocalBlock p -> p
+    LocalProgram p -> p
+    LocalReg p -> p
+    MyType p -> p
 
 instance HasPosition Type_qualifier where
-hasPosition = \case
-  Const p -> p
-  NoOptim p -> p
+  hasPosition = \case
+    Const p -> p
+    NoOptim p -> p
 
 instance HasPosition Struct_or_union_spec where
-hasPosition = \case
-  Tag p _ _ _ -> p
-  TagType p _ _ -> p
-  Unique p _ _ -> p
+  hasPosition = \case
+    Tag p _ _ _ -> p
+    TagType p _ _ -> p
+    Unique p _ _ -> p
 
 instance HasPosition Struct_or_union where
-hasPosition = \case
-  Struct p -> p
-  Union p -> p
+  hasPosition = \case
+    Struct p -> p
+    Union p -> p
 
 instance HasPosition Struct_dec where
-hasPosition = \case
-  Structen p _ _ -> p
+  hasPosition = \case
+    Structen p _ _ -> p
 
 instance HasPosition Spec_qual where
-hasPosition = \case
-  QualSpec p _ -> p
-  TypeSpec p _ -> p
+  hasPosition = \case
+    QualSpec p _ -> p
+    TypeSpec p _ -> p
 
 instance HasPosition Struct_declarator where
-hasPosition = \case
-  DecField p _ _ -> p
-  Decl p _ -> p
-  Field p _ -> p
+  hasPosition = \case
+    DecField p _ _ -> p
+    Decl p _ -> p
+    Field p _ -> p
 
 instance HasPosition Enum_specifier where
-hasPosition = \case
-  EnumDec p _ -> p
-  EnumName p _ _ -> p
-  EnumVar p _ -> p
+  hasPosition = \case
+    EnumDec p _ -> p
+    EnumName p _ _ -> p
+    EnumVar p _ -> p
 
 instance HasPosition Enumerator where
-hasPosition = \case
-  EnumInit p _ _ -> p
-  Plain p _ -> p
+  hasPosition = \case
+    EnumInit p _ _ -> p
+    Plain p _ -> p
 
 instance HasPosition Declarator where
-hasPosition = \case
-  BeginPointer p _ _ -> p
-  NoPointer p _ -> p
+  hasPosition = \case
+    BeginPointer p _ _ -> p
+    NoPointer p _ -> p
 
 instance HasPosition Direct_declarator where
-hasPosition = \case
-  Incomplete p _ -> p
-  InnitArray p _ _ -> p
-  Name p _ -> p
-  NewFuncDec p _ _ -> p
-  OldFuncDec p _ -> p
-  OldFuncDef p _ _ -> p
-  ParenDecl p _ -> p
+  hasPosition = \case
+    Incomplete p _ -> p
+    InnitArray p _ _ -> p
+    Name p _ -> p
+    NewFuncDec p _ _ -> p
+    OldFuncDec p _ -> p
+    OldFuncDef p _ _ -> p
+    ParenDecl p _ -> p
 
 instance HasPosition Pointer where
-hasPosition = \case
-  Point p -> p
-  PointPoint p _ -> p
-  PointQual p _ -> p
-  PointQualPoint p _ _ -> p
+  hasPosition = \case
+    Point p -> p
+    PointPoint p _ -> p
+    PointQual p _ -> p
+    PointQualPoint p _ _ -> p
 
 instance HasPosition Parameter_type where
-hasPosition = \case
-  AllSpec p _ -> p
-  More p _ -> p
+  hasPosition = \case
+    AllSpec p _ -> p
+    More p _ -> p
 
 instance HasPosition Parameter_declarations where
-hasPosition = \case
-  MoreParamDec p _ _ -> p
-  ParamDec p _ -> p
+  hasPosition = \case
+    MoreParamDec p _ _ -> p
+    ParamDec p _ -> p
 
 instance HasPosition Parameter_declaration where
-hasPosition = \case
-  Abstract p _ _ -> p
-  OnlyType p _ -> p
-  TypeAndParam p _ _ -> p
+  hasPosition = \case
+    Abstract p _ _ -> p
+    OnlyType p _ -> p
+    TypeAndParam p _ _ -> p
 
 instance HasPosition Initializer where
-hasPosition = \case
-  InitExpr p _ -> p
-  InitListOne p _ -> p
-  InitListTwo p _ -> p
+  hasPosition = \case
+    InitExpr p _ -> p
+    InitListOne p _ -> p
+    InitListTwo p _ -> p
 
 instance HasPosition Initializers where
-hasPosition = \case
-  AnInit p _ -> p
-  MoreInit p _ _ -> p
+  hasPosition = \case
+    AnInit p _ -> p
+    MoreInit p _ _ -> p
 
 instance HasPosition Type_name where
-hasPosition = \case
-  ExtendedType p _ _ -> p
-  PlainType p _ -> p
+  hasPosition = \case
+    ExtendedType p _ _ -> p
+    PlainType p _ -> p
 
 instance HasPosition Abstract_declarator where
-hasPosition = \case
-  Advanced p _ -> p
-  PointAdvanced p _ _ -> p
-  PointerStart p _ -> p
+  hasPosition = \case
+    Advanced p _ -> p
+    PointAdvanced p _ _ -> p
+    PointerStart p _ -> p
 
 instance HasPosition Dir_abs_dec where
-hasPosition = \case
-  Array p -> p
-  Initiated p _ _ -> p
-  InitiatedArray p _ -> p
-  NewFuncExpr p _ _ -> p
-  NewFunction p _ -> p
-  OldFuncExpr p _ -> p
-  OldFunction p -> p
-  UnInitiated p _ -> p
-  WithinParentes p _ -> p
+  hasPosition = \case
+    Array p -> p
+    Initiated p _ _ -> p
+    InitiatedArray p _ -> p
+    NewFuncExpr p _ _ -> p
+    NewFunction p _ -> p
+    OldFuncExpr p _ -> p
+    OldFunction p -> p
+    UnInitiated p _ -> p
+    WithinParentes p _ -> p
 
 instance HasPosition Stm where
-hasPosition = \case
-  CompS p _ -> p
-  ExprS p _ -> p
-  IterS p _ -> p
-  JumpS p _ -> p
-  LabelS p _ -> p
-  SelS p _ -> p
+  hasPosition = \case
+    CompS p _ -> p
+    ExprS p _ -> p
+    IterS p _ -> p
+    JumpS p _ -> p
+    LabelS p _ -> p
+    SelS p _ -> p
 
 instance HasPosition Labeled_stm where
-hasPosition = \case
-  SlabelOne p _ _ -> p
-  SlabelThree p _ -> p
-  SlabelTwo p _ _ -> p
+  hasPosition = \case
+    SlabelOne p _ _ -> p
+    SlabelThree p _ -> p
+    SlabelTwo p _ _ -> p
 
 instance HasPosition Compound_stm where
-hasPosition = \case
-  ScompFour p _ _ -> p
-  ScompOne p -> p
-  ScompThree p _ -> p
-  ScompTwo p _ -> p
+  hasPosition = \case
+    ScompFour p _ _ -> p
+    ScompOne p -> p
+    ScompThree p _ -> p
+    ScompTwo p _ -> p
 
 instance HasPosition Expression_stm where
-hasPosition = \case
-  SexprOne p -> p
-  SexprTwo p _ -> p
+  hasPosition = \case
+    SexprOne p -> p
+    SexprTwo p _ -> p
 
 instance HasPosition Selection_stm where
-hasPosition = \case
-  SselOne p _ _ -> p
-  SselThree p _ _ -> p
-  SselTwo p _ _ _ -> p
+  hasPosition = \case
+    SselOne p _ _ -> p
+    SselThree p _ _ -> p
+    SselTwo p _ _ _ -> p
 
 instance HasPosition Iter_stm where
-hasPosition = \case
-  SiterFour p _ _ _ _ -> p
-  SiterOne p _ _ -> p
-  SiterThree p _ _ _ -> p
-  SiterTwo p _ _ -> p
+  hasPosition = \case
+    SiterFour p _ _ _ _ -> p
+    SiterOne p _ _ -> p
+    SiterThree p _ _ _ -> p
+    SiterTwo p _ _ -> p
 
 instance HasPosition Jump_stm where
-hasPosition = \case
-  SjumpFive p _ -> p
-  SjumpFour p -> p
-  SjumpOne p _ -> p
-  SjumpThree p -> p
-  SjumpTwo p -> p
+  hasPosition = \case
+    SjumpFive p _ -> p
+    SjumpFour p -> p
+    SjumpOne p _ -> p
+    SjumpThree p -> p
+    SjumpTwo p -> p
 
 instance HasPosition Exp where
-hasPosition = \case
-  Earray p _ _ -> p
-  Eassign p _ _ _ -> p
-  Ebitand p _ _ -> p
-  Ebitexor p _ _ -> p
-  Ebitor p _ _ -> p
-  Ebytesexpr p _ -> p
-  Ebytestype p _ -> p
-  Ecomma p _ _ -> p
-  Econdition p _ _ _ -> p
-  Econst p _ -> p
-  Ediv p _ _ -> p
-  Eeq p _ _ -> p
-  Efunk p _ -> p
-  Efunkpar p _ _ -> p
-  Ege p _ _ -> p
-  Egrthen p _ _ -> p
-  Eland p _ _ -> p
-  Ele p _ _ -> p
-  Eleft p _ _ -> p
-  Elor p _ _ -> p
-  Elthen p _ _ -> p
-  Eminus p _ _ -> p
-  Emod p _ _ -> p
-  Eneq p _ _ -> p
-  Eplus p _ _ -> p
-  Epoint p _ _ -> p
-  Epostdec p _ -> p
-  Epostinc p _ -> p
-  Epredec p _ -> p
-  Epreinc p _ -> p
-  Epreop p _ _ -> p
-  Eright p _ _ -> p
-  Eselect p _ _ -> p
-  Estring p _ -> p
-  Etimes p _ _ -> p
-  Etypeconv p _ _ -> p
-  Evar p _ -> p
+  hasPosition = \case
+    Earray p _ _ -> p
+    Eassign p _ _ _ -> p
+    Ebitand p _ _ -> p
+    Ebitexor p _ _ -> p
+    Ebitor p _ _ -> p
+    Ebytesexpr p _ -> p
+    Ebytestype p _ -> p
+    Ecomma p _ _ -> p
+    Econdition p _ _ _ -> p
+    Econst p _ -> p
+    Ediv p _ _ -> p
+    Eeq p _ _ -> p
+    Efunk p _ -> p
+    Efunkpar p _ _ -> p
+    Ege p _ _ -> p
+    Egrthen p _ _ -> p
+    Eland p _ _ -> p
+    Ele p _ _ -> p
+    Eleft p _ _ -> p
+    Elor p _ _ -> p
+    Elthen p _ _ -> p
+    Eminus p _ _ -> p
+    Emod p _ _ -> p
+    Eneq p _ _ -> p
+    Eplus p _ _ -> p
+    Epoint p _ _ -> p
+    Epostdec p _ -> p
+    Epostinc p _ -> p
+    Epredec p _ -> p
+    Epreinc p _ -> p
+    Epreop p _ _ -> p
+    Eright p _ _ -> p
+    Eselect p _ _ -> p
+    Estring p _ -> p
+    Etimes p _ _ -> p
+    Etypeconv p _ _ -> p
+    Evar p _ -> p
 
 instance HasPosition Constant where
-hasPosition = \case
-  Ecdouble p _ -> p
-  Ecfloat p _ -> p
-  Echar p _ -> p
-  Eclongdouble p _ -> p
-  Edouble p _ -> p
-  Efloat p _ -> p
-  Ehexadec p _ -> p
-  Ehexalong p _ -> p
-  Ehexaunsign p _ -> p
-  Ehexaunslong p _ -> p
-  Eint p _ -> p
-  Elong p _ -> p
-  Elonger p _ -> p
-  Eoctal p _ -> p
-  Eoctallong p _ -> p
-  Eoctalunsign p _ -> p
-  Eoctalunslong p _ -> p
-  Eunsigned p _ -> p
-  Eunsignlong p _ -> p
+  hasPosition = \case
+    Ecdouble p _ -> p
+    Ecfloat p _ -> p
+    Echar p _ -> p
+    Eclongdouble p _ -> p
+    Edouble p _ -> p
+    Efloat p _ -> p
+    Ehexadec p _ -> p
+    Ehexalong p _ -> p
+    Ehexaunsign p _ -> p
+    Ehexaunslong p _ -> p
+    Eint p _ -> p
+    Elong p _ -> p
+    Elonger p _ -> p
+    Eoctal p _ -> p
+    Eoctallong p _ -> p
+    Eoctalunsign p _ -> p
+    Eoctalunslong p _ -> p
+    Eunsigned p _ -> p
+    Eunsignlong p _ -> p
 
 instance HasPosition Constant_expression where
-hasPosition = \case
-  Especial p _ -> p
+  hasPosition = \case
+    Especial p _ -> p
 
 instance HasPosition Unary_operator where
-hasPosition = \case
-  Address p -> p
-  Complement p -> p
-  Indirection p -> p
-  Logicalneg p -> p
-  Negative p -> p
-  Plus p -> p
+  hasPosition = \case
+    Address p -> p
+    Complement p -> p
+    Indirection p -> p
+    Logicalneg p -> p
+    Negative p -> p
+    Plus p -> p
 
 instance HasPosition Assignment_op where
-hasPosition = \case
-  Assign p -> p
-  AssignAdd p -> p
-  AssignAnd p -> p
-  AssignDiv p -> p
-  AssignLeft p -> p
-  AssignMod p -> p
-  AssignMul p -> p
-  AssignOr p -> p
-  AssignRight p -> p
-  AssignSub p -> p
-  AssignXor p -> p
+  hasPosition = \case
+    Assign p -> p
+    AssignAdd p -> p
+    AssignAnd p -> p
+    AssignDiv p -> p
+    AssignLeft p -> p
+    AssignMod p -> p
+    AssignMul p -> p
+    AssignOr p -> p
+    AssignRight p -> p
+    AssignSub p -> p
+    AssignXor p -> p

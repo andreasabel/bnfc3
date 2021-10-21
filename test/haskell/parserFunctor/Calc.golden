@@ -28,12 +28,12 @@ import LexCalc
   '+' { PT _ (TS _ 4) }
   '-' { PT _ (TS _ 5) }
   '/' { PT _ (TS _ 6) }
-  L_integ { PT _ (TI _}
+  L_integ { PT _ (TI _)}
 
 %%
 
 Integer :: { (AbsCalc.BNFC'Position, Integer) }
-Integer  : L_integ  { {(uncurry AbsCalc.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Integer)} }
+Integer  : L_integ  { (uncurry AbsCalc.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Integer) }
 
 Exp :: { (AbsCalc.BNFC'Position, AbsCalc.Exp) }
 Exp

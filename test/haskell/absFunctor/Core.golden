@@ -13,13 +13,13 @@ module AbsCore where
 
 import qualified Prelude as T (Char, Double, Integer, String)
 import qualified Prelude as C ( Eq
-, Ord
-, Show
-, Read
-, Functor
-, Foldable
-, Traversable
-, Int, Maybe(..) )
+  , Ord
+  , Show
+  , Read
+  , Functor
+  , Foldable
+  , Traversable
+  , Int, Maybe(..) )
 
 import Data.String
 
@@ -201,97 +201,97 @@ class HasPosition a where
   hasPosition :: a -> BNFC'Position
 
 instance HasPosition Module where
-hasPosition = \case
-  Module p _ _ _ -> p
+  hasPosition = \case
+    Module p _ _ _ -> p
 
 instance HasPosition Tdef where
-hasPosition = \case
-  Data p _ _ _ -> p
-  Newtype p _ _ _ -> p
+  hasPosition = \case
+    Data p _ _ _ -> p
+    Newtype p _ _ _ -> p
 
 instance HasPosition MaybeTy where
-hasPosition = \case
-  JustTy p _ -> p
-  NoTy p -> p
+  hasPosition = \case
+    JustTy p _ -> p
+    NoTy p -> p
 
 instance HasPosition Cdef where
-hasPosition = \case
-  Constr p _ _ _ -> p
+  hasPosition = \case
+    Constr p _ _ _ -> p
 
 instance HasPosition Tyt where
-hasPosition = \case
-  TT p _ -> p
+  hasPosition = \case
+    TT p _ -> p
 
 instance HasPosition Vdefg where
-hasPosition = \case
-  Nonrec p _ -> p
-  Rec p _ -> p
+  hasPosition = \case
+    Nonrec p _ -> p
+    Rec p _ -> p
 
 instance HasPosition Vdef where
-hasPosition = \case
-  VdefQ p _ _ _ -> p
-  VdefU p _ _ _ -> p
+  hasPosition = \case
+    VdefQ p _ _ _ -> p
+    VdefU p _ _ _ -> p
 
 instance HasPosition Exp where
-hasPosition = \case
-  App p _ _ -> p
-  Appt p _ _ -> p
-  Case p _ _ _ -> p
-  Coerce p _ _ -> p
-  Dcon p _ -> p
-  External p _ _ -> p
-  Lams p _ _ -> p
-  Let p _ _ -> p
-  Litc p _ -> p
-  Note p _ _ -> p
-  Var p _ -> p
+  hasPosition = \case
+    App p _ _ -> p
+    Appt p _ _ -> p
+    Case p _ _ _ -> p
+    Coerce p _ _ -> p
+    Dcon p _ -> p
+    External p _ _ -> p
+    Lams p _ _ -> p
+    Let p _ _ -> p
+    Litc p _ -> p
+    Note p _ _ -> p
+    Var p _ -> p
 
 instance HasPosition Bind where
-hasPosition = \case
-  Tb p _ -> p
-  Vb p _ -> p
+  hasPosition = \case
+    Tb p _ -> p
+    Vb p _ -> p
 
 instance HasPosition Alt where
-hasPosition = \case
-  Acon p _ _ _ _ -> p
-  Adefault p _ -> p
-  Alit p _ _ -> p
+  hasPosition = \case
+    Acon p _ _ _ _ -> p
+    Adefault p _ -> p
+    Alit p _ _ -> p
 
 instance HasPosition Vbind where
-hasPosition = \case
-  Vbind p _ _ -> p
+  hasPosition = \case
+    Vbind p _ _ -> p
 
 instance HasPosition Tbind where
-hasPosition = \case
-  TbindLift p _ -> p
-  TbindPair p _ _ -> p
+  hasPosition = \case
+    TbindLift p _ -> p
+    TbindPair p _ _ -> p
 
 instance HasPosition ATbind where
-hasPosition = \case
-  ATbind p _ -> p
+  hasPosition = \case
+    ATbind p _ -> p
 
 instance HasPosition Ty where
-hasPosition = \case
-  TArrow p _ _ -> p
-  Tapp p _ _ -> p
-  Tcon p _ -> p
-  Tforalls p _ _ -> p
-  Tvar p _ -> p
+  hasPosition = \case
+    TArrow p _ _ -> p
+    Tapp p _ _ -> p
+    Tcon p _ -> p
+    Tforalls p _ _ -> p
+    Tvar p _ -> p
 
 instance HasPosition Kind where
-hasPosition = \case
-  Karrow p _ _ -> p
-  Klifted p -> p
-  Kopen p -> p
-  Kunlifted p -> p
+  hasPosition = \case
+    Karrow p _ _ -> p
+    Klifted p -> p
+    Kopen p -> p
+    Kunlifted p -> p
 
 instance HasPosition Lit where
-hasPosition = \case
-  Lchar p _ _ -> p
-  Lint p _ _ -> p
-  Lrational p _ _ -> p
-  Lstring p _ _ -> p
+  hasPosition = \case
+    Lchar p _ _ -> p
+    Lint p _ _ -> p
+    Lrational p _ _ -> p
+    Lstring p _ _ -> p
 
 instance HasPosition QualIdent where
-hasPosition = \case
-  Qual p _ _ -> p
+  hasPosition = \case
+    Qual p _ _ -> p

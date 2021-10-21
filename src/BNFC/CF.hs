@@ -497,6 +497,14 @@ isBuiltin = \case
   TokenCat   _ -> False
   BaseCat    _ -> False
 
+-- Is a @BaseCat@ an identifier.
+isIdentifier :: BaseCat -> Bool
+isIdentifier = \case
+  BuiltinCat _ -> False
+  IdentCat   _ -> True
+  TokenCat   _ -> False
+  BaseCat    _ -> False
+
 -- Is a @BaseCat@ a token category.
 isToken :: BaseCat -> Bool
 isToken = \case
@@ -562,6 +570,10 @@ isListType (ListType _) = True
 isBuiltinType :: Type -> Bool
 isBuiltinType (BaseType b) = isBuiltin b
 isBuiltinType (ListType t) = isBuiltinType t
+
+isIdentType :: Type -> Bool
+isIdentType (BaseType b) = isIdentifier b
+isIdentType (ListType t) = isIdentType t
 
 isTokenType :: Type -> Bool
 isTokenType (BaseType b) = isToken b

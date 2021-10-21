@@ -13,13 +13,13 @@ module AbsProlog where
 
 import qualified Prelude as T (String)
 import qualified Prelude as C ( Eq
-, Ord
-, Show
-, Read
-, Functor
-, Foldable
-, Traversable
-, Int, Maybe(..) )
+  , Ord
+  , Show
+  , Read
+  , Functor
+  , Foldable
+  , Traversable
+  , Int, Maybe(..) )
 
 import Data.String
 
@@ -119,40 +119,40 @@ class HasPosition a where
   hasPosition :: a -> BNFC'Position
 
 instance HasPosition Database where
-hasPosition = \case
-  Db p _ -> p
+  hasPosition = \case
+    Db p _ -> p
 
 instance HasPosition Clause where
-hasPosition = \case
-  Directive p _ -> p
-  Fact p _ -> p
-  Rule p _ _ -> p
+  hasPosition = \case
+    Directive p _ -> p
+    Fact p _ -> p
+    Rule p _ _ -> p
 
 instance HasPosition Predicate where
-hasPosition = \case
-  APred p _ -> p
-  CPred p _ _ -> p
+  hasPosition = \case
+    APred p _ -> p
+    CPred p _ _ -> p
 
 instance HasPosition Term where
-hasPosition = \case
-  Complex p _ _ -> p
-  TAtom p _ -> p
-  TList p _ -> p
-  VarT p _ -> p
+  hasPosition = \case
+    Complex p _ _ -> p
+    TAtom p _ -> p
+    TList p _ -> p
+    VarT p _ -> p
 
 instance HasPosition Atom where
-hasPosition = \case
-  Atm p _ -> p
-  EAtm p _ -> p
+  hasPosition = \case
+    Atm p _ -> p
+    EAtm p _ -> p
 
 instance HasPosition Var where
-hasPosition = \case
-  A p _ -> p
-  V p _ -> p
+  hasPosition = \case
+    A p _ -> p
+    V p _ -> p
 
 instance HasPosition List where
-hasPosition = \case
-  Cons p _ _ -> p
-  ConsV p _ _ -> p
-  Empty p -> p
-  Enum p _ -> p
+  hasPosition = \case
+    Cons p _ _ -> p
+    ConsV p _ _ -> p
+    Empty p -> p
+    Enum p _ -> p

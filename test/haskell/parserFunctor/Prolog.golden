@@ -31,7 +31,7 @@ import LexProlog
   '[' { PT _ (TS _ 7) }
   ']' { PT _ (TS _ 8) }
   '|' { PT _ (TS _ 9) }
-  L_Ident { PT _ (TV _}
+  L_Ident { PT _ (TV _)}
   L_UIdent { PT _ (T_UIdent _) }
   L_LIdent { PT _ (T_LIdent _) }
   L_Wild { PT _ (T_Wild _) }
@@ -39,16 +39,16 @@ import LexProlog
 %%
 
 Ident :: { (AbsProlog.BNFC'Position, AbsProlog.Ident) }
-Ident  : L_Ident { {(uncurry AbsProlog.BNFC'Position (tokenLineCol $1), AbsProlog.Ident (tokenText $1))} }
+Ident  : L_Ident { (uncurry AbsProlog.BNFC'Position (tokenLineCol $1), AbsProlog.Ident (tokenText $1)) }
 
 UIdent :: { (AbsProlog.BNFC'Position, AbsProlog.UIdent) }
-UIdent : L_UIdent { {(uncurry AbsProlog.BNFC'Position (tokenLineCol $1), AbsProlog.UIdent (tokenText $1))} }
+UIdent : L_UIdent { (uncurry AbsProlog.BNFC'Position (tokenLineCol $1), AbsProlog.UIdent (tokenText $1)) }
 
 LIdent :: { (AbsProlog.BNFC'Position, AbsProlog.LIdent) }
-LIdent : L_LIdent { {(uncurry AbsProlog.BNFC'Position (tokenLineCol $1), AbsProlog.LIdent (tokenText $1))} }
+LIdent : L_LIdent { (uncurry AbsProlog.BNFC'Position (tokenLineCol $1), AbsProlog.LIdent (tokenText $1)) }
 
 Wild :: { (AbsProlog.BNFC'Position, AbsProlog.Wild) }
-Wild : L_Wild { {(uncurry AbsProlog.BNFC'Position (tokenLineCol $1), AbsProlog.Wild (tokenText $1))} }
+Wild : L_Wild { (uncurry AbsProlog.BNFC'Position (tokenLineCol $1), AbsProlog.Wild (tokenText $1)) }
 
 Database :: { (AbsProlog.BNFC'Position, AbsProlog.Database) }
 Database

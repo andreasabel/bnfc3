@@ -81,13 +81,13 @@ import LexCubicaltt
 %%
 
 AIdent :: { (AbsCubicaltt.BNFC'Position, AbsCubicaltt.AIdent) }
-AIdent : L_AIdent { {(uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.AIdent (mkPosToken $1))} }
+AIdent : L_AIdent { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.AIdent (mkPosToken $1)) }
 
 CIdent :: { (AbsCubicaltt.BNFC'Position, AbsCubicaltt.CIdent) }
-CIdent : L_CIdent { {(uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.CIdent (tokenText $1))} }
+CIdent : L_CIdent { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.CIdent (tokenText $1)) }
 
 HoleIdent :: { (AbsCubicaltt.BNFC'Position, AbsCubicaltt.HoleIdent) }
-HoleIdent : L_HoleIdent { {(uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.HoleIdent (mkPosToken $1))} }
+HoleIdent : L_HoleIdent { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.HoleIdent (mkPosToken $1)) }
 
 Module :: { (AbsCubicaltt.BNFC'Position, AbsCubicaltt.Module) }
 Module

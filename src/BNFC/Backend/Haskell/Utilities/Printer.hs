@@ -162,3 +162,57 @@ annToAnsiStyle = vsep
     , "annToColor (ListCat _) = color Yellow"
     ]
   ]
+
+renderFunction :: Doc ()
+renderFunction = vsep
+  [ "render :: Int -> Bool -> SimpleDocStream AnsiStyle -> SimpleDocStream AnsiStyle"
+  , "render i p sds = case sds of"
+  , indent 2 $ vsep
+    [ "SFail -> SFail"
+    , "SEmpty -> SEmpty"
+    , "SChar '[' doc -> char '[' $ render i False doc"
+    , "SChar '(' doc -> char '(' $ render i False doc"
+    , "SChar '{' doc -> onNewLine i p $ SChar '{' $ new (i+1) doc"
+    , "SChar '}' (SChar ';' doc') -> onNewLine (i-1) p $ SText 2 \"};\" $ new (i-1) doc'"
+    , "SChar '}' doc -> onNewLine (i-1) p $ SChar '}' $ new (i-1) doc"
+    , "SChar ';' SEmpty -> char ';' SEmpty"
+    , "SChar ';' doc -> char ';' $ new i doc"
+    , "SChar c doc -> pending $ SChar c $ render i False doc"
+    , "SText n t doc -> pending $ SText n t $ render i False doc"
+    , "SLine n doc -> SLine n doc"
+    , "SAnnPush ann doc -> SAnnPush ann doc"
+    , "SAnnPop doc -> SAnnPop doc"
+    , emptyDoc
+    , "where"
+    , emptyDoc
+    , vsep . intersperse emptyDoc $
+      [ vsep
+        [ "-- Output character after pending indentation."
+        , "char :: Char -> SimpleDocStream AnsiStyle -> SimpleDocStream AnsiStyle"
+        , "char c doc = pending $ SChar c doc"
+        ]
+      , vsep
+        [ "-- Continue rendering in new line with new indentation."
+        , "new :: Int -> SimpleDocStream AnsiStyle -> SimpleDocStream AnsiStyle"
+        , "new i doc = SLine i $ render i True doc"
+        ]
+      , vsep
+        [ "onNewLine :: Int -> Bool -> SimpleDocStream AnsiStyle -> SimpleDocStream AnsiStyle"
+        , "onNewLine i p doc ="
+        , indent 2 "if p"
+        , indent 2 "then indent i doc"
+        , indent 2 "else SLine i doc"
+        ]
+      , vsep
+        [ "-- Indentation (spaces) for given indentation level."
+        , "indent :: Int -> SimpleDocStream AnsiStyle -> SimpleDocStream AnsiStyle"
+        , "indent i doc = SText (2*i) (T.pack $ replicate (2*i) ' ') doc"
+        ]
+      , vsep
+        [ "-- Output pending indentation."
+        , "pending :: SimpleDocStream AnsiStyle -> SimpleDocStream AnsiStyle"
+        , "pending doc = if p then indent i doc else doc"
+        ]
+      ]
+    ]
+  ]

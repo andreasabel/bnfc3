@@ -13,13 +13,13 @@ module AbsJavaletteLight where
 
 import qualified Prelude as T (Double, Integer, String)
 import qualified Prelude as C ( Eq
-, Ord
-, Show
-, Read
-, Functor
-, Foldable
-, Traversable
-, Int, Maybe(..) )
+  , Ord
+  , Show
+  , Read
+  , Functor
+  , Foldable
+  , Traversable
+  , Int, Maybe(..) )
 
 import Data.String
 
@@ -87,27 +87,27 @@ class HasPosition a where
   hasPosition :: a -> BNFC'Position
 
 instance HasPosition Prog where
-hasPosition = \case
-  Fun p _ _ _ -> p
+  hasPosition = \case
+    Fun p _ _ _ -> p
 
 instance HasPosition Stm where
-hasPosition = \case
-  SAss p _ _ -> p
-  SDecl p _ _ -> p
-  SIncr p _ -> p
-  SWhile p _ _ -> p
+  hasPosition = \case
+    SAss p _ _ -> p
+    SDecl p _ _ -> p
+    SIncr p _ -> p
+    SWhile p _ _ -> p
 
 instance HasPosition Exp where
-hasPosition = \case
-  EDouble p _ -> p
-  EInt p _ -> p
-  ELt p _ _ -> p
-  EPlus p _ _ -> p
-  ETimes p _ _ -> p
-  EVar p _ -> p
-  ExpT p _ _ -> p
+  hasPosition = \case
+    EDouble p _ -> p
+    EInt p _ -> p
+    ELt p _ _ -> p
+    EPlus p _ _ -> p
+    ETimes p _ _ -> p
+    EVar p _ -> p
+    ExpT p _ _ -> p
 
 instance HasPosition Typ where
-hasPosition = \case
-  TDouble p -> p
-  TInt p -> p
+  hasPosition = \case
+    TDouble p -> p
+    TInt p -> p

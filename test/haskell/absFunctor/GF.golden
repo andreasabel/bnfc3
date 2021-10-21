@@ -13,13 +13,13 @@ module AbsGF where
 
 import qualified Prelude as T (Integer, String)
 import qualified Prelude as C ( Eq
-, Ord
-, Show
-, Read
-, Functor
-, Foldable
-, Traversable
-, Int, Maybe(..) )
+  , Ord
+  , Show
+  , Read
+  , Functor
+  , Foldable
+  , Traversable
+  , Int, Maybe(..) )
 
 import Data.String
 
@@ -535,288 +535,288 @@ class HasPosition a where
   hasPosition :: a -> BNFC'Position
 
 instance HasPosition Grammar where
-hasPosition = \case
-  Gr p _ -> p
+  hasPosition = \case
+    Gr p _ -> p
 
 instance HasPosition ModDef where
-hasPosition = \case
-  MMain p _ _ _ -> p
-  MModule p _ _ _ -> p
+  hasPosition = \case
+    MMain p _ _ _ -> p
+    MModule p _ _ _ -> p
 
 instance HasPosition ConcSpec where
-hasPosition = \case
-  ConcSpecC p _ _ -> p
+  hasPosition = \case
+    ConcSpecC p _ _ -> p
 
 instance HasPosition ConcExp where
-hasPosition = \case
-  ConcExpC p _ _ -> p
+  hasPosition = \case
+    ConcExpC p _ _ -> p
 
 instance HasPosition Transfer where
-hasPosition = \case
-  TransferIn p _ -> p
-  TransferOut p _ -> p
+  hasPosition = \case
+    TransferIn p _ -> p
+    TransferOut p _ -> p
 
 instance HasPosition ModType where
-hasPosition = \case
-  MTAbstract p _ -> p
-  MTConcrete p _ _ -> p
-  MTInstance p _ _ -> p
-  MTInterface p _ -> p
-  MTResource p _ -> p
-  MTTransfer p _ _ _ -> p
+  hasPosition = \case
+    MTAbstract p _ -> p
+    MTConcrete p _ _ -> p
+    MTInstance p _ _ -> p
+    MTInterface p _ -> p
+    MTResource p _ -> p
+    MTTransfer p _ _ _ -> p
 
 instance HasPosition ModBody where
-hasPosition = \case
-  MBody p _ _ _ -> p
-  MReuse p _ -> p
-  MUnion p _ -> p
-  MWith p _ _ -> p
-  MWithE p _ _ _ -> p
+  hasPosition = \case
+    MBody p _ _ _ -> p
+    MReuse p _ -> p
+    MUnion p _ -> p
+    MWith p _ _ -> p
+    MWithE p _ _ _ -> p
 
 instance HasPosition Extend where
-hasPosition = \case
-  Ext p _ -> p
-  NoExt p -> p
+  hasPosition = \case
+    Ext p _ -> p
+    NoExt p -> p
 
 instance HasPosition Opens where
-hasPosition = \case
-  NoOpens p -> p
-  OpenIn p _ -> p
+  hasPosition = \case
+    NoOpens p -> p
+    OpenIn p _ -> p
 
 instance HasPosition OpenDecl where
-hasPosition = \case
-  OName p _ -> p
-  OQual p _ _ _ -> p
-  OQualQO p _ _ -> p
+  hasPosition = \case
+    OName p _ -> p
+    OQual p _ _ _ -> p
+    OQualQO p _ _ -> p
 
 instance HasPosition ComplMod where
-hasPosition = \case
-  CMCompl p -> p
-  CMIncompl p -> p
+  hasPosition = \case
+    CMCompl p -> p
+    CMIncompl p -> p
 
 instance HasPosition QualOpen where
-hasPosition = \case
-  QOCompl p -> p
-  QOIncompl p -> p
-  QOInterface p -> p
+  hasPosition = \case
+    QOCompl p -> p
+    QOIncompl p -> p
+    QOInterface p -> p
 
 instance HasPosition Included where
-hasPosition = \case
-  IAll p _ -> p
-  IMinus p _ _ -> p
-  ISome p _ _ -> p
+  hasPosition = \case
+    IAll p _ -> p
+    IMinus p _ _ -> p
+    ISome p _ _ -> p
 
 instance HasPosition Def where
-hasPosition = \case
-  DDeclC p _ _ -> p
-  DDef p _ _ -> p
-  DFull p _ _ _ -> p
-  DPatt p _ _ _ -> p
+  hasPosition = \case
+    DDeclC p _ _ -> p
+    DDef p _ _ -> p
+    DFull p _ _ _ -> p
+    DPatt p _ _ _ -> p
 
 instance HasPosition TopDef where
-hasPosition = \case
-  DefCat p _ -> p
-  DefData p _ -> p
-  DefDef p _ -> p
-  DefFlag p _ -> p
-  DefFun p _ -> p
-  DefFunData p _ -> p
-  DefLin p _ -> p
-  DefLincat p _ -> p
-  DefLindef p _ -> p
-  DefLintype p _ -> p
-  DefOper p _ -> p
-  DefPackage p _ _ -> p
-  DefPar p _ -> p
-  DefPattern p _ -> p
-  DefPrintCat p _ -> p
-  DefPrintFun p _ -> p
-  DefPrintOld p _ -> p
-  DefTokenizer p _ -> p
-  DefTrans p _ -> p
-  DefVars p _ -> p
+  hasPosition = \case
+    DefCat p _ -> p
+    DefData p _ -> p
+    DefDef p _ -> p
+    DefFlag p _ -> p
+    DefFun p _ -> p
+    DefFunData p _ -> p
+    DefLin p _ -> p
+    DefLincat p _ -> p
+    DefLindef p _ -> p
+    DefLintype p _ -> p
+    DefOper p _ -> p
+    DefPackage p _ _ -> p
+    DefPar p _ -> p
+    DefPattern p _ -> p
+    DefPrintCat p _ -> p
+    DefPrintFun p _ -> p
+    DefPrintOld p _ -> p
+    DefTokenizer p _ -> p
+    DefTrans p _ -> p
+    DefVars p _ -> p
 
 instance HasPosition CatDef where
-hasPosition = \case
-  ListCatDefC p _ _ -> p
-  ListSizeCatDef p _ _ _ -> p
-  SimpleCatDef p _ _ -> p
+  hasPosition = \case
+    ListCatDefC p _ _ -> p
+    ListSizeCatDef p _ _ _ -> p
+    SimpleCatDef p _ _ -> p
 
 instance HasPosition FunDef where
-hasPosition = \case
-  FunDefC p _ _ -> p
+  hasPosition = \case
+    FunDefC p _ _ -> p
 
 instance HasPosition DataDef where
-hasPosition = \case
-  DataDefC p _ _ -> p
+  hasPosition = \case
+    DataDefC p _ _ -> p
 
 instance HasPosition DataConstr where
-hasPosition = \case
-  DataId p _ -> p
-  DataQId p _ _ -> p
+  hasPosition = \case
+    DataId p _ -> p
+    DataQId p _ _ -> p
 
 instance HasPosition ParDef where
-hasPosition = \case
-  ParDefAbs p _ -> p
-  ParDefDir p _ _ -> p
-  ParDefIndir p _ _ -> p
+  hasPosition = \case
+    ParDefAbs p _ -> p
+    ParDefDir p _ _ -> p
+    ParDefIndir p _ _ -> p
 
 instance HasPosition ParConstr where
-hasPosition = \case
-  ParConstrC p _ _ -> p
+  hasPosition = \case
+    ParConstrC p _ _ -> p
 
 instance HasPosition PrintDef where
-hasPosition = \case
-  PrintDefC p _ _ -> p
+  hasPosition = \case
+    PrintDefC p _ _ -> p
 
 instance HasPosition FlagDef where
-hasPosition = \case
-  FlagDefC p _ _ -> p
+  hasPosition = \case
+    FlagDefC p _ _ -> p
 
 instance HasPosition Name where
-hasPosition = \case
-  IdentName p _ -> p
-  ListNameC p _ -> p
+  hasPosition = \case
+    IdentName p _ -> p
+    ListNameC p _ -> p
 
 instance HasPosition LocDef where
-hasPosition = \case
-  LDDecl p _ _ -> p
-  LDDef p _ _ -> p
-  LDFull p _ _ _ -> p
+  hasPosition = \case
+    LDDecl p _ _ -> p
+    LDDef p _ _ -> p
+    LDFull p _ _ _ -> p
 
 instance HasPosition Exp where
-hasPosition = \case
-  EAbstr p _ _ -> p
-  EApp p _ _ -> p
-  ECTable p _ _ -> p
-  ECase p _ _ -> p
-  EConAt p _ _ -> p
-  EConcat p _ _ -> p
-  ECons p _ -> p
-  EConstr p _ -> p
-  EData p -> p
-  EEmpty p -> p
-  EEqs p _ -> p
-  EExtend p _ _ -> p
-  EGlue p _ _ -> p
-  EIdent p _ -> p
-  EIndir p _ -> p
-  EInt p _ -> p
-  ELString p _ -> p
-  ELet p _ _ -> p
-  ELetb p _ _ -> p
-  ELin p _ -> p
-  EList p _ _ -> p
-  EMeta p -> p
-  EPre p _ _ -> p
-  EProd p _ _ -> p
-  EProj p _ _ -> p
-  EQCons p _ _ -> p
-  EQConstr p _ _ -> p
-  ERecord p _ -> p
-  ESelect p _ _ -> p
-  ESort p _ -> p
-  EString p _ -> p
-  EStrings p _ -> p
-  EStrs p _ -> p
-  ETTable p _ _ -> p
-  ETType p _ _ -> p
-  ETable p _ -> p
-  ETupTyp p _ _ -> p
-  ETuple p _ -> p
-  ETyped p _ _ -> p
-  EVTable p _ _ -> p
-  EVariants p _ -> p
-  EWhere p _ _ -> p
+  hasPosition = \case
+    EAbstr p _ _ -> p
+    EApp p _ _ -> p
+    ECTable p _ _ -> p
+    ECase p _ _ -> p
+    EConAt p _ _ -> p
+    EConcat p _ _ -> p
+    ECons p _ -> p
+    EConstr p _ -> p
+    EData p -> p
+    EEmpty p -> p
+    EEqs p _ -> p
+    EExtend p _ _ -> p
+    EGlue p _ _ -> p
+    EIdent p _ -> p
+    EIndir p _ -> p
+    EInt p _ -> p
+    ELString p _ -> p
+    ELet p _ _ -> p
+    ELetb p _ _ -> p
+    ELin p _ -> p
+    EList p _ _ -> p
+    EMeta p -> p
+    EPre p _ _ -> p
+    EProd p _ _ -> p
+    EProj p _ _ -> p
+    EQCons p _ _ -> p
+    EQConstr p _ _ -> p
+    ERecord p _ -> p
+    ESelect p _ _ -> p
+    ESort p _ -> p
+    EString p _ -> p
+    EStrings p _ -> p
+    EStrs p _ -> p
+    ETTable p _ _ -> p
+    ETType p _ _ -> p
+    ETable p _ -> p
+    ETupTyp p _ _ -> p
+    ETuple p _ -> p
+    ETyped p _ _ -> p
+    EVTable p _ _ -> p
+    EVariants p _ -> p
+    EWhere p _ _ -> p
 
 instance HasPosition Exps where
-hasPosition = \case
-  ConsExp p _ _ -> p
-  NilExp p -> p
+  hasPosition = \case
+    ConsExp p _ _ -> p
+    NilExp p -> p
 
 instance HasPosition Patt where
-hasPosition = \case
-  PC p _ _ -> p
-  PCon p _ -> p
-  PInt p _ -> p
-  PQ p _ _ -> p
-  PQC p _ _ _ -> p
-  PR p _ -> p
-  PStr p _ -> p
-  PTup p _ -> p
-  PV p _ -> p
-  PW p -> p
+  hasPosition = \case
+    PC p _ _ -> p
+    PCon p _ -> p
+    PInt p _ -> p
+    PQ p _ _ -> p
+    PQC p _ _ _ -> p
+    PR p _ -> p
+    PStr p _ -> p
+    PTup p _ -> p
+    PV p _ -> p
+    PW p -> p
 
 instance HasPosition PattAss where
-hasPosition = \case
-  PA p _ _ -> p
+  hasPosition = \case
+    PA p _ _ -> p
 
 instance HasPosition Label where
-hasPosition = \case
-  LIdent p _ -> p
-  LVar p _ -> p
+  hasPosition = \case
+    LIdent p _ -> p
+    LVar p _ -> p
 
 instance HasPosition Sort where
-hasPosition = \case
-  Sort_PType p -> p
-  Sort_Str p -> p
-  Sort_Strs p -> p
-  Sort_Tok p -> p
-  Sort_Type p -> p
+  hasPosition = \case
+    Sort_PType p -> p
+    Sort_Str p -> p
+    Sort_Strs p -> p
+    Sort_Tok p -> p
+    Sort_Type p -> p
 
 instance HasPosition PattAlt where
-hasPosition = \case
-  AltP p _ -> p
+  hasPosition = \case
+    AltP p _ -> p
 
 instance HasPosition Bind where
-hasPosition = \case
-  BIdent p _ -> p
-  BWild p -> p
+  hasPosition = \case
+    BIdent p _ -> p
+    BWild p -> p
 
 instance HasPosition Decl where
-hasPosition = \case
-  DDec p _ _ -> p
-  DExp p _ -> p
+  hasPosition = \case
+    DDec p _ _ -> p
+    DExp p _ -> p
 
 instance HasPosition TupleComp where
-hasPosition = \case
-  TComp p _ -> p
+  hasPosition = \case
+    TComp p _ -> p
 
 instance HasPosition PattTupleComp where
-hasPosition = \case
-  PTComp p _ -> p
+  hasPosition = \case
+    PTComp p _ -> p
 
 instance HasPosition Case where
-hasPosition = \case
-  CaseC p _ _ -> p
+  hasPosition = \case
+    CaseC p _ _ -> p
 
 instance HasPosition Equation where
-hasPosition = \case
-  Equ p _ _ -> p
+  hasPosition = \case
+    Equ p _ _ -> p
 
 instance HasPosition Altern where
-hasPosition = \case
-  Alt p _ _ -> p
+  hasPosition = \case
+    Alt p _ _ -> p
 
 instance HasPosition DDecl where
-hasPosition = \case
-  DDDec p _ _ -> p
-  DDExp p _ -> p
+  hasPosition = \case
+    DDDec p _ _ -> p
+    DDExp p _ -> p
 
 instance HasPosition OldGrammar where
-hasPosition = \case
-  OldGr p _ _ -> p
+  hasPosition = \case
+    OldGr p _ _ -> p
 
 instance HasPosition IncludeDecl where
-hasPosition = \case
-  Incl p _ -> p
-  NoIncl p -> p
+  hasPosition = \case
+    Incl p _ -> p
+    NoIncl p -> p
 
 instance HasPosition FileName where
-hasPosition = \case
-  FAddId p _ _ -> p
-  FDot p _ -> p
-  FIdent p _ -> p
-  FMinus p _ -> p
-  FSlash p _ -> p
-  FString p _ -> p
+  hasPosition = \case
+    FAddId p _ _ -> p
+    FDot p _ -> p
+    FIdent p _ -> p
+    FMinus p _ -> p
+    FSlash p _ -> p
+    FString p _ -> p

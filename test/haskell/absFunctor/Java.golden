@@ -13,13 +13,13 @@ module AbsJava where
 
 import qualified Prelude as T (Double, Integer, String)
 import qualified Prelude as C ( Eq
-, Ord
-, Show
-, Read
-, Functor
-, Foldable
-, Traversable
-, Int, Maybe(..) )
+  , Ord
+  , Show
+  , Read
+  , Functor
+  , Foldable
+  , Traversable
+  , Int, Maybe(..) )
 
 import Data.String
 
@@ -669,323 +669,323 @@ class HasPosition a where
   hasPosition :: a -> BNFC'Position
 
 instance HasPosition ProgramFile where
-hasPosition = \case
-  ProgF p _ _ -> p
-  Prpkg p _ _ _ _ -> p
+  hasPosition = \case
+    ProgF p _ _ -> p
+    Prpkg p _ _ _ _ -> p
 
 instance HasPosition Import where
-hasPosition = \case
-  ImportA p _ _ -> p
-  ImportN p _ _ -> p
+  hasPosition = \case
+    ImportA p _ _ -> p
+    ImportN p _ _ -> p
 
 instance HasPosition TypeDeclaration where
-hasPosition = \case
-  TypeDecl p _ _ -> p
+  hasPosition = \case
+    TypeDecl p _ _ -> p
 
 instance HasPosition ClassHeader where
-hasPosition = \case
-  ClassDec p _ _ -> p
-  ClassDecE p _ _ _ -> p
-  ClassDecEI p _ _ _ _ -> p
-  ClassDecI p _ _ _ -> p
-  InterDec p _ _ -> p
-  InterDecE p _ _ _ -> p
-  InterDecEI p _ _ _ _ -> p
-  InterDecI p _ _ _ -> p
+  hasPosition = \case
+    ClassDec p _ _ -> p
+    ClassDecE p _ _ _ -> p
+    ClassDecEI p _ _ _ _ -> p
+    ClassDecI p _ _ _ -> p
+    InterDec p _ _ -> p
+    InterDecE p _ _ _ -> p
+    InterDecEI p _ _ _ _ -> p
+    InterDecI p _ _ _ -> p
 
 instance HasPosition FieldDeclaration where
-hasPosition = \case
-  Dblk p _ -> p
-  Dconst p _ _ _ _ -> p
-  Dconstt p _ _ _ _ _ -> p
-  Dinnerclass p _ -> p
-  Dmth p _ _ _ _ -> p
-  Dmthth p _ _ _ _ _ -> p
-  Dvar p _ _ _ -> p
+  hasPosition = \case
+    Dblk p _ -> p
+    Dconst p _ _ _ _ -> p
+    Dconstt p _ _ _ _ _ -> p
+    Dinnerclass p _ -> p
+    Dmth p _ _ _ _ -> p
+    Dmthth p _ _ _ _ _ -> p
+    Dvar p _ _ _ -> p
 
 instance HasPosition MethodBody where
-hasPosition = \case
-  IBody p -> p
-  MBody p _ -> p
+  hasPosition = \case
+    IBody p -> p
+    MBody p _ -> p
 
 instance HasPosition LVarStatement where
-hasPosition = \case
-  LVar p _ _ -> p
-  LVarf p _ _ -> p
-  Statem p _ -> p
+  hasPosition = \case
+    LVar p _ _ -> p
+    LVarf p _ _ -> p
+    Statem p _ -> p
 
 instance HasPosition Body where
-hasPosition = \case
-  BodyImpl p _ -> p
+  hasPosition = \case
+    BodyImpl p _ -> p
 
 instance HasPosition Stm where
-hasPosition = \case
-  Case p _ -> p
-  Dflt p -> p
-  Exps p _ -> p
-  Grd p _ -> p
-  Iter p _ -> p
-  Jmp p _ -> p
-  LV p _ -> p
-  Lbl p _ -> p
-  Sel p _ -> p
-  Sem p -> p
+  hasPosition = \case
+    Case p _ -> p
+    Dflt p -> p
+    Exps p _ -> p
+    Grd p _ -> p
+    Iter p _ -> p
+    Jmp p _ -> p
+    LV p _ -> p
+    Lbl p _ -> p
+    Sel p _ -> p
+    Sem p -> p
 
 instance HasPosition DeclaratorName where
-hasPosition = \case
-  DeclArray p _ _ -> p
-  DeclName p _ -> p
+  hasPosition = \case
+    DeclArray p _ _ -> p
+    DeclName p _ -> p
 
 instance HasPosition VarDecl where
-hasPosition = \case
-  VDecl p _ -> p
-  VDeclAssign p _ _ -> p
+  hasPosition = \case
+    VDecl p _ -> p
+    VDeclAssign p _ _ -> p
 
 instance HasPosition VariableInits where
-hasPosition = \case
-  IArri p _ -> p
-  IEmpt p -> p
-  IExp p _ -> p
+  hasPosition = \case
+    IArri p _ -> p
+    IEmpt p -> p
+    IExp p _ -> p
 
 instance HasPosition ArrayInits where
-hasPosition = \case
-  Vai p _ _ -> p
-  Vainit p _ -> p
-  Vais p _ -> p
+  hasPosition = \case
+    Vai p _ _ -> p
+    Vainit p _ -> p
+    Vais p _ -> p
 
 instance HasPosition MethodDecl where
-hasPosition = \case
-  Mth p _ _ -> p
-  MthdArr p _ _ -> p
+  hasPosition = \case
+    Mth p _ _ -> p
+    MthdArr p _ _ -> p
 
 instance HasPosition Parameter where
-hasPosition = \case
-  Param p _ _ -> p
-  Pfinal p _ _ -> p
+  hasPosition = \case
+    Param p _ _ -> p
+    Pfinal p _ _ -> p
 
 instance HasPosition SelectionStm where
-hasPosition = \case
-  If p _ _ _ _ -> p
-  Ifone p _ _ _ -> p
-  Switch p _ _ -> p
+  hasPosition = \case
+    If p _ _ _ _ -> p
+    Ifone p _ _ _ -> p
+    Switch p _ _ -> p
 
 instance HasPosition ElseIfStm where
-hasPosition = \case
-  Elseif p _ _ -> p
+  hasPosition = \case
+    Elseif p _ _ -> p
 
 instance HasPosition JumpStm where
-hasPosition = \case
-  Break p -> p
-  Brlabel p _ -> p
-  Continue p -> p
-  Continuelabel p _ -> p
-  Return p -> p
-  ReturnExp p _ -> p
-  Throw p _ -> p
+  hasPosition = \case
+    Break p -> p
+    Brlabel p _ -> p
+    Continue p -> p
+    Continuelabel p _ -> p
+    Return p -> p
+    ReturnExp p _ -> p
+    Throw p _ -> p
 
 instance HasPosition GuardStm where
-hasPosition = \case
-  Synchronized p _ _ -> p
-  Try p _ _ -> p
-  Tryfinally p _ _ _ -> p
+  hasPosition = \case
+    Synchronized p _ _ -> p
+    Try p _ _ -> p
+    Tryfinally p _ _ _ -> p
 
 instance HasPosition Catch where
-hasPosition = \case
-  Catch1 p _ _ _ -> p
-  Catch2 p _ _ -> p
+  hasPosition = \case
+    Catch1 p _ _ _ -> p
+    Catch2 p _ _ -> p
 
 instance HasPosition IterStm where
-hasPosition = \case
-  Do p _ _ -> p
-  For p _ _ _ _ -> p
-  While p _ _ -> p
+  hasPosition = \case
+    Do p _ _ -> p
+    For p _ _ _ _ -> p
+    While p _ _ -> p
 
 instance HasPosition ForInit where
-hasPosition = \case
-  DeclVar p _ _ -> p
-  DeclVarFinal p _ _ -> p
-  Exprs1 p _ -> p
+  hasPosition = \case
+    DeclVar p _ _ -> p
+    DeclVarFinal p _ _ -> p
+    Exprs1 p _ -> p
 
 instance HasPosition Modifier where
-hasPosition = \case
-  Mabstract p -> p
-  Mfinal p -> p
-  Mnative p -> p
-  Mprivate p -> p
-  Mprotected p -> p
-  Mpublic p -> p
-  Mstatic p -> p
-  Msync p -> p
-  Mtransient p -> p
-  Mvolatile p -> p
+  hasPosition = \case
+    Mabstract p -> p
+    Mfinal p -> p
+    Mnative p -> p
+    Mprivate p -> p
+    Mprotected p -> p
+    Mpublic p -> p
+    Mstatic p -> p
+    Msync p -> p
+    Mtransient p -> p
+    Mvolatile p -> p
 
 instance HasPosition BasicType where
-hasPosition = \case
-  Tboolean p -> p
-  Tbyte p -> p
-  Tchar p -> p
-  Tdouble p -> p
-  Tfloat p -> p
-  Tint p -> p
-  Tlong p -> p
-  Tshort p -> p
+  hasPosition = \case
+    Tboolean p -> p
+    Tbyte p -> p
+    Tchar p -> p
+    Tdouble p -> p
+    Tfloat p -> p
+    Tint p -> p
+    Tlong p -> p
+    Tshort p -> p
 
 instance HasPosition TypeSpec where
-hasPosition = \case
-  ArrayType p _ _ -> p
-  NamedType p _ -> p
+  hasPosition = \case
+    ArrayType p _ _ -> p
+    NamedType p _ -> p
 
 instance HasPosition TypeName where
-hasPosition = \case
-  BuiltIn p _ -> p
-  ClassType p _ -> p
+  hasPosition = \case
+    BuiltIn p _ -> p
+    ClassType p _ -> p
 
 instance HasPosition BracketsOpt where
-hasPosition = \case
-  BracketsEmpty p -> p
+  hasPosition = \case
+    BracketsEmpty p -> p
 
 instance HasPosition Exp where
-hasPosition = \case
-  Earr p _ -> p
-  Earrcoercion p _ _ _ -> p
-  Eassign p _ _ _ -> p
-  Ebcoercion p _ _ -> p
-  Ebitand p _ _ -> p
-  Ebitexor p _ _ -> p
-  Ebitor p _ _ -> p
-  Econdition p _ _ _ -> p
-  Econst p _ -> p
-  Ediv p _ _ -> p
-  Eeq p _ _ -> p
-  Eexpcoercion p _ _ -> p
-  Efld p _ -> p
-  Ege p _ _ -> p
-  Egrthen p _ _ -> p
-  Eland p _ _ -> p
-  Ele p _ _ -> p
-  Eleft p _ _ -> p
-  Elor p _ _ -> p
-  Elthen p _ _ -> p
-  Eminus p _ _ -> p
-  Emod p _ _ -> p
-  Emth p _ -> p
-  Eneq p _ _ -> p
-  Enewalloc p _ -> p
-  Eplus p _ _ -> p
-  Epostdec p _ -> p
-  Epostinc p _ -> p
-  Epredec p _ -> p
-  Epreinc p _ -> p
-  Epreop p _ _ -> p
-  Eright p _ _ -> p
-  Especname p _ -> p
-  Estring p _ -> p
-  Etimes p _ _ -> p
-  Etrip p _ _ -> p
-  Etype p _ _ -> p
-  Evar p _ -> p
+  hasPosition = \case
+    Earr p _ -> p
+    Earrcoercion p _ _ _ -> p
+    Eassign p _ _ _ -> p
+    Ebcoercion p _ _ -> p
+    Ebitand p _ _ -> p
+    Ebitexor p _ _ -> p
+    Ebitor p _ _ -> p
+    Econdition p _ _ _ -> p
+    Econst p _ -> p
+    Ediv p _ _ -> p
+    Eeq p _ _ -> p
+    Eexpcoercion p _ _ -> p
+    Efld p _ -> p
+    Ege p _ _ -> p
+    Egrthen p _ _ -> p
+    Eland p _ _ -> p
+    Ele p _ _ -> p
+    Eleft p _ _ -> p
+    Elor p _ _ -> p
+    Elthen p _ _ -> p
+    Eminus p _ _ -> p
+    Emod p _ _ -> p
+    Emth p _ -> p
+    Eneq p _ _ -> p
+    Enewalloc p _ -> p
+    Eplus p _ _ -> p
+    Epostdec p _ -> p
+    Epostinc p _ -> p
+    Epredec p _ -> p
+    Epreinc p _ -> p
+    Epreop p _ _ -> p
+    Eright p _ _ -> p
+    Especname p _ -> p
+    Estring p _ -> p
+    Etimes p _ _ -> p
+    Etrip p _ _ -> p
+    Etype p _ _ -> p
+    Evar p _ -> p
 
 instance HasPosition SpecName where
-hasPosition = \case
-  SSnull p -> p
-  SSsuper p -> p
-  SSthis p -> p
+  hasPosition = \case
+    SSnull p -> p
+    SSsuper p -> p
+    SSthis p -> p
 
 instance HasPosition NewAlloc where
-hasPosition = \case
-  Anewarray p _ _ -> p
-  Anewarriempty p _ _ -> p
-  Anewarrinits p _ _ _ -> p
-  Anewclass p _ _ -> p
-  Anewinnerclass p _ _ _ -> p
+  hasPosition = \case
+    Anewarray p _ _ -> p
+    Anewarriempty p _ _ -> p
+    Anewarrinits p _ _ _ -> p
+    Anewclass p _ _ -> p
+    Anewinnerclass p _ _ _ -> p
 
 instance HasPosition ArrAcc where
-hasPosition = \case
-  Aarr p _ _ -> p
-  Aarr1 p _ _ -> p
+  hasPosition = \case
+    Aarr p _ _ -> p
+    Aarr1 p _ _ -> p
 
 instance HasPosition SpecExp where
-hasPosition = \case
-  Cep p _ -> p
-  Cnp p _ -> p
-  Cthis p _ -> p
+  hasPosition = \case
+    Cep p _ -> p
+    Cnp p _ -> p
+    Cthis p _ -> p
 
 instance HasPosition SpecExpNP where
-hasPosition = \case
-  CNLit p _ -> p
-  CNParr p _ -> p
-  CNPfld p _ -> p
-  CNPmth p _ -> p
+  hasPosition = \case
+    CNLit p _ -> p
+    CNParr p _ -> p
+    CNPfld p _ -> p
+    CNPmth p _ -> p
 
 instance HasPosition MthCall where
-hasPosition = \case
-  Mmth p _ _ -> p
-  Mmth1 p _ _ -> p
-  Mmthspec p _ _ -> p
+  hasPosition = \case
+    Mmth p _ _ -> p
+    Mmth1 p _ _ -> p
+    Mmthspec p _ _ -> p
 
 instance HasPosition FieldAcc where
-hasPosition = \case
-  Fclass p _ -> p
-  Ffclass2 p _ -> p
-  Ffthis p _ -> p
-  Ffvar p _ _ -> p
-  Ffvar1 p _ _ -> p
+  hasPosition = \case
+    Fclass p _ -> p
+    Ffclass2 p _ -> p
+    Ffthis p _ -> p
+    Ffvar p _ _ -> p
+    Ffvar1 p _ _ -> p
 
 instance HasPosition Args where
-hasPosition = \case
-  ArgList p _ -> p
+  hasPosition = \case
+    ArgList p _ -> p
 
 instance HasPosition DimExpr where
-hasPosition = \case
-  Dim p _ -> p
+  hasPosition = \case
+    Dim p _ -> p
 
 instance HasPosition Constant where
-hasPosition = \case
-  Ecdouble p _ -> p
-  Ecfloat p _ -> p
-  Echar p _ -> p
-  Eclongdouble p _ -> p
-  Edouble p _ -> p
-  Efalse p -> p
-  Efloat p _ -> p
-  Ehexadec p _ -> p
-  Ehexalong p _ -> p
-  Ehexaunsign p _ -> p
-  Ehexaunslong p _ -> p
-  Eint p _ -> p
-  Elong p _ -> p
-  Elonger p _ -> p
-  Eoctal p _ -> p
-  Eoctallong p _ -> p
-  Eoctalunsign p _ -> p
-  Eoctalunslong p _ -> p
-  Etrue p -> p
-  Eunicode p _ -> p
-  Eunsigned p _ -> p
-  Eunsignlong p _ -> p
+  hasPosition = \case
+    Ecdouble p _ -> p
+    Ecfloat p _ -> p
+    Echar p _ -> p
+    Eclongdouble p _ -> p
+    Edouble p _ -> p
+    Efalse p -> p
+    Efloat p _ -> p
+    Ehexadec p _ -> p
+    Ehexalong p _ -> p
+    Ehexaunsign p _ -> p
+    Ehexaunslong p _ -> p
+    Eint p _ -> p
+    Elong p _ -> p
+    Elonger p _ -> p
+    Eoctal p _ -> p
+    Eoctallong p _ -> p
+    Eoctalunsign p _ -> p
+    Eoctalunslong p _ -> p
+    Etrue p -> p
+    Eunicode p _ -> p
+    Eunsigned p _ -> p
+    Eunsignlong p _ -> p
 
 instance HasPosition Unary_operator where
-hasPosition = \case
-  Complement p -> p
-  Logicalneg p -> p
-  Negative p -> p
-  Plus p -> p
+  hasPosition = \case
+    Complement p -> p
+    Logicalneg p -> p
+    Negative p -> p
+    Plus p -> p
 
 instance HasPosition Assignment_op where
-hasPosition = \case
-  Assign p -> p
-  AssignAdd p -> p
-  AssignAnd p -> p
-  AssignDiv p -> p
-  AssignLeft p -> p
-  AssignMod p -> p
-  AssignMul p -> p
-  AssignOr p -> p
-  AssignRight p -> p
-  AssignSub p -> p
-  AssignTrip p -> p
-  AssignXor p -> p
+  hasPosition = \case
+    Assign p -> p
+    AssignAdd p -> p
+    AssignAnd p -> p
+    AssignDiv p -> p
+    AssignLeft p -> p
+    AssignMod p -> p
+    AssignMul p -> p
+    AssignOr p -> p
+    AssignRight p -> p
+    AssignSub p -> p
+    AssignTrip p -> p
+    AssignXor p -> p
 
 instance HasPosition Semi where
-hasPosition = \case
-  Sem1 p -> p
+  hasPosition = \case
+    Sem1 p -> p

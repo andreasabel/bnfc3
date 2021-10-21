@@ -12,13 +12,13 @@ module AbsCalc where
 
 import qualified Prelude as T (Integer)
 import qualified Prelude as C ( Eq
-, Ord
-, Show
-, Read
-, Functor
-, Foldable
-, Traversable
-, Int, Maybe(..) )
+  , Ord
+  , Show
+  , Read
+  , Functor
+  , Foldable
+  , Traversable
+  , Int, Maybe(..) )
 
 type Exp = Exp' BNFC'Position
 data Exp' a
@@ -50,9 +50,9 @@ class HasPosition a where
   hasPosition :: a -> BNFC'Position
 
 instance HasPosition Exp where
-hasPosition = \case
-  EAdd p _ _ -> p
-  EDiv p _ _ -> p
-  EInt p _ -> p
-  EMul p _ _ -> p
-  ESub p _ _ -> p
+  hasPosition = \case
+    EAdd p _ _ -> p
+    EDiv p _ _ -> p
+    EInt p _ -> p
+    EMul p _ _ -> p
+    ESub p _ _ -> p

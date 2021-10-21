@@ -55,20 +55,20 @@ import LexFstStudio
   '||' { PT _ (TS _ 31) }
   '}' { PT _ (TS _ 32) }
   '~' { PT _ (TS _ 33) }
-  L_Ident { PT _ (TV _}
-  L_integ { PT _ (TI _}
-  L_quoted { PT _ (TL _}
+  L_Ident { PT _ (TV _)}
+  L_integ { PT _ (TI _)}
+  L_quoted { PT _ (TL _)}
 
 %%
 
 Ident :: { (AbsFstStudio.BNFC'Position, AbsFstStudio.Ident) }
-Ident  : L_Ident { {(uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1), AbsFstStudio.Ident (tokenText $1))} }
+Ident  : L_Ident { (uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1), AbsFstStudio.Ident (tokenText $1)) }
 
 Integer :: { (AbsFstStudio.BNFC'Position, Integer) }
-Integer  : L_integ  { {(uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Integer)} }
+Integer  : L_integ  { (uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Integer) }
 
 String :: { (AbsFstStudio.BNFC'Position, String) }
-String  : L_quoted { {(uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1), ((\(PT _ (TL s)) -> s) $1))} }
+String  : L_quoted { (uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1), ((\(PT _ (TL s)) -> s) $1)) }
 
 Program :: { (AbsFstStudio.BNFC'Position, AbsFstStudio.Program) }
 Program

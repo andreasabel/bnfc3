@@ -31,12 +31,12 @@ haskellTemplate :: LBNF -> State HaskellBackendState Result
 haskellTemplate lbnf = do
   st <- get
   let
-    cfName         = takeBaseName $ optInput $ globalOpt st
-    rules          = filterRules $ astRules st
-    tokensNames    = fst <$> tokens st
-    inDirectory    = inDir $ haskellOpts st
-    funct          = functor $ haskellOpts st
-    template       = cf2template rules tokensNames cfName inDirectory funct
+    cfName      = takeBaseName $ optInput $ globalOpt st
+    rules       = filterRules $ astRules st
+    tokensNames = fst <$> tokens st
+    inDirectory = inDir $ haskellOpts st
+    funct       = functor $ haskellOpts st
+    template    = cf2template rules tokensNames cfName inDirectory funct
   return [(mkFilePath inDirectory cfName "Skel" "hs", template)]
 
   where
@@ -149,7 +149,7 @@ printData :: ModuleName
 printData absName functor t labelsRhs = vsep
   [ "trans" <> tName <+> "::" <+>
     if functor
-    then "Show a =>" <+> fromString absName <> dot <> tName <> "'" <+> "-> Result"
+    then "Show a =>" <+> fromString absName <> dot <> tName <> "' a" <+> "-> Result"
     else fromString absName <> dot <> tName <+> "-> Result"
   , "trans" <> tName <+> "x = case x of"
   , indent 2 $ vsep (printCase absName functor <$> labelsArhss)

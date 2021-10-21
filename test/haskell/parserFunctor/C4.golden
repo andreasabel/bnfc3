@@ -47,28 +47,28 @@ import LexC4
   '{' { PT _ (TS _ 23) }
   '||' { PT _ (TS _ 24) }
   '}' { PT _ (TS _ 25) }
-  L_Ident { PT _ (TV _}
-  L_charac { PT _ (TC _}
-  L_doubl { PT _ (TD _}
-  L_integ { PT _ (TI _}
-  L_quoted { PT _ (TL _}
+  L_Ident { PT _ (TV _)}
+  L_charac { PT _ (TC _)}
+  L_doubl { PT _ (TD _)}
+  L_integ { PT _ (TI _)}
+  L_quoted { PT _ (TL _)}
 
 %%
 
 Ident :: { (AbsC4.BNFC'Position, AbsC4.Ident) }
-Ident  : L_Ident { {(uncurry AbsC4.BNFC'Position (tokenLineCol $1), AbsC4.Ident (tokenText $1))} }
+Ident  : L_Ident { (uncurry AbsC4.BNFC'Position (tokenLineCol $1), AbsC4.Ident (tokenText $1)) }
 
 Char :: { (AbsC4.BNFC'Position, Char) }
-Char  : L_charac { {(uncurry AbsC4.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Char)} }
+Char  : L_charac { (uncurry AbsC4.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Char) }
 
 Double :: { (AbsC4.BNFC'Position, Double) }
-Double  : L_doubl  { {(uncurry AbsC4.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Double)} }
+Double  : L_doubl  { (uncurry AbsC4.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Double) }
 
 Integer :: { (AbsC4.BNFC'Position, Integer) }
-Integer  : L_integ  { {(uncurry AbsC4.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Integer)} }
+Integer  : L_integ  { (uncurry AbsC4.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Integer) }
 
 String :: { (AbsC4.BNFC'Position, String) }
-String  : L_quoted { {(uncurry AbsC4.BNFC'Position (tokenLineCol $1), ((\(PT _ (TL s)) -> s) $1))} }
+String  : L_quoted { (uncurry AbsC4.BNFC'Position (tokenLineCol $1), ((\(PT _ (TL s)) -> s) $1)) }
 
 Progr :: { (AbsC4.BNFC'Position, AbsC4.Progr) }
 Progr

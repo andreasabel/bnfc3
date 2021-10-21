@@ -13,13 +13,13 @@ module AbsCubicaltt where
 
 import qualified Prelude as T (String)
 import qualified Prelude as C ( Eq
-, Ord
-, Show
-, Read
-, Functor
-, Foldable
-, Traversable
-, Int, Maybe(..) )
+  , Ord
+  , Show
+  , Read
+  , Functor
+  , Foldable
+  , Traversable
+  , Int, Maybe(..) )
 
 import Data.String
 
@@ -219,102 +219,102 @@ class HasPosition a where
   hasPosition :: a -> BNFC'Position
 
 instance HasPosition Module where
-hasPosition = \case
-  Module p _ _ _ -> p
+  hasPosition = \case
+    Module p _ _ _ -> p
 
 instance HasPosition Imp where
-hasPosition = \case
-  Import p _ -> p
+  hasPosition = \case
+    Import p _ -> p
 
 instance HasPosition Decl where
-hasPosition = \case
-  DeclData p _ _ _ -> p
-  DeclDef p _ _ _ _ -> p
-  DeclHData p _ _ _ -> p
-  DeclMutual p _ -> p
-  DeclOpaque p _ -> p
-  DeclSplit p _ _ _ _ -> p
-  DeclTransparent p _ -> p
-  DeclTransparentAll p -> p
-  DeclUndef p _ _ _ -> p
+  hasPosition = \case
+    DeclData p _ _ _ -> p
+    DeclDef p _ _ _ _ -> p
+    DeclHData p _ _ _ -> p
+    DeclMutual p _ -> p
+    DeclOpaque p _ -> p
+    DeclSplit p _ _ _ _ -> p
+    DeclTransparent p _ -> p
+    DeclTransparentAll p -> p
+    DeclUndef p _ _ _ -> p
 
 instance HasPosition ExpWhere where
-hasPosition = \case
-  NoWhere p _ -> p
-  Where p _ _ -> p
+  hasPosition = \case
+    NoWhere p _ -> p
+    Where p _ _ -> p
 
 instance HasPosition Exp where
-hasPosition = \case
-  App p _ _ -> p
-  AppFormula p _ _ -> p
-  Comp p _ _ _ -> p
-  Fill p _ _ _ -> p
-  Fst p _ -> p
-  Fun p _ _ -> p
-  Glue p _ _ -> p
-  GlueElem p _ _ -> p
-  HComp p _ _ _ -> p
-  Hole p _ -> p
-  Id p _ _ _ -> p
-  IdJ p _ _ _ _ _ _ -> p
-  IdPair p _ _ -> p
-  Lam p _ _ -> p
-  Let p _ _ -> p
-  PCon p _ _ -> p
-  PLam p _ _ -> p
-  Pair p _ _ -> p
-  PathP p _ _ _ -> p
-  Pi p _ _ -> p
-  Sigma p _ _ -> p
-  Snd p _ -> p
-  Split p _ _ -> p
-  Trans p _ _ -> p
-  U p -> p
-  UnGlueElem p _ _ -> p
-  Var p _ -> p
+  hasPosition = \case
+    App p _ _ -> p
+    AppFormula p _ _ -> p
+    Comp p _ _ _ -> p
+    Fill p _ _ _ -> p
+    Fst p _ -> p
+    Fun p _ _ -> p
+    Glue p _ _ -> p
+    GlueElem p _ _ -> p
+    HComp p _ _ _ -> p
+    Hole p _ -> p
+    Id p _ _ _ -> p
+    IdJ p _ _ _ _ _ _ -> p
+    IdPair p _ _ -> p
+    Lam p _ _ -> p
+    Let p _ _ -> p
+    PCon p _ _ -> p
+    PLam p _ _ -> p
+    Pair p _ _ -> p
+    PathP p _ _ _ -> p
+    Pi p _ _ -> p
+    Sigma p _ _ -> p
+    Snd p _ -> p
+    Split p _ _ -> p
+    Trans p _ _ -> p
+    U p -> p
+    UnGlueElem p _ _ -> p
+    Var p _ -> p
 
 instance HasPosition Dir where
-hasPosition = \case
-  Dir0 p -> p
-  Dir1 p -> p
+  hasPosition = \case
+    Dir0 p -> p
+    Dir1 p -> p
 
 instance HasPosition System where
-hasPosition = \case
-  System p _ -> p
+  hasPosition = \case
+    System p _ -> p
 
 instance HasPosition Face where
-hasPosition = \case
-  Face p _ _ -> p
+  hasPosition = \case
+    Face p _ _ -> p
 
 instance HasPosition Side where
-hasPosition = \case
-  Side p _ _ -> p
+  hasPosition = \case
+    Side p _ _ -> p
 
 instance HasPosition Formula where
-hasPosition = \case
-  Atom p _ -> p
-  Conj p _ _ _ -> p
-  Dir p _ -> p
-  Disj p _ _ -> p
-  Neg p _ -> p
+  hasPosition = \case
+    Atom p _ -> p
+    Conj p _ _ _ -> p
+    Dir p _ -> p
+    Disj p _ _ -> p
+    Neg p _ -> p
 
 instance HasPosition Branch where
-hasPosition = \case
-  OBranch p _ _ _ -> p
-  PBranch p _ _ _ _ -> p
+  hasPosition = \case
+    OBranch p _ _ _ -> p
+    PBranch p _ _ _ _ -> p
 
 instance HasPosition Label where
-hasPosition = \case
-  OLabel p _ _ -> p
-  PLabel p _ _ _ _ -> p
+  hasPosition = \case
+    OLabel p _ _ -> p
+    PLabel p _ _ _ _ -> p
 
 instance HasPosition Tele where
-hasPosition = \case
-  Tele p _ _ _ -> p
+  hasPosition = \case
+    Tele p _ _ _ -> p
 
 instance HasPosition PTele where
-hasPosition = \case
-  PTele p _ _ -> p
+  hasPosition = \case
+    PTele p _ _ -> p
 
 instance HasPosition AIdent where
   hasPosition (AIdent (p, _)) = C.Just p

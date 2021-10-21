@@ -58,24 +58,24 @@ import LexLBNF
   '{' { PT _ (TS _ 34) }
   '|' { PT _ (TS _ 35) }
   '}' { PT _ (TS _ 36) }
-  L_Ident { PT _ (TV _}
-  L_charac { PT _ (TC _}
-  L_integ { PT _ (TI _}
-  L_quoted { PT _ (TL _}
+  L_Ident { PT _ (TV _)}
+  L_charac { PT _ (TC _)}
+  L_integ { PT _ (TI _)}
+  L_quoted { PT _ (TL _)}
 
 %%
 
 Ident :: { (AbsLBNF.BNFC'Position, AbsLBNF.Ident) }
-Ident  : L_Ident { {(uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.Ident (tokenText $1))} }
+Ident  : L_Ident { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.Ident (tokenText $1)) }
 
 Char :: { (AbsLBNF.BNFC'Position, Char) }
-Char  : L_charac { {(uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Char)} }
+Char  : L_charac { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Char) }
 
 Integer :: { (AbsLBNF.BNFC'Position, Integer) }
-Integer  : L_integ  { {(uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Integer)} }
+Integer  : L_integ  { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Integer) }
 
 String :: { (AbsLBNF.BNFC'Position, String) }
-String  : L_quoted { {(uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), ((\(PT _ (TL s)) -> s) $1))} }
+String  : L_quoted { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), ((\(PT _ (TL s)) -> s) $1)) }
 
 Grammar :: { (AbsLBNF.BNFC'Position, AbsLBNF.Grammar) }
 Grammar

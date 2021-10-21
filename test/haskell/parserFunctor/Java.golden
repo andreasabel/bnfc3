@@ -120,10 +120,10 @@ import LexJava
   '||' { PT _ (TS _ 96) }
   '}' { PT _ (TS _ 97) }
   '~' { PT _ (TS _ 98) }
-  L_Ident { PT _ (TV _}
-  L_doubl { PT _ (TD _}
-  L_integ { PT _ (TI _}
-  L_quoted { PT _ (TL _}
+  L_Ident { PT _ (TV _)}
+  L_doubl { PT _ (TD _)}
+  L_integ { PT _ (TI _)}
+  L_quoted { PT _ (TL _)}
   L_Unsigned { PT _ (T_Unsigned _) }
   L_Long { PT _ (T_Long _) }
   L_UnsignedLong { PT _ (T_UnsignedLong _) }
@@ -144,64 +144,64 @@ import LexJava
 %%
 
 Ident :: { (AbsJava.BNFC'Position, AbsJava.Ident) }
-Ident  : L_Ident { {(uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.Ident (tokenText $1))} }
+Ident  : L_Ident { (uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.Ident (tokenText $1)) }
 
 Double :: { (AbsJava.BNFC'Position, Double) }
-Double  : L_doubl  { {(uncurry AbsJava.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Double)} }
+Double  : L_doubl  { (uncurry AbsJava.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Double) }
 
 Integer :: { (AbsJava.BNFC'Position, Integer) }
-Integer  : L_integ  { {(uncurry AbsJava.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Integer)} }
+Integer  : L_integ  { (uncurry AbsJava.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Integer) }
 
 String :: { (AbsJava.BNFC'Position, String) }
-String  : L_quoted { {(uncurry AbsJava.BNFC'Position (tokenLineCol $1), ((\(PT _ (TL s)) -> s) $1))} }
+String  : L_quoted { (uncurry AbsJava.BNFC'Position (tokenLineCol $1), ((\(PT _ (TL s)) -> s) $1)) }
 
 Unsigned :: { (AbsJava.BNFC'Position, AbsJava.Unsigned) }
-Unsigned : L_Unsigned { {(uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.Unsigned (tokenText $1))} }
+Unsigned : L_Unsigned { (uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.Unsigned (tokenText $1)) }
 
 Long :: { (AbsJava.BNFC'Position, AbsJava.Long) }
-Long : L_Long { {(uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.Long (tokenText $1))} }
+Long : L_Long { (uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.Long (tokenText $1)) }
 
 UnsignedLong :: { (AbsJava.BNFC'Position, AbsJava.UnsignedLong) }
-UnsignedLong : L_UnsignedLong { {(uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.UnsignedLong (tokenText $1))} }
+UnsignedLong : L_UnsignedLong { (uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.UnsignedLong (tokenText $1)) }
 
 Hexadecimal :: { (AbsJava.BNFC'Position, AbsJava.Hexadecimal) }
-Hexadecimal : L_Hexadecimal { {(uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.Hexadecimal (tokenText $1))} }
+Hexadecimal : L_Hexadecimal { (uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.Hexadecimal (tokenText $1)) }
 
 HexUnsigned :: { (AbsJava.BNFC'Position, AbsJava.HexUnsigned) }
-HexUnsigned : L_HexUnsigned { {(uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.HexUnsigned (tokenText $1))} }
+HexUnsigned : L_HexUnsigned { (uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.HexUnsigned (tokenText $1)) }
 
 HexLong :: { (AbsJava.BNFC'Position, AbsJava.HexLong) }
-HexLong : L_HexLong { {(uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.HexLong (tokenText $1))} }
+HexLong : L_HexLong { (uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.HexLong (tokenText $1)) }
 
 HexUnsLong :: { (AbsJava.BNFC'Position, AbsJava.HexUnsLong) }
-HexUnsLong : L_HexUnsLong { {(uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.HexUnsLong (tokenText $1))} }
+HexUnsLong : L_HexUnsLong { (uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.HexUnsLong (tokenText $1)) }
 
 Octal :: { (AbsJava.BNFC'Position, AbsJava.Octal) }
-Octal : L_Octal { {(uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.Octal (tokenText $1))} }
+Octal : L_Octal { (uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.Octal (tokenText $1)) }
 
 OctalUnsigned :: { (AbsJava.BNFC'Position, AbsJava.OctalUnsigned) }
-OctalUnsigned : L_OctalUnsigned { {(uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.OctalUnsigned (tokenText $1))} }
+OctalUnsigned : L_OctalUnsigned { (uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.OctalUnsigned (tokenText $1)) }
 
 OctalLong :: { (AbsJava.BNFC'Position, AbsJava.OctalLong) }
-OctalLong : L_OctalLong { {(uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.OctalLong (tokenText $1))} }
+OctalLong : L_OctalLong { (uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.OctalLong (tokenText $1)) }
 
 OctalUnsLong :: { (AbsJava.BNFC'Position, AbsJava.OctalUnsLong) }
-OctalUnsLong : L_OctalUnsLong { {(uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.OctalUnsLong (tokenText $1))} }
+OctalUnsLong : L_OctalUnsLong { (uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.OctalUnsLong (tokenText $1)) }
 
 JDouble :: { (AbsJava.BNFC'Position, AbsJava.JDouble) }
-JDouble : L_JDouble { {(uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.JDouble (tokenText $1))} }
+JDouble : L_JDouble { (uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.JDouble (tokenText $1)) }
 
 JFloat :: { (AbsJava.BNFC'Position, AbsJava.JFloat) }
-JFloat : L_JFloat { {(uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.JFloat (tokenText $1))} }
+JFloat : L_JFloat { (uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.JFloat (tokenText $1)) }
 
 JLongDouble :: { (AbsJava.BNFC'Position, AbsJava.JLongDouble) }
-JLongDouble : L_JLongDouble { {(uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.JLongDouble (tokenText $1))} }
+JLongDouble : L_JLongDouble { (uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.JLongDouble (tokenText $1)) }
 
 UnicodeChar :: { (AbsJava.BNFC'Position, AbsJava.UnicodeChar) }
-UnicodeChar : L_UnicodeChar { {(uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.UnicodeChar (tokenText $1))} }
+UnicodeChar : L_UnicodeChar { (uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.UnicodeChar (tokenText $1)) }
 
 JChar :: { (AbsJava.BNFC'Position, AbsJava.JChar) }
-JChar : L_JChar { {(uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.JChar (tokenText $1))} }
+JChar : L_JChar { (uncurry AbsJava.BNFC'Position (tokenLineCol $1), AbsJava.JChar (tokenText $1)) }
 
 ProgramFile :: { (AbsJava.BNFC'Position, AbsJava.ProgramFile) }
 ProgramFile

@@ -78,24 +78,24 @@ import LexOCL
   '{' { PT _ (TS _ 50) }
   '|' { PT _ (TS _ 51) }
   '}' { PT _ (TS _ 52) }
-  L_Ident { PT _ (TV _}
-  L_doubl { PT _ (TD _}
-  L_integ { PT _ (TI _}
-  L_quoted { PT _ (TL _}
+  L_Ident { PT _ (TV _)}
+  L_doubl { PT _ (TD _)}
+  L_integ { PT _ (TI _)}
+  L_quoted { PT _ (TL _)}
 
 %%
 
 Ident :: { (AbsOCL.BNFC'Position, AbsOCL.Ident) }
-Ident  : L_Ident { {(uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.Ident (tokenText $1))} }
+Ident  : L_Ident { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.Ident (tokenText $1)) }
 
 Double :: { (AbsOCL.BNFC'Position, Double) }
-Double  : L_doubl  { {(uncurry AbsOCL.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Double)} }
+Double  : L_doubl  { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Double) }
 
 Integer :: { (AbsOCL.BNFC'Position, Integer) }
-Integer  : L_integ  { {(uncurry AbsOCL.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Integer)} }
+Integer  : L_integ  { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Integer) }
 
 String :: { (AbsOCL.BNFC'Position, String) }
-String  : L_quoted { {(uncurry AbsOCL.BNFC'Position (tokenLineCol $1), ((\(PT _ (TL s)) -> s) $1))} }
+String  : L_quoted { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), ((\(PT _ (TL s)) -> s) $1)) }
 
 OCLfile :: { (AbsOCL.BNFC'Position, AbsOCL.OCLfile) }
 OCLfile

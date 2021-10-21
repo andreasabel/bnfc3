@@ -105,11 +105,11 @@ import LexC
   '||' { PT _ (TS _ 77) }
   '}' { PT _ (TS _ 78) }
   '~' { PT _ (TS _ 79) }
-  L_Ident { PT _ (TV _}
-  L_charac { PT _ (TC _}
-  L_doubl { PT _ (TD _}
-  L_integ { PT _ (TI _}
-  L_quoted { PT _ (TL _}
+  L_Ident { PT _ (TV _)}
+  L_charac { PT _ (TC _)}
+  L_doubl { PT _ (TD _)}
+  L_integ { PT _ (TI _)}
+  L_quoted { PT _ (TL _)}
   L_Unsigned { PT _ (T_Unsigned _) }
   L_Long { PT _ (T_Long _) }
   L_UnsignedLong { PT _ (T_UnsignedLong _) }
@@ -128,61 +128,61 @@ import LexC
 %%
 
 Ident :: { (AbsC.BNFC'Position, AbsC.Ident) }
-Ident  : L_Ident { {(uncurry AbsC.BNFC'Position (tokenLineCol $1), AbsC.Ident (tokenText $1))} }
+Ident  : L_Ident { (uncurry AbsC.BNFC'Position (tokenLineCol $1), AbsC.Ident (tokenText $1)) }
 
 Char :: { (AbsC.BNFC'Position, Char) }
-Char  : L_charac { {(uncurry AbsC.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Char)} }
+Char  : L_charac { (uncurry AbsC.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Char) }
 
 Double :: { (AbsC.BNFC'Position, Double) }
-Double  : L_doubl  { {(uncurry AbsC.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Double)} }
+Double  : L_doubl  { (uncurry AbsC.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Double) }
 
 Integer :: { (AbsC.BNFC'Position, Integer) }
-Integer  : L_integ  { {(uncurry AbsC.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Integer)} }
+Integer  : L_integ  { (uncurry AbsC.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Integer) }
 
 String :: { (AbsC.BNFC'Position, String) }
-String  : L_quoted { {(uncurry AbsC.BNFC'Position (tokenLineCol $1), ((\(PT _ (TL s)) -> s) $1))} }
+String  : L_quoted { (uncurry AbsC.BNFC'Position (tokenLineCol $1), ((\(PT _ (TL s)) -> s) $1)) }
 
 Unsigned :: { (AbsC.BNFC'Position, AbsC.Unsigned) }
-Unsigned : L_Unsigned { {(uncurry AbsC.BNFC'Position (tokenLineCol $1), AbsC.Unsigned (tokenText $1))} }
+Unsigned : L_Unsigned { (uncurry AbsC.BNFC'Position (tokenLineCol $1), AbsC.Unsigned (tokenText $1)) }
 
 Long :: { (AbsC.BNFC'Position, AbsC.Long) }
-Long : L_Long { {(uncurry AbsC.BNFC'Position (tokenLineCol $1), AbsC.Long (tokenText $1))} }
+Long : L_Long { (uncurry AbsC.BNFC'Position (tokenLineCol $1), AbsC.Long (tokenText $1)) }
 
 UnsignedLong :: { (AbsC.BNFC'Position, AbsC.UnsignedLong) }
-UnsignedLong : L_UnsignedLong { {(uncurry AbsC.BNFC'Position (tokenLineCol $1), AbsC.UnsignedLong (tokenText $1))} }
+UnsignedLong : L_UnsignedLong { (uncurry AbsC.BNFC'Position (tokenLineCol $1), AbsC.UnsignedLong (tokenText $1)) }
 
 Hexadecimal :: { (AbsC.BNFC'Position, AbsC.Hexadecimal) }
-Hexadecimal : L_Hexadecimal { {(uncurry AbsC.BNFC'Position (tokenLineCol $1), AbsC.Hexadecimal (tokenText $1))} }
+Hexadecimal : L_Hexadecimal { (uncurry AbsC.BNFC'Position (tokenLineCol $1), AbsC.Hexadecimal (tokenText $1)) }
 
 HexUnsigned :: { (AbsC.BNFC'Position, AbsC.HexUnsigned) }
-HexUnsigned : L_HexUnsigned { {(uncurry AbsC.BNFC'Position (tokenLineCol $1), AbsC.HexUnsigned (tokenText $1))} }
+HexUnsigned : L_HexUnsigned { (uncurry AbsC.BNFC'Position (tokenLineCol $1), AbsC.HexUnsigned (tokenText $1)) }
 
 HexLong :: { (AbsC.BNFC'Position, AbsC.HexLong) }
-HexLong : L_HexLong { {(uncurry AbsC.BNFC'Position (tokenLineCol $1), AbsC.HexLong (tokenText $1))} }
+HexLong : L_HexLong { (uncurry AbsC.BNFC'Position (tokenLineCol $1), AbsC.HexLong (tokenText $1)) }
 
 HexUnsLong :: { (AbsC.BNFC'Position, AbsC.HexUnsLong) }
-HexUnsLong : L_HexUnsLong { {(uncurry AbsC.BNFC'Position (tokenLineCol $1), AbsC.HexUnsLong (tokenText $1))} }
+HexUnsLong : L_HexUnsLong { (uncurry AbsC.BNFC'Position (tokenLineCol $1), AbsC.HexUnsLong (tokenText $1)) }
 
 Octal :: { (AbsC.BNFC'Position, AbsC.Octal) }
-Octal : L_Octal { {(uncurry AbsC.BNFC'Position (tokenLineCol $1), AbsC.Octal (tokenText $1))} }
+Octal : L_Octal { (uncurry AbsC.BNFC'Position (tokenLineCol $1), AbsC.Octal (tokenText $1)) }
 
 OctalUnsigned :: { (AbsC.BNFC'Position, AbsC.OctalUnsigned) }
-OctalUnsigned : L_OctalUnsigned { {(uncurry AbsC.BNFC'Position (tokenLineCol $1), AbsC.OctalUnsigned (tokenText $1))} }
+OctalUnsigned : L_OctalUnsigned { (uncurry AbsC.BNFC'Position (tokenLineCol $1), AbsC.OctalUnsigned (tokenText $1)) }
 
 OctalLong :: { (AbsC.BNFC'Position, AbsC.OctalLong) }
-OctalLong : L_OctalLong { {(uncurry AbsC.BNFC'Position (tokenLineCol $1), AbsC.OctalLong (tokenText $1))} }
+OctalLong : L_OctalLong { (uncurry AbsC.BNFC'Position (tokenLineCol $1), AbsC.OctalLong (tokenText $1)) }
 
 OctalUnsLong :: { (AbsC.BNFC'Position, AbsC.OctalUnsLong) }
-OctalUnsLong : L_OctalUnsLong { {(uncurry AbsC.BNFC'Position (tokenLineCol $1), AbsC.OctalUnsLong (tokenText $1))} }
+OctalUnsLong : L_OctalUnsLong { (uncurry AbsC.BNFC'Position (tokenLineCol $1), AbsC.OctalUnsLong (tokenText $1)) }
 
 CDouble :: { (AbsC.BNFC'Position, AbsC.CDouble) }
-CDouble : L_CDouble { {(uncurry AbsC.BNFC'Position (tokenLineCol $1), AbsC.CDouble (tokenText $1))} }
+CDouble : L_CDouble { (uncurry AbsC.BNFC'Position (tokenLineCol $1), AbsC.CDouble (tokenText $1)) }
 
 CFloat :: { (AbsC.BNFC'Position, AbsC.CFloat) }
-CFloat : L_CFloat { {(uncurry AbsC.BNFC'Position (tokenLineCol $1), AbsC.CFloat (tokenText $1))} }
+CFloat : L_CFloat { (uncurry AbsC.BNFC'Position (tokenLineCol $1), AbsC.CFloat (tokenText $1)) }
 
 CLongDouble :: { (AbsC.BNFC'Position, AbsC.CLongDouble) }
-CLongDouble : L_CLongDouble { {(uncurry AbsC.BNFC'Position (tokenLineCol $1), AbsC.CLongDouble (tokenText $1))} }
+CLongDouble : L_CLongDouble { (uncurry AbsC.BNFC'Position (tokenLineCol $1), AbsC.CLongDouble (tokenText $1)) }
 
 Program :: { (AbsC.BNFC'Position, AbsC.Program) }
 Program

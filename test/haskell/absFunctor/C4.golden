@@ -13,13 +13,13 @@ module AbsC4 where
 
 import qualified Prelude as T (Char, Double, Integer, String)
 import qualified Prelude as C ( Eq
-, Ord
-, Show
-, Read
-, Functor
-, Foldable
-, Traversable
-, Int, Maybe(..) )
+  , Ord
+  , Show
+  , Read
+  , Functor
+  , Foldable
+  , Traversable
+  , Int, Maybe(..) )
 
 import Data.String
 
@@ -133,52 +133,52 @@ class HasPosition a where
   hasPosition :: a -> BNFC'Position
 
 instance HasPosition Progr where
-hasPosition = \case
-  Program p _ _ -> p
+  hasPosition = \case
+    Program p _ _ -> p
 
 instance HasPosition Dec where
-hasPosition = \case
-  Decl p _ _ -> p
+  hasPosition = \case
+    Decl p _ _ -> p
 
 instance HasPosition Stm where
-hasPosition = \case
-  SAss p _ _ -> p
-  SAssT p _ _ _ -> p
-  SBlock p _ _ -> p
-  SDec p _ -> p
-  SDecr p _ -> p
-  SIf p _ _ _ -> p
-  SIncr p _ -> p
-  SPrint p _ -> p
-  SReturn p _ -> p
-  SReturnT p _ _ -> p
-  SWhile p _ _ -> p
+  hasPosition = \case
+    SAss p _ _ -> p
+    SAssT p _ _ _ -> p
+    SBlock p _ _ -> p
+    SDec p _ -> p
+    SDecr p _ -> p
+    SIf p _ _ _ -> p
+    SIncr p _ -> p
+    SPrint p _ -> p
+    SReturn p _ -> p
+    SReturnT p _ _ -> p
+    SWhile p _ _ -> p
 
 instance HasPosition Exp where
-hasPosition = \case
-  EChar p _ -> p
-  EDouble p _ -> p
-  EInt p _ -> p
-  EOpA p _ _ _ -> p
-  EOpB p _ _ _ -> p
-  EOpC p _ _ _ -> p
-  EOpD p _ _ _ -> p
-  EOpE p _ _ _ -> p
-  EString p _ -> p
-  EVar p _ -> p
+  hasPosition = \case
+    EChar p _ -> p
+    EDouble p _ -> p
+    EInt p _ -> p
+    EOpA p _ _ _ -> p
+    EOpB p _ _ _ -> p
+    EOpC p _ _ _ -> p
+    EOpD p _ _ _ -> p
+    EOpE p _ _ _ -> p
+    EString p _ -> p
+    EVar p _ -> p
 
 instance HasPosition Op where
-hasPosition = \case
-  OAnd p -> p
-  OEq p -> p
-  OGt p -> p
-  OLt p -> p
-  OMinus p -> p
-  OOr p -> p
-  OPlus p -> p
-  OTimes p -> p
+  hasPosition = \case
+    OAnd p -> p
+    OEq p -> p
+    OGt p -> p
+    OLt p -> p
+    OMinus p -> p
+    OOr p -> p
+    OPlus p -> p
+    OTimes p -> p
 
 instance HasPosition Typ where
-hasPosition = \case
-  TDouble p -> p
-  TInt p -> p
+  hasPosition = \case
+    TDouble p -> p
+    TInt p -> p

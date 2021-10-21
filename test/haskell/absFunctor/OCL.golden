@@ -13,13 +13,13 @@ module AbsOCL where
 
 import qualified Prelude as T (Double, Integer, String)
 import qualified Prelude as C ( Eq
-, Ord
-, Show
-, Read
-, Functor
-, Foldable
-, Traversable
-, Int, Maybe(..) )
+  , Ord
+  , Show
+  , Read
+  , Functor
+  , Foldable
+  , Traversable
+  , Int, Maybe(..) )
 
 import Data.String
 
@@ -453,250 +453,250 @@ class HasPosition a where
   hasPosition :: a -> BNFC'Position
 
 instance HasPosition OCLfile where
-hasPosition = \case
-  OCLf p _ -> p
+  hasPosition = \case
+    OCLf p _ -> p
 
 instance HasPosition OCLPackage where
-hasPosition = \case
-  Pack p _ _ -> p
+  hasPosition = \case
+    Pack p _ _ -> p
 
 instance HasPosition PackageName where
-hasPosition = \case
-  PackName p _ -> p
+  hasPosition = \case
+    PackName p _ -> p
 
 instance HasPosition OCLExpressions where
-hasPosition = \case
-  Constraints p _ -> p
+  hasPosition = \case
+    Constraints p _ -> p
 
 instance HasPosition Constrnt where
-hasPosition = \case
-  Constr p _ _ -> p
+  hasPosition = \case
+    Constr p _ _ -> p
 
 instance HasPosition ConstrBody where
-hasPosition = \case
-  CB p _ _ -> p
-  CBDef p _ -> p
-  CBDefNamed p _ _ -> p
-  CBNamed p _ _ _ -> p
+  hasPosition = \case
+    CB p _ _ -> p
+    CBDef p _ -> p
+    CBDefNamed p _ _ -> p
+    CBNamed p _ _ _ -> p
 
 instance HasPosition ContextDeclaration where
-hasPosition = \case
-  CDClassif p _ -> p
-  CDOper p _ -> p
+  hasPosition = \case
+    CDClassif p _ -> p
+    CDOper p _ -> p
 
 instance HasPosition ClassifierContext where
-hasPosition = \case
-  CC p _ -> p
-  CCType p _ _ -> p
+  hasPosition = \case
+    CC p _ -> p
+    CCType p _ _ -> p
 
 instance HasPosition OperationContext where
-hasPosition = \case
-  OpC p _ _ _ -> p
-  OpCRT p _ _ _ _ -> p
+  hasPosition = \case
+    OpC p _ _ _ -> p
+    OpCRT p _ _ _ _ -> p
 
 instance HasPosition Stereotype where
-hasPosition = \case
-  Inv p -> p
-  Post p -> p
-  Pre p -> p
+  hasPosition = \case
+    Inv p -> p
+    Post p -> p
+    Pre p -> p
 
 instance HasPosition OperationName where
-hasPosition = \case
-  Add p -> p
-  And p -> p
-  Div p -> p
-  Eq p -> p
-  GRT p -> p
-  GRTE p -> p
-  Impl p -> p
-  LST p -> p
-  LSTE p -> p
-  Mult p -> p
-  NEq p -> p
-  Not p -> p
-  OpName p _ -> p
-  Or p -> p
-  Sub p -> p
-  Xor p -> p
+  hasPosition = \case
+    Add p -> p
+    And p -> p
+    Div p -> p
+    Eq p -> p
+    GRT p -> p
+    GRTE p -> p
+    Impl p -> p
+    LST p -> p
+    LSTE p -> p
+    Mult p -> p
+    NEq p -> p
+    Not p -> p
+    OpName p _ -> p
+    Or p -> p
+    Sub p -> p
+    Xor p -> p
 
 instance HasPosition FormalParameter where
-hasPosition = \case
-  FP p _ _ -> p
+  hasPosition = \case
+    FP p _ _ -> p
 
 instance HasPosition TypeSpecifier where
-hasPosition = \case
-  TScoll p _ -> p
-  TSsimple p _ -> p
+  hasPosition = \case
+    TScoll p _ -> p
+    TSsimple p _ -> p
 
 instance HasPosition CollectionType where
-hasPosition = \case
-  CT p _ _ -> p
+  hasPosition = \case
+    CT p _ _ -> p
 
 instance HasPosition ReturnType where
-hasPosition = \case
-  RT p _ -> p
+  hasPosition = \case
+    RT p _ -> p
 
 instance HasPosition OCLExpression where
-hasPosition = \case
-  OCLExp p _ -> p
-  OCLExpLet p _ _ -> p
+  hasPosition = \case
+    OCLExp p _ -> p
+    OCLExpLet p _ _ -> p
 
 instance HasPosition LetExpression where
-hasPosition = \case
-  LE p _ _ _ -> p
-  LENoParam p _ _ -> p
-  LENoParamType p _ _ _ -> p
-  LEType p _ _ _ _ -> p
+  hasPosition = \case
+    LE p _ _ _ -> p
+    LENoParam p _ _ -> p
+    LENoParamType p _ _ _ -> p
+    LEType p _ _ _ _ -> p
 
 instance HasPosition IfExpression where
-hasPosition = \case
-  IfExp p _ _ _ -> p
+  hasPosition = \case
+    IfExp p _ _ _ -> p
 
 instance HasPosition Expression where
-hasPosition = \case
-  EExplPropCall p _ _ _ -> p
-  EIfExp p _ -> p
-  EImplPropCall p _ -> p
-  ELit p _ -> p
-  ELitColl p _ -> p
-  EMessage p _ _ _ -> p
-  ENull p -> p
-  EOpAdd p _ _ _ -> p
-  EOpEq p _ _ _ -> p
-  EOpImpl p _ _ -> p
-  EOpLog p _ _ _ -> p
-  EOpMul p _ _ _ -> p
-  EOpRel p _ _ _ -> p
-  EOpUn p _ _ -> p
+  hasPosition = \case
+    EExplPropCall p _ _ _ -> p
+    EIfExp p _ -> p
+    EImplPropCall p _ -> p
+    ELit p _ -> p
+    ELitColl p _ -> p
+    EMessage p _ _ _ -> p
+    ENull p -> p
+    EOpAdd p _ _ _ -> p
+    EOpEq p _ _ _ -> p
+    EOpImpl p _ _ -> p
+    EOpLog p _ _ _ -> p
+    EOpMul p _ _ _ -> p
+    EOpRel p _ _ _ -> p
+    EOpUn p _ _ -> p
 
 instance HasPosition MessageArg where
-hasPosition = \case
-  MAExpr p _ -> p
-  MAUnspec p -> p
-  MAUnspecTyped p _ -> p
+  hasPosition = \case
+    MAExpr p _ -> p
+    MAUnspec p -> p
+    MAUnspecTyped p _ -> p
 
 instance HasPosition PropertyCall where
-hasPosition = \case
-  PCall p _ _ _ _ -> p
+  hasPosition = \case
+    PCall p _ _ _ _ -> p
 
 instance HasPosition PathName where
-hasPosition = \case
-  PathN p _ -> p
+  hasPosition = \case
+    PathN p _ -> p
 
 instance HasPosition PName where
-hasPosition = \case
-  PN p _ -> p
+  hasPosition = \case
+    PN p _ -> p
 
 instance HasPosition PossQualifiers where
-hasPosition = \case
-  NoQual p -> p
-  Qual p _ -> p
+  hasPosition = \case
+    NoQual p -> p
+    Qual p _ -> p
 
 instance HasPosition Qualifiers where
-hasPosition = \case
-  Quals p _ -> p
+  hasPosition = \case
+    Quals p _ -> p
 
 instance HasPosition PossTimeExpression where
-hasPosition = \case
-  AtPre p -> p
-  NoTE p -> p
+  hasPosition = \case
+    AtPre p -> p
+    NoTE p -> p
 
 instance HasPosition PossPropCallParam where
-hasPosition = \case
-  NoPCP p -> p
-  PCPs p _ -> p
+  hasPosition = \case
+    NoPCP p -> p
+    PCPs p _ -> p
 
 instance HasPosition Declarator where
-hasPosition = \case
-  Decl p _ -> p
-  DeclAcc p _ _ _ _ -> p
+  hasPosition = \case
+    Decl p _ -> p
+    DeclAcc p _ _ _ _ -> p
 
 instance HasPosition DeclaratorVarList where
-hasPosition = \case
-  DVL p _ -> p
-  DVLType p _ _ -> p
+  hasPosition = \case
+    DVL p _ -> p
+    DVLType p _ _ -> p
 
 instance HasPosition PropertyCallParameters where
-hasPosition = \case
-  PCP p _ -> p
-  PCPConcrete p _ _ -> p
-  PCPDecl p _ _ -> p
-  PCPNoDeclNoParam p -> p
+  hasPosition = \case
+    PCP p _ -> p
+    PCPConcrete p _ _ -> p
+    PCPDecl p _ _ -> p
+    PCPNoDeclNoParam p -> p
 
 instance HasPosition PCPHelper where
-hasPosition = \case
-  PCPBar p _ -> p
-  PCPColon p _ -> p
-  PCPComma p _ -> p
-  PCPIterate p _ _ _ -> p
+  hasPosition = \case
+    PCPBar p _ -> p
+    PCPColon p _ -> p
+    PCPComma p _ -> p
+    PCPIterate p _ _ _ -> p
 
 instance HasPosition OCLLiteral where
-hasPosition = \case
-  LitBoolFalse p -> p
-  LitBoolTrue p -> p
-  LitNum p _ -> p
-  LitStr p _ -> p
+  hasPosition = \case
+    LitBoolFalse p -> p
+    LitBoolTrue p -> p
+    LitNum p _ -> p
+    LitStr p _ -> p
 
 instance HasPosition SimpleTypeSpecifier where
-hasPosition = \case
-  STSpec p _ -> p
+  hasPosition = \case
+    STSpec p _ -> p
 
 instance HasPosition LiteralCollection where
-hasPosition = \case
-  LCollection p _ _ -> p
-  LCollectionEmpty p _ -> p
+  hasPosition = \case
+    LCollection p _ _ -> p
+    LCollectionEmpty p _ -> p
 
 instance HasPosition CollectionItem where
-hasPosition = \case
-  CI p _ -> p
-  CIRange p _ _ -> p
+  hasPosition = \case
+    CI p _ -> p
+    CIRange p _ _ -> p
 
 instance HasPosition OCLNumber where
-hasPosition = \case
-  NumDouble p _ -> p
-  NumInt p _ -> p
+  hasPosition = \case
+    NumDouble p _ -> p
+    NumInt p _ -> p
 
 instance HasPosition LogicalOperator where
-hasPosition = \case
-  LAnd p -> p
-  LOr p -> p
-  LXor p -> p
+  hasPosition = \case
+    LAnd p -> p
+    LOr p -> p
+    LXor p -> p
 
 instance HasPosition CollectionKind where
-hasPosition = \case
-  Bag p -> p
-  Collection p -> p
-  Sequence p -> p
-  Set p -> p
+  hasPosition = \case
+    Bag p -> p
+    Collection p -> p
+    Sequence p -> p
+    Set p -> p
 
 instance HasPosition EqualityOperator where
-hasPosition = \case
-  EEq p -> p
-  ENEq p -> p
+  hasPosition = \case
+    EEq p -> p
+    ENEq p -> p
 
 instance HasPosition RelationalOperator where
-hasPosition = \case
-  RGT p -> p
-  RGTE p -> p
-  RLT p -> p
-  RLTE p -> p
+  hasPosition = \case
+    RGT p -> p
+    RGTE p -> p
+    RLT p -> p
+    RLTE p -> p
 
 instance HasPosition AddOperator where
-hasPosition = \case
-  AAdd p -> p
-  ASub p -> p
+  hasPosition = \case
+    AAdd p -> p
+    ASub p -> p
 
 instance HasPosition MultiplyOperator where
-hasPosition = \case
-  MDiv p -> p
-  MMult p -> p
+  hasPosition = \case
+    MDiv p -> p
+    MMult p -> p
 
 instance HasPosition UnaryOperator where
-hasPosition = \case
-  UMin p -> p
-  UNot p -> p
+  hasPosition = \case
+    UMin p -> p
+    UNot p -> p
 
 instance HasPosition PostfixOperator where
-hasPosition = \case
-  PArrow p -> p
-  PDot p -> p
+  hasPosition = \case
+    PArrow p -> p
+    PDot p -> p

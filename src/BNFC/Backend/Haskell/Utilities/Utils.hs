@@ -148,7 +148,7 @@ noPosConstr = "BNFC'NoPosition"
 
 ------------------------------------------------------
 
--- | Make module name of generated files.
+-- | Make directory of generated files.
 
 mkDir :: Bool           -- in directory option
       -> String         -- language name (.cf file name)

@@ -13,12 +13,19 @@ main :: IO ()
 main = do
   dir <- getDataDir
   mapM_ (generate dir) examples
+  mapM_ (generateFunctor dir) examples
 
 generate :: FilePath -> FilePath -> IO ()
 generate dir testName = bnfcArgs [ "-o", outDir, fileName, "haskell", "-d" ]
   where
     fileName = dir </> "examples" </> testName <.> "cf"
-    outDir   = dir </> "test/haskell/printer/printer-test/src"
+    outDir   = dir </> "test/haskell/printer/printer-test/srcNormal"
+
+generateFunctor :: FilePath -> FilePath -> IO ()
+generateFunctor dir testName = bnfcArgs [ "-o", outDir, fileName, "haskell", "-d", "--functor" ]
+  where
+    fileName = dir </> "examples" </> testName <.> "cf"
+    outDir   = dir </> "test/haskell/printer/printer-test/srcFunctor"
 
 examples :: [String]
 examples =

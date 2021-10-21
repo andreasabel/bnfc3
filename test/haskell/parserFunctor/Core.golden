@@ -49,28 +49,28 @@ import LexCore
   '\\' { PT _ (TS _ 25) }
   '{' { PT _ (TS _ 26) }
   '}' { PT _ (TS _ 27) }
-  L_Ident { PT _ (TV _}
-  L_charac { PT _ (TC _}
-  L_doubl { PT _ (TD _}
-  L_integ { PT _ (TI _}
-  L_quoted { PT _ (TL _}
+  L_Ident { PT _ (TV _)}
+  L_charac { PT _ (TC _)}
+  L_doubl { PT _ (TD _)}
+  L_integ { PT _ (TI _)}
+  L_quoted { PT _ (TL _)}
 
 %%
 
 Ident :: { (AbsCore.BNFC'Position, AbsCore.Ident) }
-Ident  : L_Ident { {(uncurry AbsCore.BNFC'Position (tokenLineCol $1), AbsCore.Ident (tokenText $1))} }
+Ident  : L_Ident { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), AbsCore.Ident (tokenText $1)) }
 
 Char :: { (AbsCore.BNFC'Position, Char) }
-Char  : L_charac { {(uncurry AbsCore.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Char)} }
+Char  : L_charac { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Char) }
 
 Double :: { (AbsCore.BNFC'Position, Double) }
-Double  : L_doubl  { {(uncurry AbsCore.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Double)} }
+Double  : L_doubl  { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Double) }
 
 Integer :: { (AbsCore.BNFC'Position, Integer) }
-Integer  : L_integ  { {(uncurry AbsCore.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Integer)} }
+Integer  : L_integ  { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Integer) }
 
 String :: { (AbsCore.BNFC'Position, String) }
-String  : L_quoted { {(uncurry AbsCore.BNFC'Position (tokenLineCol $1), ((\(PT _ (TL s)) -> s) $1))} }
+String  : L_quoted { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), ((\(PT _ (TL s)) -> s) $1)) }
 
 Module :: { (AbsCore.BNFC'Position, AbsCore.Module) }
 Module

@@ -163,11 +163,7 @@ cf2doc lbnf cfName tokenText inDir rules = vsep . intersperse emptyDoc  $
   firstParser = parserCatName firstCat
 
   firstCat :: Cat
-  firstCat
-    | not $ null entrypoints
-      = head entrypoints
-    | not $ null rules = fst $ head rules
-    | otherwise = panic "Grammar has no rules."
+  firstCat = head entrypoints
 
   -- Entrypoints sorted according to their declaration order in the grammar file.
   entrypoints :: [Cat]

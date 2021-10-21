@@ -103,24 +103,24 @@ import LexGF
   '{' { PT _ (TS _ 73) }
   '|' { PT _ (TS _ 74) }
   '}' { PT _ (TS _ 75) }
-  L_Ident { PT _ (TV _}
-  L_integ { PT _ (TI _}
-  L_quoted { PT _ (TL _}
+  L_Ident { PT _ (TV _)}
+  L_integ { PT _ (TI _)}
+  L_quoted { PT _ (TL _)}
   L_LString { PT _ (T_LString _) }
 
 %%
 
 Ident :: { (AbsGF.BNFC'Position, AbsGF.Ident) }
-Ident  : L_Ident { {(uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.Ident (tokenText $1))} }
+Ident  : L_Ident { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.Ident (tokenText $1)) }
 
 Integer :: { (AbsGF.BNFC'Position, Integer) }
-Integer  : L_integ  { {(uncurry AbsGF.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Integer)} }
+Integer  : L_integ  { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), (read (tokenText $1) ) :: Integer) }
 
 String :: { (AbsGF.BNFC'Position, String) }
-String  : L_quoted { {(uncurry AbsGF.BNFC'Position (tokenLineCol $1), ((\(PT _ (TL s)) -> s) $1))} }
+String  : L_quoted { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), ((\(PT _ (TL s)) -> s) $1)) }
 
 LString :: { (AbsGF.BNFC'Position, AbsGF.LString) }
-LString : L_LString { {(uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.LString (tokenText $1))} }
+LString : L_LString { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.LString (tokenText $1)) }
 
 Grammar :: { (AbsGF.BNFC'Position, AbsGF.Grammar) }
 Grammar

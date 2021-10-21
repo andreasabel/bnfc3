@@ -32,7 +32,6 @@ import           Data.String (fromString)
 
 import System.FilePath (takeBaseName)
 
-
 haskellParser :: LBNF -> State HaskellBackendState Result
 haskellParser lbnf = do
   st <- get
@@ -71,10 +70,7 @@ cf2doc lbnf rules cfName inDir tokenText tokens functor = (vsep . intersperse em
     -- Grammar declaired entrypoints, or, iff no entrypoints are declaired,
     -- all parsable categories.
     entryPoints :: [Cat]
-    entryPoints =
-      if Map.null $ _lbnfEntryPoints lbnf
-      then Map.keys $ _lbnfParserRules lbnf
-      else Map.keys $ _lbnfEntryPoints lbnf
+    entryPoints = Map.keys $ _lbnfEntryPoints lbnf
     delimiter :: Doc ()
     delimiter = "%%"
 
@@ -145,12 +141,12 @@ tokensList lbnf tokens functor
     -- Print tokens coming from builtin categories and user defined tokens.
     printSpecialTokens :: Token -> Doc ()
     printSpecialTokens (Builtin b) = case b of
-      BChar    -> "L_charac" <+> braces (" PT _ (TC" <+> if functor then "_" else "$$" <> ") ")
-      BDouble  -> "L_doubl"  <+> braces (" PT _ (TD" <+> if functor then "_" else "$$" <> ") ")
-      BInteger -> "L_integ"  <+> braces (" PT _ (TI" <+> if functor then "_" else "$$" <> ") ")
-      BString  -> "L_quoted" <+> braces (" PT _ (TL" <+> if functor then "_" else "$$" <> ") ")
+      BChar    -> "L_charac" <+> braces (" PT _ (TC" <+> if functor then "_)" else "$$" <> ") ")
+      BDouble  -> "L_doubl"  <+> braces (" PT _ (TD" <+> if functor then "_)" else "$$" <> ") ")
+      BInteger -> "L_integ"  <+> braces (" PT _ (TI" <+> if functor then "_)" else "$$" <> ") ")
+      BString  -> "L_quoted" <+> braces (" PT _ (TL" <+> if functor then "_)" else "$$" <> ") ")
     printSpecialTokens Identifier =
-      "L_Ident" <+> braces (" PT _ (TV" <+> if functor then "_" else "$$" <> ") ")
+      "L_Ident" <+> braces (" PT _ (TV" <+> if functor then "_)" else "$$" <> ") ")
     printSpecialTokens (UserDefined s) =
       "L_" <> tName <+> braces (" PT _ (T_" <> tName <+> posn s <> ") ")
       where
@@ -207,8 +203,8 @@ specialRule lbnf absName tokenText functor t = case t of
     mkBody :: Doc ()
     mkBody
       | functor   =
-          braces (parens ("uncurry" <+> fromString (qualify absName posConstr) <+> "(tokenLineCol $1)"
-          <> comma <+> mkVal t))
+          parens ("uncurry" <+> fromString (qualify absName posConstr) <+> "(tokenLineCol $1)"
+          <> comma <+> mkVal t)
       | otherwise = mkVal t
 
     mkVal :: Token -> Doc ()
@@ -370,7 +366,12 @@ footer absName tokenText functor entryPoints = vsep
   where
     mkParseFun :: Cat -> Doc ()
     mkParseFun c = vsep
-      [ parserCatName c <+> "::" <+> brackets tokenName <+> "-> Err" <+>
-        fromString (qualify absName (printTypeName (catToType c)))
+      [ parserCatName c <+> "::" <+> brackets tokenName <+> "-> Err" <+> c'
       , parserCatName c <+> "=" <+> "fmap snd" <+> "." <+> parserCatName c <> "_internal"
       ]
+      where
+        c' :: Doc ()
+        c' =
+          if isCatList c
+          then brackets $ fromString (qualify absName (printTypeName (catToType c)))
+          else fromString (qualify absName (printTypeName (catToType c)))
