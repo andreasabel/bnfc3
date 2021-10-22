@@ -179,9 +179,9 @@ renderFunction = vsep
     , "SChar ';' doc -> char ';' $ new i doc"
     , "SChar c doc -> pending $ SChar c $ render i False doc"
     , "SText n t doc -> pending $ SText n t $ render i False doc"
-    , "SLine n doc -> SLine n doc"
-    , "SAnnPush ann doc -> SAnnPush ann doc"
-    , "SAnnPop doc -> SAnnPop doc"
+    , "SLine n doc -> SLine n $ render i p doc"
+    , "SAnnPush ann doc -> SAnnPush ann $ render i p doc"
+    , "SAnnPop doc -> SAnnPop $ render i p doc"
     , emptyDoc
     , "where"
     , emptyDoc
