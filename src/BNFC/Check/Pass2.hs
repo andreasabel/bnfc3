@@ -8,9 +8,10 @@
 module BNFC.Check.Pass2 where
 
 import BNFC.Prelude
-import Lens.Micro.TH (makeLenses)
-
+import           Data.List        (sort)
 import qualified Data.Map         as Map
+-- import           Debug.Trace
+import           Lens.Micro.TH    (makeLenses)
 
 import qualified BNFC.Utils.List1 as List1
 
@@ -28,8 +29,6 @@ import BNFC.Check.Pass1
   )
 import qualified BNFC.Check.Pass1 as Pass1
 import BNFC.Check.Regex
-
-import Data.List (sort)
 
 -- | Entry point for pass 2.
 
@@ -134,6 +133,7 @@ checkEntryPoints = do
   eps <- use lbnfEntryPoints
   when (Map.null eps) $ do
     rules <- use lbnfParserRules
+    -- traceShowM rules
     if Map.null rules then recoverableError EmptyGrammar
     else do
       -- Find non-terminal defined first (least Position value of RuleLabel).
@@ -142,7 +142,7 @@ checkEntryPoints = do
       let WithPosition pos ep = Map.foldlWithKey f (WithPosition maxBound dummyCat) rules
       lbnfEntryPoints .= Map.singleton ep (singleton pos)
   where
-  f :: WithPosition Cat -> Cat -> Map a (WithPosition b) -> WithPosition Cat
+  f :: WithPosition Cat -> Cat -> Map rhs (WithPosition label) -> WithPosition Cat
   f x cat = Map.foldl (\ y (WithPosition pos _) -> y `min` WithPosition pos cat) x
   dummyCat = Cat $ BaseCat $ "Internal error in checkEntryPoints: no non-terminals"
 
