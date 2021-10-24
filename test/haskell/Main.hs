@@ -79,7 +79,7 @@ checkAbsFunctor dir (testName, testPath) =
       let filename = dir </> "examples" </> testPath <.> "cf"
       ((Just result, _), _) <- runBnfcArgs [ filename, "haskell", "--functor" ]
       let (Just file) = lookup ("Abs" ++ testName <.> "hs") result
-      return file     
+      return file
 
 checkLexer :: FilePath -> (String, String) -> TestTree
 checkLexer dir (testName, testPath) =
