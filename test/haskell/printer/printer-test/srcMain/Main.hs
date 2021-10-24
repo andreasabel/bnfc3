@@ -118,15 +118,23 @@ deriving instance Functor Example
 
 exampleGrammars :: [Example FilePath]
 exampleGrammars = map (fmap prefix)
-  [ ("C"         </>) <$> Example "C.cf"         [ "Runtime.c", "Koe2.c", "Core.c" ] cParser cPrinter
-  , ("C"         </>) <$> Example "C4.cf"        [ "Koe2.c" ] c4Parser c4Printer
-  , ("Calc"      </>) <$> Example "Calc.cf"      [ "Example.calc" ] calcParser calcPrinter
-  , ("Cpp"       </>) <$> Example "Cpp.cf"       [ "Example.cpp" ] cppParser cppPrinter 
-  , ("GF"        </>) <$> Example "GF.cf"        [ "Example.gf"  ] gfParser gfPrinter
-  , ("OCL"       </>) <$> Example "OCL.cf"       [ "Example.ocl" ] oclParser oclPrinter
-  , ("Prolog"    </>) <$> Example "Prolog.cf"    [ "Small.pl", "Simpsons.pl" ] prologParser prologPrinter
-  , ("Javalette" </>) <$> Example "Javalette.cf" [ "Koe.jll" ] javaletteParser javalettePrinter
-  , ("LBNF"      </>) <$> Example "LBNF.cf"      [ "LBNF.cf" ] lbnfParser lbnfPrinter
+  [ ("C" </>) <$> Example "C.cf" [ "Runtime.c", "Koe2.c", "Core.c" ] cParser cPrinter
+
+  , ("C" </>) <$> Example "C4.cf" [ "Koe2.c" ] c4Parser c4Printer
+
+  , ("Calc" </>) <$> Example "Calc.cf" [ "Example.calc" ] calcParser calcPrinter
+
+  , ("Cpp" </>) <$> Example "Cpp.cf" [ "Example.cpp" ] cppParser cppPrinter
+
+  , ("GF" </>) <$> Example "GF.cf" [ "Example.gf"  ] gfParser gfPrinter
+
+  , ("OCL" </>) <$> Example "OCL.cf" [ "Example.ocl" ] oclParser oclPrinter
+
+  , ("Prolog" </>) <$> Example "Prolog.cf" [ "Small.pl", "Simpsons.pl" ] prologParser prologPrinter
+
+  , ("Javalette" </>) <$> Example "JavaletteLight.cf" [ "Koe.jll" ] javaletteParser javalettePrinter
+
+  , ("LBNF" </>) <$> Example "LBNF.cf" [ "LBNF.cf" ] lbnfParser lbnfPrinter
   ]
   where
   prefix file = "../../../../examples" </> file
