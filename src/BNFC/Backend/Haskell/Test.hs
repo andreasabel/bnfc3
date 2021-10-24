@@ -76,7 +76,6 @@ cf2doc lbnf cfName tokenText inDir rules = vsep . intersperse emptyDoc  $
     , "    Right tree -> do"
     , "      putStrLn \"\\nParse Successful!\""
     , "      showTree v tree"
-    , "      exitSuccess"
     , "  where"
     , "  ts = myLexer s"
     , "  showPosToken ((l,c),t) = concat [ show l, \":\", show c, \"\\t\", show t ]"
@@ -95,7 +94,6 @@ cf2doc lbnf cfName tokenText inDir rules = vsep . intersperse emptyDoc  $
     , "    , \"  (files)         Parse content of files verbosely.\""
     , "    , \"  -s (files)      Silent mode. Parse content of files silently.\""
     , "    ]"
-    , "  exitFailure"
     , emptyDoc
     , "main :: IO ()"
     , "main = do"
@@ -136,7 +134,7 @@ cf2doc lbnf cfName tokenText inDir rules = vsep . intersperse emptyDoc  $
         ]
     ++
     [ "import System.Environment ( getArgs )"
-    , "import System.Exit        ( exitFailure, exitSuccess )"
+    , "import System.Exit        ( exitFailure )"
     , "import Control.Monad      ( when )"
     , emptyDoc
     ]

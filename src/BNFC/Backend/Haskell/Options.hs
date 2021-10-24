@@ -12,8 +12,8 @@ data HaskellBackendOptions = HaskellOpts
   , tokenText   :: TokenText
   , functor     :: Bool
   , generic     :: Bool
-  , xmlt        :: Bool
   , xml         :: Bool
+  , xmlt        :: Bool
   , agda        :: Bool
   , gadt        :: Bool
   }
@@ -110,3 +110,32 @@ data TokenText
   = StringToken      -- ^ Represent strings as @String@.
   | TextToken        -- ^ Represent strings as @Data.Text@.
   deriving (Bounded , Enum, Eq, Ord, Show)
+
+
+printHaskellOptions :: HaskellBackendOptions -> String
+printHaskellOptions opts = unwords $ filter (not . null)
+  [ nSpace, dir, tt, funct, gen, xml', xmlt', agda', gadt' ]
+
+  where
+
+    nSpace = case nameSpace opts of
+      Just n -> "-p " ++ n
+      Nothing -> ""
+
+    dir = if inDir opts then "-d" else ""
+
+    tt = case tokenText opts of
+      StringToken -> ""
+      TextToken -> "--token-text text"
+
+    funct = if functor opts then "--functor" else ""
+
+    gen = if generic opts then "--generic" else ""
+
+    xml' = if xml opts then "--xml" else ""
+
+    xmlt' = if xml opts then "--xmlt" else ""
+
+    agda' = if agda opts then "--agda" else ""
+
+    gadt' = if gadt opts then "--gadt" else ""

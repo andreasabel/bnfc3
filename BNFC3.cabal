@@ -279,6 +279,20 @@ test-suite bnfc3-test-haskell-printer
         , filepath      ^>= 1.4
         , text          ^>= 1.2.3.1
 
+test-suite bnfc3-test-haskell-makefile
+    import:           common-language-options
+    type:             exitcode-stdio-1.0
+    hs-source-dirs:   test/haskell/makefile
+    main-is:          Main.hs
+    autogen-modules:  Paths_BNFC3
+    other-modules:    Paths_BNFC3
+
+    build-depends:
+        , base
+        , BNFC3
+        , filepath      ^>= 1.4
+        , text          ^>= 1.2.3.1
+
 test-suite bnfc3-test-latex
     import:           common-language-options
     type:             exitcode-stdio-1.0

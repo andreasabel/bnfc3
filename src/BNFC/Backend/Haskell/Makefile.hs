@@ -6,6 +6,7 @@ import BNFC.Backend.CommonInterface.Backend ( Result )
 
 import BNFC.Backend.Common.Makefile
 import BNFC.Backend.Common.Utils as Utils
+import BNFC.Backend.Common.StringUtils
 
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State
@@ -23,35 +24,37 @@ import qualified Data.Map     as Map
 import           Data.List   (intersperse)
 import           Data.String (fromString)
 
-import System.FilePath (takeBaseName, (</>), (<.>))
+import System.FilePath (dropExtension, takeBaseName, (</>), (<.>))
 
 import Prettyprinter
 import Prettyprinter.Render.String
 
 haskellmakefile :: LBNF -> State HaskellBackendState Result
-haskellmakefile lbnf = do
+haskellmakefile _ = do
   st <- get
   let
+    hsOpts         = haskellOpts st
+    force          = optForce $ globalOpt st
     cfName         = takeBaseName $ optInput $ globalOpt st
     pathToGrammar  = optInput $ globalOpt st
     outDir         = optOutDir $ globalOpt st
-    inDirectory    = inDir $ haskellOpts st
-  return [("Makefile", cf2makefile lbnf cfName inDirectory outDir pathToGrammar)]
+    inDirectory    = inDir hsOpts
+  return [("Makefile", cf2makefile hsOpts force cfName inDirectory outDir pathToGrammar)]
 
-cf2makefile :: LBNF -> String -> Bool -> Maybe FilePath -> FilePath -> String
-cf2makefile lbnf cfName inDir outDir pathToGrammar  =
+cf2makefile :: HaskellBackendOptions -> Bool -> String -> Bool -> Maybe FilePath -> FilePath -> String
+cf2makefile hsOpts force cfName inDir outDir pathToGrammar  =
   renderString . layoutSmart defaultLayoutOptions $
-    makefileDoc lbnf cfName inDir outDir pathToGrammar
+    makefileDoc hsOpts force cfName inDir outDir pathToGrammar
 
-makefileDoc :: LBNF -> String -> Bool -> Maybe FilePath -> FilePath -> Doc ()
-makefileDoc lbnf cfName inDir outDir pathToGrammar  = vsep . intersperse emptyDoc $
+makefileDoc :: HaskellBackendOptions -> Bool -> String -> Bool -> Maybe FilePath -> FilePath -> Doc ()
+makefileDoc hsOpts force cfName inDir outDir pathToGrammar  = vsep . intersperse emptyDoc $
   [ header
   , phonyRule
   , defaultRule
   , "# Rules for building the parser."
   ]
   ++
-  Utils.when (isJust outDir) [ bnfcRule ]
+  Utils.when (isNothing outDir) [ bnfcRule ]
   ++
   [ happyRule
   , alexRule
@@ -69,6 +72,7 @@ makefileDoc lbnf cfName inDir outDir pathToGrammar  = vsep . intersperse emptyDo
     [ "# Makefile for building the parser and test program."
     , emptyDoc
     , "GHC        = ghc"
+    , "GHC_OPTS   = -package prettyprinter -package prettyprinter-ansi-terminal"
     , "HAPPY      = happy"
     , "HAPPY_OPTS = --array --info --ghc --coerce"
     , "ALEX       = alex"
@@ -78,7 +82,7 @@ makefileDoc lbnf cfName inDir outDir pathToGrammar  = vsep . intersperse emptyDo
   phonyRule :: Doc ()
   phonyRule = vsep
     [ "# List of goals not corresponding to file names."
-    , ""
+    , emptyDoc
     , mkRule ".PHONY" [ "all", "clean", "distclean" ] []
     ]
 
@@ -96,7 +100,8 @@ makefileDoc lbnf cfName inDir outDir pathToGrammar  = vsep . intersperse emptyDo
     where
       target = unwords [ absSintax, lexerSpec, parserSpec, parserTest , printer ]
 
-      recipe = "$(BNFC) " ++ pathToGrammar ++ " haskell -d"
+      recipe = "bnfc " ++ (if force then "-f " else "") ++
+        pathToGrammar ++ " haskell" ++ printHaskellOptions hsOpts
 
   -- | Rule to invoke @happy@.
   happyRule :: Doc ()
@@ -115,10 +120,11 @@ makefileDoc lbnf cfName inDir outDir pathToGrammar  = vsep . intersperse emptyDo
     dependencies :: [String]
     dependencies =
       [ absSintax
-      , lexerSpec
+      , lexer
       , parserSpec
-      , parserTest
+      , parser
       , printer
+      , parserTest
       ]
 
   cleanRule :: Doc ()
@@ -128,11 +134,10 @@ makefileDoc lbnf cfName inDir outDir pathToGrammar  = vsep . intersperse emptyDo
 
       filesToClean =
         if inDir
-        then unwords $ map ((cfName </> "*") <.>) (genHs ++ genLtx)
-        else unwords $ map ("*" ++) (genHs ++ genLtx)
+        then unwords $ executable : map ((fstCharUpper cfName </> "*") <>) genHs
+        else unwords $ executable : map ("*" <>) genHs
 
-      genHs  = [ "*.hi", "*.o" ]
-      genLtx = [ "*.log", "*.aux", "*.dvi" ]
+      genHs  = [ ".hi", ".o" ]
 
   distClean :: Doc ()
   distClean = mkRule "distclean" ["clean"] recipe
@@ -140,19 +145,35 @@ makefileDoc lbnf cfName inDir outDir pathToGrammar  = vsep . intersperse emptyDo
       recipe = "-rm " ++ unwords
         [ absSintax
         , lexerSpec
+        , lexer
         , parserSpec
+        , parser
         , parserTest
         , printer
+        , template
         , absSintax <.> "bak"
         , lexerSpec <.> "bak"
+        , lexer <.> "bak"
         , parserSpec <.> "bak"
+        , parser <.> "bak"
         , parserTest <.> "bak"
         , printer <.> "bak"
+        , template <.> "bak"
+        , parserInfo
+        , "Makefile"
+        , "Makefile.bak"
         ]
+        ++ if inDir then "\n\t" ++ "-rmdir " ++ fstCharUpper cfName else ""
 
   -- Paths to enerated components.
   absSintax  = mkFilePath inDir cfName "Abs" "hs"
   lexerSpec  = mkFilePath inDir cfName "Lex" "x"
+  lexer      = mkFilePath inDir cfName "Lex" "hs"
   parserSpec = mkFilePath inDir cfName "Par" "y"
+  parser     = mkFilePath inDir cfName "Par" "hs"
+  parserInfo = mkFilePath inDir cfName "Par" "info"
   parserTest = mkFilePath inDir cfName "Test" "hs"
   printer    = mkFilePath inDir cfName "Print" "hs"
+  template   = mkFilePath inDir cfName "Skel" "hs"
+
+  executable = dropExtension parserTest
