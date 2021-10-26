@@ -67,7 +67,6 @@ catDoc categories = hang 2 $ vsep $ "data Category " : constructors
   where
     constructors = zipWith (\a b -> fromString $ a ++ b) ("= " : repeat "| ") categories
 
--- TODO
 listcatDoc :: [String] -> Doc ()
 listcatDoc lstcts = hang 2 $ vsep $ "data ListCat " : constructors
   where

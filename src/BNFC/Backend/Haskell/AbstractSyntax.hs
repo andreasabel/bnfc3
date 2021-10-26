@@ -36,18 +36,18 @@ haskellAbstractSyntax :: LBNF -> State HaskellBackendState Result
 haskellAbstractSyntax lbnf = do
   st <- get
   template <- haskellTemplate lbnf
-  let cfName         = takeBaseName $ optInput $ globalOpt st
-      rules          = filterRules $ astRules st
-      hasData        = not $ null rules
-      funs           = functions st
-      toks           = tokens st
-      inDirectory    = inDir $ haskellOpts st
-      tt             = tokenText $ haskellOpts st
-      funct          = functor $ haskellOpts st
-      gen            = generic $ haskellOpts st
-      abstraxtSyntax =
+  let cfName      = takeBaseName $ optInput $ globalOpt st
+      rules       = filterRules $ astRules st
+      hasData     = not $ null rules
+      funs        = functions st
+      toks        = tokens st
+      inDirectory = inDir $ haskellOpts st
+      tt          = tokenText $ haskellOpts st
+      funct       = functor $ haskellOpts st
+      gen         = generic $ haskellOpts st
+      absSyntax   =
         cf2abs lbnf cfName inDirectory rules funs toks funct gen hasData tt
-  return $ (mkFilePath inDirectory cfName "Abs" "hs", abstraxtSyntax) : template
+  return $ (mkFilePath inDirectory cfName "Abs" "hs", absSyntax) : template
   where
     filterRules :: [(Type, [(Label, ([Type], Map Integer ARHS))])]
                 -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
