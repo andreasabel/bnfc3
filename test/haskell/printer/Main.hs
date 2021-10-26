@@ -14,6 +14,7 @@ main = do
   dir <- getDataDir
   mapM_ (generate dir) examples
   mapM_ (generateFunctor dir) examples
+  mapM_ (generateGadt dir) examples
 
 generate :: FilePath -> FilePath -> IO ()
 generate dir testName = bnfcArgs [ "-o", outDir, fileName, "haskell", "-d" ]
@@ -26,6 +27,12 @@ generateFunctor dir testName = bnfcArgs [ "-o", outDir, fileName, "haskell", "-d
   where
     fileName = dir </> "examples" </> testName <.> "cf"
     outDir   = dir </> "test/haskell/printer/printer-test/srcFunctor"
+
+generateGadt :: FilePath -> FilePath -> IO ()
+generateGadt dir testName = bnfcArgs [ "-o", outDir, fileName, "haskell", "-d", "--gadt" ]
+  where
+    fileName = dir </> "examples" </> testName <.> "cf"
+    outDir   = dir </> "test/haskell/printer/printer-test/srcGadt"
 
 examples :: [String]
 examples =

@@ -25,11 +25,13 @@ tests :: FilePath -> TestTree
 tests dir = testGroup "Tests"
   [ abstractSyntax dir
   , abstractSyntaxFunctor dir
+  , abstractSyntaxGadt dir
   , lexer dir
   , parser dir
   , parserFunctor dir
   , template dir
   , templateFunctor dir
+  , templateGadt dir
   ]
 
 abstractSyntax :: FilePath -> TestTree
@@ -37,6 +39,9 @@ abstractSyntax dir = testGroup "Abstract Syntax" $ map (checkAbs dir) examples
 
 abstractSyntaxFunctor :: FilePath -> TestTree
 abstractSyntaxFunctor dir = testGroup "Abstract Syntax --functor" $ map (checkAbsFunctor dir) examples
+
+abstractSyntaxGadt :: FilePath -> TestTree
+abstractSyntaxGadt dir = testGroup "Abstract Syntax --gadt" $ map (checkAbsGadt dir) examples
 
 lexer :: FilePath -> TestTree
 lexer dir = testGroup "Lexer" $ map (checkLexer dir) examples
@@ -52,6 +57,9 @@ template dir = testGroup "Template" $ map (checkTemplate dir) examples
 
 templateFunctor :: FilePath -> TestTree
 templateFunctor dir = testGroup "Template -- functor" $ map (checkTemplateFunctor dir) examples
+
+templateGadt :: FilePath -> TestTree
+templateGadt dir = testGroup "Template --gadt" $ map (checkTemplateGadt dir) examples
 
 checkAbs :: FilePath
          -> (String, String)
@@ -78,6 +86,21 @@ checkAbsFunctor dir (testName, testPath) =
     action = do
       let filename = dir </> "examples" </> testPath <.> "cf"
       ((Just result, _), _) <- runBnfcArgs [ filename, "haskell", "--functor" ]
+      let (Just file) = lookup ("Abs" ++ testName <.> "hs") result
+      return file
+
+checkAbsGadt :: FilePath
+         -> (String, String)
+         -> TestTree
+checkAbsGadt dir (testName, testPath) =
+  goldenVsAction testName golden action pack
+  where
+    golden :: FilePath
+    golden = dir </> "test/haskell/absGadt" </> testName <.> "golden"
+    action :: IO String
+    action = do
+      let filename = dir </> "examples" </> testPath <.> "cf"
+      ((Just result, _), _) <- runBnfcArgs [ filename, "haskell", "--gadt" ]
       let (Just file) = lookup ("Abs" ++ testName <.> "hs") result
       return file
 
@@ -143,6 +166,19 @@ checkTemplateFunctor dir (testName, testPath) =
     action = do
       let filename = dir </> "examples" </> testPath <.> "cf"
       ((Just result, _), _) <- runBnfcArgs [ filename, "haskell", "--functor" ]
+      let (Just file) = lookup ("Skel" ++ testName <.> "hs") result
+      return file
+
+checkTemplateGadt :: FilePath -> (String, String) -> TestTree
+checkTemplateGadt dir (testName, testPath) =
+  goldenVsAction testName golden action pack
+  where
+    golden :: FilePath
+    golden = dir </> "test/haskell/templateGadt" </> testName <.> "golden"
+    action :: IO String
+    action = do
+      let filename = dir </> "examples" </> testPath <.> "cf"
+      ((Just result, _), _) <- runBnfcArgs [ filename, "haskell", "--gadt" ]
       let (Just file) = lookup ("Skel" ++ testName <.> "hs") result
       return file
 

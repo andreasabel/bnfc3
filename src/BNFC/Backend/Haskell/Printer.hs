@@ -5,7 +5,7 @@
 module BNFC.Backend.Haskell.Printer where
 
 import BNFC.Backend.Common.StringUtils
-import BNFC.Backend.Common.Utils
+import BNFC.Backend.Common.Utils as Utils
 
 import BNFC.Backend.Haskell.Utilities.Printer
 import BNFC.Backend.Haskell.Utilities.InitState
@@ -43,10 +43,11 @@ haskellPrinter lbnf = do
   st <- get
   let cfName        = takeBaseName $ optInput $ globalOpt st
       inDirectory   = inDir $ haskellOpts st
+      useGadt       = gadt $ haskellOpts st
       rules         = filterRules $ astRules st
       tks           = tokens st
       funct         = functor $ haskellOpts st
-      prettyPrinter = cf2printer lbnf cfName inDirectory rules tks funct
+      prettyPrinter = cf2printer lbnf cfName inDirectory useGadt rules tks funct
   return [(mkFilePath inDirectory cfName "Print" "hs", prettyPrinter)]
   where
     filterRules :: [(Type, [(Label, ([Type], Map Integer ARHS))])]
@@ -63,24 +64,26 @@ haskellPrinter lbnf = do
 cf2printer :: LBNF
            -> String
            -> Bool
+           -> Bool
            -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
            -> [(CatName,TokenDef)]
            -> Bool
            -> String
-cf2printer lbnf cfName inDir astRules tks funct =
-  docToString defaultLayoutOptions $ cf2doc lbnf cfName inDir astRules tks funct
+cf2printer lbnf cfName inDir gadt astRules tks funct =
+  docToString defaultLayoutOptions $ cf2doc lbnf cfName inDir gadt astRules tks funct
 
 
 cf2doc :: LBNF
        -> String
        -> Bool
+       -> Bool
        -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
        -> [(CatName,TokenDef)]
        -> Bool
        -> Doc ()
-cf2doc lbnf cfName inDir astRules tokens functor =
+cf2doc lbnf cfName inDir gadt astRules tokens functor =
   (vsep . intersperse emptyDoc) $
-    printPrologue lbnf cfName inDir absName astRules
+    printPrologue lbnf cfName inDir gadt absName astRules
     :
     toBePrinted
   where
@@ -103,10 +106,11 @@ cf2doc lbnf cfName inDir astRules tokens functor =
 printPrologue :: LBNF
               -> String
               -> Bool
+              -> Bool
               -> ModuleName
               -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
               -> Doc ()
-printPrologue lbnf cfFileName inDir absName astRules = (vsep . intersperse emptyDoc)
+printPrologue lbnf cfFileName inDir gadt absName astRules = (vsep . intersperse emptyDoc)
   [ printPragmas, printModule cfFileName inDir, printImports
   , annUtilities, printTree, streamTree, printDocTree
   , printRenderTree, renderFunction, prtPrec, printClass, printClassOverlappable
@@ -121,10 +125,14 @@ printPrologue lbnf cfFileName inDir absName astRules = (vsep . intersperse empty
       (listcats lstcts)
 
     printPragmas :: Doc ()
-    printPragmas = vsep
+    printPragmas = vsep $
       [ "{-# LANGUAGE CPP #-}"
       , "{-# LANGUAGE FlexibleInstances #-}"
-      , "{-# LANGUAGE OverloadedStrings #-}"
+      ]
+      ++
+      Utils.when gadt [ "{-# LANGUAGE GADTs #-}" ]
+      ++
+      [ "{-# LANGUAGE OverloadedStrings #-}"
       , "#if __GLASGOW_HASKELL__ <= 708"
       , "{-# LANGUAGE OverlappingInstances #-}"
       , "#endif"

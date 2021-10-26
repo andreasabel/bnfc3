@@ -64,7 +64,7 @@ import System.FilePath ((</>))
 
 
 main :: IO ()
-main = mapM_ runTestFunctor exampleGrammars
+main = mapM_ runTest exampleGrammars
 
 runTest :: Example FilePath -> IO ()
 runTest (Example grammar examples parser printer) = do
@@ -83,25 +83,6 @@ runTest (Example grammar examples parser printer) = do
             putStrLn $ "Second parsing failed for " ++ grammar ++ "\n" ++ msg
             exitFailure
         Right abs2 -> Test.final (abs1 == abs2) grammar
-
-runTestFunctor :: Example FilePath -> IO ()
-runTestFunctor (Example grammar examples parser printer) = do
-  files <- mapM readFile examples
-  let parsed1 = mapM parser files
-  case parsed1 of
-    Left msg -> do
-      putStrLn $ "First parsing failed for " ++ grammar ++ "\n" ++ msg
-      exitFailure
-    Right abs1 -> do
-      let printed = map printer abs1
-          parsed2 = mapM parser printed
-      case parsed2 of
-        Left msg ->
-          do
-            putStrLn $ "Second parsing failed for " ++ grammar ++ "\n" ++ msg
-            exitFailure
-        Right abs2 -> putStrLn $ "Test was SUCCESSFUL for " ++ grammar
-
 
 data Example a = forall b . Eq b => Example
   { grammarFile   :: a

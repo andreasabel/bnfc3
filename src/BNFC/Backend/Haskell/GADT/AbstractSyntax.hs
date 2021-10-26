@@ -11,6 +11,9 @@ import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.Haskell.AbstractSyntax (printFunctions)
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State
+import BNFC.Backend.Haskell.GADT.ComposOp
+import BNFC.Backend.Haskell.GADT.Template
+import BNFC.Backend.Haskell.GADT.Utils
 
 import BNFC.Backend.Haskell.Utilities.Utils
 
@@ -21,22 +24,30 @@ import BNFC.Prelude
 import Control.Monad.State
 
 import qualified Data.Map     as Map
-import           Data.List   (intersperse)
+import           Data.List   (intersperse, intersect)
 import           Data.String (fromString)
 
 import Prettyprinter
 
 import System.FilePath (takeBaseName, takeDirectory)
 
+
 haskellAbstractSyntaxGADT :: LBNF -> State HaskellBackendState Result
 haskellAbstractSyntaxGADT lbnf = do
   st <- get
-  let pathToGrammar = optInput $ globalOpt st
-      rules         = filterRules $ astRules st
-      funs          = functions st
-      toks          = tokens st
-      tt            = tokenText $ haskellOpts st
-  return []
+  template <- haskellGADTTemplate lbnf
+  let cfName      = takeBaseName $ optInput $ globalOpt st
+      rules       = filterRules $ astRules st
+      funs        = functions st
+      toks        = tokens st
+      tt          = tokenText $ haskellOpts st
+      inDirectory = inDir $ haskellOpts st
+      absSyntax   =
+        cf2abs lbnf cfName inDirectory rules funs toks tt
+      composOpPath = mkFilePath inDirectory cfName "ComposOp" "hs"
+      composOpMod  = composOp (mkModule inDirectory cfName "ComposOp")
+      composOpFile = [(composOpPath, composOpMod)]
+  return $ [(mkFilePath inDirectory cfName "Abs" "hs", absSyntax)] ++ template ++ composOpFile
   where
     filterRules :: [(Type, [(Label, ([Type], Map Integer ARHS))])]
                 -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
@@ -51,73 +62,127 @@ haskellAbstractSyntaxGADT lbnf = do
 
 cf2abs :: LBNF
        -> String
+       -> Bool
        -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
        -> [(LabelName,Function)]
        -> [(CatName,TokenDef)]
        -> TokenText
        -> String
-cf2abs lbnf cfName astRules functions toks tokenText =
+cf2abs lbnf cfName inDir astRules functions toks tokenText =
   docToString defaultLayoutOptions $
-    cf2doc lbnf cfName astRules functions toks tokenText
+    cf2doc lbnf cfName inDir astRules functions toks tokenText
 
 cf2doc :: LBNF
        -> String
+       -> Bool
        -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
        -> [(LabelName,Function)]
        -> [(CatName,TokenDef)]
        -> TokenText
        -> Doc ()
-cf2doc lbnf cfFileName astRules functions toks tokenText = undefined
+cf2doc lbnf cfName inDir astRules functions tokens tokenText =
   (vsep . intersperse emptyDoc) $
-    prologue hasPosTokens names usedBuiltins cfFileName tokenText emptyTree
+    prologue absModule composOpModule hasPosTokens names tokenText emptyTree
     :
-    catMaybes [dataAndInstances, funs]
+    toBePrinted
   where
-    dataNames    = printTypeName . fst <$> astRules
-    tokenNames   = toList . fst <$> toks
-    funNames     = toList . fst <$> functions
-    names        = dataNames ++ tokenNames ++ funNames
+    composOpModule = mkModule inDir cfName "ComposOp"
+    absModule      = mkModule inDir cfName "Abs"
 
-    hasData      = not $ null astRules
-    hasFunctions = not $ null $ _lbnfFunctions lbnf
-    hasTokens    = not $ null toks
-    hasPosTokens = any isPositionToken (_lbnfTokenDefs lbnf)
+    dataNames      = printTypeName . fst <$> astRules
+    tokenNames     = toList . fst <$> tokens
+    funNames       = toList . fst <$> functions
+    names          = dataNames ++ tokenNames ++ funNames
 
-    emptyTree    = hasData || hasTokens || hasFunctions
+    hasData        = not $ null astRules
+    hasFunctions   = not $ null functions
+    hasTokens      = not $ null tokens
+    hasPosTokens   = any isPositionToken (_lbnfTokenDefs lbnf)
 
-    usedBuiltins = map (toList . printBuiltinCat) (Map.keys $ _lbnfParserBuiltins lbnf)
+    emptyTree      = not (hasData || hasTokens || hasFunctions)
 
-    dataAndInstances =
-      if hasData || hasTokens
+    usedBuiltins   = map (toList . printBuiltinCat) (Map.keys $ _lbnfASTBuiltins lbnf)
+
+    labelsArhss :: [(Label, ARHS)]
+    labelsArhss =
+      concatMap
+      (\(l,(_,m)) -> (l,) <$> (snd <$> Map.toList m))
+      (concatMap snd astRules)
+
+    labelsTypes :: [(Label, [Type])]
+    labelsTypes =
+      map
+      (\(l,(ts,_)) -> (l,ts))
+      (concatMap snd astRules)
+
+    dataAndInstances = 
+      if not (null astRules) || not (null tokens)
       then Just $ printData names
       else Nothing
 
+    tree =
+      if not (null astRules) || not (null tokens)
+      then Just $ printTree usedBuiltins tokenText astRules tokens
+      else Nothing
+
+    compos =
+      if not (null astRules) || not (null tokens)
+      then Just $ composInstances labelsArhss
+      else Nothing
+
+    shws =
+      if not (null astRules) || not (null tokens)
+      then Just $ showInstances labelsArhss tokens
+      else Nothing
+
+    eqInst = Just eqInstance
+
+    ordInst = Just ordInstance
+
+    index = 
+      if not (null astRules) || not (null tokens)
+      then Just $ indexes labelsTypes tokenNames
+      else Nothing
+
+    jmEq =
+      if not (null astRules) || not (null tokens)
+      then Just $ johnMajorEq labelsArhss tokens
+      else Nothing
+
+    cmpSame =
+      if not (null astRules) || not (null tokens)
+      then Just $ compareSame labelsArhss tokens
+      else Nothing
+
     funs =
-      if Map.null (_lbnfFunctions lbnf)
+      if null functions
       then Nothing
       else Just $ printFunctions False functions
 
-prologue :: Bool
+    toBePrinted = catMaybes
+      [dataAndInstances, tree, compos, shws, eqInst, ordInst, index, jmEq, cmpSame, funs]
+
+prologue :: ModuleName
+         -> ModuleName
+         -> Bool
          -> [String]
-         -> [String]
-         -> String
          -> TokenText
          -> Bool
          -> Doc ()
-prologue hasPosTokens toExport usedBuiltins cfFileName tokenText emptyTree = vsep
+prologue absName compOpName hasPosTokens toExport tokenText emptyTree = vsep
   [ "-- For GHC version 7.10 or higher"
   , emptyDoc
   , pragmas emptyTree
   , emptyDoc
-  , "module" <+> "Abs" <> fromString cfFileName <+> exports <+> "where"
+  , "module" <+> fromString absName <+> exports <+> "where"
   , emptyDoc
-  , imports usedBuiltins hasPosTokens tokenText
+  , imports compOpName hasPosTokens tokenText
   ]
   where
     exports :: Doc ()
-    exports = parens $ hsep $ intersperse comma $
-      [if emptyTree then "Tree" else "Tree(..)"] ++ (fromString <$> toExport) ++
-      ["johnMajorEq", "module ComposOp"]
+    exports = tupled $ --parens $ hsep $ intersperse comma $
+      [ if emptyTree then "Tree" else "Tree(..)" ] ++ (fromString <$> toExport) ++
+      [ "johnMajorEq", "module" <+> fromString compOpName ]
 
 pragmas :: Bool -> Doc ()
 pragmas emptyTree = vsep $
@@ -138,16 +203,20 @@ pragmas emptyTree = vsep $
   , "{-# OPTIONS_GHC -fno-warn-overlapping-patterns #-}"
   ]
 
-imports :: [String] -> Bool -> TokenText -> Doc ()
-imports usedBuiltins hasPosTokens tokenText = vsep
+imports :: ModuleName -> Bool -> TokenText -> Doc ()
+imports compOpName hasPosTokens tokenText = vsep $
   [ "import Prelude ((.), (>), (&&), (==))"
   , if hasPosTokens
-    then "import qualified Prelude as T" <+> tupled (fromString <$> ("Int" : usedBuiltins))
-    else "import qualified Prelude as T" <+> tupled (fromString <$> usedBuiltins)
+    then "import Prelude" <+>
+      tupled (fromString <$> ("Int" : [ "(.)", "(>)", "(&&)", "(==)"]))
+    else "import Prelude" <+>
+      tupled (fromString <$> [ "(.)", "(>)", "(&&)", "(==)"])
   , "import qualified Prelude as P"
   , emptyDoc
-  , "import ComposOp"
-  , emptyDoc
+  , "import" <+> fromString compOpName
+  ]
+  ++ Utils.when (tokenText == TextToken)
+  [ emptyDoc
   , tokenTextImport tokenText
   ]
 
@@ -165,23 +234,26 @@ printData names = vsep
 
 -- Print Tree data type.
 printTree :: [String]
+          -> TokenText
           -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
           -> [(CatName,TokenDef)]
           -> Doc ()
-printTree usedBuiltins astRules toks = vsep
+printTree usedBuiltins tokenText astRules tokens = vsep
   [ "data Tree (a :: Tag) where"
-  , indent 4 $ vsep
-    [ vsep $ catFields  <$> astRules
-    , vsep $ tokenField <$> toks
+  , indent 2 $ vsep
+    [ vsep $ catField <$> astRules
+    , vsep $ tokenField <$> tokens
     ]
   ]
   where
-    catFields :: (Type, [(Label, ([Type], Map Integer ARHS))]) -> Doc ()
-    catFields (t, ls) = vsep $ printCase <$> ls
+    catField :: (Type, [(Label, ([Type], Map Integer ARHS))]) -> Doc ()
+    catField (t, ls) = vsep $ printCase <$> ls
       where
         printCase :: (Label, ([Type], Map Integer ARHS)) -> Doc ()
         printCase (l, (ts, _)) = fromString (printLabelName l) <+> "::" <+>
-          (hsep . intersperse "->") (printType <$> ts) <+>
+          if null ts
+          then "Tree" <+> fromString ("'" ++ printTypeName t ++ "_")
+          else (hsep . intersperse "->") (printType <$> ts) <+>
           "-> Tree" <+> fromString ("'" ++ printTypeName t ++ "_")
 
         printType :: Type -> Doc ()
@@ -194,41 +266,151 @@ printTree usedBuiltins astRules toks = vsep
         applyWhen True  f x = f x
         applyWhen False _ x = x
         addQualified :: Doc () -> Doc ()
-        addQualified name = "T." <> name
+        addQualified name = "P." <> name
         isTypeBuiltin :: Type -> Bool
         isTypeBuiltin ty = printTypeName ty `elem` usedBuiltins
 
     tokenField :: (CatName,TokenDef) -> Doc ()
-    tokenField (cName, TokenDef PositionToken _ _)   =
-      (fromString . toList) cName <+> ":: ((Int,Int),String) ->" <+> "Tree" <+>
-      (fromString . toList) ("'" ++ toList cName ++ "_")
+    tokenField (cName, TokenDef PositionToken _ _) =
+      (fromString . toList) cName <+> ":: ((Int,Int)," <> "P." <> tokenTextType tokenText <> ") ->" <+>
+      "Tree" <+> (fromString . toList) ("'" ++ toList cName ++ "_")
     tokenField (cName, TokenDef NoPositionToken _ _) =
-      (fromString . toList) cName <+> ":: String ->" <+> "Tree" <+>
+      (fromString . toList) cName <+> "::" <> "P." <> tokenTextType tokenText <> " ->" <+> "Tree" <+>
       (fromString . toList) ("'" ++ toList cName ++ "_")
 
-composInstances :: [(Label, [Type])] -> Doc ()
-composInstances labelsRhs = vsep
+-- Compos instances for a category.
+composInstances :: [(Label, ARHS)] -> Doc ()
+composInstances labelsArhss = vsep $
   [ "instance Compos Tree where"
   , indent 2 "compos r a f = \\case"
-  , indent 6 $ vsep $ treeCase <$> labelsRhs
-  , indent 6 "t -> r t"
+  , indent 4 $ vsep $ treeCase <$> filter isTreeType labelsArhss
   ]
+  ++
+  Utils.when (not $ all isTreeType labelsArhss) [ indent 4 "t -> r t" ]
   where
 
-    treeCase :: (Label, [Type]) -> Doc ()
-    treeCase = undefined
+    treeCase :: (Label, ARHS) -> Doc ()
+    treeCase (l, arhs) = label <+>
+      hsep args <+> "->" <+> "r" <+> label <+> "`a`" <+>
+      (hsep . intersperse "`a`") (printRhs <$> zip3 args listArgs builtinArgs)
+
+      where
+
+      printRhs :: (Doc (), Bool, Bool) -> Doc ()
+      printRhs (arg, False, True ) = "r" <+> arg
+      printRhs (arg, True, True ) = "r" <+> arg
+      printRhs (arg, True, False) =
+        "P.foldr (\\ x z -> r (:) `a` f x `a` z) (r [])" <+> arg
+      printRhs (arg, _, _ ) = "f" <+> arg
+
+      label :: Doc ()
+      label = fromString $ printLabelName l
+
+      args :: [Doc ()]
+      args = printArgs arhs
+
+      -- Does an argument come from a list category.
+      listArgs :: [Bool]
+      listArgs = isItemListCat <$> filter isNTerminal arhs
+
+      -- Does an argument come from a builtin category.
+      builtinArgs :: [Bool]
+      builtinArgs = isItemBuiltin <$> filter isNTerminal arhs
 
 
-showInstances :: Doc ()
-showInstances = undefined
+showInstances :: [(Label, ARHS)]
+              -> [(CatName,TokenDef)]
+              -> Doc ()
+showInstances labelsArhss tokens = vsep
+  [ "instance P.Show (Tree c) where"
+  , indent 2 $ vsep
+    ["showsPrec n = \\case"
+    , indent 2 $ vsep
+      [ vsep $ tokenInstance <$> tokens
+      , vsep $ catInstance <$> labelsArhss
+      , "where"
+      , "opar = if n > 0 then P.showChar '(' else P.id"
+      , "cpar = if n > 0 then P.showChar ')' else P.id"
+      ]
+    ]
+  ]
 
-ordering :: Doc ()
-ordering = undefined
+  where
 
-indexes :: [(Label, [Type])]
-        -> [String]
-        -> Doc ()
-indexes labelsRhs tokNames = vsep
+    catInstance :: (Label, ARHS) -> Doc ()
+    catInstance (l, arhs) = label <+>
+      if null args
+      then "-> P.showString" <+> dquotes label
+      else hsep args <+> "->" <+> rhs
+
+      where
+
+      rhs :: Doc ()
+      rhs = if null args
+        then "P.showString" <+> dquotes label
+        else "opar . P.showString" <+> dquotes label <+> dot <+>
+          (hsep . intersperse dot) (printArg <$> args) <+> ". cpar"
+
+      printArg :: Doc () -> Doc ()
+      printArg arg = "P.showChar ' ' . P.showsPrec 1" <+> arg
+
+      label :: Doc ()
+      label = fromString $ printLabelName l
+
+      args :: [Doc ()]
+      args  = printArgs arhs
+
+    tokenInstance :: (CatName,TokenDef) -> Doc ()
+    tokenInstance (cName, _)   = fromString (toList cName) <+> "str" <+> "->" <+>
+      "opar . P.showString" <+> dquotes (fromString (toList cName)) <+> ". P.showChar ' ' . P.showsPrec 1 str . cpar"
+
+eqInstance :: Doc ()
+eqInstance = "instance P.Eq (Tree c) where (==) = johnMajorEq"
+
+ordInstance :: Doc ()
+ordInstance = "instance P.Ord (Tree c) where compare x y = P.compare (index x) (index y) `P.mappend` compareSame x y"
+
+johnMajorEq :: [(Label, ARHS)] -> [(CatName,TokenDef)] -> Doc ()
+johnMajorEq labelsRhss tokens = vsep
+  [ "johnMajorEq :: Tree a -> Tree b -> P.Bool"
+  , vsep $ catCase <$> labelsRhss
+  , vsep $ tokenCase <$> tokens
+  , "johnMajorEq _ _ = P.False"
+  ]
+  where
+    catCase :: (Label, ARHS) -> Doc ()
+    catCase (l,arhs) = hsep
+      [ "johnMajorEq"
+      , if null args
+        then hsep [ label, label, "= P.True"]
+        else hsep
+          [ parens (label <+> hsep args)
+          , parens (label <+> hsep (map (<> "_") args))
+          , "="
+          , (hsep . intersperse "&&") (eq <$> args)
+          ]
+      ]
+      where
+        eq :: Doc() -> Doc ()
+        eq arg = arg <+> "==" <+> arg <> "_"
+        label :: Doc ()
+        label = fromString $ printLabelName l
+        args :: [Doc ()]
+        args = printArgs arhs
+
+    tokenCase :: (CatName,TokenDef) -> Doc ()
+    tokenCase (cName, _) = hsep
+      [ "johnMajorEq"
+      , parens (tokenName <+> "str")
+      , parens (tokenName <+> "str_")
+      , "= str == str_"
+      ]
+      where
+        tokenName :: Doc ()
+        tokenName = fromString $ toList cName
+
+indexes :: [(Label, [Type])] -> [String] -> Doc ()
+indexes labelsTypes tokNames = vsep
   [ "index :: Tree c -> P.Int"
   , indexCases
   ]
@@ -237,7 +419,7 @@ indexes labelsRhs tokNames = vsep
     indexCases = vsep $
       (\(d,i) -> "index" <+> d <+> "=" <+> fromString (show i))
       <$>
-      zip ((catArg <$> labelsRhs) ++ (tokArg <$> tokNames)) [(1::Integer)..]
+      zip ((catArg <$> labelsTypes) ++ (tokArg <$> tokNames)) [(1::Integer)..]
 
     catArg :: (Label, [Type]) -> Doc ()
     catArg (l, ts) = parens ( fromString (printLabelName l) <+>
@@ -245,3 +427,52 @@ indexes labelsRhs tokNames = vsep
 
     tokArg :: String -> Doc ()
     tokArg cName = parens ( fromString cName <+> "_")
+
+compareSame :: [(Label, ARHS)] -> [(CatName,TokenDef)] -> Doc ()
+compareSame labelsRhss tokens = vsep
+  [ "compareSame :: Tree c -> Tree c -> P.Ordering"
+  , vsep $ catCase <$> labelsRhss
+  , vsep $ tokenCase <$> tokens
+  , "compareSame _ _ = P.error \"BNFC error: compareSame\""
+  ]
+  where
+    catCase :: (Label, ARHS) -> Doc ()
+    catCase (l,arhs) = hsep
+      [ "compareSame"
+      , if null args
+        then hsep [ label, label, "= P.EQ"]
+        else hsep
+          [ parens (label <+> hsep args)
+          , parens (label <+> hsep (map (<> "_") args))
+          , "="
+          , rhs $ comp <$> args
+          ]
+      ]
+      where
+
+        rhs :: [Doc ()] -> Doc ()
+        rhs []  = panic "Arguments lost shouldn't be empty."
+        rhs [a] = a
+        rhs (a:a1:[]) = "P.mappend" <+> parens a <+> parens a1
+        rhs (a:a1:a2) = "P.mappend" <+> parens a <+>
+          parens ( "P.mappend" <+> parens a1 <+> parens (rhs a2))
+
+        comp :: Doc() -> Doc ()
+        comp arg = "P.compare" <+> arg <+> arg <> "_"
+
+        label :: Doc ()
+        label = fromString $ printLabelName l
+
+        args :: [Doc ()]
+        args = printArgs arhs
+
+    tokenCase :: (CatName,TokenDef) -> Doc ()
+    tokenCase (c,_) = hsep
+      [ "compareSame"
+      , parens (tokenName <+> "str")
+      , parens (tokenName <+> "str_")
+      , "= P.compare str str_"
+      ]
+      where
+        tokenName :: Doc ()
+        tokenName = fromString $ toList c

@@ -719,6 +719,10 @@ isItemListCat (NTerminal cat) = case cat of
   (ListCat _)     -> True
   (CoerceCat _ _) -> False
 
+isItemBuiltin :: Item' a -> Bool
+isItemBuiltin (Terminal _)  = False
+isItemBuiltin (NTerminal cat) = isCatBuiltin cat
+
 -- | Get the non-terminals of a rhs in left-to-right order.
 --
 rhsCats :: RHS' a -> [Cat]

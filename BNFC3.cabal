@@ -134,7 +134,8 @@ library
         BNFC.Backend.Haskell.Test
         -- Haskell GADTs
         BNFC.Backend.Haskell.GADT.AbstractSyntax
-        BNFC.Backend.Haskell.GADT.Printer
+        BNFC.Backend.Haskell.GADT.ComposOp
+        BNFC.Backend.Haskell.GADT.Template
         BNFC.Backend.Haskell.GADT.Utils
         -- Haskel backend utilities
         BNFC.Backend.Haskell.Utilities.InitState

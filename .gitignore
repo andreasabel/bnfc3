@@ -30,6 +30,7 @@ TAGS
 /test/haskell/makefile/makefile-test/dist-newstyle
 
 /test/haskell/printer/printer-test/srcFunctor/*/*
+/test/haskell/printer/printer-test/srcGadt/*/*
 /test/haskell/printer/printer-test/srcNormal/*/*
 /test/haskell/printer/printer-test/dist-newstyle
 
