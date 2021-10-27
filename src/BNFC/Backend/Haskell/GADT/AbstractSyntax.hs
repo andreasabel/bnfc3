@@ -42,12 +42,13 @@ haskellAbstractSyntaxGADT lbnf = do
       toks        = tokens st
       tt          = tokenText $ haskellOpts st
       inDirectory = inDir $ haskellOpts st
+      nSpace      = nameSpace $ haskellOpts st
       absSyntax   =
-        cf2abs lbnf cfName inDirectory rules funs toks tt
-      composOpPath = mkFilePath inDirectory cfName "ComposOp" "hs"
-      composOpMod  = composOp (mkModule inDirectory cfName "ComposOp")
+        cf2abs lbnf cfName inDirectory nSpace rules funs toks tt
+      composOpPath = mkFilePath inDirectory nSpace cfName "ComposOp" "hs"
+      composOpMod  = composOp (mkModule inDirectory nSpace cfName "ComposOp")
       composOpFile = [(composOpPath, composOpMod)]
-  return $ [(mkFilePath inDirectory cfName "Abs" "hs", absSyntax)] ++ template ++ composOpFile
+  return $ [(mkFilePath inDirectory nSpace cfName "Abs" "hs", absSyntax)] ++ template ++ composOpFile
   where
     filterRules :: [(Type, [(Label, ([Type], Map Integer ARHS))])]
                 -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
@@ -63,31 +64,33 @@ haskellAbstractSyntaxGADT lbnf = do
 cf2abs :: LBNF
        -> String
        -> Bool
+       -> Maybe String
        -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
        -> [(LabelName,Function)]
        -> [(CatName,TokenDef)]
        -> TokenText
        -> String
-cf2abs lbnf cfName inDir astRules functions toks tokenText =
+cf2abs lbnf cfName inDir nameSpace astRules functions toks tokenText =
   docToString defaultLayoutOptions $
-    cf2doc lbnf cfName inDir astRules functions toks tokenText
+    cf2doc lbnf cfName inDir nameSpace astRules functions toks tokenText
 
 cf2doc :: LBNF
        -> String
        -> Bool
+       -> Maybe String
        -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
        -> [(LabelName,Function)]
        -> [(CatName,TokenDef)]
        -> TokenText
        -> Doc ()
-cf2doc lbnf cfName inDir astRules functions tokens tokenText =
+cf2doc lbnf cfName inDir nameSpace astRules functions tokens tokenText =
   (vsep . intersperse emptyDoc) $
     prologue absModule composOpModule hasPosTokens names tokenText emptyTree
     :
     toBePrinted
   where
-    composOpModule = mkModule inDir cfName "ComposOp"
-    absModule      = mkModule inDir cfName "Abs"
+    composOpModule = mkModule inDir nameSpace cfName "ComposOp"
+    absModule      = mkModule inDir nameSpace cfName "Abs"
 
     dataNames      = printTypeName . fst <$> astRules
     tokenNames     = toList . fst <$> tokens

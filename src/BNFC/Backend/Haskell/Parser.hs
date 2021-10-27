@@ -39,18 +39,35 @@ haskellParser lbnf = do
       toks        = lexerParserTokens st
       rules       = parserRules st
       inDirectory = inDir $ haskellOpts st
+      nSpace      = nameSpace $ haskellOpts st
       funct       = functor $ haskellOpts st
       tt          = tokenText $ haskellOpts st
       parserSpecification =
-        cf2parser lbnf rules cfName inDirectory tt toks funct
-  return [(mkFilePath inDirectory cfName "Par" "y", parserSpecification)]
+        cf2parser lbnf rules cfName inDirectory nSpace tt toks funct
+  return [(mkFilePath inDirectory nSpace cfName "Par" "y", parserSpecification)]
 
-cf2parser :: LBNF -> [(Cat, Map RHS RuleLabel)] -> String -> Bool -> TokenText -> [Token] -> Bool -> String
-cf2parser lbnf rules cfName inDir tokenText tokens functor =
-  docToString defaultLayoutOptions $ cf2doc lbnf rules cfName inDir tokenText tokens functor
+cf2parser :: LBNF
+          -> [(Cat, Map RHS RuleLabel)]
+          -> String
+          -> Bool
+          -> Maybe String
+          -> TokenText
+          -> [Token]
+          -> Bool
+          -> String
+cf2parser lbnf rules cfName inDir nameSpace tokenText tokens functor =
+  docToString defaultLayoutOptions $ cf2doc lbnf rules cfName inDir nameSpace tokenText tokens functor
 
-cf2doc :: LBNF -> [(Cat, Map RHS RuleLabel)] -> String -> Bool -> TokenText -> [Token] -> Bool -> Doc ()
-cf2doc lbnf rules cfName inDir tokenText tokens functor = (vsep . intersperse emptyDoc)
+cf2doc :: LBNF
+       -> [(Cat, Map RHS RuleLabel)]
+       -> String
+       -> Bool
+       -> Maybe String
+       -> TokenText
+       -> [Token]
+       -> Bool
+       -> Doc ()
+cf2doc lbnf rules cfName inDir nameSpace tokenText tokens functor = (vsep . intersperse emptyDoc)
   [ header parName absName lexName tokenText entryPoints
   , declarations functor entryPoints
   -- TODO align tokens.
@@ -62,11 +79,11 @@ cf2doc lbnf rules cfName inDir tokenText tokens functor = (vsep . intersperse em
   ]
   where
     parName :: ModuleName
-    parName = mkModule inDir cfName "Par"
+    parName = mkModule inDir nameSpace cfName "Par"
     absName :: ModuleName
-    absName = mkModule inDir cfName "Abs"
+    absName = mkModule inDir nameSpace cfName "Abs"
     lexName :: ModuleName
-    lexName = mkModule inDir cfName "Lex"
+    lexName = mkModule inDir nameSpace cfName "Lex"
     -- Grammar declaired entrypoints, or, iff no entrypoints are declaired,
     -- all parsable categories.
     entryPoints :: [Cat]

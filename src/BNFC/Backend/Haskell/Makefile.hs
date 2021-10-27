@@ -38,16 +38,20 @@ haskellmakefile _ = do
     cfName         = takeBaseName $ optInput $ globalOpt st
     pathToGrammar  = optInput $ globalOpt st
     outDir         = optOutDir $ globalOpt st
-    inDirectory    = inDir hsOpts
-  return [("Makefile", cf2makefile hsOpts force cfName inDirectory outDir pathToGrammar)]
+  return [("Makefile", cf2makefile hsOpts force cfName outDir pathToGrammar)]
 
-cf2makefile :: HaskellBackendOptions -> Bool -> String -> Bool -> Maybe FilePath -> FilePath -> String
-cf2makefile hsOpts force cfName inDir outDir pathToGrammar  =
+cf2makefile :: HaskellBackendOptions -> Bool -> String -> Maybe FilePath -> FilePath -> String
+cf2makefile hsOpts force cfName outDir pathToGrammar  =
   renderString . layoutSmart defaultLayoutOptions $
-    makefileDoc hsOpts force cfName inDir outDir pathToGrammar
+    makefileDoc hsOpts force cfName outDir pathToGrammar
 
-makefileDoc :: HaskellBackendOptions -> Bool -> String -> Bool -> Maybe FilePath -> FilePath -> Doc ()
-makefileDoc hsOpts force cfName inDir outDir pathToGrammar  = vsep . intersperse emptyDoc $
+makefileDoc :: HaskellBackendOptions
+            -> Bool
+            -> String
+            -> Maybe FilePath
+            -> FilePath
+            -> Doc ()
+makefileDoc hsOpts force cfName outDir pathToGrammar  = vsep . intersperse emptyDoc $
   [ header
   , phonyRule
   , defaultRule
@@ -66,6 +70,11 @@ makefileDoc hsOpts force cfName inDir outDir pathToGrammar  = vsep . intersperse
   ]
 
   where
+
+  inDirectory :: Bool
+  inDirectory = inDir hsOpts
+  nSpace :: Maybe String
+  nSpace = nameSpace hsOpts
 
   header :: Doc ()
   header = vsep
@@ -93,7 +102,7 @@ makefileDoc hsOpts force cfName inDir outDir pathToGrammar  = vsep . intersperse
     , mkRule "all" dependencies []
     ]
     where
-      dependencies = [ mkDir inDir cfName "Test" ]
+      dependencies = [ mkDir inDirectory nSpace cfName "Test" ]
 
   bnfcRule :: Doc ()
   bnfcRule = mkRule target [ pathToGrammar ] recipe
@@ -116,7 +125,7 @@ makefileDoc hsOpts force cfName inDir outDir pathToGrammar  = vsep . intersperse
   testParserRule = mkRule targets dependencies "${GHC} ${GHC_OPTS} $@"
     where
     targets :: String
-    targets = mkDir inDir cfName "Test"
+    targets = mkDir inDirectory nSpace cfName "Test"
     dependencies :: [String]
     dependencies =
       [ absSintax
@@ -132,10 +141,17 @@ makefileDoc hsOpts force cfName inDir outDir pathToGrammar  = vsep . intersperse
     where
       recipe = "-rm " ++ filesToClean
 
-      filesToClean =
-        if inDir
-        then unwords $ executable : map ((fstCharUpper cfName </> "*") <>) genHs
-        else unwords $ executable : map ("*" <>) genHs
+      filesToClean
+        | inDirectory
+          = if isJust nSpace
+            then
+              unwords $
+                executable : map ((fromJust nSpace </> fstCharUpper cfName </> "*") <>) genHs
+            else
+              unwords $ executable : map ((fstCharUpper cfName </> "*") <>) genHs
+        | isJust nSpace
+          = unwords $ executable : map ((fromJust nSpace </> "*") <>) genHs
+        | otherwise = unwords $ executable : map ("*" <>) genHs
 
       genHs  = [ ".hi", ".o" ]
 
@@ -163,17 +179,24 @@ makefileDoc hsOpts force cfName inDir outDir pathToGrammar  = vsep . intersperse
         , "Makefile"
         , "Makefile.bak"
         ]
-        ++ if inDir then "\n\t" ++ "-rmdir " ++ fstCharUpper cfName else ""
+        ++ rmdir inDirectory nSpace
+
+  rmdir :: Bool -> Maybe String -> String
+  rmdir True  Nothing  = "\n\t" ++ "-rmdir " ++ fstCharUpper cfName
+  rmdir False Nothing  = ""
+  rmdir True  (Just s) = "\n\t" ++ "-rmdir -p " ++ fstCharUpper s </> fstCharUpper cfName
+  rmdir False (Just s) = "\n\t" ++ "-rmdir " ++ fstCharUpper s
+
 
   -- Paths to enerated components.
-  absSintax  = mkFilePath inDir cfName "Abs" "hs"
-  lexerSpec  = mkFilePath inDir cfName "Lex" "x"
-  lexer      = mkFilePath inDir cfName "Lex" "hs"
-  parserSpec = mkFilePath inDir cfName "Par" "y"
-  parser     = mkFilePath inDir cfName "Par" "hs"
-  parserInfo = mkFilePath inDir cfName "Par" "info"
-  parserTest = mkFilePath inDir cfName "Test" "hs"
-  printer    = mkFilePath inDir cfName "Print" "hs"
-  template   = mkFilePath inDir cfName "Skel" "hs"
+  absSintax  = mkFilePath inDirectory nSpace cfName "Abs" "hs"
+  lexerSpec  = mkFilePath inDirectory nSpace cfName "Lex" "x"
+  lexer      = mkFilePath inDirectory nSpace cfName "Lex" "hs"
+  parserSpec = mkFilePath inDirectory nSpace cfName "Par" "y"
+  parser     = mkFilePath inDirectory nSpace cfName "Par" "hs"
+  parserInfo = mkFilePath inDirectory nSpace cfName "Par" "info"
+  parserTest = mkFilePath inDirectory nSpace cfName "Test" "hs"
+  printer    = mkFilePath inDirectory nSpace cfName "Print" "hs"
+  template   = mkFilePath inDirectory nSpace cfName "Skel" "hs"
 
   executable = dropExtension parserTest

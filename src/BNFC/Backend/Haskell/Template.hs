@@ -35,9 +35,10 @@ haskellTemplate lbnf = do
     rules       = filterRules $ astRules st
     tokensNames = fst <$> tokens st
     inDirectory = inDir $ haskellOpts st
+    nSpace      = nameSpace $ haskellOpts st
     funct       = functor $ haskellOpts st
-    template    = cf2template rules tokensNames cfName inDirectory funct
-  return [(mkFilePath inDirectory cfName "Skel" "hs", template)]
+    template    = cf2template rules tokensNames cfName inDirectory nSpace funct
+  return [(mkFilePath inDirectory nSpace cfName "Skel" "hs", template)]
 
   where
 
@@ -56,18 +57,20 @@ cf2template :: [(Type, [(Label, ([Type], Map Integer ARHS))])]
             -> [CatName]
             -> String
             -> Bool
+            -> Maybe String
             -> Bool
             -> String
-cf2template astRules tokens cfName inDir functor =
-  docToString defaultLayoutOptions $ cf2doc astRules tokens cfName inDir functor
+cf2template astRules tokens cfName inDir nameSpace functor =
+  docToString defaultLayoutOptions $ cf2doc astRules tokens cfName inDir nameSpace functor
 
 cf2doc :: [(Type, [(Label, ([Type], Map Integer ARHS))])]
        -> [CatName]
        -> String
        -> Bool
+       -> Maybe String
        -> Bool
        -> Doc ()
-cf2doc astRules tokens cfName inDir functor = (vsep . intersperse emptyDoc) $
+cf2doc astRules tokens cfName inDir nameSpace functor = (vsep . intersperse emptyDoc) $
   prologue modName absName emptyTree hasData : toBePrinted
 
   where
@@ -90,9 +93,9 @@ cf2doc astRules tokens cfName inDir functor = (vsep . intersperse emptyDoc) $
     toBePrinted = catMaybes [ toks, datas]
 
     modName :: ModuleName
-    modName = mkModule inDir cfName "Skel"
+    modName = mkModule inDir nameSpace cfName "Skel"
     absName :: ModuleName
-    absName = mkModule inDir cfName "Abs"
+    absName = mkModule inDir nameSpace cfName "Abs"
 
 prologue :: ModuleName -> ModuleName -> Bool -> Bool -> Doc ()
 prologue modName absName emptyTree hasData = vsep $

@@ -42,12 +42,13 @@ haskellAbstractSyntax lbnf = do
       funs        = functions st
       toks        = tokens st
       inDirectory = inDir $ haskellOpts st
+      nSpace      = nameSpace $ haskellOpts st
       tt          = tokenText $ haskellOpts st
       funct       = functor $ haskellOpts st
       gen         = generic $ haskellOpts st
       absSyntax   =
-        cf2abs lbnf cfName inDirectory rules funs toks funct gen hasData tt
-  return $ (mkFilePath inDirectory cfName "Abs" "hs", absSyntax) : template
+        cf2abs lbnf cfName inDirectory nSpace rules funs toks funct gen hasData tt
+  return $ (mkFilePath inDirectory nSpace cfName "Abs" "hs", absSyntax) : template
   where
     filterRules :: [(Type, [(Label, ([Type], Map Integer ARHS))])]
                 -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
@@ -63,6 +64,7 @@ haskellAbstractSyntax lbnf = do
 cf2abs :: LBNF
        -> String
        -> Bool
+       -> Maybe String
        -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
        -> [(LabelName,Function)]
        -> [(CatName,TokenDef)]
@@ -71,13 +73,14 @@ cf2abs :: LBNF
        -> Bool
        -> TokenText
        -> String
-cf2abs lbnf cfName inDir astRules functions toks functor generic hasData tokenText =
+cf2abs lbnf cfName inDir nameSpace astRules functions toks functor generic hasData tokenText =
   docToString defaultLayoutOptions $
-    cf2doc lbnf cfName inDir astRules functions toks functor generic hasData tokenText
+    cf2doc lbnf cfName inDir nameSpace astRules functions toks functor generic hasData tokenText
 
 cf2doc :: LBNF
        -> String
        -> Bool
+       -> Maybe String
        -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
        -> [(LabelName,Function)]
        -> [(CatName,TokenDef)]
@@ -86,9 +89,9 @@ cf2doc :: LBNF
        -> Bool
        -> TokenText
        -> Doc ()
-cf2doc lbnf cfName inDir astRules functions toks functor generic hasData tokenText =
+cf2doc lbnf cfName inDir nameSpace astRules functions toks functor generic hasData tokenText =
   vsep . intersperse emptyDoc $
-    prologue lbnf usedBuiltins cfName inDir functor generic hasData tokenText
+    prologue lbnf usedBuiltins cfName inDir nameSpace functor generic hasData tokenText
     :
     toBePrinted
   where
@@ -128,18 +131,19 @@ prologue :: LBNF
          -> [String]
          -> String
          -> Bool
+         -> Maybe String
          -> Bool
          -> Bool
          -> Bool
          -> TokenText
          -> Doc ()
-prologue lbnf usedBuiltins cfName inDir functor generic hasData tokenText =
+prologue lbnf usedBuiltins cfName inDir nameSpace functor generic hasData tokenText =
   vsep
     [ comment
     , pragmas lbnf functor generic hasData hasPosTokens hasIdentAndNoPos tokenText
     , "-- | The abstract syntax of language" <+> fromString cfName <> dot
     , emptyDoc
-    , "module" <+> fromString (mkModule inDir cfName "Abs") <+> "where"
+    , "module" <+> fromString (mkModule inDir nameSpace cfName "Abs") <+> "where"
     , imports usedBuiltins functor generic tokenText hasData hasIdentAndNoPos
       hasTokens hasIdent
     ]

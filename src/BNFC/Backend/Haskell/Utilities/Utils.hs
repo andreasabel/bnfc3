@@ -151,29 +151,49 @@ noPosConstr = "BNFC'NoPosition"
 -- | Make directory of generated files.
 
 mkDir :: Bool           -- in directory option
+      -> Maybe String   -- namespace option
       -> String         -- language name (.cf file name)
       -> String         -- component to generate
       -> String
-mkDir True lang component = fstCharUpper lang </> component
-mkDir False lang component = component ++ fstCharUpper lang
+mkDir True (Just s) lang component =
+  fstCharUpper s </> fstCharUpper lang </> component
+mkDir True Nothing lang component =
+  fstCharUpper lang </> component
+mkDir False (Just s) lang component =
+  fstCharUpper s </> component ++ fstCharUpper lang
+mkDir False Nothing lang component =
+  component ++ fstCharUpper lang
 
 -- | Relative filepath where to write generated components.
 
 mkFilePath :: Bool           -- in directory option
+           -> Maybe String   -- namespace option
            -> String         -- language name (.cf file name)
            -> String         -- component to generate
            -> String         -- file extension
            -> FilePath
-mkFilePath True lang component extension =
+mkFilePath True (Just s) lang component extension =
+  addExtension (fstCharUpper s </> fstCharUpper lang </> component) extension
+
+mkFilePath True Nothing lang component extension =
   addExtension (fstCharUpper lang </> component) extension
-mkFilePath False lang component extension =
+
+mkFilePath False (Just s) lang component extension =
+  addExtension (fstCharUpper s </> component ++ fstCharUpper lang) extension
+
+mkFilePath False Nothing lang component extension =
   addExtension (component ++ fstCharUpper lang) extension
 
 -- | Make module name of generated files.
 
 mkModule :: Bool           -- in directory option
+         -> Maybe String   -- namespace option
          -> String         -- language name (.cf file name)
          -> String         -- component to generate
          -> String
-mkModule True lang component = fstCharUpper lang ++ "." ++ component
-mkModule False lang component = component ++ fstCharUpper lang
+mkModule True (Just s) lang component =
+  fstCharUpper s ++ "." ++ fstCharUpper lang ++ "." ++ component
+mkModule True Nothing lang component = fstCharUpper lang ++ "." ++ component
+mkModule False (Just s) lang component =
+  fstCharUpper s ++ "." ++ component ++ fstCharUpper lang
+mkModule False Nothing lang component = component ++ fstCharUpper lang
