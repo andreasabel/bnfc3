@@ -286,7 +286,7 @@ restOfAlex tokenText toks lbnf = vsep
     , "-- | The keywords and symbols of the language organized as binary search tree."
     , "resWords :: BTree"
     , "resWords ="
-    , btree2doc $ sorted2tree symbolsKeywords
+    , indent 2 $ btree2doc $ sorted2tree symbolsKeywords
     , vsep $ Utils.unless (null symbolsKeywords)
       [ indent 2 "where"
       , indent 2 "b s n = B bs (TS bs n)"

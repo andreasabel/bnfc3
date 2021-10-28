@@ -170,107 +170,107 @@ eitherResIdent tv s = treeFind resWords
 -- | The keywords and symbols of the language organized as binary search tree.
 resWords :: BTree
 resWords =
-  b "data" 26
-    (b "<" 13
-         (b ".1" 7
-              (b "," 4
-                   (b ")" 2
-                        (b "(" 1
-                             N
-                             N)
-                        (b "*" 3
-                             N
-                             N))
-                   (b "->" 6
-                        (b "-" 5
-                             N
-                             N)
-                        N))
-              (b "1" 10
-                   (b "0" 9
-                        (b ".2" 8
-                             N
-                             N)
-                        N)
-                   (b ";" 12
-                        (b ":" 11
-                             N
-                             N)
-                        N)))
-         (b "U" 20
-              (b "Glue" 17
-                   (b ">" 15
-                        (b "=" 14
-                             N
-                             N)
-                        (b "@" 16
-                             N
-                             N))
-                   (b "PathP" 19
-                        (b "Id" 18
-                             N
-                             N)
-                        N))
-              (b "\\/" 23
-                   (b "\\" 22
-                        (b "[" 21
-                             N
-                             N)
-                        N)
-                   (b "comp" 25
-                        (b "]" 24
-                             N
-                             N)
-                        N))))
-    (b "split" 39
-         (b "import" 33
-              (b "hdata" 30
-                   (b "glue" 28
-                        (b "fill" 27
-                             N
-                             N)
-                        (b "hComp" 29
-                             N
-                             N))
-                   (b "idJ" 32
-                        (b "idC" 31
-                             N
-                             N)
-                        N))
-              (b "module" 36
-                   (b "let" 35
-                        (b "in" 34
-                             N
-                             N)
-                        N)
-                   (b "opaque" 38
-                        (b "mutual" 37
-                             N
-                             N)
-                        N)))
-         (b "unglue" 45
-              (b "transparent_all" 42
-                   (b "transparent" 41
-                        (b "split@" 40
-                             N
-                             N)
-                        N)
-                   (b "undefined" 44
-                        (b "transport" 43
-                             N
-                             N)
-                        N))
-              (b "{" 48
-                   (b "with" 47
-                        (b "where" 46
-                             N
-                             N)
-                        N)
-                   (b "}" 50
-                        (b "|" 49
-                             N
-                             N)
-                        N))))
+    b "data" 26
+      (b "<" 13
+           (b ".1" 7
+                (b "," 4
+                     (b ")" 2
+                          (b "(" 1
+                               N
+                               N)
+                          (b "*" 3
+                               N
+                               N))
+                     (b "->" 6
+                          (b "-" 5
+                               N
+                               N)
+                          N))
+                (b "1" 10
+                     (b "0" 9
+                          (b ".2" 8
+                               N
+                               N)
+                          N)
+                     (b ";" 12
+                          (b ":" 11
+                               N
+                               N)
+                          N)))
+           (b "U" 20
+                (b "Glue" 17
+                     (b ">" 15
+                          (b "=" 14
+                               N
+                               N)
+                          (b "@" 16
+                               N
+                               N))
+                     (b "PathP" 19
+                          (b "Id" 18
+                               N
+                               N)
+                          N))
+                (b "\\/" 23
+                     (b "\\" 22
+                          (b "[" 21
+                               N
+                               N)
+                          N)
+                     (b "comp" 25
+                          (b "]" 24
+                               N
+                               N)
+                          N))))
+      (b "split" 39
+           (b "import" 33
+                (b "hdata" 30
+                     (b "glue" 28
+                          (b "fill" 27
+                               N
+                               N)
+                          (b "hComp" 29
+                               N
+                               N))
+                     (b "idJ" 32
+                          (b "idC" 31
+                               N
+                               N)
+                          N))
+                (b "module" 36
+                     (b "let" 35
+                          (b "in" 34
+                               N
+                               N)
+                          N)
+                     (b "opaque" 38
+                          (b "mutual" 37
+                               N
+                               N)
+                          N)))
+           (b "unglue" 45
+                (b "transparent_all" 42
+                     (b "transparent" 41
+                          (b "split@" 40
+                               N
+                               N)
+                          N)
+                     (b "undefined" 44
+                          (b "transport" 43
+                               N
+                               N)
+                          N))
+                (b "{" 48
+                     (b "with" 47
+                          (b "where" 46
+                               N
+                               N)
+                          N)
+                     (b "}" 50
+                          (b "|" 49
+                               N
+                               N)
+                          N))))
   where
   b s n = B bs (TS bs n)
     where

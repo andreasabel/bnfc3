@@ -254,165 +254,165 @@ eitherResIdent tv s = treeFind resWords
 -- | The keywords and symbols of the language organized as binary search tree.
 resWords :: BTree
 resWords =
-  b "^" 40
-    (b "." 20
-         (b "*" 10
-              (b "&" 5
-                   (b "%" 3
-                        (b "!=" 2
-                             (b "!" 1
-                                  N
-                                  N)
-                             N)
-                        (b "%=" 4
-                             N
-                             N))
-                   (b "(" 8
-                        (b "&=" 7
-                             (b "&&" 6
-                                  N
-                                  N)
-                             N)
-                        (b ")" 9
-                             N
-                             N)))
-              (b "," 15
-                   (b "++" 13
-                        (b "+" 12
-                             (b "*=" 11
-                                  N
-                                  N)
-                             N)
-                        (b "+=" 14
-                             N
-                             N))
-                   (b "-=" 18
-                        (b "--" 17
-                             (b "-" 16
-                                  N
-                                  N)
-                             N)
-                        (b "->" 19
-                             N
-                             N))))
-         (b "=" 30
-              (b ";" 25
-                   (b "/=" 23
-                        (b "/" 22
-                             (b "..." 21
-                                  N
-                                  N)
-                             N)
-                        (b ":" 24
-                             N
-                             N))
-                   (b "<<=" 28
-                        (b "<<" 27
-                             (b "<" 26
-                                  N
-                                  N)
-                             N)
-                        (b "<=" 29
-                             N
-                             N)))
-              (b ">>=" 35
-                   (b ">=" 33
-                        (b ">" 32
-                             (b "==" 31
-                                  N
-                                  N)
-                             N)
-                        (b ">>" 34
-                             N
-                             N))
-                   (b "[" 38
-                        (b "Typedef_name" 37
-                             (b "?" 36
-                                  N
-                                  N)
-                             N)
-                        (b "]" 39
-                             N
-                             N)))))
-    (b "register" 60
-         (b "double" 50
-              (b "char" 45
-                   (b "break" 43
-                        (b "auto" 42
-                             (b "^=" 41
-                                  N
-                                  N)
-                             N)
-                        (b "case" 44
-                             N
-                             N))
-                   (b "default" 48
-                        (b "continue" 47
-                             (b "const" 46
-                                  N
-                                  N)
-                             N)
-                        (b "do" 49
-                             N
-                             N)))
-              (b "for" 55
-                   (b "extern" 53
-                        (b "enum" 52
-                             (b "else" 51
-                                  N
-                                  N)
-                             N)
-                        (b "float" 54
-                             N
-                             N))
-                   (b "int" 58
-                        (b "if" 57
-                             (b "goto" 56
-                                  N
-                                  N)
-                             N)
-                        (b "long" 59
-                             N
-                             N))))
-         (b "unsigned" 70
-              (b "static" 65
-                   (b "signed" 63
-                        (b "short" 62
-                             (b "return" 61
-                                  N
-                                  N)
-                             N)
-                        (b "sizeof" 64
-                             N
-                             N))
-                   (b "typedef" 68
-                        (b "switch" 67
-                             (b "struct" 66
-                                  N
-                                  N)
-                             N)
-                        (b "union" 69
-                             N
-                             N)))
-              (b "|" 75
-                   (b "while" 73
-                        (b "volatile" 72
-                             (b "void" 71
-                                  N
-                                  N)
-                             N)
-                        (b "{" 74
-                             N
-                             N))
-                   (b "}" 78
-                        (b "||" 77
-                             (b "|=" 76
-                                  N
-                                  N)
-                             N)
-                        (b "~" 79
-                             N
-                             N)))))
+    b "^" 40
+      (b "." 20
+           (b "*" 10
+                (b "&" 5
+                     (b "%" 3
+                          (b "!=" 2
+                               (b "!" 1
+                                    N
+                                    N)
+                               N)
+                          (b "%=" 4
+                               N
+                               N))
+                     (b "(" 8
+                          (b "&=" 7
+                               (b "&&" 6
+                                    N
+                                    N)
+                               N)
+                          (b ")" 9
+                               N
+                               N)))
+                (b "," 15
+                     (b "++" 13
+                          (b "+" 12
+                               (b "*=" 11
+                                    N
+                                    N)
+                               N)
+                          (b "+=" 14
+                               N
+                               N))
+                     (b "-=" 18
+                          (b "--" 17
+                               (b "-" 16
+                                    N
+                                    N)
+                               N)
+                          (b "->" 19
+                               N
+                               N))))
+           (b "=" 30
+                (b ";" 25
+                     (b "/=" 23
+                          (b "/" 22
+                               (b "..." 21
+                                    N
+                                    N)
+                               N)
+                          (b ":" 24
+                               N
+                               N))
+                     (b "<<=" 28
+                          (b "<<" 27
+                               (b "<" 26
+                                    N
+                                    N)
+                               N)
+                          (b "<=" 29
+                               N
+                               N)))
+                (b ">>=" 35
+                     (b ">=" 33
+                          (b ">" 32
+                               (b "==" 31
+                                    N
+                                    N)
+                               N)
+                          (b ">>" 34
+                               N
+                               N))
+                     (b "[" 38
+                          (b "Typedef_name" 37
+                               (b "?" 36
+                                    N
+                                    N)
+                               N)
+                          (b "]" 39
+                               N
+                               N)))))
+      (b "register" 60
+           (b "double" 50
+                (b "char" 45
+                     (b "break" 43
+                          (b "auto" 42
+                               (b "^=" 41
+                                    N
+                                    N)
+                               N)
+                          (b "case" 44
+                               N
+                               N))
+                     (b "default" 48
+                          (b "continue" 47
+                               (b "const" 46
+                                    N
+                                    N)
+                               N)
+                          (b "do" 49
+                               N
+                               N)))
+                (b "for" 55
+                     (b "extern" 53
+                          (b "enum" 52
+                               (b "else" 51
+                                    N
+                                    N)
+                               N)
+                          (b "float" 54
+                               N
+                               N))
+                     (b "int" 58
+                          (b "if" 57
+                               (b "goto" 56
+                                    N
+                                    N)
+                               N)
+                          (b "long" 59
+                               N
+                               N))))
+           (b "unsigned" 70
+                (b "static" 65
+                     (b "signed" 63
+                          (b "short" 62
+                               (b "return" 61
+                                    N
+                                    N)
+                               N)
+                          (b "sizeof" 64
+                               N
+                               N))
+                     (b "typedef" 68
+                          (b "switch" 67
+                               (b "struct" 66
+                                    N
+                                    N)
+                               N)
+                          (b "union" 69
+                               N
+                               N)))
+                (b "|" 75
+                     (b "while" 73
+                          (b "volatile" 72
+                               (b "void" 71
+                                    N
+                                    N)
+                               N)
+                          (b "{" 74
+                               N
+                               N))
+                     (b "}" 78
+                          (b "||" 77
+                               (b "|=" 76
+                                    N
+                                    N)
+                               N)
+                          (b "~" 79
+                               N
+                               N)))))
   where
   b s n = B bs (TS bs n)
     where

@@ -170,57 +170,57 @@ eitherResIdent tv s = treeFind resWords
 -- | The keywords and symbols of the language organized as binary search tree.
 resWords :: BTree
 resWords =
-  b "==" 13
-    (b "," 7
-         (b "*" 4
-              (b "(" 2
-                   (b "&&" 1
-                        N
-                        N)
-                   (b ")" 3
-                        N
-                        N))
-              (b "++" 6
-                   (b "+" 5
-                        N
-                        N)
-                   N))
-         (b ";" 10
-              (b "--" 9
-                   (b "-" 8
-                        N
-                        N)
-                   N)
-              (b "=" 12
-                   (b "<" 11
-                        N
-                        N)
-                   N)))
-    (b "printInt" 20
-         (b "if" 17
-              (b "double" 15
-                   (b ">" 14
-                        N
-                        N)
-                   (b "else" 16
-                        N
-                        N))
-              (b "main" 19
-                   (b "int" 18
-                        N
-                        N)
-                   N))
-         (b "{" 23
-              (b "while" 22
-                   (b "return" 21
-                        N
-                        N)
-                   N)
-              (b "}" 25
-                   (b "||" 24
-                        N
-                        N)
-                   N)))
+    b "==" 13
+      (b "," 7
+           (b "*" 4
+                (b "(" 2
+                     (b "&&" 1
+                          N
+                          N)
+                     (b ")" 3
+                          N
+                          N))
+                (b "++" 6
+                     (b "+" 5
+                          N
+                          N)
+                     N))
+           (b ";" 10
+                (b "--" 9
+                     (b "-" 8
+                          N
+                          N)
+                     N)
+                (b "=" 12
+                     (b "<" 11
+                          N
+                          N)
+                     N)))
+      (b "printInt" 20
+           (b "if" 17
+                (b "double" 15
+                     (b ">" 14
+                          N
+                          N)
+                     (b "else" 16
+                          N
+                          N))
+                (b "main" 19
+                     (b "int" 18
+                          N
+                          N)
+                     N))
+           (b "{" 23
+                (b "while" 22
+                     (b "return" 21
+                          N
+                          N)
+                     N)
+                (b "}" 25
+                     (b "||" 24
+                          N
+                          N)
+                     N)))
   where
   b s n = B bs (TS bs n)
     where
