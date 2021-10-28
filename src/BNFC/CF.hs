@@ -846,3 +846,15 @@ trimSeparator = traverse $ parseKeyword . toList
 
 lookupRHS :: Cat -> RHS -> ParserRules -> Maybe (WithPosition RuleLabel)
 lookupRHS cat rhs = Map.lookup rhs <=< Map.lookup cat
+
+
+-- ** Layouts.
+---------------------------------------------------------------------------
+
+layoutsAreUsed :: LBNF -> Bool
+layoutsAreUsed lbnf =
+  isJust (_lbnfLayoutTop lbnf)
+  ||
+  not (Map.null (_lbnfLayoutStart lbnf))
+  ||
+  not (Map.null (_lbnfLayoutStop lbnf))

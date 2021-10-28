@@ -124,6 +124,7 @@ library
         -- Haskell backend
         BNFC.Backend.Haskell.AbstractSyntax
         BNFC.Backend.Haskell.InitState
+        BNFC.Backend.Haskell.Layout
         BNFC.Backend.Haskell.Lexer
         BNFC.Backend.Haskell.Makefile
         BNFC.Backend.Haskell.Options

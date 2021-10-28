@@ -9,6 +9,7 @@ executable printer-test-normal
 
   other-modules:
     Alfa.Abs
+    Alfa.Layout
     Alfa.Lex
     Alfa.Par
     Alfa.Print
@@ -39,6 +40,7 @@ executable printer-test-normal
     Cpp.Print
     Cpp.Skel
     Cubicaltt.Abs
+    Cubicaltt.Layout
     Cubicaltt.Lex
     Cubicaltt.Par
     Cubicaltt.Print
@@ -90,6 +92,7 @@ executable printer-test-functor
 
   other-modules:
     Alfa.Abs
+    Alfa.Layout
     Alfa.Lex
     Alfa.Par
     Alfa.Print
@@ -119,6 +122,7 @@ executable printer-test-functor
     Cpp.Print
     Cpp.Skel
     Cubicaltt.Abs
+    Cubicaltt.Layout
     Cubicaltt.Lex
     Cubicaltt.Par
     Cubicaltt.Print
@@ -171,6 +175,7 @@ executable printer-test-gadt
   other-modules:
     Alfa.Abs
     Alfa.ComposOp
+    Alfa.Layout
     Alfa.Lex
     Alfa.Par
     Alfa.Print
@@ -207,6 +212,7 @@ executable printer-test-gadt
     Cpp.Skel
     Cubicaltt.Abs
     Cubicaltt.ComposOp
+    Cubicaltt.Layout
     Cubicaltt.Lex
     Cubicaltt.Par
     Cubicaltt.Print

@@ -38,7 +38,7 @@ haskellInitState lbnf globalOpts hsOpts = do
 hsChecks :: LBNF -> Except String ()
 hsChecks lbnf = do
 
-  when layoutsAreUsed $
+  when (layoutsAreUsed lbnf) $
     -- A grammar that uses layout needs to contain symbols { } ;
     unless
         ( null missingLayoutSymbols )
@@ -47,14 +47,6 @@ hsChecks lbnf = do
             : missingLayoutSymbols
 
   where
-
-    layoutsAreUsed :: Bool
-    layoutsAreUsed =
-      isJust (_lbnfLayoutTop lbnf)
-      ||
-      not (Map.null (_lbnfLayoutStart lbnf))
-      ||
-      not (Map.null (_lbnfLayoutStop lbnf))
 
     layoutSymbols :: [String]
     layoutSymbols =

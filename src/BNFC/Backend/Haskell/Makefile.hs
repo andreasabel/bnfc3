@@ -30,7 +30,7 @@ import Prettyprinter
 import Prettyprinter.Render.String
 
 haskellmakefile :: LBNF -> State HaskellBackendState Result
-haskellmakefile _ = do
+haskellmakefile lbnf = do
   st <- get
   let
     hsOpts         = haskellOpts st
@@ -38,20 +38,28 @@ haskellmakefile _ = do
     cfName         = takeBaseName $ optInput $ globalOpt st
     pathToGrammar  = optInput $ globalOpt st
     outDir         = optOutDir $ globalOpt st
-  return [("Makefile", cf2makefile hsOpts force cfName outDir pathToGrammar)]
+  return [("Makefile", cf2makefile lbnf hsOpts force cfName outDir pathToGrammar)]
 
-cf2makefile :: HaskellBackendOptions -> Bool -> String -> Maybe FilePath -> FilePath -> String
-cf2makefile hsOpts force cfName outDir pathToGrammar  =
+cf2makefile :: LBNF
+            -> HaskellBackendOptions
+            -> Bool
+            -> String
+            -> Maybe FilePath
+            -> FilePath
+            -> String
+cf2makefile lbnf hsOpts force cfName outDir pathToGrammar  =
   renderString . layoutSmart defaultLayoutOptions $
-    makefileDoc hsOpts force cfName outDir pathToGrammar
+    makefileDoc lbnf hsOpts force cfName outDir pathToGrammar
 
-makefileDoc :: HaskellBackendOptions
+makefileDoc :: LBNF
+            -> HaskellBackendOptions
             -> Bool
             -> String
             -> Maybe FilePath
             -> FilePath
             -> Doc ()
-makefileDoc hsOpts force cfName outDir pathToGrammar  = vsep . intersperse emptyDoc $
+makefileDoc lbnf hsOpts force cfName outDir pathToGrammar =
+  vsep . intersperse emptyDoc $
   [ header
   , phonyRule
   , defaultRule
@@ -128,8 +136,11 @@ makefileDoc hsOpts force cfName outDir pathToGrammar  = vsep . intersperse empty
     targets = mkDir inDirectory nSpace cfName "Test"
     dependencies :: [String]
     dependencies =
-      [ absSintax
-      , lexer
+      [ absSintax ]
+      ++
+      Utils.when (layoutsAreUsed lbnf) [ layout ]
+      ++
+      [ lexer
       , parserSpec
       , parser
       , printer
@@ -160,6 +171,7 @@ makefileDoc hsOpts force cfName outDir pathToGrammar  = vsep . intersperse empty
     where
       recipe = "-rm " ++ unwords
         [ absSintax
+        , layout
         , lexerSpec
         , lexer
         , parserSpec
@@ -168,6 +180,7 @@ makefileDoc hsOpts force cfName outDir pathToGrammar  = vsep . intersperse empty
         , printer
         , template
         , absSintax <.> "bak"
+        , layout <.> "bak"
         , lexerSpec <.> "bak"
         , lexer <.> "bak"
         , parserSpec <.> "bak"
@@ -190,6 +203,7 @@ makefileDoc hsOpts force cfName outDir pathToGrammar  = vsep . intersperse empty
 
   -- Paths to enerated components.
   absSintax  = mkFilePath inDirectory nSpace cfName "Abs" "hs"
+  layout     = mkFilePath inDirectory nSpace cfName "Layout" "hs"
   lexerSpec  = mkFilePath inDirectory nSpace cfName "Lex" "x"
   lexer      = mkFilePath inDirectory nSpace cfName "Lex" "hs"
   parserSpec = mkFilePath inDirectory nSpace cfName "Par" "y"

@@ -77,7 +77,12 @@ cf2doc lbnf cfName tokenText inDir nameSpace = vsep . intersperse emptyDoc  $
     , "      putStrLn \"\\nParse Successful!\""
     , "      showTree v tree"
     , "  where"
-    , "  ts = myLexer s"
+    , if layouts
+      then
+        if topLevelLayout
+        then "  ts = resolveLayout True $ myLexer s"
+        else "  ts = resolveLayout False $ myLexer s"
+      else "  ts = myLexer s"
     , "  showPosToken ((l,c),t) = concat [ show l, \":\", show c, \"\\t\", show t ]"
     , emptyDoc
     , "showTree :: (Show a, Print a) => Int -> a -> IO ()"
@@ -108,12 +113,22 @@ cf2doc lbnf cfName tokenText inDir nameSpace = vsep . intersperse emptyDoc  $
 
   where
 
+  layouts :: Bool
+  layouts = layoutsAreUsed lbnf
+
+  topLevelLayout :: Bool
+  topLevelLayout = isJust $ _lbnfLayoutTop lbnf
+
   imports :: Doc ()
   imports = vsep $
     [ "import Prelude"
     , "  ( ($), (.)"
     , "  , Either(..)"
-    , "  , Int, (>)"
+    ]
+    ++
+    Utils.when layouts [ "  , Bool (..)" ]
+    ++
+    [ "  , Int, (>)"
     , "  , String, (++), concat, unlines"
     , "  , Show, show"
     , "  , IO, (>>), (>>=), mapM_, putStrLn"
@@ -139,8 +154,11 @@ cf2doc lbnf cfName tokenText inDir nameSpace = vsep . intersperse emptyDoc  $
     , emptyDoc
     ]
     ++
-    [ "import" <+> fromString absModule <+> "()"
-    , "import" <+> fromString lexModule <+> "( Token, mkPosToken )"
+    [ "import" <+> fromString absModule <+> "()" ]
+    ++
+    Utils.when layouts [ "import"  <+> fromString layoutModule <+> "( resolveLayout )" ]
+    ++
+    [ "import" <+> fromString lexModule <+> "( Token, mkPosToken )"
     , "import" <+> fromString parModule <+> "(" <+> firstParser <+> ", myLexer )"
     , "import" <+> fromString printModule <+> "( Print, printTree )"
     , "import" <+> fromString templateModule <+> "()"
@@ -149,6 +167,8 @@ cf2doc lbnf cfName tokenText inDir nameSpace = vsep . intersperse emptyDoc  $
   -- Components module names.
   absModule :: ModuleName
   absModule = mkModule inDir nameSpace cfName "Abs"
+  layoutModule :: ModuleName
+  layoutModule = mkModule inDir nameSpace cfName "Layout"
   lexModule :: ModuleName
   lexModule = mkModule inDir nameSpace cfName "Lex"
   parModule :: ModuleName

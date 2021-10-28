@@ -9,6 +9,7 @@ import BNFC.Backend.Common.Utils as Utils
 
 import BNFC.Backend.CommonInterface.Backend
 
+import BNFC.Backend.Haskell.Layout
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State
 
@@ -40,13 +41,17 @@ import System.FilePath (takeBaseName)
 haskellLexer :: LBNF -> State HaskellBackendState Result
 haskellLexer lbnf = do
   st <- get
+  layout <- haskellLayout lbnf
   let cfName      = takeBaseName $ optInput $ globalOpt st
       inDirectory = inDir $ haskellOpts st
       nSpace      = nameSpace $ haskellOpts st
       tt          = tokenText $ haskellOpts st
       toks        = lexerParserTokens st
       lexerSpecification = cf2lexer lbnf cfName inDirectory nSpace tt toks
-  return [(mkFilePath inDirectory nSpace cfName "Lex" "x", lexerSpecification)]
+  return $
+    if layoutsAreUsed lbnf
+    then (mkFilePath inDirectory nSpace cfName "Lex" "x", lexerSpecification) : layout
+    else [(mkFilePath inDirectory nSpace cfName "Lex" "x", lexerSpecification)]
 
 cf2lexer :: LBNF -> String -> Bool -> Maybe String -> TokenText -> [Token] -> String
 cf2lexer lbnf name inDir nameSpace tokenText toks =

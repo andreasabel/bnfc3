@@ -36,15 +36,18 @@ data Example a = Example
 
 exampleGrammars :: [Example FilePath]
 exampleGrammars = map (fmap prefix)
-  [ ("C"         </>) <$> Example "C.cf" [ "Runtime.c", "Koe2.c", "Core.c" ]
-  , ("C"         </>) <$> Example "C4.cf" [ "Koe2.c" ]
-  , ("Calc"      </>) <$> Example "Calc.cf" [ "Example.calc" ]
-  , ("Cpp"       </>) <$> Example "Cpp.cf" [ "Example.cpp" ]
-  , ("GF"        </>) <$> Example "GF.cf" [ "Example.gf"  ]
-  , ("OCL"       </>) <$> Example "OCL.cf" [ "Example.ocl" ]
-  , ("Prolog"    </>) <$> Example "Prolog.cf" [ "Small.pl", "Simpsons.pl" ]
-  , ("Javalette" </>) <$> Example "JavaletteLight.cf" [ "Koe.jll" ]
-  , ("LBNF"      </>) <$> Example "LBNF.cf" [ "LBNF.cf" ]
+  [ ("Alfa"         </>) <$> Example "Alfa.cf" [ "Sorting.alfa" ]
+  , ("C"            </>) <$> Example "C.cf" [ "Runtime.c", "Koe2.c", "Core.c" ]
+  , ("C"            </>) <$> Example "C4.cf" [ "Koe2.c" ]
+  , ("Calc"         </>) <$> Example "Calc.cf" [ "Example.calc" ]
+  , ("Haskell-core" </>) <$> Example "Core.cf" [ "AbsCore.hcr" ]
+  , ("Cpp"          </>) <$> Example "Cpp.cf" [ "Example.cpp" ]
+  , ("Cubicaltt"    </>) <$> Example "Cubicaltt.cf" [ "Prelude.ctt" ]
+  , ("GF"           </>) <$> Example "GF.cf" [ "Example.gf"  ]
+  , ("OCL"          </>) <$> Example "OCL.cf" [ "Example.ocl" ]
+  , ("Prolog"       </>) <$> Example "Prolog.cf" [ "Small.pl", "Simpsons.pl" ]
+  , ("Javalette"    </>) <$> Example "JavaletteLight.cf" [ "Koe.jll" ]
+  , ("LBNF"         </>) <$> Example "LBNF.cf" [ "LBNF.cf" ]
   ]
   where
   prefix file = "../../../../../../../examples" </> file
