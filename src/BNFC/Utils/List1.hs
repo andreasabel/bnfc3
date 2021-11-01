@@ -49,10 +49,7 @@ instance IsString String1 where
   fromString = fromList
 
 trim1 :: String -> Maybe String1
-trim1 s =
-  case trim s of
-    []   -> Nothing
-    c:cs -> Just $ c :| cs
+trim1 = List1.nonEmpty . trim
 
 -- | Return the last element and the rest.
 
