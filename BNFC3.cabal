@@ -264,7 +264,7 @@ test-suite bnfc3-test-haskell
         , BNFC3
         , filepath      ^>= 1.4
         , tasty         ^>= 1.4.2
-        , tasty-silver  ^>= 3.2.3
+        , tasty-silver   >= 3.2.3
         , text          ^>= 1.2.3.1
 
 test-suite bnfc3-test-haskell-printer
@@ -308,7 +308,7 @@ test-suite bnfc3-test-latex
         , BNFC3
         , filepath      ^>= 1.4
         , tasty         ^>= 1.4.2
-        , tasty-silver  ^>= 3.2.3
+        , tasty-silver   >= 3.2.3
         , text          ^>= 1.2.3.1
 
 test-suite bnfc3-test-txt2tags
@@ -324,5 +324,5 @@ test-suite bnfc3-test-txt2tags
         , BNFC3
         , filepath      ^>= 1.4
         , tasty         ^>= 1.4.2
-        , tasty-silver  ^>= 3.2.3
+        , tasty-silver   >= 3.2.3
         , text          ^>= 1.2.3.1
