@@ -29,6 +29,8 @@ instance Backend 'TargetCpp where
   lexer = undefined
   parser :: LBNF -> State (BackendState 'TargetCpp) Result
   parser = undefined
+  parserTest :: LBNF -> State (BackendState 'TargetCpp) Result
+  parserTest = undefined
   abstractSyntax :: LBNF -> State (BackendState 'TargetCpp) Result
   abstractSyntax = undefined
   printer :: LBNF -> State (BackendState 'TargetCpp) Result
@@ -41,8 +43,8 @@ data CppBackendOptions = CppOpts
   , nameSpace   :: Maybe String
   }
 
-cppParser :: Parser CppBackendOptions
-cppParser = CppOpts <$> oLineNumbers <*> oNameSpace
+cppOptionsParser :: Parser CppBackendOptions
+cppOptionsParser = CppOpts <$> oLineNumbers <*> oNameSpace
 
   where
 
@@ -51,7 +53,7 @@ cppParser = CppOpts <$> oLineNumbers <*> oNameSpace
       switch
           ( short 'l'
          <> long "line-numbers"
-         <> help "Add and set line_number field for all syntax classes." )
+         <> help "Add and set line_number field for all syntax classes" )
 
     -- name-space option
     oNameSpace =
@@ -59,7 +61,7 @@ cppParser = CppOpts <$> oLineNumbers <*> oNameSpace
       strOption
           ( short 'p'
          <> long "name-space"
-         <> help "Prepend NAMESPACE to the package/module name."
+         <> help "Prepend NAMESPACE to the package/module name"
          <> metavar "NAMESPACE")
 
 data CppBackendState

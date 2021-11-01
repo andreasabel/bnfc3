@@ -1,0 +1,264 @@
+cabal-version: 2.4
+name:          printer-test
+version:       1.0
+
+executable printer-test-normal
+  default-language:   Haskell2010
+  hs-source-dirs:     srcNormal srcMain
+  main-is:            Main.hs
+
+  other-modules:
+    Alfa.Abs
+    Alfa.Layout
+    Alfa.Lex
+    Alfa.Par
+    Alfa.Print
+    Alfa.Skel
+    C.Abs
+    C.Lex
+    C.Par
+    C.Print
+    C.Skel
+    C4.Abs
+    C4.Lex
+    C4.Par
+    C4.Print
+    C4.Skel
+    Calc.Abs
+    Calc.Lex
+    Calc.Par
+    Calc.Print
+    Calc.Skel
+    Core.Abs
+    Core.Lex
+    Core.Par
+    Core.Print
+    Core.Skel
+    Cpp.Abs
+    Cpp.Lex
+    Cpp.Par
+    Cpp.Print
+    Cpp.Skel
+    Cubicaltt.Abs
+    Cubicaltt.Layout
+    Cubicaltt.Lex
+    Cubicaltt.Par
+    Cubicaltt.Print
+    Cubicaltt.Skel
+    GF.Abs
+    GF.Lex
+    GF.Par
+    GF.Print
+    GF.Skel
+    JavaletteLight.Abs
+    JavaletteLight.Lex
+    JavaletteLight.Par
+    JavaletteLight.Print
+    JavaletteLight.Skel
+    LBNF.Abs
+    LBNF.Lex
+    LBNF.Par
+    LBNF.Print
+    LBNF.Skel
+    OCL.Abs
+    OCL.Lex
+    OCL.Par
+    OCL.Print
+    OCL.Skel
+    Prolog.Abs
+    Prolog.Lex
+    Prolog.Par
+    Prolog.Print
+    Prolog.Skel
+    Test
+
+  build-depends:
+    , array                        ^>=0.5.4.0
+    , base
+    , filepath                     ^>=1.4
+    , pretty-show
+    , prettyprinter                ^>=1.7.0
+    , prettyprinter-ansi-terminal  ^>=1.1.2
+    , text                         ^>=1.2.3.1
+
+  build-tool-depends:
+    , alex:alex    ^>=3.2.5
+    , happy:happy  >=1.19  && <2
+
+executable printer-test-functor
+  default-language:   Haskell2010
+  hs-source-dirs:     srcFunctor srcMain
+  main-is:            Main.hs
+
+  other-modules:
+    Alfa.Abs
+    Alfa.Layout
+    Alfa.Lex
+    Alfa.Par
+    Alfa.Print
+    Alfa.Skel
+    C.Abs
+    C.Lex
+    C.Par
+    C.Print
+    C.Skel
+    C4.Abs
+    C4.Lex
+    C4.Par
+    C4.Print
+    C4.Skel
+    Calc.Abs
+    Calc.Lex
+    Calc.Par
+    Calc.Print
+    Core.Abs
+    Core.Lex
+    Core.Par
+    Core.Print
+    Core.Skel
+    Cpp.Abs
+    Cpp.Lex
+    Cpp.Par
+    Cpp.Print
+    Cpp.Skel
+    Cubicaltt.Abs
+    Cubicaltt.Layout
+    Cubicaltt.Lex
+    Cubicaltt.Par
+    Cubicaltt.Print
+    Cubicaltt.Skel
+    GF.Abs
+    GF.Lex
+    GF.Par
+    GF.Print
+    GF.Skel
+    JavaletteLight.Abs
+    JavaletteLight.Lex
+    JavaletteLight.Par
+    JavaletteLight.Print
+    JavaletteLight.Skel
+    LBNF.Abs
+    LBNF.Lex
+    LBNF.Par
+    LBNF.Print
+    LBNF.Skel
+    OCL.Abs
+    OCL.Lex
+    OCL.Par
+    OCL.Print
+    OCL.Skel
+    Prolog.Abs
+    Prolog.Lex
+    Prolog.Par
+    Prolog.Print
+    Prolog.Skel
+    Test
+
+  build-depends:
+    , array                        ^>=0.5.4.0
+    , base
+    , filepath                     ^>=1.4
+    , pretty-show
+    , prettyprinter                ^>=1.7.0
+    , prettyprinter-ansi-terminal  ^>=1.1.2
+    , text                         ^>=1.2.3.1
+
+  build-tool-depends:
+    , alex:alex    ^>=3.2.5
+    , happy:happy  >=1.19  && <2
+
+executable printer-test-gadt
+  default-language:   Haskell2010
+  hs-source-dirs:     srcGadt srcMain
+  main-is:            Main.hs
+
+  other-modules:
+    Alfa.Abs
+    Alfa.ComposOp
+    Alfa.Layout
+    Alfa.Lex
+    Alfa.Par
+    Alfa.Print
+    Alfa.Skel
+    C.Abs
+    C.ComposOp
+    C.Lex
+    C.Par
+    C.Print
+    C.Skel
+    C4.Abs
+    C4.ComposOp
+    C4.Lex
+    C4.Par
+    C4.Print
+    C4.Skel
+    Calc.Abs
+    Calc.ComposOp
+    Calc.Lex
+    Calc.Par
+    Calc.Print
+    Calc.Skel
+    Core.Abs
+    Core.ComposOp
+    Core.Lex
+    Core.Par
+    Core.Print
+    Core.Skel
+    Cpp.Abs
+    Cpp.ComposOp
+    Cpp.Lex
+    Cpp.Par
+    Cpp.Print
+    Cpp.Skel
+    Cubicaltt.Abs
+    Cubicaltt.ComposOp
+    Cubicaltt.Layout
+    Cubicaltt.Lex
+    Cubicaltt.Par
+    Cubicaltt.Print
+    Cubicaltt.Skel
+    GF.Abs
+    GF.ComposOp
+    GF.Lex
+    GF.Par
+    GF.Print
+    GF.Skel
+    JavaletteLight.Abs
+    JavaletteLight.ComposOp
+    JavaletteLight.Lex
+    JavaletteLight.Par
+    JavaletteLight.Print
+    JavaletteLight.Skel
+    LBNF.Abs
+    LBNF.ComposOp
+    LBNF.Lex
+    LBNF.Par
+    LBNF.Print
+    LBNF.Skel
+    OCL.Abs
+    OCL.ComposOp
+    OCL.Lex
+    OCL.Par
+    OCL.Print
+    OCL.Skel
+    Prolog.Abs
+    Prolog.ComposOp
+    Prolog.Lex
+    Prolog.Par
+    Prolog.Print
+    Prolog.Skel
+    Test
+
+  build-depends:
+    , array                        ^>=0.5.4.0
+    , base
+    , filepath                     ^>=1.4
+    , mtl                          ^>=2.2.2
+    , pretty-show
+    , prettyprinter                ^>=1.7.0
+    , prettyprinter-ansi-terminal  ^>=1.1.2
+    , text                         ^>=1.2.3.1
+
+  build-tool-depends:
+    , alex:alex    ^>=3.2.5
+    , happy:happy  >=1.19  && <2

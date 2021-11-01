@@ -8,10 +8,10 @@
 module BNFC.Check.Pass2 where
 
 import BNFC.Prelude
-import Lens.Micro.TH (makeLenses)
-
+import           Data.List        (sort)
 import qualified Data.Map         as Map
-import           Debug.Trace
+-- import           Debug.Trace
+import           Lens.Micro.TH    (makeLenses)
 
 import qualified BNFC.Utils.List1 as List1
 
@@ -43,17 +43,26 @@ checkLBNF grammar pass1@Pass1{..} =
          | (b, occs) <- usedBuiltins
          , ps <- maybeToList $ filterParseable occs
          ]
-    , _lbnfKeywords       = keywords
-    , _lbnfSymbols        = symbols
-    , _lbnfTokenDefs      =
+    , _lbnfKeywords        = keywords
+    , _lbnfSymbols         = symbols
+    , _lbnfSymbolsKeywords = symbolsKeywords
+    , _lbnfTokenDefs       =
         case identPositions of
           Just ps -> Map.fromList
-            [("Ident",
-              WithPosition (minimum ps) (TokenDef NoPositionToken identRegex))]
+            [('I':|"dent",
+              WithPosition (minimum ps) (TokenDef NoPositionToken identRegex True))]
           Nothing -> mempty
     }
   -- partion keywords and symbols.
   (symbols, keywords) = Map.partitionWithKey (\k _ -> notIdentifier k) _stKeywords
+
+  symbolsKeywords = Map.fromList $ zip
+    ( sort $
+      (toList . theKeyword <$> Map.keys symbols)
+      ++
+      (toList . theKeyword <$> Map.keys keywords)
+    )
+    [1..]
 
   notIdentifier :: Keyword -> Bool
   notIdentifier (Keyword k) = notIdent $ toList k
@@ -62,9 +71,9 @@ checkLBNF grammar pass1@Pass1{..} =
     isIdentRest c = isAlphaNum c || c == '_' || c == '\''
 
   identRegex :: Regex
-  identRegex = RSeqs $ List2 upperLetter (RStar letterDigitSpecial) []
-  upperLetter :: Regex
-  upperLetter = RChar $ CC $ CAlt [CUpper]
+  identRegex = RSeqs $ List2 letter (RStar letterDigitSpecial) []
+  letter :: Regex
+  letter = RChar $ CC $ CAlt [CLower, CUpper]
   letterDigitSpecial :: Regex
   letterDigitSpecial = RChar $ CC $ CAlt [ CUpper, CLower, CDigit, CChar '_', CChar '\'' ]
 
@@ -89,15 +98,14 @@ checkLBNF grammar pass1@Pass1{..} =
   -- Positions of the uses of @Ident@ as category.
   identPositions :: Maybe (List1 Position)
   identPositions =
+    -- No category or token named "Ident" has been defined.
     if Map.notMember icat _stDefinedCats
     then case Map.lookup icat _stUsedCats of
         Nothing -> Nothing
         Just p  -> Just $ wpPos <$> p
     else Nothing
     where
-      icat = Cat identName
-      identName :: String1
-      identName = "Ident"
+      icat = Cat $ 'I':|"dent"
 
 -- Keep only the non-@internal@ uses.
 filterParseable :: List1 (WithPosition Parseable) -> Maybe (List1 Position)
@@ -114,7 +122,29 @@ type M = ReaderT Pass1 (StateT LBNF Check)
 
 
 checkGrammar :: A.Grammar -> M ()
-checkGrammar (A.Grammar _ defs) = mapM_ checkDef defs
+checkGrammar (A.Grammar _ defs) = do
+  mapM_ checkDef defs
+  checkEntryPoints
+
+-- | If no entrypoints are given explicitly, take the first non-terminal.
+-- If no non-terminal is defined, raise an error
+checkEntryPoints :: M ()
+checkEntryPoints = do
+  eps <- use lbnfEntryPoints
+  when (Map.null eps) $ do
+    rules <- use lbnfParserRules
+    -- traceShowM rules
+    if Map.null rules then recoverableError EmptyGrammar
+    else do
+      -- Find non-terminal defined first (least Position value of RuleLabel).
+      -- ParserRules = Map Cat (Map RHS (WithPosition RuleLabel))
+      -- EntryPoints = Map Cat (List1 Position)
+      let WithPosition pos ep = Map.foldlWithKey f (WithPosition maxBound dummyCat) rules
+      lbnfEntryPoints .= Map.singleton ep (singleton pos)
+  where
+  f :: WithPosition Cat -> Cat -> Map rhs (WithPosition label) -> WithPosition Cat
+  f x cat = Map.foldl (\ y (WithPosition pos _) -> y `min` WithPosition pos cat) x
+  dummyCat = Cat $ BaseCat $ "Internal error in checkEntryPoints: no non-terminals"
 
 checkDef :: A.Def -> M ()
 checkDef def =
@@ -320,9 +350,6 @@ addRule p origin parseable cat l items = atPosition p $ do
   where
   panicRHS = "this RHS cannot exist in the map since we just looked it up"
 
-addListCat :: Cat -> M ()
-addListCat cat = modifying listCats ((++) [catToType cat])
-
 -- addRule :: Position -> RuleOrigin -> Parseable -> Label -> Cat -> RHS -> M ()
 -- addRule p origin parseable l cat items = do
 --   modifying lbnfRules $ Map.insertWith (<>) cat $ singleton $ WithPosition p $ RuleBody
@@ -340,18 +367,24 @@ checkList p size cat0 sep0 = atPosition p $ do
   WithPosition _ cat <- checkCat cat0
   let
     list = ListCat cat
+    -- @asep@ is the separator including whitespace (Nothing for "")
     asep = parseASeparator sep0
+    -- @sep@ is the separator with whitespace trimmed (Nothing for @all isSpace@)
     sep  = trimSeparator =<< asep
+    -- Only one of these two is not null:
     term = [ Terminal s | Terminator s <- maybeToList asep ]
     tsep = [ Terminal s | Separator  s <- maybeToList asep ]
     arules = concat
       [ [ (LNil , []                  ) | mayEmpty ]
+        -- If either the list is required to be @nonempty@
+        -- or its is @separator@ which isn't just whitespace,
+        -- then we need an extra rule for the singleton list (that may have a terminator):
       , [ (LSg  , NTerminal cat : term) | not mayEmpty || isSep sep ]
-      , [ (LCons, concat [[NTerminal cat], tsep, [NTerminal list], term]) ]
+      , [ (LCons, concat [ [NTerminal cat], tsep, term, [NTerminal list] ]) ]
       ]
   mapM_ (uncurry $ addRule p FromList Parseable list) arules
-  addListCat cat
   where
+  -- Are empty lists allowed?
   mayEmpty = case size of
     A.MEmpty    _ -> True
     A.MNonEmpty _ -> False
@@ -378,8 +411,9 @@ checkCoercions p (A.Identifier (_, x)) n = atPosition p $ do
   case c0 of
     ListCat{}           -> panic "Identifier cannot resolve to ListCat"
     CoerceCat{}         -> return ()  -- this has been flagged already in pass 1
-    Cat (BuiltinCat{})  -> recoverableError $ CoercionsOfBuiltinCat
-    Cat (TokenCat  {})  -> recoverableError $ CoercionsOfTokenCat
+    Cat BuiltinCat{}    -> recoverableError CoercionsOfBuiltinCat
+    Cat (IdentCat  _)   -> recoverableError CoercionsOfIdentCat
+    Cat TokenCat  {}    -> recoverableError CoercionsOfTokenCat
     Cat (BaseCat ident) -> do
       let c = CoerceCat ident
       mapM_ (\ (cat, rhs) -> addRule p FromCoercions Parseable cat LWild rhs) $ concat
@@ -412,7 +446,7 @@ checkDefine p (A.Identifier (_, x0)) args exp = atPosition p $ do
   let x = fromMaybe panicEmptyIdentifier $ nonEmpty x0
   sig <- use lbnfSignature
   case Map.lookup x sig of
-    Nothing -> recoverableError $ IgnoringUndeclaredFunction
+    Nothing -> recoverableError IgnoringUndeclaredFunction
     Just (WithPosition _ ft) -> do
       fun <- lift . lift $ checkFunction p sig x args exp ft
       modifying lbnfFunctions $ Map.insert x $ WithPosition p fun
@@ -423,6 +457,7 @@ addTokenDef :: Position -> A.Identifier -> PositionToken -> A.Reg -> M ()
 addTokenDef pos (A.Identifier (_, x0)) posTok reg = atPosition pos $ do
   let x = fromMaybe panicEmptyIdentifier $ nonEmpty x0
   modifying lbnfTokenDefs $ Map.insert x $ WithPosition pos def
+  addSig x (WithPosition pos (FunType (BaseType (TokenCat x)) [BaseType (BuiltinCat BString)]))
   unless (satisfiable regex) $ warn             $ EmptyToken    x regex
   when   (nullable    regex) $ recoverableError $ NullableToken x regex
   where
@@ -430,6 +465,7 @@ addTokenDef pos (A.Identifier (_, x0)) posTok reg = atPosition pos $ do
   def = TokenDef
     { positionToken = posTok
     , regexToken    = regex
+    , isIdent       = False
     }
 
 -- | Add a keyword that starts or stops layout.

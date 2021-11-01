@@ -1,0 +1,4 @@
+======================================================================
+Errors
+----------------------------------------------------------------------
+WithPosition' {wpPos' = Just (Position {posLine = 5, posCol = 1}), wpThing' = InvalidLabelNil (FunType {targetType = ListType (BaseType (BaseCat ('F' :| "oo"))), argTypes = [BaseType (BuiltinCat BInteger)]})}

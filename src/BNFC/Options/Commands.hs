@@ -4,12 +4,13 @@ module BNFC.Options.Commands where
 
 import BNFC.Prelude
 
-import BNFC.Backend.C               ( CBackendOptions, cParser )
-import BNFC.Backend.CPP             ( CppBackendOptions, cppParser )
-import BNFC.Backend.Haskell.Options ( HaskellBackendOptions, haskellParser )
-import BNFC.Backend.Java            ( JavaBackendOptions, javaParser )
-import BNFC.Backend.Latex           ( LatexBackendOptions, latexParser )
-import BNFC.Backend.OCaml           ( OcamlBackendOptions, ocamlParser )
+import BNFC.Backend.C                ( CBackendOptions, cOptionsParser )
+import BNFC.Backend.CPP              ( CppBackendOptions, cppOptionsParser )
+import BNFC.Backend.Haskell.Options  ( HaskellBackendOptions, haskellOptionsParser )
+import BNFC.Backend.Txt2Tags.Options ( Txt2TagsBackendOptions, txt2tagsOptionsParser )
+import BNFC.Backend.Java             ( JavaBackendOptions, javaOptionsParser )
+import BNFC.Backend.Latex            ( LatexBackendOptions, latexOptionsParser )
+import BNFC.Backend.OCaml            ( OcamlBackendOptions, ocamlOptionsParser )
 
 import Options.Applicative
 
@@ -18,19 +19,22 @@ import Options.Applicative
 commandsParser :: Parser Command
 commandsParser = hsubparser
 
-  (  command "c" (info (C <$> cParser) (progDesc "Output C code"))
+  (  command "c" (info (C <$> cOptionsParser) (progDesc "Output C code"))
 
-  <> command "cpp" (info (Cpp <$> cppParser) (progDesc "Output C++ code"))
+  <> command "cpp" (info (Cpp <$> cppOptionsParser) (progDesc "Output C++ code"))
 
-  <> command "haskell" (info (Haskell <$> haskellParser)
+  <> command "haskell" (info (Haskell <$> haskellOptionsParser)
     (progDesc "Output Haskell code for use with Alex and Happy (default)"))
 
-  <> command "java" (info (Java <$> javaParser) (progDesc "Output Java code"))
+  <> command "java" (info (Java <$> javaOptionsParser) (progDesc "Output Java code"))
 
-  <> command "latex" (info (Latex <$> latexParser)
+  <> command "latex" (info (Latex <$> latexOptionsParser)
     (progDesc "Output LaTeX code to generate a PDF description of the language"))
 
-  <> command "ocaml" (info (OCaml <$> ocamlParser) (progDesc "Output Ocaml code"))
+  <> command "ocaml" (info (OCaml <$> ocamlOptionsParser) (progDesc "Output Ocaml code"))
+
+  <> command "txt2tags" (info (Txt2Tags <$> txt2tagsOptionsParser)
+    (progDesc "Output a text file to feed to txt2tags"))
 
   <> command "check" (info (pure Check) (progDesc "Just check the input LBNF file. No output."))
   )
@@ -42,4 +46,5 @@ data Command
   | Java JavaBackendOptions
   | Latex LatexBackendOptions
   | OCaml OcamlBackendOptions
+  | Txt2Tags Txt2TagsBackendOptions
   | Check

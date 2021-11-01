@@ -29,6 +29,8 @@ instance Backend 'TargetC where
   lexer = undefined
   parser :: LBNF -> State (BackendState 'TargetC) Result
   parser = undefined
+  parserTest :: LBNF -> State (BackendState 'TargetC) Result
+  parserTest = undefined
   abstractSyntax :: LBNF -> State (BackendState 'TargetC) Result
   abstractSyntax = undefined
   printer :: LBNF -> State (BackendState 'TargetC) Result
@@ -38,8 +40,8 @@ instance Backend 'TargetC where
 
 newtype CBackendOptions = COpts Bool
 
-cParser :: Parser CBackendOptions
-cParser = COpts <$> oLineNumbers
+cOptionsParser :: Parser CBackendOptions
+cOptionsParser = COpts <$> oLineNumbers
 
   where
 
@@ -48,6 +50,6 @@ cParser = COpts <$> oLineNumbers
       switch
           ( short 'l'
          <> long "line-numbers"
-         <> help "Add and set line_number field for all syntax classes." )
+         <> help "Add and set line_number field for all syntax classes" )
 
 data CBackendState

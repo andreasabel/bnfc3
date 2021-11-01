@@ -1,0 +1,4 @@
+======================================================================
+Errors
+----------------------------------------------------------------------
+WithPosition' {wpPos' = Just (Position {posLine = 7, posCol = 20}), wpThing' = ExpectedVsInferredType (BaseType (BuiltinCat BInteger)) (BaseType (BaseCat ('E' :| "xp")))}

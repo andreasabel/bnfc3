@@ -1,0 +1,8 @@
+======================================================================
+Warnings
+----------------------------------------------------------------------
+WithPosition' {wpPos' = Just (Position {posLine = 7, posCol = 1}), wpThing' = ParameterShouldBeLowerCase ('_' :| "1")}
+----------------------------------------------------------------------
+Errors
+----------------------------------------------------------------------
+WithPosition' {wpPos' = Just (Position {posLine = 7, posCol = 1}), wpThing' = NotEnoughParameters (('_' :| "1") :| [])}

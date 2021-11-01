@@ -19,7 +19,6 @@ import Control.Monad.Except
 
 import qualified Data.Map as Map
 
--- avoid reserved words for categories, labels, tokens.
 
 haskellInitState :: LBNF -> GlobalOptions -> HaskellBackendOptions -> Except String HaskellBackendState
 haskellInitState lbnf globalOpts hsOpts = do
@@ -29,8 +28,9 @@ haskellInitState lbnf globalOpts hsOpts = do
       globalOpts
       hsOpts
       (getTokens lbnf)
-      (processRules (toList <$> Map.keys (_lbnfFunctions lbnf)) (_lbnfASTRulesAP lbnf))
-      (sortFunctions (_lbnfFunctions  lbnf))
+      (processRules (_lbnfASTRulesAP lbnf))
+      (processParserRules (_lbnfParserRules lbnf))
+      (processFunctions (_lbnfFunctions  lbnf))
       (sortTokens (_lbnfTokenDefs lbnf))
 
 
@@ -38,7 +38,7 @@ haskellInitState lbnf globalOpts hsOpts = do
 hsChecks :: LBNF -> Except String ()
 hsChecks lbnf = do
 
-  when layoutsAreUsed $
+  when (layoutsAreUsed lbnf) $
     -- A grammar that uses layout needs to contain symbols { } ;
     unless
         ( null missingLayoutSymbols )
@@ -47,14 +47,6 @@ hsChecks lbnf = do
             : missingLayoutSymbols
 
   where
-
-    layoutsAreUsed :: Bool
-    layoutsAreUsed =
-      isJust (_lbnfLayoutTop lbnf)
-      ||
-      not (Map.null (_lbnfLayoutStart lbnf))
-      ||
-      not (Map.null (_lbnfLayoutStop lbnf))
 
     layoutSymbols :: [String]
     layoutSymbols =

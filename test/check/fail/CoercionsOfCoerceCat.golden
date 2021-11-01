@@ -1,0 +1,5 @@
+======================================================================
+Errors
+----------------------------------------------------------------------
+WithPosition' {wpPos' = Just (Position {posLine = 6, posCol = 1}), wpThing' = CoercionsOfCoerceCat}
+WithPosition' {wpPos' = Just (Position {posLine = 4, posCol = 7}), wpThing' = UnknownCatName ('E' :| "xp")}

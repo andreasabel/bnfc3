@@ -20,6 +20,9 @@ import BNFC.Backend.CommonInterface.Write
 import BNFC.Backend.Haskell
 import BNFC.Backend.Haskell.Options
 
+import BNFC.Backend.Txt2Tags
+import BNFC.Backend.Txt2Tags.Options ()
+
 import BNFC.Abs         (Grammar)
 import BNFC.Par         (myLexer, pGrammar)
 import BNFC.Print       (printTree)
@@ -30,6 +33,7 @@ import BNFC.Check.Run  (checkGrammar)
 
 import Control.Monad.Except
 import Control.Monad.Trans.Except
+
 
 type Err = Either String
 
@@ -64,7 +68,7 @@ execRun (result, msgs) = do
     (Nothing, _)    -> exitFailure
     (Just res, dir) -> do
       writeResult dir res
-      exitSuccess
+      --exitSuccess
 
 
 -- | Entrypoint with argument vector.
@@ -93,13 +97,14 @@ runBnfcGrammar opts grammar = runWriter $ do
     let result = runExcept $ do
           lbnf <- withExcept show $ except eitherLBNF
           case command opts of
-              Check -> return []
-              C cOpts -> undefined
-              Cpp cppOpts -> undefined
-              Haskell hsOpts-> runBackend @'TargetHaskell (globalOptions opts) hsOpts lbnf
-              Java javaOpts -> undefined
-              Latex latexOpts -> undefined
-              OCaml ocamlOpts -> undefined
+            Check -> return []
+            C cOpts -> undefined
+            Cpp cppOpts -> undefined
+            Haskell hsOpts-> runBackend @'TargetHaskell (globalOptions opts) hsOpts lbnf
+            Txt2Tags txt2tagsOpts -> runBackend @'TargetTxt2Tags (globalOptions opts) txt2tagsOpts lbnf
+            Java javaOpts -> undefined
+            Latex latexOpts -> runBackend @'TargetLatex (globalOptions opts) latexOpts lbnf
+            OCaml ocamlOpts -> undefined
     case result of
       Left fatal -> do
         output "Fatal error:"
@@ -112,7 +117,6 @@ runBnfcGrammar opts grammar = runWriter $ do
     ruler
     mapM_ (output . show) errs
     return (Nothing, outputDir)
-
 
   where
   (warns, errs, eitherLBNF) = checkGrammar grammar

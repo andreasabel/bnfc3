@@ -29,6 +29,8 @@ instance Backend 'TargetOCaml where
   lexer = undefined
   parser :: LBNF -> State (BackendState 'TargetOCaml) Result
   parser = undefined
+  parserTest :: LBNF -> State (BackendState 'TargetOCaml) Result
+  parserTest = undefined
   abstractSyntax :: LBNF -> State (BackendState 'TargetOCaml) Result
   abstractSyntax = undefined
   printer :: LBNF -> State (BackendState 'TargetOCaml) Result
@@ -38,15 +40,15 @@ instance Backend 'TargetOCaml where
 
 newtype OcamlBackendOptions = OcamlOpts Bool
 
-ocamlParser :: Parser OcamlBackendOptions
-ocamlParser = OcamlOpts <$> oMenhir
+ocamlOptionsParser :: Parser OcamlBackendOptions
+ocamlOptionsParser = OcamlOpts <$> oMenhir
   where
 
     -- menhir option
     oMenhir =
       switch
         ( long "menhir"
-       <> help "Output OCaml code for use with ocamllex and menhir."
+       <> help "Output OCaml code for use with ocamllex and menhir"
         )
 
 data OcamlBackendState

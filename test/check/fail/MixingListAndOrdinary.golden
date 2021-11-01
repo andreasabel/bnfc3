@@ -1,0 +1,4 @@
+======================================================================
+Errors
+----------------------------------------------------------------------
+WithPosition' {wpPos' = Just (Position {posLine = 5, posCol = 1}), wpThing' = IncompatibleDefinition (ListCat (Cat ('I' :| "nteger"))) (Position {posLine = 4, posCol = 1})}

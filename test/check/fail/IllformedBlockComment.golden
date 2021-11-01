@@ -1,0 +1,5 @@
+======================================================================
+Errors
+----------------------------------------------------------------------
+WithPosition' {wpPos' = Just (Position {posLine = 4, posCol = 1}), wpThing' = IllformedBlockComment}
+WithPosition' {wpPos' = Nothing, wpThing' = EmptyGrammar}

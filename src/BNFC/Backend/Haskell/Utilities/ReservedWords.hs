@@ -50,18 +50,19 @@ avoidReservedWords  x
   | x `elem` hsReservedWords = x ++ "'"
   | otherwise                = x
 
-avoidReservedWords1 :: String1 -> String
-avoidReservedWords1 = avoidReservedWords . toList
+avoidReservedWordsArgs :: String -> String
+avoidReservedWordsArgs x
+  | x `elem` hsReservedWords = x ++ "_"
+  | otherwise                = x
 
-{- TODO maybe remove
-avoidReservedWords' :: Type -> Type
-avoidReservedWords' t
-  | printTypeName t `elem` hsReservedWords = case t of
-    c@(BaseType b) -> case b of
-      (BuiltinCat _) -> c -- Ident is not a reserved word.
-      (IdentCat _)  -> c -- Builtins are not reserved words.
-      (TokenCat cn) -> BaseType (TokenCat (cn <> "'" ))
-      (BaseCat  cn) -> BaseType (BaseCat (cn <> "'" ))
-    (ListType lt) -> ListType $ avoidReservedWords' lt
-  | otherwise = t
--}
+avoidReservedWords' :: String1 -> String
+avoidReservedWords' = avoidReservedWords . toList
+
+avoidReservedWordsArgs' :: String1 -> String
+avoidReservedWordsArgs' = avoidReservedWordsArgs . toList
+
+avoidReservedWords1 :: String1 -> String1
+avoidReservedWords1 x =
+  if toList x `elem` hsReservedWords
+  then x <> ('\'':|[])
+  else x

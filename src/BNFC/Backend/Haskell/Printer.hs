@@ -1,13 +1,19 @@
+{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE TupleSections #-}
 
 module BNFC.Backend.Haskell.Printer where
 
+import BNFC.Backend.Common.StringUtils
+import BNFC.Backend.Common.Utils as Utils
+
 import BNFC.Backend.Haskell.Utilities.Printer
 import BNFC.Backend.Haskell.Utilities.InitState
+import BNFC.Backend.Haskell.Utilities.Utils
 
 import BNFC.CF
 
+import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State
 
 import BNFC.Backend.CommonInterface.Backend
@@ -29,71 +35,109 @@ import           Data.String               (fromString)
 import Prettyprinter
 import Prettyprinter.Render.String
 
-import System.FilePath (takeBaseName)
+import System.FilePath (takeBaseName, takeDirectory, (</>))
+
 
 haskellPrinter :: LBNF -> State HaskellBackendState Result
 haskellPrinter lbnf = do
   st <- get
-  let grammarFile   = optInput $ globalOpt st
-      astRules      = processedASTRrules st
-      tks          = sortedTokens st
-      prettyPrinter = cf2printer lbnf (takeBaseName grammarFile) astRules tks
-  return [(grammarFile, prettyPrinter)]
+  let cfName        = takeBaseName $ optInput $ globalOpt st
+      inDirectory   = inDir $ haskellOpts st
+      nSpace        = nameSpace $ haskellOpts st
+      useGadt       = gadt $ haskellOpts st
+      rules         = filterRules $ astRules st
+      tks           = tokens st
+      funct         = functor $ haskellOpts st
+      prettyPrinter = cf2printer lbnf cfName inDirectory nSpace useGadt rules tks funct
+  return [(mkFilePath inDirectory nSpace cfName "Print" "hs", prettyPrinter)]
+  where
+    filterRules :: [(Type, [(Label, ([Type], Map Integer ARHS))])]
+                -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
+    filterRules rules =
+      filter
+      (\(_,l) -> not (null l))
+      ((\(f,s) -> (f, filterLabelsPrinter fNames s)) <$> rules)
+
+    -- Functions names.
+    fNames :: [String]
+    fNames = toList <$> Map.keys (_lbnfFunctions lbnf)
 
 cf2printer :: LBNF
            -> String
+           -> Bool
+           -> Maybe String
+           -> Bool
            -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
            -> [(CatName,TokenDef)]
+           -> Bool
            -> String
-cf2printer lbnf cfName astRules tks =
-  docToString defaultLayoutOptions $ cf2doc lbnf cfName astRules tks
+cf2printer lbnf cfName inDir nameSpace gadt astRules tks funct =
+  docToString defaultLayoutOptions $ cf2doc lbnf cfName inDir nameSpace gadt astRules tks funct
 
-docToString :: LayoutOptions -> Doc () -> String
-docToString layoutOpts = renderString . layoutSmart layoutOpts
 
 cf2doc :: LBNF
        -> String
+       -> Bool
+       -> Maybe String
+       -> Bool
        -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
        -> [(CatName,TokenDef)]
+       -> Bool
        -> Doc ()
-cf2doc lbnf cfFileName astRules tks =
+cf2doc lbnf cfName inDir nameSpace gadt astRules tokens functor =
   (vsep . intersperse emptyDoc) $
-    prologue : toBePrinted
+    printPrologue lbnf cfName inDir nameSpace gadt absName astRules
+    :
+    toBePrinted
   where
-    prologue = printPrologue lbnf cfFileName
+
+    absName :: ModuleName
+    absName = mkModule inDir nameSpace cfName "Abs"
 
     tokenPrintInstances =
-      if Map.null $ _lbnfTokenDefs lbnf
+      if null tokens
       then Nothing
-      else Just $ printTokenInstances cfFileName tks
+      else Just $ printTokenInstances absName tokens
 
     catPrintInstances =
-      if Map.null $ _lbnfASTRules lbnf
+      if null astRules
       then Nothing
-      else Just $ printCatInstances cfFileName astRules
+      else Just $ printCatInstances absName functor astRules
 
     toBePrinted = catMaybes [tokenPrintInstances, catPrintInstances]
 
-printPrologue :: LBNF -> String -> Doc ()
-printPrologue lbnf cfFileName = (vsep . intersperse emptyDoc)
-  [ printPragmas, printModule cfFileName, printImports
+printPrologue :: LBNF
+              -> String
+              -> Bool
+              -> Maybe String
+              -> Bool
+              -> ModuleName
+              -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
+              -> Doc ()
+printPrologue lbnf cfFileName inDir nameSpace gadt absName astRules =
+  (vsep . intersperse emptyDoc)
+  [ printPragmas, printModule cfFileName inDir nameSpace, printImports
   , annUtilities, printTree, streamTree, printDocTree
-  , printRenderTree, prtPrec, printClass, printClassOverlappable
-  , prtInteger, prtDouble, prtChar, prtString, printString ]
+  , printRenderTree, renderFunction, prtPrec, printClass, printClassOverlappable
+  , prtChar, prtDouble, prtInteger, prtString, printString, mkEsc
+  ]
   where
-    fNames = toList <$> Map.keys (_lbnfFunctions lbnf)
-    processedCats = fst <$> processRules fNames (_lbnfASTRulesAP lbnf)
-    lstcts = nubOrd (_listCats lbnf)
+    processedCats = fst <$> astRules
+    lstcts = fst <$> filter (isListType . fst) astRules
     annUtilities = printAnn
       (toks lbnf)
       (cats (processedCats \\ lstcts))
       (listcats lstcts)
 
     printPragmas :: Doc ()
-    printPragmas = vsep
+    printPragmas = vsep $
       [ "{-# LANGUAGE CPP #-}"
       , "{-# LANGUAGE FlexibleInstances #-}"
-      , "{-# LANGUAGE LambdaCase #-}"
+      ]
+      ++
+      Utils.when gadt [ "{-# LANGUAGE GADTs #-}" ]
+      ++
+      [ "{-# LANGUAGE OverloadedStrings #-}"
       , "#if __GLASGOW_HASKELL__ <= 708"
       , "{-# LANGUAGE OverlappingInstances #-}"
       , "#endif"
@@ -101,22 +145,28 @@ printPrologue lbnf cfFileName = (vsep . intersperse emptyDoc)
       , "{-# OPTIONS_GHC -fno-warn-incomplete-patterns #-}"
       ]
 
-    printModule :: String -> Doc ()
-    printModule cfName = vsep
-      [ "-- | Pretty-printer for" <+> cf
+    printModule :: String -> Bool -> Maybe String -> Doc ()
+    printModule cfName inDirectory nameSpace = vsep
+      [ "-- | Pretty-printer for language" <+> fromString cfName
       , "--   Generated by the BNF converter."
       , emptyDoc
-      ,"module" <+> "Print" <> cf <+> "where"
-      , "(" <+> "printTree"
-      , "," <+> "streamTree"
-      , "," <+> "renderTree"
-      , ")" ]
-      where
-        cf = fstCharUpperDoc cfName
+      ,"module" <+> fromString (mkModule inDirectory nameSpace cfName "Print")
+      , indent 2 $ "(" <+> "printTree"
+      , indent 2 $ "," <+> "streamTree"
+      , indent 2 $ "," <+> "renderTree"
+      , indent 2 $ "," <+> "render"
+      , indent 2 $ "," <+> "annToAnsiStyle"
+      , indent 2 $ "," <+> "Print"
+      , indent 2 $ ")" <+> "where" ]
 
     printImports :: Doc ()
     printImports = vsep
-      [ "import Data.Text (unpack)"
+      [ "import qualified" <+> fromString absName
+      , emptyDoc
+      , "import           Data.String    (fromString)"
+      , "import qualified Data.Text      as T"
+      , "import           Data.Text      (Text)"
+      , "import           Data.Text.Lazy (unpack)"
       , emptyDoc
       , "import Prettyprinter"
       , "import Prettyprinter.Render.Util.SimpleDocTree"
@@ -125,23 +175,23 @@ printPrologue lbnf cfFileName = (vsep . intersperse emptyDoc)
     printTree :: Doc ()
     printTree = vsep
       [ "-- | The top-level printing method."
-      , "printTree :: a -> String"
-      , "printTree = renderTree . streamTree" ]
+      , "printTree :: Print a => a -> String"
+      , "printTree = renderTree . streamTree annToAnsiStyle" ]
 
     streamTree :: Doc ()
     streamTree = vsep
-      [ "streamTree :: a -> SimpleDocStream AnsiStyle"
-      , "streamTree a = layoutSmart defaultLayoutOptions $ annToAnsiStyle (docTree 0 a)" ]
+      [ "streamTree :: Print a => (Doc Ann -> Doc AnsiStyle) -> a -> SimpleDocStream AnsiStyle"
+      , "streamTree f a = layoutSmart defaultLayoutOptions $ f (docTree 0 a)" ]
 
     printDocTree :: Doc ()
     printDocTree = vsep
-      [ "docTree :: Int -> a -> Doc Ann"
+      [ "docTree :: Print a => Int -> a -> Doc Ann"
       , "docTree = prt" ]
 
     printClass :: Doc ()
     printClass = vsep
       [ "-- | The printer class does the job."
-        , hang 2 $ vsep [ "Class Print a where"
+        , hang 2 $ vsep [ "class Print a where"
         , "prt :: Int -> a -> Doc Ann" ]
       ]
 
@@ -153,130 +203,171 @@ printPrologue lbnf cfFileName = (vsep . intersperse emptyDoc)
     printRenderTree :: Doc ()
     printRenderTree = vsep
       [ "renderTree :: SimpleDocStream AnsiStyle -> String"
-      , "renderTree = unpack . renderLazy" ]
+      , "renderTree = unpack . renderLazy . render 0 False" ]
 
     prtPrec :: Doc ()
     prtPrec = vsep
-      [ "prPrec :: Int -> Int -> Doc AnsiStyle -> Doc AnsiStyle"
-      , "prPrec i j doc = if j < i then doc else parens doc" ]
+      [ "prPrec :: Int -> Int -> Doc Ann -> Doc Ann"
+      , "prPrec i j d = if i > j then parens d else d" ]
 
     prtInteger :: Doc ()
     prtInteger = vsep
       [ "instance Print Integer where"
-      , indent 2 "prt _ x = fromString $ show x" ]
+      , indent 2 "prt _ x = annotate (Literal LitInteger) (fromString $ show x)" ]
 
     prtDouble :: Doc ()
     prtDouble = vsep
       [ "instance Print Double where"
-      , indent 2 "prt _ x = fromString $ show x" ]
+      , indent 2 "prt _ x = annotate (Literal LitDouble) (fromString $ show x)" ]
 
     prtChar :: Doc ()
     prtChar = vsep
       [ "instance Print Char where"
-      , indent 2 "prt _ x = fromString [x]" ]
+      , indent 2 "prt _ x = annotate (Literal LitChar) (pretty '\\'' <> mkEsc '\\'' x <> pretty '\\'')"
+      ]
 
     prtString :: Doc ()
     prtString = vsep
-      [ "instance Print Char where"
+      [ "instance Print [Char] where"
       , indent 2 "prt _ x = printString x" ]
 
     printString :: Doc ()
     printString = vsep
-      [ "printString :: String -> Doc ()"
-      , "printString = fromString" ]
+      [ "printString :: String -> Doc Ann"
+      , "printString s = annotate (Literal LitString) (pretty '\"' <> hcat (map (mkEsc '\"') s) <> pretty '\"')" ]
+
+    mkEsc :: Doc ()
+    mkEsc = vsep
+      [ "mkEsc :: Char -> Char -> Doc Ann"
+      , "mkEsc q s = case s of"
+      , "  s | s == q -> pretty '\\\\' <> pretty s"
+      , "  '\\\\' -> fromString \"\\\\\\\\\""
+      , "  '\\n' -> fromString \"\\\\n\""
+      , "  '\\t' -> fromString \"\\\\t\""
+      , "  s -> pretty s"
+      ]
+
 
 -- | Print tokens instances for the printer.
 
-printTokenInstances :: String -> [(CatName,TokenDef)] -> Doc ()
-printTokenInstances cfName =
-  vsep . intersperse emptyDoc . fmap (printTokenInstance cfName)
+printTokenInstances :: ModuleName -> [(CatName,TokenDef)] -> Doc ()
+printTokenInstances absName =
+  vsep . intersperse emptyDoc . fmap (printTokenInstance absName)
 
-printTokenInstance :: String -> (CatName,TokenDef) -> Doc ()
-printTokenInstance cfFileName (cName, tokenDef) =
+printTokenInstance :: ModuleName -> (CatName,TokenDef) -> Doc ()
+printTokenInstance absName (cName, tokenDef) =
   case tokenDef of
-    (TokenDef PositionToken _)   ->
+    (TokenDef PositionToken _ _)   ->
       hang 2 $ vsep
         [ "instance Print" <+> absModule <> cat'
             <+> "where"
-        , "prt _ " <+> parens (absModule <> cat' <+> "(_,i)")
+        , "prt _" <+> parens (absModule <> cat' <+> "(_,i)")
           <+> rhs ]
-    (TokenDef NoPositionToken _) ->
+    (TokenDef NoPositionToken _ _) ->
       hang 2 $ vsep
         [ "instance Print" <+> absModule <> cat'
             <+> "where"
-        , "prt _ " <+> parens (absModule <> cat' <+> "i")
+        , "prt _" <+> parens (absModule <> cat' <+> "i")
           <+> rhs ]
   where
     cat' = parseTokenName cName
-    absModule = fstCharUpperDoc cfFileName <> "." <> "Abs" <> "."
-    rhs = "=" <+> "token" <+> parens "fromString i"
+    absModule = fromString absName <> dot
+    rhs = "=" <+> "token" <+> "Tok" <> cat' <+> parens "fromString i"
 
 -- | Print cateries instances for the printer.
 
-printCatInstances :: String
+printCatInstances :: ModuleName
+                  -> Bool
                   -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
                   -> Doc ()
-printCatInstances cfFileName =
+printCatInstances absName functor =
   vsep .
   intersperse emptyDoc .
-  fmap (uncurry (printCatInstance cfFileName))
+  fmap (uncurry (printCatInstance absName functor))
 
-printCatInstance :: String
+printCatInstance :: ModuleName
+                 -> Bool
                  -> Type
                  -> [(Label, ([Type], Map Integer ARHS))]
                  -> Doc ()
-printCatInstance cfName t labelsRhs =
+printCatInstance absName functor t labelsRhs =
   hang 2 $ vsep
-    [ "instance Print" <+> name t
-        <+> "where"
+    [ "instance Print" <+> name t <+> "where"
     , instances ]
   where
-    absModule = fstCharUpperDoc cfName <> "." <> "Abs" <> "."
+    absModule =  fromString absName <> "."
     name :: Type -> Doc ()
-    name tt =
-      if isListType tt
-      then brackets (absModule <> parseType t)
-      else absModule <> parseType t
+    name tt
+      | isListType tt
+      = if isBuiltinType tt
+        then brackets $ parseType t
+        else
+          if isTokenType tt
+          then brackets $ absModule <> parseType t
+          else
+            if functor then
+              if isIdentType tt
+              then brackets (absModule <> parseType t)
+              else brackets (absModule <> parseType t <> "'" <+> "a")
+            else
+                brackets (absModule <> parseType t)
+      | functor = parens $ absModule <> parseType t <> "'" <+> "a"
+      | otherwise = absModule <> parseType t
     instances = vsep $ fmap snd $
       sortBy (compare `on` fst) $
       fmap
-      (printCase absModule)
+      (printCase absModule functor)
       (concatMap (\(l,(_,m)) -> (l,) <$> Map.toList m) labelsRhs)
 
 printCase :: Doc ()
+          -> Bool
           -> (Label, (Integer, ARHS))
           -> (Integer, Doc ())
-printCase absModule (label, (p, arhs)) = case label of
+printCase absModule functor (label, (p, arhs)) = case label of
   LId _ ->
-    (0, "ptr i" <+> "(" <> absModule <>
-    (fromString . printLabelName) label <+> hsep (printArgs arhs) <> ")"
-    <+> "=" <+> "prPrec i" <+> (fromString . show) p
-    <+> "$ hsep" <+> brackets (hsep $ rhsToPrint arhs))
+    (0, leftRhs <+> "=" <+> "prPrec i" <+> (fromString . show) p
+    <+> if null arhs
+        then "emptyDoc"
+        else
+          if length arhs == 1
+          then "$" <+> hsep (rhsToPrint arhs)
+          else "$ hsep" <+> brackets (hsep $ rhsToPrint arhs))
+    where
+      leftRhs
+        | null (printArgs arhs)
+        = if functor then
+            "prt i" <+> parens (absModule <> (fromString . printLabelName) label <+> "_")
+          else
+            "prt i" <+> absModule <> (fromString . printLabelName) label
+        | functor
+        = "prt i" <+> "(" <> absModule <> (fromString . printLabelName) label
+            <+> "_" <+> hsep (printArgs arhs) <> ")"
+        | otherwise
+        = "prt i" <+> "(" <> absModule <> (fromString . printLabelName) label
+            <+> hsep (printArgs arhs) <> ")"
   LDef _ -> panic "LDef labels should have been filtered out"
-  LWild -> panic "LWild labels should have been filtered out"
-  LNil ->
-    (p, "prt" <+> (fromString . show) p <+> "[]" <+> "=" <+> "emptyDoc")
-  LCons ->
-    (p, "prt" <+> (fromString . show) p <+> lcons <+> "="
-    <+> "hsep" <+> brackets (hsep (rhsToPrint arhs)))
+  LWild  -> panic "LWild labels should have been filtered out"
+  LNil -> (p, "prt" <+> "_" <+> "[]" <+> "=" <+> "emptyDoc")
+  LCons -> (p, "prt" <+> "_" <+> lcons <+> "="
+      <+> "hsep" <+> brackets (hsep (rhsToPrint arhs)))
     where
       lcons = parens $ head (printArgs arhs) <> ":" <> head (tail (printArgs arhs))
-  LSg ->
-    (p, "prt" <+> (fromString . show) p <+> brackets (hsep (printArgs arhs))
-    <+> "=" <+> "prt" <+> (fromString . show) p <+> "x")
+  LSg -> (p, "prt" <+> "_" <+> brackets (hsep (printArgs arhs))
+      <+> "=" <+> "hsep" <+> brackets (hsep (rhsToPrint arhs)))
 
 rhsToPrint :: ARHS -> [Doc ()]
-rhsToPrint items = punctuate comma $ prtItem <$> zip anns itemsWithPrec
+rhsToPrint items =
+  if null items
+  then [ "emptyDoc" ]
+  else punctuate comma $ prtItem <$> zip anns itemsWithPrec
   where
-    prtItem :: (String,(String, Integer)) -> Doc ()
-    prtItem (a,(s,p)) =
-      if null a
-      then prt
-      else fromString a <+> prt
+    prtItem :: (String,((String, Integer), Bool)) -> Doc ()
+    prtItem (a, ((s, p), b))
+      | null a = if b then prtNT else prtT
+      | b = fromString a <+> prtNT
+      | otherwise = prtT
       where
-        prt = parens ("prt" <+> (fromString . show) p <+> fromString s)
-    itemsWithPrec = indexVars items
+        prtNT = parens ("prt" <+> (fromString . show) p <+> fromString s)
+        prtT  = "fromString" <+> fromString s
+    itemsWithPrec = zip (indexVars items) (isNTerminal <$> items)
     anns = annotations items
-
-printArgs :: ARHS -> [Doc ()]
-printArgs items = (\(s,_) -> fromString s) <$> indexVars (filter isNTerminal items)

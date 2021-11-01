@@ -1,0 +1,6 @@
+======================================================================
+Warnings
+----------------------------------------------------------------------
+WithPosition' {wpPos' = Just (Position {posLine = 237, posCol = 1}), wpThing' = NonUniformListRule (ListCat (Cat (BaseCat ('P' :| "att")))) [CoerceCat ('P' :| "att") 1]}
+WithPosition' {wpPos' = Just (Position {posLine = 238, posCol = 1}), wpThing' = NonUniformListRule (ListCat (Cat (BaseCat ('P' :| "att")))) [CoerceCat ('P' :| "att") 1,ListCat (Cat (BaseCat ('P' :| "att")))]}
+----------------------------------------------------------------------

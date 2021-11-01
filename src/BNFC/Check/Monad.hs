@@ -89,8 +89,11 @@ data RecoverableError
   | CoercionsOfBuiltinCat
       -- ^ Trying to apply @coercions@ pragma to a 'BuiltinCat', e.g. @coercions Integer 2@.
       --   Pragma is ignored.
+  | CoercionsOfIdentCat
+      -- ^ Trying to apply @coercions@ pragma to a 'IdentCat', e.g. @coercions Ident 2@.
+      --   Pragma is ignored.
   | CoercionsOfTokenCat
-      -- ^ Trying to apply @coercions@ pragma to a 'TokenCat', e.g. @coercions Ident 2@.
+      -- ^ Trying to apply @coercions@ pragma to a 'TokenCat', e.g. @coercions Id 2@.
       --   Pragma is ignored.
   --- Category resolution
   | UnknownCatName CatName
@@ -148,6 +151,13 @@ data RecoverableError
   | ConflictingUsesOfLayoutKeyword Keyword Position
       -- ^ A keyword appears both in @layout@ and @layout stop@.
       --   The redefinition is ignored.
+  -- Final checks
+  | EmptyGrammar
+      -- ^ No entrypoints have been defined.
+      --   This is an error that does not block any other checks,
+      --   so it is "recoverable".
+      --   But it makes flags failure of the check phase,
+      --   because later phases (e.g. parser generation) will crash.
   deriving Show
 
 -- | Any of these warnings drops the useless or redundant definition.
