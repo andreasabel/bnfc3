@@ -407,7 +407,7 @@ catToType = \case
 catToIdentifier :: Cat -> String1
 catToIdentifier = \case
   Cat x         -> baseCatToIdentifier x
-  CoerceCat x n -> List1.append x $ show n
+  CoerceCat x n -> List1.appendList x $ show n
   ListCat c     -> "List" <> catToIdentifier c
 
 baseCatToIdentifier :: BaseCat -> String1
