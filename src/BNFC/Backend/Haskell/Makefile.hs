@@ -171,7 +171,6 @@ makefileDoc lbnf hsOpts force cfName outDir pathToGrammar =
     where
       recipe = "-rm " ++ unwords
         [ absSintax
-        , layout
         , lexerSpec
         , lexer
         , parserSpec
@@ -180,7 +179,6 @@ makefileDoc lbnf hsOpts force cfName outDir pathToGrammar =
         , printer
         , template
         , absSintax <.> "bak"
-        , layout <.> "bak"
         , lexerSpec <.> "bak"
         , lexer <.> "bak"
         , parserSpec <.> "bak"
@@ -191,6 +189,7 @@ makefileDoc lbnf hsOpts force cfName outDir pathToGrammar =
         , parserInfo
         , "Makefile"
         , "Makefile.bak"
+        , unwords (Utils.when (layoutsAreUsed lbnf) [layout, layout <.> "bak"])
         ]
         ++ rmdir inDirectory nSpace
 

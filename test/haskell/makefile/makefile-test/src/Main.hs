@@ -14,8 +14,8 @@ main = shelly $ mapM_ runTest exampleGrammars
 -- test Makefile and parser test.
 runTest :: Example FilePath -> Sh ()
 runTest (Example grammar examples) = do
-  let grammarName   = takeBaseName grammar
-      makefileDir   = "files" </> grammarName
+  let grammarName = takeBaseName grammar
+      makefileDir = "files" </> grammarName
   cd makefileDir
   cmd "make"
   cd grammarName
