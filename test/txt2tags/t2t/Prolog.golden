@@ -32,9 +32,9 @@ follows rules familiar from languages
 like Haskell, C, and Java, including longest match 
 and spacing conventions.
 
-There are no reserved words in Prolog
+There are no reserved words in Prolog.
 
-The symbols used in cmm are the following:
+The symbols used in Prolog  the following:
   | ' | ( | ) | ,
   | . | :- | [ | ]
   | |  |  |  |

@@ -31,12 +31,12 @@ follows rules familiar from languages
 like Haskell, C, and Java, including longest match 
 and spacing conventions.
 
-The reserved words used in cmm are the following:
+The reserved words used in Cpp are the following:
   | ``bool`` | ``double`` | ``else`` | ``false``
   | ``if`` | ``int`` | ``return`` | ``string``
   | ``true`` | ``void`` | ``while``  |
 
-The symbols used in cmm are the following:
+The symbols used in Cpp  the following:
   | != | && | ( | )
   | * | + | ++ | ,
   | - | -- | / | ;

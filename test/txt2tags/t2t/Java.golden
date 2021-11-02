@@ -79,7 +79,7 @@ follows rules familiar from languages
 like Haskell, C, and Java, including longest match 
 and spacing conventions.
 
-The reserved words used in cmm are the following:
+The reserved words used in Java are the following:
   | ``abstract`` | ``boolean`` | ``break`` | ``byte``
   | ``case`` | ``catch`` | ``char`` | ``class``
   | ``continue`` | ``default`` | ``do`` | ``double``
@@ -93,7 +93,7 @@ The reserved words used in cmm are the following:
   | ``throw`` | ``throws`` | ``transient`` | ``true``
   | ``try`` | ``volatile`` | ``while``  |
 
-The symbols used in cmm are the following:
+The symbols used in Java  the following:
   | ! | != | % | %=
   | & | && | &= | (
   | ) | * | *= | +

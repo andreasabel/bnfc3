@@ -39,7 +39,7 @@ follows rules familiar from languages
 like Haskell, C, and Java, including longest match 
 and spacing conventions.
 
-The reserved words used in cmm are the following:
+The reserved words used in Alfa are the following:
   | ``Set`` | ``Type`` | ``abstract`` | ``case``
   | ``concrete`` | ``data`` | ``idata`` | ``import``
   | ``in`` | ``let`` | ``mutual`` | ``of``
@@ -47,7 +47,7 @@ The reserved words used in cmm are the following:
   | ``public`` | ``sig`` | ``struct`` | ``type``
   | ``use`` | ``where``  |  |
 
-The symbols used in cmm are the following:
+The symbols used in Alfa  the following:
   | # | ( | ) | ,
   | -> | . | :: | ;
   | = | ? | @_ | \

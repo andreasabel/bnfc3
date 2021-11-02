@@ -31,14 +31,14 @@ follows rules familiar from languages
 like Haskell, C, and Java, including longest match 
 and spacing conventions.
 
-The reserved words used in cmm are the following:
+The reserved words used in LBNF are the following:
   | ``char`` | ``coercions`` | ``comment`` | ``digit``
   | ``entrypoints`` | ``eps`` | ``internal`` | ``layout``
   | ``letter`` | ``lower`` | ``nonempty`` | ``position``
   | ``rules`` | ``separator`` | ``stop`` | ``terminator``
   | ``token`` | ``toplevel`` | ``upper``  |
 
-The symbols used in cmm are the following:
+The symbols used in LBNF  the following:
   | ( | ) | * | +
   | , | - | . | :
   | ::= | ; | ? | [

@@ -31,7 +31,7 @@ follows rules familiar from languages
 like Haskell, C, and Java, including longest match 
 and spacing conventions.
 
-The reserved words used in cmm are the following:
+The reserved words used in OCL are the following:
   | ``Bag`` | ``Collection`` | ``Sequence`` | ``Set``
   | ``and`` | ``context`` | ``def`` | ``else``
   | ``endif`` | ``endpackage`` | ``false`` | ``if``
@@ -40,7 +40,7 @@ The reserved words used in cmm are the following:
   | ``post`` | ``pre`` | ``then`` | ``true``
   | ``xor``  |  |  |
 
-The symbols used in cmm are the following:
+The symbols used in OCL  the following:
   | ( | ) | * | +
   | , | - | -> | .
   | .. | / | : | ::

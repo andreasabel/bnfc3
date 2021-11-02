@@ -24,9 +24,9 @@ follows rules familiar from languages
 like Haskell, C, and Java, including longest match 
 and spacing conventions.
 
-There are no reserved words in Calc
+There are no reserved words in Calc.
 
-The symbols used in cmm are the following:
+The symbols used in Calc  the following:
   | ( | ) | * | +
   | - | /  |  |
 

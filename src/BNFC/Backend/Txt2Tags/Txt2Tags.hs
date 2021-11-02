@@ -145,9 +145,9 @@ reservedWords = vsep
 printKeywords :: String -> [String] -> Doc ()
 printKeywords cfName keywords =
   if null keywords
-  then "There are no reserved words in" <+> fromString cfName
+  then "There are no reserved words in" <+> fromString cfName <> dot
   else vsep
-    [ "The reserved words used in cmm are the following:"
+    [ "The reserved words used in" <+> fromString cfName <+> "are the following:"
     , indent 2 $ vsep (printLine <$> chunksOf 4 keywords)
     ]
   where
@@ -164,9 +164,9 @@ printKeywords cfName keywords =
 printSymbols :: String -> [String] -> Doc ()
 printSymbols cfName symbols =
   if null symbols
-  then "There are no symbols in" <+> fromString cfName
+  then "There are no symbols in" <+> fromString cfName <> dot
   else vsep
-  ["The symbols used in cmm are the following:"
+  ["The symbols used in" <+> fromString cfName <+> " the following:"
   , indent 2 $ vsep (printLine <$> chunksOf 4 symbols)
   ]
   where

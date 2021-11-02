@@ -29,7 +29,7 @@ follows rules familiar from languages
 like Haskell, C, and Java, including longest match 
 and spacing conventions.
 
-The reserved words used in cmm are the following:
+The reserved words used in Cubicaltt are the following:
   | ``Glue`` | ``Id`` | ``PathP`` | ``U``
   | ``comp`` | ``data`` | ``fill`` | ``glue``
   | ``hComp`` | ``hdata`` | ``idC`` | ``idJ``
@@ -38,7 +38,7 @@ The reserved words used in cmm are the following:
   | ``transparent_all`` | ``transport`` | ``undefined`` | ``unglue``
   | ``where`` | ``with``  |  |
 
-The symbols used in cmm are the following:
+The symbols used in Cubicaltt  the following:
   | ( | ) | * | ,
   | - | -> | .1 | .2
   | 0 | 1 | : | ;

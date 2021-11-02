@@ -75,7 +75,7 @@ follows rules familiar from languages
 like Haskell, C, and Java, including longest match 
 and spacing conventions.
 
-The reserved words used in cmm are the following:
+The reserved words used in C are the following:
   | ``Typedef_name`` | ``auto`` | ``break`` | ``case``
   | ``char`` | ``const`` | ``continue`` | ``default``
   | ``do`` | ``double`` | ``else`` | ``enum``
@@ -86,7 +86,7 @@ The reserved words used in cmm are the following:
   | ``union`` | ``unsigned`` | ``void`` | ``volatile``
   | ``while``  |  |  |
 
-The symbols used in cmm are the following:
+The symbols used in C  the following:
   | ! | != | % | %=
   | & | && | &= | (
   | ) | * | *= | +

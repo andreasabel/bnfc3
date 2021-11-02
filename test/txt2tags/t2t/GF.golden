@@ -32,7 +32,7 @@ follows rules familiar from languages
 like Haskell, C, and Java, including longest match 
 and spacing conventions.
 
-The reserved words used in cmm are the following:
+The reserved words used in GF are the following:
   | ``Lin`` | ``PType`` | ``Str`` | ``Strs``
   | ``Tok`` | ``Type`` | ``abstract`` | ``case``
   | ``cat`` | ``concrete`` | ``data`` | ``def``
@@ -46,7 +46,7 @@ The reserved words used in cmm are the following:
   | ``transfer`` | ``union`` | ``var`` | ``variants``
   | ``where`` | ``with``  |  |
 
-The symbols used in cmm are the following:
+The symbols used in GF  the following:
   | ! | $ | % | (
   | ) | * | ** | +
   | ++ | , | - | ->

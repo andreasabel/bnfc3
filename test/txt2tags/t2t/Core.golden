@@ -33,9 +33,9 @@ follows rules familiar from languages
 like Haskell, C, and Java, including longest match 
 and spacing conventions.
 
-There are no reserved words in Core
+There are no reserved words in Core.
 
-The symbols used in cmm are the following:
+The symbols used in Core  the following:
   | # | %_ | %case | %coerce
   | %data | %external | %forall | %in
   | %let | %module | %newtype | %note
