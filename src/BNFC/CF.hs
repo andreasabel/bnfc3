@@ -851,10 +851,11 @@ lookupRHS cat rhs = Map.lookup rhs <=< Map.lookup cat
 -- ** Layouts.
 ---------------------------------------------------------------------------
 
+-- This function doesn't check for layout stop since a layout stop can not
+-- occur without a layout start. This is checked in the checks performed before
+-- the state initialization.
 layoutsAreUsed :: LBNF -> Bool
 layoutsAreUsed lbnf =
   isJust (_lbnfLayoutTop lbnf)
   ||
   not (Map.null (_lbnfLayoutStart lbnf))
-  ||
-  not (Map.null (_lbnfLayoutStop lbnf))

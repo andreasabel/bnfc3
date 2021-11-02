@@ -38,6 +38,14 @@ haskellInitState lbnf globalOpts hsOpts = do
 hsChecks :: LBNF -> Except String ()
 hsChecks lbnf = do
 
+  when usesLayoutStop $
+    -- If a grammar that uses layout has the @layout stop@ pragma,
+    -- then it also need to have the @layout@ start one.
+    unless usesLayoutStart
+      $ throwError $
+        "ERROR: the grammar uses the layout stop pragma," ++
+        " but no layout start has been specified"
+
   when (layoutsAreUsed lbnf) $
     -- A grammar that uses layout needs to contain symbols { } ;
     unless
@@ -47,6 +55,10 @@ hsChecks lbnf = do
             : missingLayoutSymbols
 
   where
+
+    usesLayoutStop  = not $ Map.null (_lbnfLayoutStop lbnf)
+
+    usesLayoutStart = not $ Map.null (_lbnfLayoutStart lbnf)
 
     layoutSymbols :: [String]
     layoutSymbols =
