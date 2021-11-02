@@ -47,13 +47,13 @@ follows rules familiar from languages
 like Haskell, C, and Java, including longest match 
 and spacing conventions.
 
-The reserved words used in cmm are the following: \\
+The reserved words used in JavaletteLight are the following: \\
 
 \begin{tabular}{lll}
 {\reserved{double}} & {\reserved{int}} & {\reserved{while}} \\
 \end{tabular} \\
 
-The reserved words used in cmm are the following: \\
+The symbols used in JavaletteLight are the following: \\
 
 \begin{tabular}{lll}
 {\symb{(}} & {\symb{)}} & {\symb{*}} \\
@@ -68,7 +68,7 @@ Multiple-line comments are enclosed with {\symb{/*}} and {\symb{*/}}.
 
 \section*{The syntactic structure of JavaletteLight}
 
-Non-terminals are enclosed between < and >.
+Non-terminals are enclosed between $\langle$ and $\rangle$.
 The symbols {\arrow} (production), {\delimit} (union)
 and {\emptyP} (empty rule) belong to the BNF notation.
 All other symbols are terminals.\\

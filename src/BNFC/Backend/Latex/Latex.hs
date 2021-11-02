@@ -174,9 +174,9 @@ tabular d = vsep
 printKeywords :: String -> [String] -> Doc ()
 printKeywords cfName keywords =
   if null keywords
-  then "There are no reserved words in" <+> fromString cfName
+  then "There are no reserved words in" <+> fromString cfName <> dot
   else vsep
-    [ "The reserved words used in cmm are the following: \\\\"
+    [ "The reserved words used in" <+> fromString cfName <+> "are the following: \\\\"
     , emptyDoc
     , tabular $ vsep (printLine <$> chunksOf 3 keywords)
     ]
@@ -196,9 +196,9 @@ reserved s = "{\\reserved{" <> fromString (printEscape s) <> "}}"
 printSymbols :: String -> [String] -> Doc ()
 printSymbols cfName symbols =
   if null symbols
-  then "There are no symbols in" <+> fromString cfName
+  then "There are no symbols in" <+> fromString cfName <> dot
   else vsep
-    [ "The reserved words used in cmm are the following: \\\\"
+    [ "The symbols used in" <+> fromString cfName <+> "are the following: \\\\"
     , emptyDoc
     , tabular $ vsep (printLine <$> chunksOf 3 symbols)
     ]
@@ -243,7 +243,7 @@ printGrammar :: LBNF -> String -> Doc ()
 printGrammar lbnf cfName = vsep
   [ "\\section*{The syntactic structure of" <+> fromString cfName <> "}"
   , emptyDoc
-  , "Non-terminals are enclosed between < and >."
+  , "Non-terminals are enclosed between $\\langle$ and $\\rangle$."
   , "The symbols {\\arrow} (production), {\\delimit} (union)"
   , "and {\\emptyP} (empty rule) belong to the BNF notation."
   , "All other symbols are terminals.\\\\"

@@ -42,9 +42,9 @@ follows rules familiar from languages
 like Haskell, C, and Java, including longest match 
 and spacing conventions.
 
-There are no reserved words in Calc
+There are no reserved words in Calc.
 
-The reserved words used in cmm are the following: \\
+The symbols used in Calc are the following: \\
 
 \begin{tabular}{lll}
 {\symb{(}} & {\symb{)}} & {\symb{*}} \\
@@ -57,7 +57,7 @@ There are no multiple-line comments in the grammar.
 
 \section*{The syntactic structure of Calc}
 
-Non-terminals are enclosed between < and >.
+Non-terminals are enclosed between $\langle$ and $\rangle$.
 The symbols {\arrow} (production), {\delimit} (union)
 and {\emptyP} (empty rule) belong to the BNF notation.
 All other symbols are terminals.\\
