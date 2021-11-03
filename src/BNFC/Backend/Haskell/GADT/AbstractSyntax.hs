@@ -118,7 +118,7 @@ cf2doc lbnf cfName inDir nameSpace astRules functions tokens tokenText =
       (\(l,(ts,_)) -> (l,ts))
       (concatMap snd astRules)
 
-    dataAndInstances = 
+    dataAndInstances =
       if not (null astRules) || not (null tokens)
       then Just $ printData names
       else Nothing
@@ -142,7 +142,7 @@ cf2doc lbnf cfName inDir nameSpace astRules functions tokens tokenText =
 
     ordInst = Just ordInstance
 
-    index = 
+    index =
       if not (null astRules) || not (null tokens)
       then Just $ indexes labelsTypes tokenNames
       else Nothing
