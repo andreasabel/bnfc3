@@ -462,7 +462,7 @@ printFunction functor label fun = vsep [ haddock, header, withBody ]
     name = fromString $ toList label
     haddock :: Doc ()
     haddock = "-- |" <+> "define" <+> name <+> hsep paramsNames
-      <+> "=" <+> (fromString . printExp False . funBody) fun
+      <+> "=" <+> (fromString . printExp False functorParam . funBody) fun
     header :: Doc ()
     header = name <+> "::" <+> paramsTypes <+> "->" <+> returnType
     paramsTypes :: Doc ()
@@ -486,12 +486,26 @@ printFunction functor label fun = vsep [ haddock, header, withBody ]
     paramsNames = fromString . toList . paramName <$> funPars fun
     withBody :: Doc ()
     withBody =
-      name <+> args <+> "=" <+> (fromString . printExp functor . funBody) fun
+      name <+> args <+> "=" <+>
+      (fromString . printExp functor functorParam . funBody) fun
     args :: Doc ()
     args =
       if functor
-      then hsep ("_a" : paramsNames)
+      then hsep (fromString functorParam : paramsNames)
       else hsep paramsNames
+    functorParam :: String
+    functorParam = mkFunctorParam "a"
+    mkFunctorParam :: String -> String
+    mkFunctorParam a =
+      if a `notElem` (l : paramNames)
+      then a
+      else mkFunctorParam (a ++ "'")
+      where
+        l :: String
+        l = toList label
+        paramNames :: [String]
+        paramNames = toList . paramName <$> funPars fun
+
 
 -- | Print user defined tokens.
 

@@ -761,10 +761,10 @@ hasIdentifier defs =
 
 -- | Print @Exp@ (function body in define pragma).
 
-printExp :: Bool -> Exp -> String
-printExp functor exp =
+printExp :: Bool -> String -> Exp -> String
+printExp functor functorParam exp =
   if functor
-  then printExp2 exp
+  then printExp2 functorParam exp
   else printExp1 exp
 
 printExp1 :: Exp -> String
@@ -783,17 +783,17 @@ printExp1 = \case
   (LitChar c)    -> "\"" ++ show c ++ "\""
   (LitString s)  -> "\"" ++ s ++ "\""
 
-printExp2 :: Exp -> String
-printExp2 = \case
+printExp2 :: String -> Exp -> String
+printExp2 functorParam = \case
   (App label fType exps)
     -> if isTokenType $ targetType fType
        then printLabelName label
-       else printLabelName label ++ " _a"
+       else printLabelName label ++ " " ++ functorParam
         ++ concatMap
           (\e ->
           if isApp2 e
-          then " (" ++ printExp2 e ++ ")"
-          else ((" " ++) . printExp2) e)
+          then " (" ++ printExp2 functorParam e ++ ")"
+          else ((" " ++) . printExp2 functorParam) e)
           exps
   (Var p)        -> toList $ paramName p
   (LitInteger i) -> show i
