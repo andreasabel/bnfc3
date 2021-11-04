@@ -164,7 +164,10 @@ annToAnsiStyle = vsep
 
 renderFunction :: Doc ()
 renderFunction = vsep
-  [ "render :: Int -> Bool -> SimpleDocStream AnsiStyle -> SimpleDocStream AnsiStyle"
+  [ "render :: Int    -- ^ Indentation level"
+  , indent 7 "-> Bool   -- ^ Pending indentation to be output before next character?"
+  , indent 7 "-> SimpleDocStream AnsiStyle"
+  , indent 7 "-> SimpleDocStream AnsiStyle"
   , "render i p sds = case sds of"
   , indent 2 $ vsep
     [ "SFail -> SFail"
