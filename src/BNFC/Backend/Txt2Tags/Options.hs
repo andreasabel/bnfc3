@@ -1,6 +1,6 @@
 module BNFC.Backend.Txt2Tags.Options where
 
-import BNFC.Prelude hiding (option)
+import BNFC.Prelude
 
 import Options.Applicative
 

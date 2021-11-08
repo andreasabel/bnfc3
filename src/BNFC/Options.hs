@@ -44,15 +44,6 @@ options' args =
 
 type Target = Maybe FilePath
 
-vocalizeOptions :: GlobalOptions -> Target -> String
-vocalizeOptions GlobalOptions{..} target = unlines $ map concat
-  [ [ "Plan:" ]
-  , [ "- Read from "
-    , "file " ++ optInput
-    , "."
-    ]
-  ]
-
 -- * Patch to optparse-applicative
 
 -- | Like 'execParser', but parse given argument list rather than those from 'getArgs'.

@@ -72,7 +72,7 @@ import Data.Functor
 -- (<&>) is also exported by Lens.Micro
 -- import Data.Functor.Compat          ( (<&>) )
 import Data.Maybe
-import Data.Semigroup
+import Data.Semigroup               ( Semigroup(..) )
 import Data.Tuple
 
 -- extra: export functions individually

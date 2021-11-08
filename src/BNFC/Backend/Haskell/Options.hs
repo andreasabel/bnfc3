@@ -1,6 +1,6 @@
 module BNFC.Backend.Haskell.Options where
 
-import BNFC.Prelude hiding (option)
+import BNFC.Prelude
 
 import Data.List (intercalate)
 

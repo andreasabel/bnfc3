@@ -1,5 +1,7 @@
 {-# LANGUAGE CPP #-}
 
+{-# OPTIONS_GHC -Wno-orphans #-}
+
 -- | Non-empty lists.
 --
 --   Better name @List1@ for non-empty lists, plus missing functionality.
