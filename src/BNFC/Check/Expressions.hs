@@ -8,7 +8,7 @@
 module BNFC.Check.Expressions ( checkFunction ) where
 
 import BNFC.Prelude
-import Lens.Micro.TH (makeLenses)
+import Lens.Micro.TH (makeLensesFor)
 
 import qualified Data.Map         as Map
 import qualified BNFC.Utils.List1 as List1
@@ -39,7 +39,8 @@ data Env = Env
 
 type Context = Map VarName Type
 
-makeLenses ''Env
+-- @makeLenses ''Env@ will generate unused definitions if not all lenses are used
+makeLensesFor (map (\ s -> ('_':s, s)) ["envSignature", "envContext"]) ''Env
 
 -- | Entry point to check contents of a 'A.Function'.
 
