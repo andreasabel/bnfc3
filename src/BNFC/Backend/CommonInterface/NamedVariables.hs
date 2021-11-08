@@ -53,27 +53,27 @@ getVars cs = foldl addVar [] (map identCat cs)
 -- [Left (A,a_1),Left (A,a_2),Right ";"]
 
 numVars :: [Either Cat a] -> [Either (Cat, Doc ()) a]
-numVars cats =
-  -- First, we anotate each Left _ with a variable name (not univque)
-  let withNames = map (left (id &&& (varName . identType . catToType))) cats
-  -- next, the function f' adds numbers where needed...
-  in f' [] withNames
-  where f' _ [] = []
-        f' env (Right t:xs) = Right t:f' env xs
-        f' env (Left (c,n):xs) =
-            -- we should use n_i as var name
-            let i = maybe 1 (+1) (lookup n env)
-            -- Is there more use of the name u_ ?
-                thereIsMore = n `elem` map snd (lefts xs)
-                vname = (fromString (show n)) <>
-                  if i > 1 || thereIsMore
-                  then fromString $ show i
-                  else emptyDoc
-            in Left (c, vname) : f' ((n,i):env) xs
+numVars cats = loop [] withNames
+  where
+    -- First, we anotate each Left _ with a variable name (not univque)
+    withNames = map (left (id &&& (varName . identType . catToType))) cats
+    -- next, the function loop adds numbers where needed...
+    loop :: [(String, Int)] -> [Either (Cat, String) a] -> [Either (Cat, Doc ()) a]
+    loop _ [] = []
+    loop env (Right t    : xs) = Right t         : loop env xs
+    loop env (Left (c,n) : xs) = Left (c, vname) : loop ((n,i):env) xs
+      where
+        -- we should use n_i as var name
+        i = maybe 1 (+1) $ lookup n env
+        -- Is there more use of the name u_ ?
+        thereIsMore = n `elem` map snd (lefts xs)
+        vname
+          | i > 1 || thereIsMore = fromString $ n ++ show i
+          | otherwise            = fromString n
 
 fixCoersions :: ASTRules -> ASTRules
 fixCoersions astRules = Map.fromList $ fixAll rs rs
- where
+  where
   rs :: [(Cat, (Map Label (WithPosition ARuleRHS)))]
   rs = Map.toList astRules
   fixCoercion :: Cat
