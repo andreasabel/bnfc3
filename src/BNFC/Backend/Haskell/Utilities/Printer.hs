@@ -134,12 +134,9 @@ annotations items = ann <$> items
     ann (Terminal _) = "keyword"
     ann (NTerminal category) = case category of
       (Cat bc) -> case bc of
-        (BuiltinCat b) ->
-          "literal " ++ "Lit" ++ toList (printBuiltinCat b)
-        (IdentCat i) ->
-          "token " ++ "Tok" ++ toList (printIdentCat i)
-        (TokenCat c) ->
-          "token " ++ "Tok" ++ avoidReservedWords (toList c)
+        (BuiltinCat _) -> ""
+        (IdentCat _) -> ""
+        (TokenCat _) -> ""
         (BaseCat c) ->
           "category " ++ "Cat" ++ avoidReservedWords (toList c)
       (ListCat c) ->

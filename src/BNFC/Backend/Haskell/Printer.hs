@@ -364,10 +364,10 @@ rhsToPrint items =
     prtItem :: (String,((String, Integer), Bool)) -> Doc ()
     prtItem (a, ((s, p), b))
       | null a = if b then prtNT else prtT
-      | b = fromString a <+> prtNT
-      | otherwise = prtT
+      | b = fromString a <+> parens prtNT
+      | otherwise = fromString a <+> parens prtT
       where
-        prtNT = parens ("prt" <+> (fromString . show) p <+> fromString s)
+        prtNT = "prt" <+> (fromString . show) p <+> fromString s
         prtT  = "fromString" <+> fromString s
     itemsWithPrec = zip (indexVars items) (isNTerminal <$> items)
     anns = annotations items
