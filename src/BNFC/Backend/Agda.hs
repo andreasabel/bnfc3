@@ -1,10 +1,10 @@
 module BNFC.Backend.Agda where
 
-import BNFC.Prelude
+-- import BNFC.Prelude
 
-import BNFC.Backend.Haskell
+-- import BNFC.Backend.Haskell
 
-import BNFC.Options
+-- import BNFC.Options
 
 data AgdaBackendOptions
 

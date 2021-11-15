@@ -2,18 +2,12 @@
 
 module BNFC.Backend.Haskell.Utilities.Parser where
 
-import BNFC.Backend.Common.StringUtils
-
-import BNFC.CF
-
-import BNFC.Options
-
 import BNFC.Prelude
 
-import qualified Data.Map    as Map
-import           Data.String (fromString)
-
+import Data.String (fromString)
 import Prettyprinter
+
+import BNFC.CF
 
 tokenName :: Doc ()
 tokenName = "Token"

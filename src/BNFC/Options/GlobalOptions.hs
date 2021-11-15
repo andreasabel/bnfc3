@@ -6,9 +6,6 @@ import BNFC.Prelude
 
 import Options.Applicative
 
-import System.Environment (getArgs)
-
-
 -- | Global options.
 
 data GlobalOptions = GlobalOptions

@@ -30,7 +30,6 @@ import qualified Data.List          as List
 import qualified Data.List.NonEmpty as List1
 import Data.List.NonEmpty                       ( pattern (:|) )
 import Data.Semigroup                           ( Semigroup(..) )
-import Data.String                              ( IsString(..) )
 
 import GHC.Exts                                 ( IsList(..) )
 import qualified GHC.Exts           as Reexport ( toList )

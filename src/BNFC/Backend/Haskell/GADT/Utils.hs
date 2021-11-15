@@ -2,15 +2,10 @@
 
 module BNFC.Backend.Haskell.GADT.Utils where
 
-import BNFC.Backend.Haskell.Utilities.Utils
-
-import BNFC.CF
-
 import BNFC.Prelude
 
-import Data.String (fromString)
-
-import Prettyprinter
+import BNFC.Backend.Haskell.Utilities.Utils
+import BNFC.CF
 
 
 isTreeType :: (Label, ARHS) -> Bool

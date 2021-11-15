@@ -4,24 +4,6 @@ module BNFC.Backend.Haskell.Parser where
 
 import BNFC.Prelude
 
-import BNFC.Backend.Common.StringUtils (escapeChars)
-import BNFC.Backend.Common.Utils as Utils
-
-import BNFC.Backend.CommonInterface.Backend
-
-import BNFC.Backend.Haskell.Options
-import BNFC.Backend.Haskell.State
-
-import BNFC.Backend.Haskell.Utilities.Parser
-import BNFC.Backend.Haskell.Utilities.ReservedWords
-import BNFC.Backend.Haskell.Utilities.Utils
-
-import BNFC.CF
-
-import BNFC.Options.GlobalOptions
-
-import BNFC.Types.Position
-
 import Control.Monad.State
 
 import Prettyprinter
@@ -31,6 +13,19 @@ import qualified Data.Map    as Map
 import           Data.String (fromString)
 
 import System.FilePath (takeBaseName)
+
+import BNFC.Backend.Common.StringUtils (escapeChars)
+import BNFC.Backend.Common.Utils as Utils
+
+import BNFC.Backend.CommonInterface.Backend
+
+import BNFC.Backend.Haskell.Options
+import BNFC.Backend.Haskell.State
+import BNFC.Backend.Haskell.Utilities.Parser
+import BNFC.Backend.Haskell.Utilities.Utils
+
+import BNFC.CF
+import BNFC.Options.GlobalOptions
 
 haskellParser :: LBNF -> State HaskellBackendState Result
 haskellParser lbnf = do

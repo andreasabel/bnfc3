@@ -5,7 +5,6 @@ module BNFC.Backend.CommonInterface.NamedVariables where
 import           Control.Arrow (left, (&&&))
 import           Data.Char     (toLower)
 import           Data.Either   (lefts)
-import           Data.List     (nub)
 import qualified Data.Map      as Map
 import           Data.String   (fromString)
 

@@ -24,12 +24,12 @@ import BNFC.Prelude
 import Control.Monad.State
 
 import qualified Data.Map     as Map
-import           Data.List   (intersperse, intersect)
+import           Data.List   (intersperse)
 import           Data.String (fromString)
 
 import Prettyprinter
 
-import System.FilePath (takeBaseName, takeDirectory)
+import System.FilePath (takeBaseName)
 
 
 haskellAbstractSyntaxGADT :: LBNF -> State HaskellBackendState Result

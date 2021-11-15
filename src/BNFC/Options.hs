@@ -6,10 +6,8 @@ import BNFC.Options.Commands
 import BNFC.Options.GlobalOptions
 import BNFC.Options.InfoOptions
 
-import qualified Data.List as List
-
 import Options.Applicative
-import Options.Applicative.Help.Pretty (vcat, text) -- , (<$$>))
+import Options.Applicative.Help.Pretty (vcat, text)
 
 import System.Environment (getArgs)
 

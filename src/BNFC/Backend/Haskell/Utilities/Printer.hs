@@ -4,24 +4,17 @@
 
 module BNFC.Backend.Haskell.Utilities.Printer where
 
-import BNFC.Backend.Common.StringUtils
-
-import BNFC.CF
-
-import BNFC.Backend.Haskell.Utilities.ReservedWords
-import BNFC.Backend.Haskell.Utilities.Utils
-
 import BNFC.Prelude
 
-import BNFC.Types.Position
-
-import           Data.Char
-import           Data.List (foldl', intersperse, sortBy)
-import           Data.Maybe
+import           Data.List (intersperse)
 import qualified Data.Map    as Map
 import           Data.String (fromString)
 
 import Prettyprinter
+
+import BNFC.Backend.Haskell.Utilities.ReservedWords
+import BNFC.CF
+
 
 
 ---------------------------------------------------------------------------

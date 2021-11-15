@@ -5,11 +5,16 @@ module BNFC.Main where
 
 import BNFC.Prelude
 
-import System.Environment (getArgs)
-import System.Exit (die, exitFailure, exitSuccess)
+import Control.Monad.Except
+import Control.Monad.Trans.Except
+
+import System.Directory              (getCurrentDirectory)
+import System.Environment            (getArgs)
+import System.Exit                   (die, exitFailure)
 
 import BNFC.CF
-import BNFC.Options (Options(..), getOptInput, options')
+import BNFC.Check.Run                (checkGrammar)
+import BNFC.Options                  (Options(..), getOptInput, options')
 import BNFC.Options.GlobalOptions
 import BNFC.Options.Commands
 import BNFC.Options.Target
@@ -17,22 +22,11 @@ import BNFC.Options.Target
 import BNFC.Backend.CommonInterface.Backend
 import BNFC.Backend.CommonInterface.Write
 
-import BNFC.Backend.Haskell
-import BNFC.Backend.Haskell.Options
+import BNFC.Backend.Haskell          ()
+import BNFC.Backend.Txt2Tags         ()
 
-import BNFC.Backend.Txt2Tags
-import BNFC.Backend.Txt2Tags.Options ()
-
-import BNFC.Abs         (Grammar)
-import BNFC.Par         (myLexer, pGrammar)
-import BNFC.Print       (printTree)
-import System.FilePath  (takeBaseName)
-import System.Directory (getCurrentDirectory)
-
-import BNFC.Check.Run  (checkGrammar)
-
-import Control.Monad.Except
-import Control.Monad.Trans.Except
+import BNFC.Abs                      (Grammar)
+import BNFC.Par                      (myLexer, pGrammar)
 
 
 type Err = Either String
@@ -68,8 +62,6 @@ execRun (result, msgs) = do
     (Nothing, _)    -> exitFailure
     (Just res, dir) -> do
       writeResult dir res
-      --exitSuccess
-
 
 -- | Entrypoint with argument vector.
 
@@ -97,14 +89,14 @@ runBnfcGrammar opts grammar = runWriter $ do
     let result = runExcept $ do
           lbnf <- withExcept show $ except eitherLBNF
           case command opts of
-            Check -> return []
-            C cOpts -> undefined
-            Cpp cppOpts -> undefined
-            Haskell hsOpts-> runBackend @'TargetHaskell (globalOptions opts) hsOpts lbnf
+            Check                 -> return []
+            C _cOpts              -> undefined
+            Cpp _cppOpts          -> undefined
+            Haskell hsOpts        -> runBackend @'TargetHaskell (globalOptions opts) hsOpts lbnf
             Txt2Tags txt2tagsOpts -> runBackend @'TargetTxt2Tags (globalOptions opts) txt2tagsOpts lbnf
-            Java javaOpts -> undefined
-            Latex latexOpts -> runBackend @'TargetLatex (globalOptions opts) latexOpts lbnf
-            OCaml ocamlOpts -> undefined
+            Java _javaOpts        -> undefined
+            Latex latexOpts       -> runBackend @'TargetLatex (globalOptions opts) latexOpts lbnf
+            OCaml _ocamlOpts      -> undefined
     case result of
       Left fatal -> do
         output "Fatal error:"
@@ -137,7 +129,7 @@ writeResult maybePath result = case maybePath of
 
 -- temporary function to produce abstract syntax
 getAbs :: LBNF -> String
-getAbs res = undefined
+getAbs _res = undefined
 
 parseFile :: FilePath -> IO Grammar
 parseFile filename = dieIfError . pGrammar . myLexer =<< readFile filename

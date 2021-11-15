@@ -10,17 +10,15 @@ module BNFC.CF where
 
 import BNFC.Prelude
 
-import BNFC.Backend.Common.StringUtils (escapeChars)
-
-import qualified BNFC.Utils.List1 as List1
-
-import           Data.List        (intersperse, sort)
-import qualified Data.Map         as Map
-
 import Lens.Micro.TH (makeLenses)
+
+import qualified Data.Map         as Map
+import qualified BNFC.Utils.List1 as List1
 
 import BNFC.Types.Position
 import BNFC.Types.Regex
+
+import BNFC.Backend.Common.StringUtils (escapeChars)
 
 -- | The internal representation of a LBNF grammar.
 --
@@ -155,15 +153,17 @@ newtype Keyword = Keyword { theKeyword :: List1 Char }
   deriving (Eq, Ord)
 
 instance Show Keyword where
-  showsPrec i (Keyword (c:|s)) = showString "Data.List.NonEmpty.fromList" . shows (c:s)
-    -- TODO: parentheses
+  showsPrec i (Keyword (c:|s)) =
+    showParen (i > 10) $ showString "Data.List.NonEmpty.fromList" . shows (c:s)
+    -- See https://hackage.haskell.org/package/base-4.16.0.0/docs/GHC-Show.html#t:Show
+    -- Application has a precedence of 10.
 
 newtype Symbol = Symbol { theSymbol :: List1 Char }
   deriving (Eq, Ord)
 
 instance Show Symbol where
-  showsPrec i (Symbol (c:|s)) = showString "Data.List.NonEmpty.fromList" . shows (c:s)
-    -- TODO: parentheses
+  showsPrec i (Symbol (c:|s)) =
+    showParen (i > 10) $ showString "Data.List.NonEmpty.fromList" . shows (c:s)
 
 newtype LineComment = LineComment String1
   deriving (Show)

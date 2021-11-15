@@ -4,19 +4,16 @@
 
 module BNFC.Backend.Haskell.Utilities.InitState where
 
-import BNFC.Backend.Haskell.State
+import BNFC.Prelude
+
+import           Data.List (sortBy)
+import qualified Data.Map as Map
 
 import BNFC.Backend.Haskell.Utilities.ReservedWords
 import BNFC.Backend.Haskell.Utilities.Utils
 
 import BNFC.CF
-
-import BNFC.Prelude
-
 import BNFC.Types.Position
-
-import           Data.List (intersperse, sortBy)
-import qualified Data.Map as Map
 
 -- | Process AST rules to generate Abstract Syntax and Printer.
 

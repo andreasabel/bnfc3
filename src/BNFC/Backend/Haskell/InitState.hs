@@ -1,23 +1,18 @@
 module BNFC.Backend.Haskell.InitState where
 
-import BNFC.CF
-
-import BNFC.Backend.Haskell.Options
-import BNFC.Backend.Haskell.State
-
-import BNFC.Backend.Haskell.Utilities.InitState
-import BNFC.Backend.Haskell.Utilities.Lexer
-import BNFC.Backend.Haskell.Utilities.ReservedWords
-
-import BNFC.Options.GlobalOptions
-
 import BNFC.Prelude
-
-import BNFC.Utils.Panic
 
 import Control.Monad.Except
 
 import qualified Data.Map as Map
+
+import BNFC.CF
+
+import BNFC.Backend.Haskell.Options
+import BNFC.Backend.Haskell.State
+import BNFC.Backend.Haskell.Utilities.InitState
+
+import BNFC.Options.GlobalOptions
 
 
 haskellInitState :: LBNF -> GlobalOptions -> HaskellBackendOptions -> Except String HaskellBackendState

@@ -1,23 +1,18 @@
--- | Backend write module
--- defines useful functions to write
--- the backend output to files.
+-- | Backend write module.
+--
+-- Defines useful functions to write the backend output to files.
 
 module BNFC.Backend.CommonInterface.Write (writeFiles) where
 
-import Control.Monad.Writer
+import BNFC.Prelude
 
 import Control.DeepSeq (rnf)
 
-import Data.Char (isSpace)
-import qualified Data.List as List
-
 import System.Directory (createDirectoryIfMissing)
-import System.FilePath (dropFileName, (</>))
-import System.IO
+import System.FilePath  (dropFileName, (</>))
+import System.IO        (pattern ReadMode, hClose, hGetContents, openFile)
 import System.IO.Error
 
-
-import BNFC.Prelude
 import BNFC.Backend.CommonInterface.Backend
 
 writeFiles :: FilePath -> Result -> IO ()

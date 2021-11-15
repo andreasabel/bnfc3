@@ -3,36 +3,32 @@
 
 module BNFC.Backend.Txt2Tags.Txt2Tags where
 
-import BNFC.CF
-
-import BNFC.Backend.CommonInterface.Backend
-
-import BNFC.Backend.Common.Utils as Utils
-
-import BNFC.Backend.Txt2Tags.State
-
-import BNFC.Options.GlobalOptions
-
 import BNFC.Prelude
-
-import BNFC.Types.Position
-import BNFC.Types.Regex
-
-import qualified BNFC.Utils.List2 as List2
 
 import Prettyprinter
 
 import Control.Monad.State
 
-import           Data.Foldable (fold)
-import           Data.List   (intercalate, intersperse)
+import           Data.Foldable   (fold)
+import           Data.List       (intercalate, intersperse)
 import           Data.List.Split (chunksOf)
-import qualified Data.Map    as Map
-import           Data.String (fromString)
+import qualified Data.Map        as Map
+import           Data.String     (fromString)
 
-import System.FilePath (takeBaseName, (</>), (<.>))
+import System.FilePath (takeBaseName, (<.>))
 
+import BNFC.Backend.CommonInterface.Backend
+import BNFC.Backend.Common.Utils as Utils
+import BNFC.Backend.Txt2Tags.State
 
+import BNFC.CF
+
+import BNFC.Options.GlobalOptions
+
+import BNFC.Types.Position
+import BNFC.Types.Regex
+
+import qualified BNFC.Utils.List2 as List2
 
 txt2tags :: LBNF -> State Txt2TagsBackendState Result
 txt2tags lbnf = do

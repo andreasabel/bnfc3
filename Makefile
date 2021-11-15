@@ -14,6 +14,23 @@ test : build
 	./bnfc3 --help
 	./bnfc3 src/BNFC.cf
 
+GHC_MAJOR_VERSION := $(shell ghc --numeric-version | cut -d. -f1-2)
+SED=gsed
+
+# From agda/agda:/Makefile
+.PHONY: type-check
+type-check:
+	@-cabal v1-build --builddir=dist-${GHC_MAJOR_VERSION}-no-code \
+          --ghc-options=-fno-code \
+          --ghc-options=-fwrite-interface \
+          2>&1 \
+          | $(SED) -e '/.*dist.*build.*: No such file or directory/d' \
+                   -e '/.*Warning: the following files would be used as linker inputs, but linking is not being done:.*/d'
+
+# Before the first run of type-check we need to install the dependencies
+type-check-deps:
+	@cabal v1-install --disable-documentation --enable-tests --only-dependencies
+
 ## Make tags
 
 .PHONY: TAGS

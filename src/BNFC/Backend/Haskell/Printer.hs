@@ -4,38 +4,28 @@
 
 module BNFC.Backend.Haskell.Printer where
 
-import BNFC.Backend.Common.StringUtils
-import BNFC.Backend.Common.Utils as Utils
-
-import BNFC.Backend.Haskell.Utilities.Printer
-import BNFC.Backend.Haskell.Utilities.InitState
-import BNFC.Backend.Haskell.Utilities.Utils
-
-import BNFC.CF
-
-import BNFC.Backend.Haskell.Options
-import BNFC.Backend.Haskell.State
-
-import BNFC.Backend.CommonInterface.Backend
-
-import BNFC.Options.GlobalOptions
-
 import BNFC.Prelude
-
-import BNFC.Types.Position
 
 import Control.Monad.State
 
-import           Data.Char
-import           Data.Containers.ListUtils (nubOrd)
 import qualified Data.Map                  as Map
-import           Data.List                 (elem, intersperse, sortBy, (\\))
+import           Data.List                 (intersperse, sortBy, (\\))
 import           Data.String               (fromString)
 
 import Prettyprinter
-import Prettyprinter.Render.String
 
-import System.FilePath (takeBaseName, takeDirectory, (</>))
+import System.FilePath (takeBaseName)
+
+import BNFC.Backend.Common.Utils as Utils
+import BNFC.Backend.CommonInterface.Backend
+
+import BNFC.Backend.Haskell.Utilities.Printer
+import BNFC.Backend.Haskell.Utilities.Utils
+import BNFC.Backend.Haskell.Options
+import BNFC.Backend.Haskell.State
+
+import BNFC.CF
+import BNFC.Options.GlobalOptions
 
 
 haskellPrinter :: LBNF -> State HaskellBackendState Result

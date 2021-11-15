@@ -17,8 +17,6 @@ import BNFC.Options.GlobalOptions
 
 import BNFC.Prelude
 
-import BNFC.Types.Position
-
 import Control.Monad.State
 
 import qualified Data.Map     as Map

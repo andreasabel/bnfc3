@@ -22,7 +22,6 @@ module BNFC.Check.Pass1 where
 
 import BNFC.Prelude
 
-import qualified Data.List.NonEmpty as List1
 import qualified Data.Map           as Map
 import Lens.Micro.TH (makeLenses)
 

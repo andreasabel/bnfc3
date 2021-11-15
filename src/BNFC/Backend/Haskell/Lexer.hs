@@ -4,6 +4,15 @@ module BNFC.Backend.Haskell.Lexer where
 
 import BNFC.Prelude
 
+import Control.Monad.State
+
+import           Data.List   (intersperse)
+import qualified Data.Map    as Map
+import           Data.String (fromString)
+
+import Prettyprinter
+import System.FilePath (takeBaseName)
+
 import BNFC.Backend.Common.StringUtils (escapeChars)
 import BNFC.Backend.Common.Utils as Utils
 
@@ -17,25 +26,13 @@ import BNFC.Backend.Haskell.Utilities.Lexer
 import BNFC.Backend.Haskell.Utilities.Utils
 
 import BNFC.CF
-
 import BNFC.Lexing
-
 import BNFC.Options.GlobalOptions
 
 import BNFC.Types.Position
 import BNFC.Types.Regex
 
 import qualified BNFC.Utils.List2 as List2
-
-import Control.Monad.State
-
-import           Data.List   (intersperse, sort)
-import qualified Data.Map    as Map
-import           Data.String (fromString)
-
-import Prettyprinter
-
-import System.FilePath (takeBaseName)
 
 
 haskellLexer :: LBNF -> State HaskellBackendState Result

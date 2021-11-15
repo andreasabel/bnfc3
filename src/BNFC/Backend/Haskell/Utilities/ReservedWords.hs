@@ -4,8 +4,6 @@
 
 module BNFC.Backend.Haskell.Utilities.ReservedWords where
 
-import BNFC.CF
-
 import BNFC.Prelude
 
 hsReservedWords :: [String]

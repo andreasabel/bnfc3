@@ -2,6 +2,17 @@
 
 module BNFC.Backend.Haskell.Makefile where
 
+import BNFC.Prelude
+
+import Control.Monad.State
+
+import Data.List       (intersperse)
+
+import Prettyprinter
+import Prettyprinter.Render.String
+
+import System.FilePath (dropExtension, takeBaseName, (</>), (<.>))
+
 import BNFC.Backend.CommonInterface.Backend ( Result )
 
 import BNFC.Backend.Common.Makefile
@@ -13,21 +24,8 @@ import BNFC.Backend.Haskell.State
 import BNFC.Backend.Haskell.Utilities.Utils
 
 import BNFC.CF
-
 import BNFC.Options.GlobalOptions
 
-import BNFC.Prelude
-
-import Control.Monad.State
-
-import qualified Data.Map     as Map
-import           Data.List   (intersperse)
-import           Data.String (fromString)
-
-import System.FilePath (dropExtension, takeBaseName, (</>), (<.>))
-
-import Prettyprinter
-import Prettyprinter.Render.String
 
 haskellmakefile :: LBNF -> State HaskellBackendState Result
 haskellmakefile lbnf = do

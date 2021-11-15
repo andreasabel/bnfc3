@@ -2,28 +2,20 @@
 
 module BNFC.Backend.Haskell.Utilities.Utils where
 
-import BNFC.Backend.Common.StringUtils
-
-import BNFC.Backend.Haskell.Options
-
-import BNFC.Backend.Haskell.Utilities.ReservedWords
-
-import BNFC.CF
-
-import BNFC.Options
-
 import BNFC.Prelude
 
-import BNFC.Types.Position
-
-import           Data.List   (foldl', intersperse, sortBy)
+import           Data.List   (foldl')
 import qualified Data.Map as Map
 import           Data.String (fromString)
 
+import Prettyprinter
 import System.FilePath       ((</>), addExtension)
 
-import Prettyprinter
+import BNFC.Backend.Common.StringUtils
+import BNFC.Backend.Haskell.Options
+import BNFC.Backend.Haskell.Utilities.ReservedWords
 
+import BNFC.CF
 
 ------------------------------------------------------
 

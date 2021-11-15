@@ -11,7 +11,6 @@ import BNFC.Prelude
 import           Data.List        (sort)
 import qualified Data.Map         as Map
 -- import           Debug.Trace
-import           Lens.Micro.TH    (makeLenses)
 
 import qualified BNFC.Utils.List1 as List1
 
@@ -24,7 +23,7 @@ import BNFC.Types.Regex
 import BNFC.Check.Expressions
 import BNFC.Check.Monad
 import BNFC.Check.Pass1
-  ( Pass1(..), DefinedICats, stDefinedCats, stUsedCats, stKeywords
+  ( Pass1(..), stDefinedCats, stUsedCats
   , parseCat, parseCoerceCat
   )
 import qualified BNFC.Check.Pass1 as Pass1
@@ -33,7 +32,7 @@ import BNFC.Check.Regex
 -- | Entry point for pass 2.
 
 checkLBNF :: A.Grammar -> Pass1 -> Check LBNF
-checkLBNF grammar pass1@Pass1{..} =
+checkLBNF grammar pass1@Pass1{ _stDefinedCats, _stUsedCats, _stKeywords } =
   checkGrammar grammar `runReaderT` pass1 `execStateT` st
   where
   st = initLBNF
