@@ -1,22 +1,24 @@
-{-# LANGUAGE TypeFamilies #-}
+{-# LANGUAGE CPP #-}
 {-# LANGUAGE DataKinds #-}
+{-# LANGUAGE TypeFamilies #-}
 
 module BNFC.Backend.CPP where
 
-import BNFC.CF
 import BNFC.Prelude
+
+import Control.Monad.Except
+import Control.Monad.State
+#if !MIN_VERSION_base(4,13,0)
+import Control.Applicative ((<*>))
+#endif
+import Options.Applicative
+
+import BNFC.CF
 
 import BNFC.Options.GlobalOptions
 import BNFC.Options.Target
 
 import BNFC.Backend.CommonInterface.Backend
-
-import Control.Monad.Except
-import Control.Monad.State
-
-import Control.Applicative ((<*>))
-
-import Options.Applicative
 
 instance Backend 'TargetCpp where
   type BackendOptions 'TargetCpp = CppBackendOptions

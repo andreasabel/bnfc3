@@ -1,21 +1,23 @@
+{-# LANGUAGE CPP #-}
 {-# LANGUAGE TypeFamilies #-}
 {-# LANGUAGE DataKinds #-}
 
 module BNFC.Backend.Java where
 
-import BNFC.CF
 import BNFC.Prelude
+
+import Control.Monad.Except
+import Control.Monad.State
+#if !MIN_VERSION_base(4,13,0)
+import Control.Applicative ((<*>))
+#endif
+import Options.Applicative
+
+import BNFC.CF
 import BNFC.Options.GlobalOptions
 import BNFC.Options.Target
 
 import BNFC.Backend.CommonInterface.Backend
-
-import Control.Monad.Except
-import Control.Monad.State
-
-import Control.Applicative ((<*>))
-
-import Options.Applicative
 
 instance Backend 'TargetJava where
   type BackendOptions 'TargetJava = JavaBackendOptions

@@ -1,19 +1,17 @@
+{-# LANGUAGE CPP #-}
 {-# LANGUAGE OverloadedStrings #-}
 
 module BNFC.Backend.CommonInterface.NamedVariables where
 
+import BNFC.Prelude
+
 import           Control.Arrow (left, (&&&))
-import           Data.Char     (toLower)
-import           Data.Either   (lefts)
 import qualified Data.Map      as Map
 import           Data.String   (fromString)
 
 import Prettyprinter
 
 import BNFC.CF
-
-import BNFC.Prelude
-
 import BNFC.Types.Position
 
 type IVar = (String, Int)

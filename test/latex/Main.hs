@@ -4,12 +4,10 @@ module Main where
 
 import BNFC.Prelude
 
-import BNFC.Backend.CommonInterface.Backend (Result)
-
 import Test.Tasty
 import Test.Tasty.Silver
 
-import BNFC.Main   (bnfcArgs, runBnfcArgs, Msgs)
+import BNFC.Main   (runBnfcArgs)
 import Paths_BNFC3 (getDataDir)
 
 import Data.Text (pack)

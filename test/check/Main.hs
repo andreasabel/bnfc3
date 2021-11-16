@@ -7,7 +7,7 @@ import BNFC.Prelude
 import Test.Tasty
 import Test.Tasty.Silver
 
-import BNFC.Main   (bnfcArgs, runBnfcArgs, Msgs)
+import BNFC.Main   (runBnfcArgs, Msgs)
 import Paths_BNFC3 (getDataDir)
 
 import Data.Text (pack)
