@@ -34,12 +34,6 @@ instance Backend 'TargetHaskell where
   parseOpts = haskellOptionsParser
   initState :: LBNF -> GlobalOptions -> BackendOptions 'TargetHaskell -> Except String (BackendState 'TargetHaskell)
   initState = haskellInitState
-  lexer :: LBNF -> State (BackendState 'TargetHaskell) Result
-  lexer = haskellLexer
-  parser :: LBNF -> State (BackendState 'TargetHaskell) Result
-  parser = haskellParser
-  parserTest :: LBNF -> State (BackendState 'TargetHaskell) Result
-  parserTest = haskellParserTest
   abstractSyntax :: LBNF -> State (BackendState 'TargetHaskell) Result
   abstractSyntax lbnf = do
     st <- get
@@ -48,5 +42,11 @@ instance Backend 'TargetHaskell where
     else haskellAbstractSyntax lbnf
   printer :: LBNF -> State (BackendState 'TargetHaskell) Result
   printer = haskellPrinter
+  lexer :: LBNF -> State (BackendState 'TargetHaskell) Result
+  lexer = haskellLexer
+  parser :: LBNF -> State (BackendState 'TargetHaskell) Result
+  parser = haskellParser
+  parserTest :: LBNF -> State (BackendState 'TargetHaskell) Result
+  parserTest = haskellParserTest
   makefile :: LBNF -> State (BackendState 'TargetHaskell) Result
   makefile = haskellmakefile

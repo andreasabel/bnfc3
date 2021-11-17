@@ -26,16 +26,16 @@ instance Backend 'TargetJava where
   parseOpts = undefined
   initState  :: LBNF -> GlobalOptions -> BackendOptions 'TargetJava -> Except String (BackendState 'TargetJava)
   initState = undefined
+  abstractSyntax :: LBNF -> State (BackendState 'TargetJava) Result
+  abstractSyntax = undefined
+  printer :: LBNF -> State (BackendState 'TargetJava) Result
+  printer = undefined
   lexer :: LBNF -> State (BackendState 'TargetJava) Result
   lexer = undefined
   parser :: LBNF -> State (BackendState 'TargetJava) Result
   parser = undefined
   parserTest :: LBNF -> State (BackendState 'TargetJava) Result
   parserTest = undefined
-  abstractSyntax :: LBNF -> State (BackendState 'TargetJava) Result
-  abstractSyntax = undefined
-  printer :: LBNF -> State (BackendState 'TargetJava) Result
-  printer = undefined
   makefile :: LBNF -> State (BackendState 'TargetJava) Result
   makefile = undefined
 

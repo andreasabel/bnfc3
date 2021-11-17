@@ -30,15 +30,15 @@ instance Backend 'TargetTxt2Tags where
   parseOpts = txt2tagsOptionsParser
   initState :: LBNF -> GlobalOptions -> BackendOptions 'TargetTxt2Tags -> Except String (BackendState 'TargetTxt2Tags)
   initState _ globalOpts txtopts = txt2tagsInitState globalOpts txtopts
+  abstractSyntax :: LBNF -> State (BackendState 'TargetTxt2Tags) Result
+  abstractSyntax = txt2tags
+  printer :: LBNF -> State (BackendState 'TargetTxt2Tags) Result
+  printer _ = return []
   lexer :: LBNF -> State (BackendState 'TargetTxt2Tags) Result
   lexer _ = return []
   parser :: LBNF -> State (BackendState 'TargetTxt2Tags) Result
   parser _ = return []
   parserTest :: LBNF -> State (BackendState 'TargetTxt2Tags) Result
   parserTest _ = return []
-  abstractSyntax :: LBNF -> State (BackendState 'TargetTxt2Tags) Result
-  abstractSyntax = txt2tags
-  printer :: LBNF -> State (BackendState 'TargetTxt2Tags) Result
-  printer _ = return []
   makefile :: LBNF -> State (BackendState 'TargetTxt2Tags) Result
   makefile = txt2tagsmakefile

@@ -34,15 +34,15 @@ instance Backend 'TargetLatex where
   parseOpts = latexOptionsParser
   initState :: LBNF -> GlobalOptions -> BackendOptions 'TargetLatex -> Except String (BackendState 'TargetLatex)
   initState _ globalOpts _ = latexInitState globalOpts
+  abstractSyntax :: LBNF -> State (BackendState 'TargetLatex) Result
+  abstractSyntax = latex
+  printer :: LBNF -> State (BackendState 'TargetLatex) Result
+  printer _ = return []
   lexer :: LBNF -> State (BackendState 'TargetLatex) Result
   lexer _ = return []
   parser :: LBNF -> State (BackendState 'TargetLatex) Result
   parser _ = return []
   parserTest :: LBNF -> State (BackendState 'TargetLatex) Result
   parserTest _ = return []
-  abstractSyntax :: LBNF -> State (BackendState 'TargetLatex) Result
-  abstractSyntax = latex
-  printer :: LBNF -> State (BackendState 'TargetLatex) Result
-  printer _ = return []
   makefile :: LBNF -> State (BackendState 'TargetLatex) Result
   makefile = latexmakefile

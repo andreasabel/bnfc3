@@ -38,11 +38,11 @@ class Backend (target :: TargetLanguage) where
   parseOpts      :: Parser (BackendOptions target)
   initState      :: LBNF -> GlobalOptions -> BackendOptions target
                       -> Except String (BackendState target)
+  abstractSyntax :: LBNF -> State (BackendState target) Result
+  printer        :: LBNF -> State (BackendState target) Result
   lexer          :: LBNF -> State (BackendState target) Result
   parser         :: LBNF -> State (BackendState target) Result
   parserTest     :: LBNF -> State (BackendState target) Result
-  abstractSyntax :: LBNF -> State (BackendState target) Result
-  printer        :: LBNF -> State (BackendState target) Result
   makefile       :: LBNF -> State (BackendState target) Result
 
 runBackend ::

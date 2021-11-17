@@ -23,16 +23,16 @@ instance Backend 'TargetOCaml where
   parseOpts      = undefined
   initState      :: LBNF ->GlobalOptions -> BackendOptions 'TargetOCaml -> Except String (BackendState 'TargetOCaml)
   initState      = undefined
+  abstractSyntax :: LBNF -> State (BackendState 'TargetOCaml) Result
+  abstractSyntax = undefined
+  printer        :: LBNF -> State (BackendState 'TargetOCaml) Result
+  printer        = undefined
   lexer          :: LBNF -> State (BackendState 'TargetOCaml) Result
   lexer          = undefined
   parser         :: LBNF -> State (BackendState 'TargetOCaml) Result
   parser         = undefined
   parserTest     :: LBNF -> State (BackendState 'TargetOCaml) Result
   parserTest     = undefined
-  abstractSyntax :: LBNF -> State (BackendState 'TargetOCaml) Result
-  abstractSyntax = undefined
-  printer        :: LBNF -> State (BackendState 'TargetOCaml) Result
-  printer        = undefined
   makefile       :: LBNF -> State (BackendState 'TargetOCaml) Result
   makefile       = undefined
 

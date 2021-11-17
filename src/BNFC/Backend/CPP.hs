@@ -27,16 +27,16 @@ instance Backend 'TargetCpp where
   parseOpts = undefined
   initState  :: LBNF -> GlobalOptions -> BackendOptions 'TargetCpp -> Except String (BackendState 'TargetCpp)
   initState = undefined
+  abstractSyntax :: LBNF -> State (BackendState 'TargetCpp) Result
+  abstractSyntax = undefined
+  printer :: LBNF -> State (BackendState 'TargetCpp) Result
+  printer = undefined
   lexer :: LBNF -> State (BackendState 'TargetCpp) Result
   lexer = undefined
   parser :: LBNF -> State (BackendState 'TargetCpp) Result
   parser = undefined
   parserTest :: LBNF -> State (BackendState 'TargetCpp) Result
   parserTest = undefined
-  abstractSyntax :: LBNF -> State (BackendState 'TargetCpp) Result
-  abstractSyntax = undefined
-  printer :: LBNF -> State (BackendState 'TargetCpp) Result
-  printer = undefined
   makefile :: LBNF -> State (BackendState 'TargetCpp) Result
   makefile = undefined
 
