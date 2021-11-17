@@ -398,7 +398,7 @@ restOfAlex tokenText toks lbnf = vsep
     symbolsKeywords :: [(Doc (), Int)]
     symbolsKeywords =
       fmap
-      (\(s,i) -> (fromString (escapeChars s), i))
+      (\(s,i) -> (fromString (escapeChars $ toList s), i))
       (Map.toList $ _lbnfSymbolsKeywords lbnf)
 
     lineComment :: LineComment -> Doc ()

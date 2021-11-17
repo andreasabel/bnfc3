@@ -145,9 +145,9 @@ tokensList lbnf tokens functor
   where
 
     -- Print tokens coming from symbols and keywords.
-    printToken :: (String, Int) -> Doc ()
+    printToken :: (String1, Int) -> Doc ()
     printToken (token, n) =
-      squotes (fromString $ escapeChars token) <+>
+      squotes (fromString $ escapeChars $ toList token) <+>
       braces (space <> "PT _" <+> parens ("TS _" <+> fromString (show n)) <> space)
 
     -- Print tokens coming from builtin categories and user defined tokens.

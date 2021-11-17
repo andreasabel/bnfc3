@@ -111,7 +111,7 @@ printTerminals lbnf cfName = vsep . intersperse emptyDoc $
     keywords = toList . theKeyword <$> Map.keys (_lbnfKeywords lbnf)
 
     symbols :: [String]
-    symbols = toList . theKeyword <$> Map.keys (_lbnfSymbols lbnf)
+    symbols = toList . theSymbol <$> Map.keys (_lbnfSymbols lbnf)
 
     lineComments :: [String]
     lineComments =

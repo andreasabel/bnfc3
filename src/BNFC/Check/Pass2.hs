@@ -43,7 +43,7 @@ checkLBNF grammar pass1@Pass1{ _stDefinedCats, _stUsedCats, _stKeywords } =
          , ps <- maybeToList $ filterParseable occs
          ]
     , _lbnfKeywords        = keywords
-    , _lbnfSymbols         = symbols
+    , _lbnfSymbols         = Map.mapKeys (Symbol . theKeyword) symbols
     , _lbnfSymbolsKeywords = symbolsKeywords
     , _lbnfTokenDefs       =
         case identPositions of
@@ -57,9 +57,9 @@ checkLBNF grammar pass1@Pass1{ _stDefinedCats, _stUsedCats, _stKeywords } =
 
   symbolsKeywords = Map.fromList $ zip
     ( sort $
-      (toList . theKeyword <$> Map.keys symbols)
+      (theKeyword <$> Map.keys symbols)
       ++
-      (toList . theKeyword <$> Map.keys keywords)
+      (theKeyword <$> Map.keys keywords)
     )
     [1..]
 

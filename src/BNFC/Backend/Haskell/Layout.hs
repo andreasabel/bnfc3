@@ -383,21 +383,21 @@ restOfLayout lbnf = vsep
 
     delimiterTokSymbol = printTokSymbol (";", semiColonId)
 
-    startNames = toList . theKeyword <$> Map.keys (_lbnfLayoutStart lbnf)
+    startNames = theKeyword <$> Map.keys (_lbnfLayoutStart lbnf)
     startIds = snd <$>
       Map.toList (
       Map.filterWithKey
       (\ k _ -> k `elem` startNames)
       (_lbnfSymbolsKeywords lbnf) )
-    startSymbols = zip startNames startIds
+    startSymbols = zip (toList <$> startNames) startIds
 
-    stopNames = toList . theKeyword <$> Map.keys (_lbnfLayoutStop lbnf)
+    stopNames = theKeyword <$> Map.keys (_lbnfLayoutStop lbnf)
     stopIds = snd <$>
       Map.toList (
       Map.filterWithKey
       (\ k _ -> k `elem` stopNames)
       (_lbnfSymbolsKeywords lbnf) )
-    stopSymbols = zip stopNames stopIds
+    stopSymbols = zip (toList <$> stopNames) stopIds
 
     top = _lbnfLayoutTop lbnf
 

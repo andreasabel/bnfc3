@@ -65,4 +65,4 @@ hsChecks lbnf = do
     missingLayoutSymbols = filter (`notElem` symbols) layoutSymbols
 
     symbols :: [String]
-    symbols = toList . theKeyword <$> Map.keys (_lbnfSymbols lbnf)
+    symbols = toList . theSymbol <$> Map.keys (_lbnfSymbols lbnf)

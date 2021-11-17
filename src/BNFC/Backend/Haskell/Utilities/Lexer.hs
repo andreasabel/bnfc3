@@ -62,7 +62,7 @@ unicodeAndSymbols lbnf = keywords ++ symbols
           (_lbnfKeywords lbnf))
 
     symbols :: [String]
-    symbols = toList . theKeyword <$> Map.keys (_lbnfSymbols lbnf)
+    symbols = toList . theSymbol <$> Map.keys (_lbnfSymbols lbnf)
 
 asciiKeywords :: LBNF -> [String]
 asciiKeywords lbnf =
