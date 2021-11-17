@@ -218,7 +218,7 @@ printPrologue lbnf cfFileName inDir nameSpace gadt absName astRules =
 
     prtString :: Doc ()
     prtString = vsep
-      [ "instance Print [Char] where"
+      [ "instance Print String where"
       , indent 2 "prt _ x = printString x" ]
 
     printString :: Doc ()
