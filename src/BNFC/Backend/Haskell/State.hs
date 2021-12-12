@@ -14,7 +14,7 @@ data HaskellBackendState = HaskellSt
   { globalOpt :: GlobalOptions
   , haskellOpts :: HaskellBackendOptions
   , lexerParserTokens :: [Token]
-  , astRules :: [(Type, [(Label, ([Type], Map Integer ARHS))])]
+  , astRules :: [(Type, [(Label, ([Type], (Integer, ARHS)))])]
   , parserRules :: [(Cat, Map RHS RuleLabel)]
   , functions :: [(LabelName,Function)]
   , tokens :: [(CatName,TokenDef)]

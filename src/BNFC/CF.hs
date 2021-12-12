@@ -96,7 +96,7 @@ data LBNF = LBNF
 type Signature       = Map LabelName (WithPosition FunType)
 type Functions       = Map LabelName (WithPosition Function)
 type ASTRules        = Map Cat (Map Label (WithPosition ARuleRHS))
-type ASTRulesAP      = Map Type (Map Label ([Type], Map Integer (WithPosition ARHS)))
+type ASTRulesAP      = Map Type (Map Label ([Type], (Integer, WithPosition ARHS)))
 type ParserRules     = Map Cat (Map RHS (WithPosition RuleLabel))
 type EntryPoints     = Map Cat (List1 Position)
 type UsedBuiltins    = Map BuiltinCat (List1 Position)
@@ -668,16 +668,16 @@ isPLabel = \case
 -- | Filter @Label@s that will be printed in the AST datatypes.
 
 filterLabelsAST :: [String]
-                -> [(Label, ([Type], Map Integer ARHS))]
-                -> [(Label, ([Type], Map Integer ARHS))]
+                -> [(Label, ([Type], (Integer, ARHS)))]
+                -> [(Label, ([Type], (Integer, ARHS)))]
 filterLabelsAST fNames =
   filter (\(l,_) -> isALabel l && notElem (printLabelName l) fNames)
 
 -- | Filter @Label@s that will be printed in the Pretty printer.
 
 filterLabelsPrinter :: [String]
-                    -> [(Label, ([Type], Map Integer ARHS))]
-                    -> [(Label, ([Type], Map Integer ARHS))]
+                    -> [(Label, ([Type], (Integer, ARHS)))]
+                    -> [(Label, ([Type], (Integer, ARHS)))]
 filterLabelsPrinter fNames =
   filter (\(l,_) -> isPLabel l && notElem (printLabelName l) fNames)
 

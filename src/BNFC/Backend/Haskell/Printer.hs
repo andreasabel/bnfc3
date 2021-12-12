@@ -41,8 +41,8 @@ haskellPrinter lbnf = do
       prettyPrinter = cf2printer lbnf cfName inDirectory nSpace useGadt rules tks funct
   return [(mkFilePath inDirectory nSpace cfName "Print" "hs", prettyPrinter)]
   where
-    filterRules :: [(Type, [(Label, ([Type], Map Integer ARHS))])]
-                -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
+    filterRules :: [(Type, [(Label, ([Type], (Integer, ARHS)))])]
+                -> [(Type, [(Label, ([Type], (Integer, ARHS)))])]
     filterRules rules =
       filter
       (\(_,l) -> not (null l))
@@ -57,7 +57,7 @@ cf2printer :: LBNF
            -> Bool
            -> Maybe String
            -> Bool
-           -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
+           -> [(Type, [(Label, ([Type], (Integer, ARHS)))])]
            -> [(CatName,TokenDef)]
            -> Bool
            -> String
@@ -70,7 +70,7 @@ cf2doc :: LBNF
        -> Bool
        -> Maybe String
        -> Bool
-       -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
+       -> [(Type, [(Label, ([Type], (Integer, ARHS)))])]
        -> [(CatName,TokenDef)]
        -> Bool
        -> Doc ()
@@ -102,7 +102,7 @@ printPrologue :: LBNF
               -> Maybe String
               -> Bool
               -> ModuleName
-              -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
+              -> [(Type, [(Label, ([Type], (Integer, ARHS)))])]
               -> Doc ()
 printPrologue lbnf cfFileName inDir nameSpace gadt absName astRules =
   (vsep . intersperse emptyDoc)
@@ -268,7 +268,7 @@ printTokenInstance absName (cName, tokenDef) =
 
 printCatInstances :: ModuleName
                   -> Bool
-                  -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
+                  -> [(Type, [(Label, ([Type], (Integer, ARHS)))])]
                   -> Doc ()
 printCatInstances absName functor =
   vsep .
@@ -278,7 +278,7 @@ printCatInstances absName functor =
 printCatInstance :: ModuleName
                  -> Bool
                  -> Type
-                 -> [(Label, ([Type], Map Integer ARHS))]
+                 -> [(Label, ([Type], (Integer, ARHS)))]
                  -> Doc ()
 printCatInstance absName functor t labelsRhs =
   hang 2 $ vsep
@@ -307,7 +307,7 @@ printCatInstance absName functor t labelsRhs =
       sortBy (compare `on` fst) $
       fmap
       (printCase absModule functor)
-      (concatMap (\(l,(_,m)) -> (l,) <$> Map.toList m) labelsRhs)
+      ((\(l,(_,tup)) -> (l,tup)) <$> labelsRhs)
 
 printCase :: Doc ()
           -> Bool

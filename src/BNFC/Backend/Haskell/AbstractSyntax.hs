@@ -49,8 +49,8 @@ haskellAbstractSyntax lbnf = do
         cf2abs lbnf cfName inDirectory nSpace rules funs toks funct gen hasData tt
   return $ (mkFilePath inDirectory nSpace cfName "Abs" "hs", absSyntax) : template
   where
-    filterRules :: [(Type, [(Label, ([Type], Map Integer ARHS))])]
-                -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
+    filterRules :: [(Type, [(Label, ([Type], (Integer, ARHS)))])]
+                -> [(Type, [(Label, ([Type], (Integer, ARHS)))])]
     filterRules rules =
       filter
       (\(_,l) -> not (null l))
@@ -64,7 +64,7 @@ cf2abs :: LBNF
        -> String
        -> Bool
        -> Maybe String
-       -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
+       -> [(Type, [(Label, ([Type], (Integer, ARHS)))])]
        -> [(LabelName,Function)]
        -> [(CatName,TokenDef)]
        -> Bool
@@ -80,7 +80,7 @@ cf2doc :: LBNF
        -> String
        -> Bool
        -> Maybe String
-       -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
+       -> [(Type, [(Label, ([Type], (Integer, ARHS)))])]
        -> [(LabelName,Function)]
        -> [(CatName,TokenDef)]
        -> Bool
@@ -314,7 +314,7 @@ positionDef = vsep
 
 -- | Instances of the @HasPosition@ class.
 
-positionInstances :: [(Type, [(Label, ([Type], Map Integer ARHS))])]
+positionInstances :: [(Type, [(Label, ([Type], (Integer, ARHS)))])]
                   -> [(CatName,TokenDef)]
                   -> Bool
                   -> Doc ()
@@ -326,7 +326,7 @@ positionInstances rules posTokens functor = (vsep . intersperse emptyDoc) $
     Utils.when (not (null posTokens)) (tokenPosInstance <$> posTokens)
 
   where
-    -- Get rid of ARHS.
+    -- Get rid of (Integer, ARHS).
     rules' :: [(Type, [(Label, [Type])])]
     rules' = ( \(t,ls) -> (t, ( \(l,(ts, _)) -> (l,ts)) <$> ls ) )
              <$>
@@ -362,7 +362,7 @@ printDatas :: [String]
            -> [String]
            -> Bool
            -> Bool
-           -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
+           -> [(Type, [(Label, ([Type], (Integer, ARHS)))])]
            -> Doc ()
 printDatas usedBuiltins tokenNames functor generic =
   vsep .
@@ -374,7 +374,7 @@ printData :: [String]
           -> Bool
           -> Bool
           -> Type
-          -> [(Label, ([Type], Map Integer ARHS))]
+          -> [(Label, ([Type], (Integer, ARHS)))]
           -> Doc ()
 printData usedBuiltins tokenNames functor generic t labelItems =
   vsep $ concat
@@ -400,8 +400,8 @@ printData usedBuiltins tokenNames functor generic t labelItems =
       ("=" : repeat "|")
       (f <$> labelItems)
 
-    f :: (Label, ([Type], Map Integer ARHS)) -> (Label, ([Type], ARHS))
-    f (l,(ts,m)) = (l,(ts, concat (Map.elems m)))
+    f :: (Label, ([Type], (Integer, ARHS))) -> (Label, ([Type], ARHS))
+    f (l,(ts,tup)) = (l,(ts, snd tup))
 
 -- | Print data type constructor and relative arguments
 

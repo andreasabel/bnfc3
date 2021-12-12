@@ -42,8 +42,8 @@ haskellTemplate lbnf = do
 
   where
 
-      filterRules :: [(Type, [(Label, ([Type], Map Integer ARHS))])]
-                  -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
+      filterRules :: [(Type, [(Label, ([Type], (Integer, ARHS)))])]
+                  -> [(Type, [(Label, ([Type], (Integer, ARHS)))])]
       filterRules rules =
         filter
         (\(_,l) -> not (null l))
@@ -53,7 +53,7 @@ haskellTemplate lbnf = do
       fNames :: [String]
       fNames = toList <$> Map.keys (_lbnfFunctions lbnf)
 
-cf2template :: [(Type, [(Label, ([Type], Map Integer ARHS))])]
+cf2template :: [(Type, [(Label, ([Type], (Integer, ARHS)))])]
             -> [CatName]
             -> String
             -> Bool
@@ -63,7 +63,7 @@ cf2template :: [(Type, [(Label, ([Type], Map Integer ARHS))])]
 cf2template astRules tokens cfName inDir nameSpace functor =
   docToString defaultLayoutOptions $ cf2doc astRules tokens cfName inDir nameSpace functor
 
-cf2doc :: [(Type, [(Label, ([Type], Map Integer ARHS))])]
+cf2doc :: [(Type, [(Label, ([Type], (Integer, ARHS)))])]
        -> [CatName]
        -> String
        -> Bool
@@ -146,7 +146,7 @@ printToken absName catName = vsep
 
 printDatas :: ModuleName
            -> Bool
-           -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
+           -> [(Type, [(Label, ([Type], (Integer, ARHS)))])]
            -> Doc ()
 printDatas absName functor =
   vsep .
@@ -156,7 +156,7 @@ printDatas absName functor =
 printData :: ModuleName
           -> Bool
           -> Type
-          -> [(Label, ([Type], Map Integer ARHS))]
+          -> [(Label, ([Type], (Integer, ARHS)))]
           -> Doc ()
 printData absName functor t labelsRhs = vsep
   [ "trans" <> tName <+> "::" <+>
@@ -171,7 +171,7 @@ printData absName functor t labelsRhs = vsep
     tName = fromString $ printTypeName t
 
     labelsArhss :: [(Label, ARHS)]
-    labelsArhss = concatMap (\(l,(_,m)) -> (l,) <$> (snd <$> Map.toList m)) labelsRhs
+    labelsArhss = (\(l,(_,tup)) -> (l, snd tup)) <$> labelsRhs
 
 printCase :: ModuleName -> Bool -> (Label, ARHS) -> Doc ()
 printCase absName functor (l, arhs) =

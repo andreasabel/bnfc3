@@ -328,8 +328,8 @@ addRule p origin parseable cat l items = atPosition p $ do
       , aruleRHS       = items
       }
 
-  modifying lbnfASTRulesAP $ Map.insertWith (Map.unionWith (\(ts,n) (_,o) -> (ts, Map.union n o))) (catToType cat) $
-    Map.singleton l (rhsType items, Map.singleton (getCatPrec cat) (WithPosition p items))
+  modifying lbnfASTRulesAP $ Map.insertWith (Map.unionWith (\ _new old -> old)) (catToType cat) $
+    Map.singleton l (rhsType items, (getCatPrec cat, WithPosition p items))
 
   when (parseable == Parseable) $ do
 

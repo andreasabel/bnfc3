@@ -18,7 +18,7 @@ import BNFC.Types.Position
 -- | Process AST rules to generate Abstract Syntax and Printer.
 
 processRules :: ASTRulesAP
-             -> [(Type, [(Label, ([Type], Map Integer ARHS))])]
+             -> [(Type, [(Label, ([Type], (Integer, ARHS)))])]
 processRules rules = sorted
   where
 
@@ -28,24 +28,24 @@ processRules rules = sorted
              sortBy (compare `on` fst) withMinPos
 
     -- remove position from ARHS.
-    removePosition :: (Type, [(Label, ([Type], Map Integer (WithPosition ARHS)))])
-      -> (Type, [(Label, ([Type], Map Integer ARHS))])
+    removePosition :: (Type, [(Label, ([Type], (Integer, WithPosition ARHS)))])
+      -> (Type, [(Label, ([Type], (Integer, ARHS)))])
     removePosition (t,l) =
-      (t, ( \(la,(ts,m)) -> (la,(ts, Map.map (\(WithPosition _ arhs) -> arhs) m )) ) <$> l)
+      (t, ( \(la,(ts,tup)) -> (la,(ts, (\(i, WithPosition _ arhs) -> (i,arhs)) tup )) ) <$> l)
 
     -- associate first rhs position to each category (type).
     withMinPos ::
-      [(Position, (Type, [(Label, ([Type], Map Integer (WithPosition ARHS)))]))]
+      [(Position, (Type, [(Label, ([Type], (Integer, WithPosition ARHS)))]))]
     withMinPos = zip (minRhsPos <$> rulesList) rulesList
 
      -- get position of first rhs associated to a rule.
-    minRhsPos :: (Type, [(Label, ([Type], Map Integer (WithPosition ARHS)))])
+    minRhsPos :: (Type, [(Label, ([Type], (Integer, WithPosition ARHS)))])
                   -> Position
-    minRhsPos (_,l) = minimum $ wpPos <$> concatMap ( \(_,(_,m)) -> Map.elems m ) l
+    minRhsPos (_,l) = minimum $ wpPos <$> map ( \(_,(_,t)) -> snd t ) l
 
     -- AST rules list.
     rulesList ::
-      [(Type, [(Label, ([Type], Map Integer (WithPosition ARHS)))])]
+      [(Type, [(Label, ([Type], (Integer, WithPosition ARHS)))])]
     rulesList = (\(t,m) -> (t, Map.toList m)) <$> Map.toList rules
 
 -- | Sort tokens (token pragma) according to their
