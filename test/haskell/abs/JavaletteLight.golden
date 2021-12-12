@@ -34,11 +34,11 @@ data Exp
     | EInt T.Integer
     -- ^ Exp ::= Integer
     | ELt Exp Exp
-    -- ^ Exp ::= Exp "<" Exp
+    -- ^ Exp ::= Exp1 "<" Exp1
     | EPlus Exp Exp
-    -- ^ Exp ::= Exp "+" Exp
+    -- ^ Exp ::= Exp1 "+" Exp2
     | ETimes Exp Exp
-    -- ^ Exp ::= Exp "*" Exp
+    -- ^ Exp ::= Exp2 "*" Exp3
     | EVar Ident
     -- ^ Exp ::= Ident
     | ExpT Typ Exp

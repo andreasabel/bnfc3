@@ -68,31 +68,31 @@ data ExpWhere' a
 type Exp = Exp' BNFC'Position
 data Exp' a
     = App a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp Exp
+    -- ^ Exp ::= Exp2 Exp3
     | AppFormula a (Exp' a) (Formula' a)
-    -- ^ Exp ::= Exp "@" Formula
+    -- ^ Exp ::= Exp2 "@" Formula
     | Comp a (Exp' a) (Exp' a) (System' a)
-    -- ^ Exp ::= "comp" Exp Exp System
+    -- ^ Exp ::= "comp" Exp4 Exp4 System
     | Fill a (Exp' a) (Exp' a) (System' a)
-    -- ^ Exp ::= "fill" Exp Exp System
+    -- ^ Exp ::= "fill" Exp4 Exp4 System
     | Fst a (Exp' a)
-    -- ^ Exp ::= Exp ".1"
+    -- ^ Exp ::= Exp4 ".1"
     | Fun a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "->" Exp
+    -- ^ Exp ::= Exp2 "->" Exp1
     | Glue a (Exp' a) (System' a)
-    -- ^ Exp ::= "Glue" Exp System
+    -- ^ Exp ::= "Glue" Exp4 System
     | GlueElem a (Exp' a) (System' a)
-    -- ^ Exp ::= "glue" Exp System
+    -- ^ Exp ::= "glue" Exp4 System
     | HComp a (Exp' a) (Exp' a) (System' a)
-    -- ^ Exp ::= "hComp" Exp Exp System
+    -- ^ Exp ::= "hComp" Exp4 Exp4 System
     | Hole a HoleIdent
     -- ^ Exp ::= HoleIdent
     | Id a (Exp' a) (Exp' a) (Exp' a)
-    -- ^ Exp ::= "Id" Exp Exp Exp
+    -- ^ Exp ::= "Id" Exp4 Exp4 Exp3
     | IdJ a (Exp' a) (Exp' a) (Exp' a) (Exp' a) (Exp' a) (Exp' a)
-    -- ^ Exp ::= "idJ" Exp Exp Exp Exp Exp Exp
+    -- ^ Exp ::= "idJ" Exp4 Exp4 Exp4 Exp4 Exp4 Exp4
     | IdPair a (Exp' a) (System' a)
-    -- ^ Exp ::= "idC" Exp System
+    -- ^ Exp ::= "idC" Exp4 System
     | Lam a [PTele' a] (Exp' a)
     -- ^ Exp ::= "\\" PTele "->" Exp
     | Let a [Decl' a] (Exp' a)
@@ -104,21 +104,21 @@ data Exp' a
     | Pair a (Exp' a) [Exp' a]
     -- ^ Exp ::= "(" Exp "," Exp ")"
     | PathP a (Exp' a) (Exp' a) (Exp' a)
-    -- ^ Exp ::= "PathP" Exp Exp Exp
+    -- ^ Exp ::= "PathP" Exp4 Exp4 Exp4
     | Pi a [PTele' a] (Exp' a)
-    -- ^ Exp ::= PTele "->" Exp
+    -- ^ Exp ::= PTele "->" Exp1
     | Sigma a [PTele' a] (Exp' a)
-    -- ^ Exp ::= PTele "*" Exp
+    -- ^ Exp ::= PTele "*" Exp1
     | Snd a (Exp' a)
-    -- ^ Exp ::= Exp ".2"
+    -- ^ Exp ::= Exp4 ".2"
     | Split a (Exp' a) [Branch' a]
     -- ^ Exp ::= "split@" Exp "with" "{" Branch "}"
     | Trans a (Exp' a) (Exp' a)
-    -- ^ Exp ::= "transport" Exp Exp
+    -- ^ Exp ::= "transport" Exp4 Exp4
     | U a
     -- ^ Exp ::= "U"
     | UnGlueElem a (Exp' a) (System' a)
-    -- ^ Exp ::= "unglue" Exp System
+    -- ^ Exp ::= "unglue" Exp4 System
     | Var a AIdent
     -- ^ Exp ::= AIdent
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
@@ -154,13 +154,13 @@ data Formula' a
     = Atom a AIdent
     -- ^ Formula ::= AIdent
     | Conj a (Formula' a) CIdent (Formula' a)
-    -- ^ Formula ::= Formula CIdent Formula
+    -- ^ Formula ::= Formula1 CIdent Formula2
     | Dir a (Dir' a)
     -- ^ Formula ::= Dir
     | Disj a (Formula' a) (Formula' a)
-    -- ^ Formula ::= Formula "\\/" Formula
+    -- ^ Formula ::= Formula "\\/" Formula1
     | Neg a (Formula' a)
-    -- ^ Formula ::= "-" Formula
+    -- ^ Formula ::= "-" Formula2
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Branch = Branch' BNFC'Position

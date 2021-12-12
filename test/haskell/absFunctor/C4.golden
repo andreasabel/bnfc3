@@ -70,15 +70,15 @@ data Exp' a
     | EInt a T.Integer
     -- ^ Exp ::= Integer
     | EOpA a (Exp' a) (Op' a) (Exp' a)
-    -- ^ Exp ::= Exp Op Exp
+    -- ^ Exp ::= Exp0 Op Exp0
     | EOpB a (Exp' a) (Op' a) (Exp' a)
-    -- ^ Exp ::= Exp Op Exp
+    -- ^ Exp ::= Exp1 Op0 Exp1
     | EOpC a (Exp' a) (Op' a) (Exp' a)
-    -- ^ Exp ::= Exp Op Exp
+    -- ^ Exp ::= Exp1 Op1 Exp2
     | EOpD a (Exp' a) (Op' a) (Exp' a)
-    -- ^ Exp ::= Exp Op Exp
+    -- ^ Exp ::= Exp2 Op2 Exp3
     | EOpE a (Exp' a) (Op' a) (Exp' a)
-    -- ^ Exp ::= Exp Op Exp
+    -- ^ Exp ::= Exp1 Op Exp1
     | EString a T.String
     -- ^ Exp ::= String
     | EVar a Ident

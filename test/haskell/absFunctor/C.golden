@@ -252,7 +252,7 @@ data Parameter_declaration' a
 type Initializer = Initializer' BNFC'Position
 data Initializer' a
     = InitExpr a (Exp' a)
-    -- ^ Initializer ::= Exp
+    -- ^ Initializer ::= Exp2
     | InitListOne a (Initializers' a)
     -- ^ Initializer ::= "{" Initializers "}"
     | InitListTwo a (Initializers' a)
@@ -392,77 +392,77 @@ data Jump_stm' a
 type Exp = Exp' BNFC'Position
 data Exp' a
     = Earray a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "[" Exp "]"
+    -- ^ Exp ::= Exp16 "[" Exp "]"
     | Eassign a (Exp' a) (Assignment_op' a) (Exp' a)
-    -- ^ Exp ::= Exp Assignment_op Exp
+    -- ^ Exp ::= Exp15 Assignment_op Exp2
     | Ebitand a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "&" Exp
+    -- ^ Exp ::= Exp8 "&" Exp9
     | Ebitexor a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "^" Exp
+    -- ^ Exp ::= Exp7 "^" Exp8
     | Ebitor a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "|" Exp
+    -- ^ Exp ::= Exp6 "|" Exp7
     | Ebytesexpr a (Exp' a)
-    -- ^ Exp ::= "sizeof" Exp
+    -- ^ Exp ::= "sizeof" Exp15
     | Ebytestype a (Type_name' a)
     -- ^ Exp ::= "sizeof" "(" Type_name ")"
     | Ecomma a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "," Exp
+    -- ^ Exp ::= Exp "," Exp2
     | Econdition a (Exp' a) (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "?" Exp ":" Exp
+    -- ^ Exp ::= Exp4 "?" Exp ":" Exp3
     | Econst a (Constant' a)
     -- ^ Exp ::= Constant
     | Ediv a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "/" Exp
+    -- ^ Exp ::= Exp13 "/" Exp14
     | Eeq a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "==" Exp
+    -- ^ Exp ::= Exp9 "==" Exp10
     | Efunk a (Exp' a)
-    -- ^ Exp ::= Exp "(" ")"
+    -- ^ Exp ::= Exp16 "(" ")"
     | Efunkpar a (Exp' a) [Exp' a]
-    -- ^ Exp ::= Exp "(" Exp ")"
+    -- ^ Exp ::= Exp16 "(" Exp2 ")"
     | Ege a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp ">=" Exp
+    -- ^ Exp ::= Exp10 ">=" Exp11
     | Egrthen a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp ">" Exp
+    -- ^ Exp ::= Exp10 ">" Exp11
     | Eland a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "&&" Exp
+    -- ^ Exp ::= Exp5 "&&" Exp6
     | Ele a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "<=" Exp
+    -- ^ Exp ::= Exp10 "<=" Exp11
     | Eleft a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "<<" Exp
+    -- ^ Exp ::= Exp11 "<<" Exp12
     | Elor a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "||" Exp
+    -- ^ Exp ::= Exp4 "||" Exp5
     | Elthen a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "<" Exp
+    -- ^ Exp ::= Exp10 "<" Exp11
     | Eminus a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "-" Exp
+    -- ^ Exp ::= Exp12 "-" Exp13
     | Emod a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "%" Exp
+    -- ^ Exp ::= Exp13 "%" Exp14
     | Eneq a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "!=" Exp
+    -- ^ Exp ::= Exp9 "!=" Exp10
     | Eplus a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "+" Exp
+    -- ^ Exp ::= Exp12 "+" Exp13
     | Epoint a (Exp' a) Ident
-    -- ^ Exp ::= Exp "->" Ident
+    -- ^ Exp ::= Exp16 "->" Ident
     | Epostdec a (Exp' a)
-    -- ^ Exp ::= Exp "--"
+    -- ^ Exp ::= Exp16 "--"
     | Epostinc a (Exp' a)
-    -- ^ Exp ::= Exp "++"
+    -- ^ Exp ::= Exp16 "++"
     | Epredec a (Exp' a)
-    -- ^ Exp ::= "--" Exp
+    -- ^ Exp ::= "--" Exp15
     | Epreinc a (Exp' a)
-    -- ^ Exp ::= "++" Exp
+    -- ^ Exp ::= "++" Exp15
     | Epreop a (Unary_operator' a) (Exp' a)
-    -- ^ Exp ::= Unary_operator Exp
+    -- ^ Exp ::= Unary_operator Exp14
     | Eright a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp ">>" Exp
+    -- ^ Exp ::= Exp11 ">>" Exp12
     | Eselect a (Exp' a) Ident
-    -- ^ Exp ::= Exp "." Ident
+    -- ^ Exp ::= Exp16 "." Ident
     | Estring a T.String
     -- ^ Exp ::= String
     | Etimes a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "*" Exp
+    -- ^ Exp ::= Exp13 "*" Exp14
     | Etypeconv a (Type_name' a) (Exp' a)
-    -- ^ Exp ::= "(" Type_name ")" Exp
+    -- ^ Exp ::= "(" Type_name ")" Exp14
     | Evar a Ident
     -- ^ Exp ::= Ident
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
@@ -512,7 +512,7 @@ data Constant' a
 type Constant_expression = Constant_expression' BNFC'Position
 data Constant_expression' a
     = Especial a (Exp' a)
-    -- ^ Constant_expression ::= Exp
+    -- ^ Constant_expression ::= Exp3
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Unary_operator = Unary_operator' BNFC'Position

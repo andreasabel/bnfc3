@@ -428,7 +428,13 @@ printCatName = \case
 printCatNamePrec :: Cat -> String
 printCatNamePrec = \case
   Cat       b   -> printBaseCatName b
-  ListCat   c   -> "List" ++ printCatNamePrec c
+  ListCat   c   -> printCatNamePrec c
+  CoerceCat c i -> toList c ++ show i
+
+printCatNamePrec' :: Cat -> String
+printCatNamePrec' = \case
+  Cat       b   -> printBaseCatName b
+  ListCat   c   -> "List" ++ printCatNamePrec' c
   CoerceCat c i -> toList c ++ show i
 
 catToString :: Cat -> String
@@ -692,7 +698,7 @@ printRHS items = printItem <$> items
   where
   printItem :: Item' Keyword -> String
   printItem (Terminal k)    = "'" ++ (escapeChars . toList . theKeyword) k ++ "'"
-  printItem (NTerminal cat) = printCatNamePrec cat
+  printItem (NTerminal cat) = printCatNamePrec' cat
 
 
 -- | Get @Cat@s in a rhs.
@@ -706,7 +712,7 @@ getRhsCats = mapMaybe getItemCat
 
 printItemName :: Item' String1 -> String
 printItemName (Terminal s1)   = '"' : (escapeChars . toList) s1 ++ ['"']
-printItemName (NTerminal cat) = printCatName cat
+printItemName (NTerminal cat) = printCatNamePrec cat
 
 isNTerminal :: Item' a -> Bool
 isNTerminal (Terminal _)  = False

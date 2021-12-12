@@ -326,77 +326,77 @@ data Exp' a
     = Earr a (ArrAcc' a)
     -- ^ Exp ::= ArrAcc
     | Earrcoercion a [Ident] [BracketsOpt' a] (Exp' a)
-    -- ^ Exp ::= "(" Ident BracketsOpt ")" Exp
+    -- ^ Exp ::= "(" Ident BracketsOpt ")" Exp13
     | Eassign a (Exp' a) (Assignment_op' a) (Exp' a)
-    -- ^ Exp ::= Exp Assignment_op Exp
+    -- ^ Exp ::= Exp14 Assignment_op Exp
     | Ebcoercion a (BasicType' a) (Exp' a)
-    -- ^ Exp ::= "(" BasicType ")" Exp
+    -- ^ Exp ::= "(" BasicType ")" Exp13
     | Ebitand a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "&" Exp
+    -- ^ Exp ::= Exp7 "&" Exp8
     | Ebitexor a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "^" Exp
+    -- ^ Exp ::= Exp6 "^" Exp7
     | Ebitor a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "|" Exp
+    -- ^ Exp ::= Exp5 "|" Exp6
     | Econdition a (Exp' a) (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "?" Exp ":" Exp
+    -- ^ Exp ::= Exp3 "?" Exp ":" Exp2
     | Econst a (Constant' a)
     -- ^ Exp ::= Constant
     | Ediv a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "/" Exp
+    -- ^ Exp ::= Exp12 "/" Exp13
     | Eeq a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "==" Exp
+    -- ^ Exp ::= Exp8 "==" Exp9
     | Eexpcoercion a (Exp' a) (Exp' a)
-    -- ^ Exp ::= "(" Exp ")" Exp
+    -- ^ Exp ::= "(" Exp ")" Exp15
     | Efld a (FieldAcc' a)
     -- ^ Exp ::= FieldAcc
     | Ege a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp ">=" Exp
+    -- ^ Exp ::= Exp9 ">=" Exp10
     | Egrthen a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp ">" Exp
+    -- ^ Exp ::= Exp9 ">" Exp10
     | Eland a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "&&" Exp
+    -- ^ Exp ::= Exp4 "&&" Exp5
     | Ele a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "<=" Exp
+    -- ^ Exp ::= Exp9 "<=" Exp10
     | Eleft a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "<<" Exp
+    -- ^ Exp ::= Exp10 "<<" Exp11
     | Elor a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "||" Exp
+    -- ^ Exp ::= Exp3 "||" Exp4
     | Elthen a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "<" Exp
+    -- ^ Exp ::= Exp9 "<" Exp10
     | Eminus a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "-" Exp
+    -- ^ Exp ::= Exp11 "-" Exp12
     | Emod a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "%" Exp
+    -- ^ Exp ::= Exp12 "%" Exp13
     | Emth a (MthCall' a)
     -- ^ Exp ::= MthCall
     | Eneq a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "!=" Exp
+    -- ^ Exp ::= Exp8 "!=" Exp9
     | Enewalloc a (NewAlloc' a)
     -- ^ Exp ::= NewAlloc
     | Eplus a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "+" Exp
+    -- ^ Exp ::= Exp11 "+" Exp12
     | Epostdec a (Exp' a)
-    -- ^ Exp ::= Exp "--"
+    -- ^ Exp ::= Exp15 "--"
     | Epostinc a (Exp' a)
-    -- ^ Exp ::= Exp "++"
+    -- ^ Exp ::= Exp15 "++"
     | Epredec a (Exp' a)
-    -- ^ Exp ::= "--" Exp
+    -- ^ Exp ::= "--" Exp14
     | Epreinc a (Exp' a)
-    -- ^ Exp ::= "++" Exp
+    -- ^ Exp ::= "++" Exp14
     | Epreop a (Unary_operator' a) (Exp' a)
-    -- ^ Exp ::= Unary_operator Exp
+    -- ^ Exp ::= Unary_operator Exp13
     | Eright a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp ">>" Exp
+    -- ^ Exp ::= Exp10 ">>" Exp11
     | Especname a (SpecName' a)
     -- ^ Exp ::= SpecName
     | Estring a T.String
     -- ^ Exp ::= String
     | Etimes a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "*" Exp
+    -- ^ Exp ::= Exp12 "*" Exp13
     | Etrip a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp ">>>" Exp
+    -- ^ Exp ::= Exp10 ">>>" Exp11
     | Etype a (Exp' a) (TypeName' a)
-    -- ^ Exp ::= Exp "instanceof" TypeName
+    -- ^ Exp ::= Exp14 "instanceof" TypeName
     | Evar a [Ident]
     -- ^ Exp ::= Ident
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)

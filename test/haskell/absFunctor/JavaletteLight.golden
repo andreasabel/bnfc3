@@ -48,11 +48,11 @@ data Exp' a
     | EInt a T.Integer
     -- ^ Exp ::= Integer
     | ELt a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "<" Exp
+    -- ^ Exp ::= Exp1 "<" Exp1
     | EPlus a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "+" Exp
+    -- ^ Exp ::= Exp1 "+" Exp2
     | ETimes a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "*" Exp
+    -- ^ Exp ::= Exp2 "*" Exp3
     | EVar a Ident
     -- ^ Exp ::= Ident
     | ExpT a (Typ' a) (Exp' a)

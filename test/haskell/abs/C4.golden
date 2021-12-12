@@ -55,15 +55,15 @@ data Exp
     | EInt T.Integer
     -- ^ Exp ::= Integer
     | EOpA Exp Op Exp
-    -- ^ Exp ::= Exp Op Exp
+    -- ^ Exp ::= Exp0 Op Exp0
     | EOpB Exp Op Exp
-    -- ^ Exp ::= Exp Op Exp
+    -- ^ Exp ::= Exp1 Op0 Exp1
     | EOpC Exp Op Exp
-    -- ^ Exp ::= Exp Op Exp
+    -- ^ Exp ::= Exp1 Op1 Exp2
     | EOpD Exp Op Exp
-    -- ^ Exp ::= Exp Op Exp
+    -- ^ Exp ::= Exp2 Op2 Exp3
     | EOpE Exp Op Exp
-    -- ^ Exp ::= Exp Op Exp
+    -- ^ Exp ::= Exp1 Op Exp1
     | EString T.String
     -- ^ Exp ::= String
     | EVar Ident

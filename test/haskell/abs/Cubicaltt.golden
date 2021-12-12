@@ -53,31 +53,31 @@ data ExpWhere
 
 data Exp
     = App Exp Exp
-    -- ^ Exp ::= Exp Exp
+    -- ^ Exp ::= Exp2 Exp3
     | AppFormula Exp Formula
-    -- ^ Exp ::= Exp "@" Formula
+    -- ^ Exp ::= Exp2 "@" Formula
     | Comp Exp Exp System
-    -- ^ Exp ::= "comp" Exp Exp System
+    -- ^ Exp ::= "comp" Exp4 Exp4 System
     | Fill Exp Exp System
-    -- ^ Exp ::= "fill" Exp Exp System
+    -- ^ Exp ::= "fill" Exp4 Exp4 System
     | Fst Exp
-    -- ^ Exp ::= Exp ".1"
+    -- ^ Exp ::= Exp4 ".1"
     | Fun Exp Exp
-    -- ^ Exp ::= Exp "->" Exp
+    -- ^ Exp ::= Exp2 "->" Exp1
     | Glue Exp System
-    -- ^ Exp ::= "Glue" Exp System
+    -- ^ Exp ::= "Glue" Exp4 System
     | GlueElem Exp System
-    -- ^ Exp ::= "glue" Exp System
+    -- ^ Exp ::= "glue" Exp4 System
     | HComp Exp Exp System
-    -- ^ Exp ::= "hComp" Exp Exp System
+    -- ^ Exp ::= "hComp" Exp4 Exp4 System
     | Hole HoleIdent
     -- ^ Exp ::= HoleIdent
     | Id Exp Exp Exp
-    -- ^ Exp ::= "Id" Exp Exp Exp
+    -- ^ Exp ::= "Id" Exp4 Exp4 Exp3
     | IdJ Exp Exp Exp Exp Exp Exp
-    -- ^ Exp ::= "idJ" Exp Exp Exp Exp Exp Exp
+    -- ^ Exp ::= "idJ" Exp4 Exp4 Exp4 Exp4 Exp4 Exp4
     | IdPair Exp System
-    -- ^ Exp ::= "idC" Exp System
+    -- ^ Exp ::= "idC" Exp4 System
     | Lam [PTele] Exp
     -- ^ Exp ::= "\\" PTele "->" Exp
     | Let [Decl] Exp
@@ -89,21 +89,21 @@ data Exp
     | Pair Exp [Exp]
     -- ^ Exp ::= "(" Exp "," Exp ")"
     | PathP Exp Exp Exp
-    -- ^ Exp ::= "PathP" Exp Exp Exp
+    -- ^ Exp ::= "PathP" Exp4 Exp4 Exp4
     | Pi [PTele] Exp
-    -- ^ Exp ::= PTele "->" Exp
+    -- ^ Exp ::= PTele "->" Exp1
     | Sigma [PTele] Exp
-    -- ^ Exp ::= PTele "*" Exp
+    -- ^ Exp ::= PTele "*" Exp1
     | Snd Exp
-    -- ^ Exp ::= Exp ".2"
+    -- ^ Exp ::= Exp4 ".2"
     | Split Exp [Branch]
     -- ^ Exp ::= "split@" Exp "with" "{" Branch "}"
     | Trans Exp Exp
-    -- ^ Exp ::= "transport" Exp Exp
+    -- ^ Exp ::= "transport" Exp4 Exp4
     | U
     -- ^ Exp ::= "U"
     | UnGlueElem Exp System
-    -- ^ Exp ::= "unglue" Exp System
+    -- ^ Exp ::= "unglue" Exp4 System
     | Var AIdent
     -- ^ Exp ::= AIdent
   deriving (C.Eq, C.Ord, C.Show, C.Read)
@@ -134,13 +134,13 @@ data Formula
     = Atom AIdent
     -- ^ Formula ::= AIdent
     | Conj Formula CIdent Formula
-    -- ^ Formula ::= Formula CIdent Formula
+    -- ^ Formula ::= Formula1 CIdent Formula2
     | Dir Dir
     -- ^ Formula ::= Dir
     | Disj Formula Formula
-    -- ^ Formula ::= Formula "\\/" Formula
+    -- ^ Formula ::= Formula "\\/" Formula1
     | Neg Formula
-    -- ^ Formula ::= "-" Formula
+    -- ^ Formula ::= "-" Formula2
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Branch

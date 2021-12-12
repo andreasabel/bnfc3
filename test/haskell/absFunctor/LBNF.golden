@@ -132,7 +132,7 @@ data MinimumSize' a
 type Reg = Reg' BNFC'Position
 data Reg' a
     = RAlt a (Reg' a) (Reg' a)
-    -- ^ Reg ::= Reg "|" Reg
+    -- ^ Reg ::= Reg1 "|" Reg2
     | RAlts a T.String
     -- ^ Reg ::= "[" String "]"
     | RAny a
@@ -148,17 +148,17 @@ data Reg' a
     | RLower a
     -- ^ Reg ::= "lower"
     | RMinus a (Reg' a) (Reg' a)
-    -- ^ Reg ::= Reg "-" Reg
+    -- ^ Reg ::= Reg2 "-" Reg2
     | ROpt a (Reg' a)
-    -- ^ Reg ::= Reg "?"
+    -- ^ Reg ::= Reg3 "?"
     | RPlus a (Reg' a)
-    -- ^ Reg ::= Reg "+"
+    -- ^ Reg ::= Reg3 "+"
     | RSeq a (Reg' a) (Reg' a)
-    -- ^ Reg ::= Reg Reg
+    -- ^ Reg ::= Reg2 Reg3
     | RSeqs a T.String
     -- ^ Reg ::= "{" String "}"
     | RStar a (Reg' a)
-    -- ^ Reg ::= Reg "*"
+    -- ^ Reg ::= Reg3 "*"
     | RUpper a
     -- ^ Reg ::= "upper"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)

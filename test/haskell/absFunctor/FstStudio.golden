@@ -48,49 +48,49 @@ data Exp' a
     | Boundary a
     -- ^ Exp ::= ".#."
     | CReplacement a (Exp' a) (Exp' a) (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "->" Exp "||" Exp "_" Exp
+    -- ^ Exp ::= Exp "->" Exp1 "||" Exp1 "_" Exp1
     | CSReplacement a (Exp' a) (Exp' a) (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "->" Exp "//" Exp "_" Exp
+    -- ^ Exp ::= Exp "->" Exp1 "//" Exp1 "_" Exp1
     | Complement a (Exp' a)
-    -- ^ Exp ::= "~" Exp
+    -- ^ Exp ::= "~" Exp4
     | Composition a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp ".o." Exp
+    -- ^ Exp ::= Exp ".o." Exp1
     | Concat a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp Exp
+    -- ^ Exp ::= Exp2 Exp3
     | Concats a T.String
     -- ^ Exp ::= "{" String "}"
     | Containment a (Exp' a)
-    -- ^ Exp ::= "$" Exp
+    -- ^ Exp ::= "$" Exp4
     | CrossProduct a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp ".x." Exp
+    -- ^ Exp ::= Exp ".x." Exp1
     | Epsilon a
     -- ^ Exp ::= "0"
     | Intersect a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "&" Exp
+    -- ^ Exp ::= Exp1 "&" Exp2
     | LongReplace a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "@->" Exp
+    -- ^ Exp ::= Exp "@->" Exp1
     | Markup a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "..." Exp
+    -- ^ Exp ::= Exp2 "..." Exp2
     | Minus a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "-" Exp
+    -- ^ Exp ::= Exp1 "-" Exp2
     | NConcat a (Exp' a) T.Integer
-    -- ^ Exp ::= Exp "^" Integer
+    -- ^ Exp ::= Exp4 "^" Integer
     | Plus a (Exp' a)
-    -- ^ Exp ::= Exp "+"
+    -- ^ Exp ::= Exp4 "+"
     | Relation a T.String T.String
     -- ^ Exp ::= String ":" String
     | Replacement a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "->" Exp
+    -- ^ Exp ::= Exp "->" Exp1
     | Restriction a (Exp' a) (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "=>" Exp "_" Exp
+    -- ^ Exp ::= Exp "=>" Exp1 "_" Exp1
     | Star a (Exp' a)
-    -- ^ Exp ::= Exp "*"
+    -- ^ Exp ::= Exp4 "*"
     | Symbol a T.String
     -- ^ Exp ::= String
     | TComplement a (Exp' a)
-    -- ^ Exp ::= "\\" Exp
+    -- ^ Exp ::= "\\" Exp4
     | Union a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "|" Exp
+    -- ^ Exp ::= Exp1 "|" Exp2
     | Variable a Ident
     -- ^ Exp ::= Ident
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)

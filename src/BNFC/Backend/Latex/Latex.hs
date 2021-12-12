@@ -278,7 +278,7 @@ terminal s = "{\\terminal{" <> fromString (printEscape (toList s)) <> "}}"
 
 nonterminal :: Cat -> Doc ()
 nonterminal c =
-  "{\\nonterminal{" <> fromString (map escape (printCatNamePrec c)) <> "}}"
+  "{\\nonterminal{" <> fromString (map escape (printCatNamePrec' c)) <> "}}"
   where
     escape :: Char -> Char
     escape char = case char of

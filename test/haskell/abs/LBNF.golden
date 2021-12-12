@@ -110,7 +110,7 @@ data MinimumSize
 
 data Reg
     = RAlt Reg Reg
-    -- ^ Reg ::= Reg "|" Reg
+    -- ^ Reg ::= Reg1 "|" Reg2
     | RAlts T.String
     -- ^ Reg ::= "[" String "]"
     | RAny
@@ -126,17 +126,17 @@ data Reg
     | RLower
     -- ^ Reg ::= "lower"
     | RMinus Reg Reg
-    -- ^ Reg ::= Reg "-" Reg
+    -- ^ Reg ::= Reg2 "-" Reg2
     | ROpt Reg
-    -- ^ Reg ::= Reg "?"
+    -- ^ Reg ::= Reg3 "?"
     | RPlus Reg
-    -- ^ Reg ::= Reg "+"
+    -- ^ Reg ::= Reg3 "+"
     | RSeq Reg Reg
-    -- ^ Reg ::= Reg Reg
+    -- ^ Reg ::= Reg2 Reg3
     | RSeqs T.String
     -- ^ Reg ::= "{" String "}"
     | RStar Reg
-    -- ^ Reg ::= Reg "*"
+    -- ^ Reg ::= Reg3 "*"
     | RUpper
     -- ^ Reg ::= "upper"
   deriving (C.Eq, C.Ord, C.Show, C.Read)

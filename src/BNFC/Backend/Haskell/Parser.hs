@@ -288,7 +288,7 @@ printRule absName functor category rhs = vsep
   where
 
     catName :: Doc ()
-    catName = fromString $ printCatNamePrec category
+    catName = fromString $ printCatNamePrec' category
 
     ruleType :: Doc ()
     ruleType =

@@ -38,7 +38,7 @@ data Cdef
 
 data Tyt
     = TT Ty
-    -- ^ Tyt ::= Ty
+    -- ^ Tyt ::= Ty2
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Vdefg
@@ -57,13 +57,13 @@ data Vdef
 
 data Exp
     = App Exp Exp
-    -- ^ Exp ::= Exp Exp
+    -- ^ Exp ::= Exp1 Exp2
     | Appt Exp Ty
-    -- ^ Exp ::= Exp "@" Ty
+    -- ^ Exp ::= Exp1 "@" Ty2
     | Case Exp Vbind [Alt]
-    -- ^ Exp ::= "%case" Exp "%of" Vbind "{" Alt "}"
+    -- ^ Exp ::= "%case" Exp2 "%of" Vbind "{" Alt "}"
     | Coerce Ty Exp
-    -- ^ Exp ::= "%coerce" Ty Exp
+    -- ^ Exp ::= "%coerce" Ty2 Exp
     | Dcon QualIdent
     -- ^ Exp ::= QualIdent
     | External T.String Ty
@@ -105,7 +105,7 @@ data Tbind
     = TbindLift Ident
     -- ^ Tbind ::= Ident
     | TbindPair Ident Kind
-    -- ^ Tbind ::= "(" Ident "::" Kind ")"
+    -- ^ Tbind ::= "(" Ident "::" Kind1 ")"
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data ATbind
@@ -115,9 +115,9 @@ data ATbind
 
 data Ty
     = TArrow Ty Ty
-    -- ^ Ty ::= Ty "->" Ty
+    -- ^ Ty ::= Ty1 "->" Ty
     | Tapp Ty Ty
-    -- ^ Ty ::= Ty Ty
+    -- ^ Ty ::= Ty1 Ty2
     | Tcon QualIdent
     -- ^ Ty ::= QualIdent
     | Tforalls [Tbind] Ty
@@ -128,7 +128,7 @@ data Ty
 
 data Kind
     = Karrow Kind Kind
-    -- ^ Kind ::= Kind "->" Kind
+    -- ^ Kind ::= Kind1 "->" Kind
     | Klifted
     -- ^ Kind ::= "*"
     | Kopen
@@ -139,13 +139,13 @@ data Kind
 
 data Lit
     = Lchar T.Char Ty
-    -- ^ Lit ::= "(" Char "::" Ty ")"
+    -- ^ Lit ::= "(" Char "::" Ty2 ")"
     | Lint T.Integer Ty
-    -- ^ Lit ::= "(" Integer "::" Ty ")"
+    -- ^ Lit ::= "(" Integer "::" Ty2 ")"
     | Lrational T.Double Ty
-    -- ^ Lit ::= "(" Double "::" Ty ")"
+    -- ^ Lit ::= "(" Double "::" Ty2 ")"
     | Lstring T.String Ty
-    -- ^ Lit ::= "(" String "::" Ty ")"
+    -- ^ Lit ::= "(" String "::" Ty2 ")"
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data QualIdent

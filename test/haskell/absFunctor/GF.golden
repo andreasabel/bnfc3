@@ -278,15 +278,15 @@ data Exp' a
     = EAbstr a [Bind' a] (Exp' a)
     -- ^ Exp ::= "\\" Bind "->" Exp
     | EApp a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp Exp
+    -- ^ Exp ::= Exp2 Exp3
     | ECTable a [Bind' a] (Exp' a)
     -- ^ Exp ::= "\\" "\\" Bind "=>" Exp
     | ECase a (Exp' a) [Case' a]
     -- ^ Exp ::= "case" Exp "of" "{" Case "}"
     | EConAt a Ident (Exp' a)
-    -- ^ Exp ::= Ident "@" Exp
+    -- ^ Exp ::= Ident "@" Exp4
     | EConcat a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "++" Exp
+    -- ^ Exp ::= Exp1 "++" Exp
     | ECons a Ident
     -- ^ Exp ::= "%" Ident "%"
     | EConstr a Ident
@@ -298,9 +298,9 @@ data Exp' a
     | EEqs a [Equation' a]
     -- ^ Exp ::= "fn" "{" Equation "}"
     | EExtend a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "**" Exp
+    -- ^ Exp ::= Exp1 "**" Exp2
     | EGlue a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "+" Exp
+    -- ^ Exp ::= Exp1 "+" Exp
     | EIdent a Ident
     -- ^ Exp ::= Ident
     | EIndir a Ident
@@ -324,7 +324,7 @@ data Exp' a
     | EProd a (Decl' a) (Exp' a)
     -- ^ Exp ::= Decl "->" Exp
     | EProj a (Exp' a) (Label' a)
-    -- ^ Exp ::= Exp "." Label
+    -- ^ Exp ::= Exp3 "." Label
     | EQCons a Ident Ident
     -- ^ Exp ::= "%" Ident "." Ident
     | EQConstr a Ident Ident
@@ -332,7 +332,7 @@ data Exp' a
     | ERecord a [LocDef' a]
     -- ^ Exp ::= "{" LocDef "}"
     | ESelect a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "!" Exp
+    -- ^ Exp ::= Exp1 "!" Exp2
     | ESort a (Sort' a)
     -- ^ Exp ::= Sort
     | EString a T.String
@@ -342,29 +342,29 @@ data Exp' a
     | EStrs a [Exp' a]
     -- ^ Exp ::= "strs" "{" Exp "}"
     | ETTable a (Exp' a) [Case' a]
-    -- ^ Exp ::= "table" Exp "{" Case "}"
+    -- ^ Exp ::= "table" Exp4 "{" Case "}"
     | ETType a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "=>" Exp
+    -- ^ Exp ::= Exp1 "=>" Exp
     | ETable a [Case' a]
     -- ^ Exp ::= "table" "{" Case "}"
     | ETupTyp a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "*" Exp
+    -- ^ Exp ::= Exp1 "*" Exp2
     | ETuple a [TupleComp' a]
     -- ^ Exp ::= "<" TupleComp ">"
     | ETyped a (Exp' a) (Exp' a)
     -- ^ Exp ::= "<" Exp ":" Exp ">"
     | EVTable a (Exp' a) [Exp' a]
-    -- ^ Exp ::= "table" Exp "[" Exp "]"
+    -- ^ Exp ::= "table" Exp4 "[" Exp "]"
     | EVariants a [Exp' a]
     -- ^ Exp ::= "variants" "{" Exp "}"
     | EWhere a (Exp' a) [LocDef' a]
-    -- ^ Exp ::= Exp "where" "{" LocDef "}"
+    -- ^ Exp ::= Exp1 "where" "{" LocDef "}"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Exps = Exps' BNFC'Position
 data Exps' a
     = ConsExp a (Exp' a) (Exps' a)
-    -- ^ Exps ::= Exp Exps
+    -- ^ Exps ::= Exp4 Exps
     | NilExp a
     -- ^ Exps ::= 
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
@@ -440,7 +440,7 @@ data Decl' a
     = DDec a [Bind' a] (Exp' a)
     -- ^ Decl ::= "(" Bind ":" Exp ")"
     | DExp a (Exp' a)
-    -- ^ Decl ::= Exp
+    -- ^ Decl ::= Exp2
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type TupleComp = TupleComp' BNFC'Position
@@ -478,7 +478,7 @@ data DDecl' a
     = DDDec a [Bind' a] (Exp' a)
     -- ^ DDecl ::= "(" Bind ":" Exp ")"
     | DDExp a (Exp' a)
-    -- ^ DDecl ::= Exp
+    -- ^ DDecl ::= Exp4
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type OldGrammar = OldGrammar' BNFC'Position

@@ -31,7 +31,6 @@ import Prettyprinter
 
 import System.FilePath (takeBaseName)
 
-
 haskellAbstractSyntax :: LBNF -> State HaskellBackendState Result
 haskellAbstractSyntax lbnf = do
   st <- get
@@ -145,7 +144,7 @@ prologue lbnf usedBuiltins cfName inDir nameSpace functor generic hasData tokenT
     , emptyDoc
     , "module" <+> fromString (mkModule inDir nameSpace cfName "Abs") <+> "where"
     , imports usedBuiltins functor generic tokenText hasData hasIdentAndNoPos
-      hasTokens hasIdent
+      hasTokens hasPosTokens hasIdent
     ]
 
   where
@@ -214,9 +213,10 @@ imports :: [String]
         -> Bool
         -> Bool
         -> Bool
+        -> Bool
         -> Doc ()
 imports
-  usedBuiltins functor generic tokenText hasData hasIdentAndNoPos hasTokens hasIdent =
+  usedBuiltins functor generic tokenText hasData hasIdentAndNoPos hasTokens hasPosTokens hasIdent =
   vsep $ concat
     [ [ emptyDoc ]
     , Utils.when (not $ null builtinsToImport)
@@ -265,7 +265,7 @@ imports
       ++
       Utils.when (functor && hasData) funClasses
       ++
-      Utils.when (functor || hasTokens) ["Int, Maybe(..)"]
+      Utils.when (functor || hasPosTokens) ["Int, Maybe(..)"]
 
 funClasses :: [Doc ()]
 funClasses = [ "Functor", "Foldable", "Traversable" ]

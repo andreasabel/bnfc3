@@ -47,15 +47,15 @@ data Exp
     | EAbsUnt [AIdent] Arrow Exp
     -- ^ Exp ::= "\\" AIdent Arrow Exp
     | EApp Exp Exp
-    -- ^ Exp ::= Exp Exp
+    -- ^ Exp ::= Exp1 Exp2
     | ECase Exp [Branch]
     -- ^ Exp ::= "case" Exp "of" "{" Branch "}"
     | EChar T.Char
     -- ^ Exp ::= Char
     | ECommL Comment Exp
-    -- ^ Exp ::= Comment Exp
+    -- ^ Exp ::= Comment Exp1
     | ECommR Exp Comment
-    -- ^ Exp ::= Exp Comment
+    -- ^ Exp ::= Exp1 Comment
     | ECon AIdent
     -- ^ Exp ::= AIdent "@_"
     | EConst AIdent
@@ -63,11 +63,11 @@ data Exp
     | EDouble T.Double
     -- ^ Exp ::= Double
     | EFun Exp Arrow Exp
-    -- ^ Exp ::= Exp Arrow Exp
+    -- ^ Exp ::= Exp1 Arrow Exp
     | EIData [VarDecl] [IndConstructor]
     -- ^ Exp ::= "idata" VarDecl IndConstructor
     | EInfix Exp Infix Exp
-    -- ^ Exp ::= Exp Infix Exp
+    -- ^ Exp ::= Exp1 Infix Exp1
     | EInt T.Integer
     -- ^ Exp ::= Integer
     | ELet [Decl] Exp
@@ -83,7 +83,7 @@ data Exp
     | EPi VarDecl Arrow Exp
     -- ^ Exp ::= VarDecl Arrow Exp
     | EProj Exp AIdent
-    -- ^ Exp ::= Exp "." AIdent
+    -- ^ Exp ::= Exp3 "." AIdent
     | ESet
     -- ^ Exp ::= "Set"
     | ESig [FieldDecl]
@@ -113,7 +113,7 @@ data Typing
     = TDecl VarDecl
     -- ^ Typing ::= VarDecl
     | TExp Exp
-    -- ^ Typing ::= Exp
+    -- ^ Typing ::= Exp2
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data VarDecl
@@ -149,7 +149,7 @@ data Constructor
 
 data IndConstructor
     = ICnstr AIdent [Typing] [Exp]
-    -- ^ IndConstructor ::= AIdent Typing "::" "_" Exp
+    -- ^ IndConstructor ::= AIdent Typing "::" "_" Exp2
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Binding

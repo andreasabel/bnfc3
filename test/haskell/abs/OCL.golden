@@ -160,7 +160,7 @@ data IfExpression
 
 data Expression
     = EExplPropCall Expression PostfixOperator PropertyCall
-    -- ^ Expression ::= Expression PostfixOperator PropertyCall
+    -- ^ Expression ::= Expression7 PostfixOperator PropertyCall
     | EIfExp IfExpression
     -- ^ Expression ::= IfExpression
     | EImplPropCall PropertyCall
@@ -170,23 +170,23 @@ data Expression
     | ELitColl LiteralCollection
     -- ^ Expression ::= LiteralCollection
     | EMessage Expression PathName [MessageArg]
-    -- ^ Expression ::= Expression "^" PathName "(" MessageArg ")"
+    -- ^ Expression ::= Expression7 "^" PathName "(" MessageArg ")"
     | ENull
     -- ^ Expression ::= "null"
     | EOpAdd Expression AddOperator Expression
-    -- ^ Expression ::= Expression AddOperator Expression
+    -- ^ Expression ::= Expression4 AddOperator Expression5
     | EOpEq Expression EqualityOperator Expression
-    -- ^ Expression ::= Expression EqualityOperator Expression
+    -- ^ Expression ::= Expression2 EqualityOperator Expression3
     | EOpImpl Expression Expression
-    -- ^ Expression ::= Expression "implies" Expression
+    -- ^ Expression ::= Expression "implies" Expression1
     | EOpLog Expression LogicalOperator Expression
-    -- ^ Expression ::= Expression LogicalOperator Expression
+    -- ^ Expression ::= Expression1 LogicalOperator Expression2
     | EOpMul Expression MultiplyOperator Expression
-    -- ^ Expression ::= Expression MultiplyOperator Expression
+    -- ^ Expression ::= Expression5 MultiplyOperator Expression6
     | EOpRel Expression RelationalOperator Expression
-    -- ^ Expression ::= Expression RelationalOperator Expression
+    -- ^ Expression ::= Expression3 RelationalOperator Expression4
     | EOpUn UnaryOperator Expression
-    -- ^ Expression ::= UnaryOperator Expression
+    -- ^ Expression ::= UnaryOperator Expression7
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data MessageArg

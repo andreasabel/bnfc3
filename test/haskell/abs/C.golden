@@ -8,7 +8,7 @@
 module AbsC where
 
 import qualified Prelude as T (Char, Double, Integer, String)
-import qualified Prelude as C (Eq, Ord, Show, Read, Int, Maybe(..))
+import qualified Prelude as C (Eq, Ord, Show, Read)
 
 import Data.String
 
@@ -218,7 +218,7 @@ data Parameter_declaration
 
 data Initializer
     = InitExpr Exp
-    -- ^ Initializer ::= Exp
+    -- ^ Initializer ::= Exp2
     | InitListOne Initializers
     -- ^ Initializer ::= "{" Initializers "}"
     | InitListTwo Initializers
@@ -346,77 +346,77 @@ data Jump_stm
 
 data Exp
     = Earray Exp Exp
-    -- ^ Exp ::= Exp "[" Exp "]"
+    -- ^ Exp ::= Exp16 "[" Exp "]"
     | Eassign Exp Assignment_op Exp
-    -- ^ Exp ::= Exp Assignment_op Exp
+    -- ^ Exp ::= Exp15 Assignment_op Exp2
     | Ebitand Exp Exp
-    -- ^ Exp ::= Exp "&" Exp
+    -- ^ Exp ::= Exp8 "&" Exp9
     | Ebitexor Exp Exp
-    -- ^ Exp ::= Exp "^" Exp
+    -- ^ Exp ::= Exp7 "^" Exp8
     | Ebitor Exp Exp
-    -- ^ Exp ::= Exp "|" Exp
+    -- ^ Exp ::= Exp6 "|" Exp7
     | Ebytesexpr Exp
-    -- ^ Exp ::= "sizeof" Exp
+    -- ^ Exp ::= "sizeof" Exp15
     | Ebytestype Type_name
     -- ^ Exp ::= "sizeof" "(" Type_name ")"
     | Ecomma Exp Exp
-    -- ^ Exp ::= Exp "," Exp
+    -- ^ Exp ::= Exp "," Exp2
     | Econdition Exp Exp Exp
-    -- ^ Exp ::= Exp "?" Exp ":" Exp
+    -- ^ Exp ::= Exp4 "?" Exp ":" Exp3
     | Econst Constant
     -- ^ Exp ::= Constant
     | Ediv Exp Exp
-    -- ^ Exp ::= Exp "/" Exp
+    -- ^ Exp ::= Exp13 "/" Exp14
     | Eeq Exp Exp
-    -- ^ Exp ::= Exp "==" Exp
+    -- ^ Exp ::= Exp9 "==" Exp10
     | Efunk Exp
-    -- ^ Exp ::= Exp "(" ")"
+    -- ^ Exp ::= Exp16 "(" ")"
     | Efunkpar Exp [Exp]
-    -- ^ Exp ::= Exp "(" Exp ")"
+    -- ^ Exp ::= Exp16 "(" Exp2 ")"
     | Ege Exp Exp
-    -- ^ Exp ::= Exp ">=" Exp
+    -- ^ Exp ::= Exp10 ">=" Exp11
     | Egrthen Exp Exp
-    -- ^ Exp ::= Exp ">" Exp
+    -- ^ Exp ::= Exp10 ">" Exp11
     | Eland Exp Exp
-    -- ^ Exp ::= Exp "&&" Exp
+    -- ^ Exp ::= Exp5 "&&" Exp6
     | Ele Exp Exp
-    -- ^ Exp ::= Exp "<=" Exp
+    -- ^ Exp ::= Exp10 "<=" Exp11
     | Eleft Exp Exp
-    -- ^ Exp ::= Exp "<<" Exp
+    -- ^ Exp ::= Exp11 "<<" Exp12
     | Elor Exp Exp
-    -- ^ Exp ::= Exp "||" Exp
+    -- ^ Exp ::= Exp4 "||" Exp5
     | Elthen Exp Exp
-    -- ^ Exp ::= Exp "<" Exp
+    -- ^ Exp ::= Exp10 "<" Exp11
     | Eminus Exp Exp
-    -- ^ Exp ::= Exp "-" Exp
+    -- ^ Exp ::= Exp12 "-" Exp13
     | Emod Exp Exp
-    -- ^ Exp ::= Exp "%" Exp
+    -- ^ Exp ::= Exp13 "%" Exp14
     | Eneq Exp Exp
-    -- ^ Exp ::= Exp "!=" Exp
+    -- ^ Exp ::= Exp9 "!=" Exp10
     | Eplus Exp Exp
-    -- ^ Exp ::= Exp "+" Exp
+    -- ^ Exp ::= Exp12 "+" Exp13
     | Epoint Exp Ident
-    -- ^ Exp ::= Exp "->" Ident
+    -- ^ Exp ::= Exp16 "->" Ident
     | Epostdec Exp
-    -- ^ Exp ::= Exp "--"
+    -- ^ Exp ::= Exp16 "--"
     | Epostinc Exp
-    -- ^ Exp ::= Exp "++"
+    -- ^ Exp ::= Exp16 "++"
     | Epredec Exp
-    -- ^ Exp ::= "--" Exp
+    -- ^ Exp ::= "--" Exp15
     | Epreinc Exp
-    -- ^ Exp ::= "++" Exp
+    -- ^ Exp ::= "++" Exp15
     | Epreop Unary_operator Exp
-    -- ^ Exp ::= Unary_operator Exp
+    -- ^ Exp ::= Unary_operator Exp14
     | Eright Exp Exp
-    -- ^ Exp ::= Exp ">>" Exp
+    -- ^ Exp ::= Exp11 ">>" Exp12
     | Eselect Exp Ident
-    -- ^ Exp ::= Exp "." Ident
+    -- ^ Exp ::= Exp16 "." Ident
     | Estring T.String
     -- ^ Exp ::= String
     | Etimes Exp Exp
-    -- ^ Exp ::= Exp "*" Exp
+    -- ^ Exp ::= Exp13 "*" Exp14
     | Etypeconv Type_name Exp
-    -- ^ Exp ::= "(" Type_name ")" Exp
+    -- ^ Exp ::= "(" Type_name ")" Exp14
     | Evar Ident
     -- ^ Exp ::= Ident
   deriving (C.Eq, C.Ord, C.Show, C.Read)
@@ -464,7 +464,7 @@ data Constant
 
 data Constant_expression
     = Especial Exp
-    -- ^ Constant_expression ::= Exp
+    -- ^ Constant_expression ::= Exp3
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Unary_operator

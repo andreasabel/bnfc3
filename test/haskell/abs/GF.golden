@@ -8,7 +8,7 @@
 module AbsGF where
 
 import qualified Prelude as T (Integer, String)
-import qualified Prelude as C (Eq, Ord, Show, Read, Int, Maybe(..))
+import qualified Prelude as C (Eq, Ord, Show, Read)
 
 import Data.String
 
@@ -241,15 +241,15 @@ data Exp
     = EAbstr [Bind] Exp
     -- ^ Exp ::= "\\" Bind "->" Exp
     | EApp Exp Exp
-    -- ^ Exp ::= Exp Exp
+    -- ^ Exp ::= Exp2 Exp3
     | ECTable [Bind] Exp
     -- ^ Exp ::= "\\" "\\" Bind "=>" Exp
     | ECase Exp [Case]
     -- ^ Exp ::= "case" Exp "of" "{" Case "}"
     | EConAt Ident Exp
-    -- ^ Exp ::= Ident "@" Exp
+    -- ^ Exp ::= Ident "@" Exp4
     | EConcat Exp Exp
-    -- ^ Exp ::= Exp "++" Exp
+    -- ^ Exp ::= Exp1 "++" Exp
     | ECons Ident
     -- ^ Exp ::= "%" Ident "%"
     | EConstr Ident
@@ -261,9 +261,9 @@ data Exp
     | EEqs [Equation]
     -- ^ Exp ::= "fn" "{" Equation "}"
     | EExtend Exp Exp
-    -- ^ Exp ::= Exp "**" Exp
+    -- ^ Exp ::= Exp1 "**" Exp2
     | EGlue Exp Exp
-    -- ^ Exp ::= Exp "+" Exp
+    -- ^ Exp ::= Exp1 "+" Exp
     | EIdent Ident
     -- ^ Exp ::= Ident
     | EIndir Ident
@@ -287,7 +287,7 @@ data Exp
     | EProd Decl Exp
     -- ^ Exp ::= Decl "->" Exp
     | EProj Exp Label
-    -- ^ Exp ::= Exp "." Label
+    -- ^ Exp ::= Exp3 "." Label
     | EQCons Ident Ident
     -- ^ Exp ::= "%" Ident "." Ident
     | EQConstr Ident Ident
@@ -295,7 +295,7 @@ data Exp
     | ERecord [LocDef]
     -- ^ Exp ::= "{" LocDef "}"
     | ESelect Exp Exp
-    -- ^ Exp ::= Exp "!" Exp
+    -- ^ Exp ::= Exp1 "!" Exp2
     | ESort Sort
     -- ^ Exp ::= Sort
     | EString T.String
@@ -305,28 +305,28 @@ data Exp
     | EStrs [Exp]
     -- ^ Exp ::= "strs" "{" Exp "}"
     | ETTable Exp [Case]
-    -- ^ Exp ::= "table" Exp "{" Case "}"
+    -- ^ Exp ::= "table" Exp4 "{" Case "}"
     | ETType Exp Exp
-    -- ^ Exp ::= Exp "=>" Exp
+    -- ^ Exp ::= Exp1 "=>" Exp
     | ETable [Case]
     -- ^ Exp ::= "table" "{" Case "}"
     | ETupTyp Exp Exp
-    -- ^ Exp ::= Exp "*" Exp
+    -- ^ Exp ::= Exp1 "*" Exp2
     | ETuple [TupleComp]
     -- ^ Exp ::= "<" TupleComp ">"
     | ETyped Exp Exp
     -- ^ Exp ::= "<" Exp ":" Exp ">"
     | EVTable Exp [Exp]
-    -- ^ Exp ::= "table" Exp "[" Exp "]"
+    -- ^ Exp ::= "table" Exp4 "[" Exp "]"
     | EVariants [Exp]
     -- ^ Exp ::= "variants" "{" Exp "}"
     | EWhere Exp [LocDef]
-    -- ^ Exp ::= Exp "where" "{" LocDef "}"
+    -- ^ Exp ::= Exp1 "where" "{" LocDef "}"
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Exps
     = ConsExp Exp Exps
-    -- ^ Exps ::= Exp Exps
+    -- ^ Exps ::= Exp4 Exps
     | NilExp
     -- ^ Exps ::= 
   deriving (C.Eq, C.Ord, C.Show, C.Read)
@@ -395,7 +395,7 @@ data Decl
     = DDec [Bind] Exp
     -- ^ Decl ::= "(" Bind ":" Exp ")"
     | DExp Exp
-    -- ^ Decl ::= Exp
+    -- ^ Decl ::= Exp2
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data TupleComp
@@ -427,7 +427,7 @@ data DDecl
     = DDDec [Bind] Exp
     -- ^ DDecl ::= "(" Bind ":" Exp ")"
     | DDExp Exp
-    -- ^ DDecl ::= Exp
+    -- ^ DDecl ::= Exp4
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data OldGrammar

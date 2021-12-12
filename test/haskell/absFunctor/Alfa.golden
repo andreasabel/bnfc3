@@ -60,15 +60,15 @@ data Exp' a
     | EAbsUnt a [AIdent' a] (Arrow' a) (Exp' a)
     -- ^ Exp ::= "\\" AIdent Arrow Exp
     | EApp a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp Exp
+    -- ^ Exp ::= Exp1 Exp2
     | ECase a (Exp' a) [Branch' a]
     -- ^ Exp ::= "case" Exp "of" "{" Branch "}"
     | EChar a T.Char
     -- ^ Exp ::= Char
     | ECommL a Comment (Exp' a)
-    -- ^ Exp ::= Comment Exp
+    -- ^ Exp ::= Comment Exp1
     | ECommR a (Exp' a) Comment
-    -- ^ Exp ::= Exp Comment
+    -- ^ Exp ::= Exp1 Comment
     | ECon a (AIdent' a)
     -- ^ Exp ::= AIdent "@_"
     | EConst a (AIdent' a)
@@ -76,11 +76,11 @@ data Exp' a
     | EDouble a T.Double
     -- ^ Exp ::= Double
     | EFun a (Exp' a) (Arrow' a) (Exp' a)
-    -- ^ Exp ::= Exp Arrow Exp
+    -- ^ Exp ::= Exp1 Arrow Exp
     | EIData a [VarDecl' a] [IndConstructor' a]
     -- ^ Exp ::= "idata" VarDecl IndConstructor
     | EInfix a (Exp' a) Infix (Exp' a)
-    -- ^ Exp ::= Exp Infix Exp
+    -- ^ Exp ::= Exp1 Infix Exp1
     | EInt a T.Integer
     -- ^ Exp ::= Integer
     | ELet a [Decl' a] (Exp' a)
@@ -96,7 +96,7 @@ data Exp' a
     | EPi a (VarDecl' a) (Arrow' a) (Exp' a)
     -- ^ Exp ::= VarDecl Arrow Exp
     | EProj a (Exp' a) (AIdent' a)
-    -- ^ Exp ::= Exp "." AIdent
+    -- ^ Exp ::= Exp3 "." AIdent
     | ESet a
     -- ^ Exp ::= "Set"
     | ESig a [FieldDecl' a]
@@ -128,7 +128,7 @@ data Typing' a
     = TDecl a (VarDecl' a)
     -- ^ Typing ::= VarDecl
     | TExp a (Exp' a)
-    -- ^ Typing ::= Exp
+    -- ^ Typing ::= Exp2
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type VarDecl = VarDecl' BNFC'Position
@@ -170,7 +170,7 @@ data Constructor' a
 type IndConstructor = IndConstructor' BNFC'Position
 data IndConstructor' a
     = ICnstr a (AIdent' a) [Typing' a] [Exp' a]
-    -- ^ IndConstructor ::= AIdent Typing "::" "_" Exp
+    -- ^ IndConstructor ::= AIdent Typing "::" "_" Exp2
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Binding = Binding' BNFC'Position

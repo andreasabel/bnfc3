@@ -54,7 +54,7 @@ data Cdef' a
 type Tyt = Tyt' BNFC'Position
 data Tyt' a
     = TT a (Ty' a)
-    -- ^ Tyt ::= Ty
+    -- ^ Tyt ::= Ty2
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Vdefg = Vdefg' BNFC'Position
@@ -76,13 +76,13 @@ data Vdef' a
 type Exp = Exp' BNFC'Position
 data Exp' a
     = App a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp Exp
+    -- ^ Exp ::= Exp1 Exp2
     | Appt a (Exp' a) (Ty' a)
-    -- ^ Exp ::= Exp "@" Ty
+    -- ^ Exp ::= Exp1 "@" Ty2
     | Case a (Exp' a) (Vbind' a) [Alt' a]
-    -- ^ Exp ::= "%case" Exp "%of" Vbind "{" Alt "}"
+    -- ^ Exp ::= "%case" Exp2 "%of" Vbind "{" Alt "}"
     | Coerce a (Ty' a) (Exp' a)
-    -- ^ Exp ::= "%coerce" Ty Exp
+    -- ^ Exp ::= "%coerce" Ty2 Exp
     | Dcon a (QualIdent' a)
     -- ^ Exp ::= QualIdent
     | External a T.String (Ty' a)
@@ -128,7 +128,7 @@ data Tbind' a
     = TbindLift a Ident
     -- ^ Tbind ::= Ident
     | TbindPair a Ident (Kind' a)
-    -- ^ Tbind ::= "(" Ident "::" Kind ")"
+    -- ^ Tbind ::= "(" Ident "::" Kind1 ")"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type ATbind = ATbind' BNFC'Position
@@ -140,9 +140,9 @@ data ATbind' a
 type Ty = Ty' BNFC'Position
 data Ty' a
     = TArrow a (Ty' a) (Ty' a)
-    -- ^ Ty ::= Ty "->" Ty
+    -- ^ Ty ::= Ty1 "->" Ty
     | Tapp a (Ty' a) (Ty' a)
-    -- ^ Ty ::= Ty Ty
+    -- ^ Ty ::= Ty1 Ty2
     | Tcon a (QualIdent' a)
     -- ^ Ty ::= QualIdent
     | Tforalls a [Tbind' a] (Ty' a)
@@ -154,7 +154,7 @@ data Ty' a
 type Kind = Kind' BNFC'Position
 data Kind' a
     = Karrow a (Kind' a) (Kind' a)
-    -- ^ Kind ::= Kind "->" Kind
+    -- ^ Kind ::= Kind1 "->" Kind
     | Klifted a
     -- ^ Kind ::= "*"
     | Kopen a
@@ -166,13 +166,13 @@ data Kind' a
 type Lit = Lit' BNFC'Position
 data Lit' a
     = Lchar a T.Char (Ty' a)
-    -- ^ Lit ::= "(" Char "::" Ty ")"
+    -- ^ Lit ::= "(" Char "::" Ty2 ")"
     | Lint a T.Integer (Ty' a)
-    -- ^ Lit ::= "(" Integer "::" Ty ")"
+    -- ^ Lit ::= "(" Integer "::" Ty2 ")"
     | Lrational a T.Double (Ty' a)
-    -- ^ Lit ::= "(" Double "::" Ty ")"
+    -- ^ Lit ::= "(" Double "::" Ty2 ")"
     | Lstring a T.String (Ty' a)
-    -- ^ Lit ::= "(" String "::" Ty ")"
+    -- ^ Lit ::= "(" String "::" Ty2 ")"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type QualIdent = QualIdent' BNFC'Position

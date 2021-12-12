@@ -34,49 +34,49 @@ data Exp
     | Boundary
     -- ^ Exp ::= ".#."
     | CReplacement Exp Exp Exp Exp
-    -- ^ Exp ::= Exp "->" Exp "||" Exp "_" Exp
+    -- ^ Exp ::= Exp "->" Exp1 "||" Exp1 "_" Exp1
     | CSReplacement Exp Exp Exp Exp
-    -- ^ Exp ::= Exp "->" Exp "//" Exp "_" Exp
+    -- ^ Exp ::= Exp "->" Exp1 "//" Exp1 "_" Exp1
     | Complement Exp
-    -- ^ Exp ::= "~" Exp
+    -- ^ Exp ::= "~" Exp4
     | Composition Exp Exp
-    -- ^ Exp ::= Exp ".o." Exp
+    -- ^ Exp ::= Exp ".o." Exp1
     | Concat Exp Exp
-    -- ^ Exp ::= Exp Exp
+    -- ^ Exp ::= Exp2 Exp3
     | Concats T.String
     -- ^ Exp ::= "{" String "}"
     | Containment Exp
-    -- ^ Exp ::= "$" Exp
+    -- ^ Exp ::= "$" Exp4
     | CrossProduct Exp Exp
-    -- ^ Exp ::= Exp ".x." Exp
+    -- ^ Exp ::= Exp ".x." Exp1
     | Epsilon
     -- ^ Exp ::= "0"
     | Intersect Exp Exp
-    -- ^ Exp ::= Exp "&" Exp
+    -- ^ Exp ::= Exp1 "&" Exp2
     | LongReplace Exp Exp
-    -- ^ Exp ::= Exp "@->" Exp
+    -- ^ Exp ::= Exp "@->" Exp1
     | Markup Exp Exp
-    -- ^ Exp ::= Exp "..." Exp
+    -- ^ Exp ::= Exp2 "..." Exp2
     | Minus Exp Exp
-    -- ^ Exp ::= Exp "-" Exp
+    -- ^ Exp ::= Exp1 "-" Exp2
     | NConcat Exp T.Integer
-    -- ^ Exp ::= Exp "^" Integer
+    -- ^ Exp ::= Exp4 "^" Integer
     | Plus Exp
-    -- ^ Exp ::= Exp "+"
+    -- ^ Exp ::= Exp4 "+"
     | Relation T.String T.String
     -- ^ Exp ::= String ":" String
     | Replacement Exp Exp
-    -- ^ Exp ::= Exp "->" Exp
+    -- ^ Exp ::= Exp "->" Exp1
     | Restriction Exp Exp Exp
-    -- ^ Exp ::= Exp "=>" Exp "_" Exp
+    -- ^ Exp ::= Exp "=>" Exp1 "_" Exp1
     | Star Exp
-    -- ^ Exp ::= Exp "*"
+    -- ^ Exp ::= Exp4 "*"
     | Symbol T.String
     -- ^ Exp ::= String
     | TComplement Exp
-    -- ^ Exp ::= "\\" Exp
+    -- ^ Exp ::= "\\" Exp4
     | Union Exp Exp
-    -- ^ Exp ::= Exp "|" Exp
+    -- ^ Exp ::= Exp1 "|" Exp2
     | Variable Ident
     -- ^ Exp ::= Ident
   deriving (C.Eq, C.Ord, C.Show, C.Read)

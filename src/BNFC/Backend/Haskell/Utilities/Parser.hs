@@ -13,12 +13,12 @@ tokenName :: Doc ()
 tokenName = "Token"
 
 parserCatName :: Cat -> Doc ()
-parserCatName c = "p" <> fromString (printCatNamePrec c)
+parserCatName c = "p" <> fromString (printCatNamePrec' c)
 
 generateP :: Bool -> Cat -> Doc ()
 generateP functor c =
   "%name" <+> parserCatName c <> (if functor then "_internal" else emptyDoc) <+>
-  fromString (printCatNamePrec c)
+  fromString (printCatNamePrec' c)
 
 qualify :: String -> String -> String
 qualify q s

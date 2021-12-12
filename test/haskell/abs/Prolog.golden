@@ -8,7 +8,7 @@
 module AbsProlog where
 
 import qualified Prelude as T (String)
-import qualified Prelude as C (Eq, Ord, Show, Read, Int, Maybe(..))
+import qualified Prelude as C (Eq, Ord, Show, Read)
 
 import Data.String
 

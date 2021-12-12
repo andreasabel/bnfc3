@@ -8,7 +8,7 @@
 module AbsCpp where
 
 import qualified Prelude as T (Double, Integer, String)
-import qualified Prelude as C (Eq, Ord, Show, Read, Int, Maybe(..))
+import qualified Prelude as C (Eq, Ord, Show, Read)
 
 import Data.String
 
@@ -48,51 +48,51 @@ data Stm
 
 data Exp
     = EAnd Exp Exp
-    -- ^ Exp ::= Exp "&&" Exp
+    -- ^ Exp ::= Exp4 "&&" Exp5
     | EApp Id [Exp]
     -- ^ Exp ::= Id "(" Exp ")"
     | EAss Exp Exp
-    -- ^ Exp ::= Exp "=" Exp
+    -- ^ Exp ::= Exp3 "=" Exp2
     | EDecr Exp
-    -- ^ Exp ::= "--" Exp
+    -- ^ Exp ::= "--" Exp14
     | EDiv Exp Exp
-    -- ^ Exp ::= Exp "/" Exp
+    -- ^ Exp ::= Exp12 "/" Exp13
     | EDouble T.Double
     -- ^ Exp ::= Double
     | EEq Exp Exp
-    -- ^ Exp ::= Exp "==" Exp
+    -- ^ Exp ::= Exp8 "==" Exp9
     | EFalse
     -- ^ Exp ::= "false"
     | EGt Exp Exp
-    -- ^ Exp ::= Exp ">" Exp
+    -- ^ Exp ::= Exp9 ">" Exp10
     | EGtEq Exp Exp
-    -- ^ Exp ::= Exp ">=" Exp
+    -- ^ Exp ::= Exp9 ">=" Exp10
     | EId Id
     -- ^ Exp ::= Id
     | EIncr Exp
-    -- ^ Exp ::= "++" Exp
+    -- ^ Exp ::= "++" Exp14
     | EInt T.Integer
     -- ^ Exp ::= Integer
     | ELt Exp Exp
-    -- ^ Exp ::= Exp "<" Exp
+    -- ^ Exp ::= Exp9 "<" Exp10
     | ELtEq Exp Exp
-    -- ^ Exp ::= Exp "<=" Exp
+    -- ^ Exp ::= Exp9 "<=" Exp10
     | EMinus Exp Exp
-    -- ^ Exp ::= Exp "-" Exp
+    -- ^ Exp ::= Exp11 "-" Exp12
     | ENEq Exp Exp
-    -- ^ Exp ::= Exp "!=" Exp
+    -- ^ Exp ::= Exp8 "!=" Exp9
     | EOr Exp Exp
-    -- ^ Exp ::= Exp "||" Exp
+    -- ^ Exp ::= Exp3 "||" Exp4
     | EPDecr Exp
-    -- ^ Exp ::= Exp "--"
+    -- ^ Exp ::= Exp15 "--"
     | EPIncr Exp
-    -- ^ Exp ::= Exp "++"
+    -- ^ Exp ::= Exp15 "++"
     | EPlus Exp Exp
-    -- ^ Exp ::= Exp "+" Exp
+    -- ^ Exp ::= Exp11 "+" Exp12
     | EString T.String
     -- ^ Exp ::= String
     | ETimes Exp Exp
-    -- ^ Exp ::= Exp "*" Exp
+    -- ^ Exp ::= Exp12 "*" Exp13
     | ETrue
     -- ^ Exp ::= "true"
     | ETyped Exp Type

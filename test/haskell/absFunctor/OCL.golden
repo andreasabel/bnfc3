@@ -190,7 +190,7 @@ data IfExpression' a
 type Expression = Expression' BNFC'Position
 data Expression' a
     = EExplPropCall a (Expression' a) (PostfixOperator' a) (PropertyCall' a)
-    -- ^ Expression ::= Expression PostfixOperator PropertyCall
+    -- ^ Expression ::= Expression7 PostfixOperator PropertyCall
     | EIfExp a (IfExpression' a)
     -- ^ Expression ::= IfExpression
     | EImplPropCall a (PropertyCall' a)
@@ -200,23 +200,23 @@ data Expression' a
     | ELitColl a (LiteralCollection' a)
     -- ^ Expression ::= LiteralCollection
     | EMessage a (Expression' a) (PathName' a) [MessageArg' a]
-    -- ^ Expression ::= Expression "^" PathName "(" MessageArg ")"
+    -- ^ Expression ::= Expression7 "^" PathName "(" MessageArg ")"
     | ENull a
     -- ^ Expression ::= "null"
     | EOpAdd a (Expression' a) (AddOperator' a) (Expression' a)
-    -- ^ Expression ::= Expression AddOperator Expression
+    -- ^ Expression ::= Expression4 AddOperator Expression5
     | EOpEq a (Expression' a) (EqualityOperator' a) (Expression' a)
-    -- ^ Expression ::= Expression EqualityOperator Expression
+    -- ^ Expression ::= Expression2 EqualityOperator Expression3
     | EOpImpl a (Expression' a) (Expression' a)
-    -- ^ Expression ::= Expression "implies" Expression
+    -- ^ Expression ::= Expression "implies" Expression1
     | EOpLog a (Expression' a) (LogicalOperator' a) (Expression' a)
-    -- ^ Expression ::= Expression LogicalOperator Expression
+    -- ^ Expression ::= Expression1 LogicalOperator Expression2
     | EOpMul a (Expression' a) (MultiplyOperator' a) (Expression' a)
-    -- ^ Expression ::= Expression MultiplyOperator Expression
+    -- ^ Expression ::= Expression5 MultiplyOperator Expression6
     | EOpRel a (Expression' a) (RelationalOperator' a) (Expression' a)
-    -- ^ Expression ::= Expression RelationalOperator Expression
+    -- ^ Expression ::= Expression3 RelationalOperator Expression4
     | EOpUn a (UnaryOperator' a) (Expression' a)
-    -- ^ Expression ::= UnaryOperator Expression
+    -- ^ Expression ::= UnaryOperator Expression7
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type MessageArg = MessageArg' BNFC'Position
