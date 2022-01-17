@@ -13,9 +13,12 @@ module LexGF where
 import Prelude
 
 import qualified Data.Bits
-import Data.Char     (ord)
-import Data.Function (on)
-import Data.Word     (Word8)
+import           Data.Char     (ord)
+import           Data.Function (on)
+import           Data.Maybe    (fromMaybe)
+import qualified Data.Map      as Map
+import           Data.Map      (Map)
+import           Data.Word     (Word8)
 }
 
 -- Predefined character classes
@@ -144,183 +147,89 @@ tokenText t = case t of
 prToken :: Token -> String
 prToken t = tokenText t
 
--- | Finite map from text to token organized as binary search tree.
-data BTree
-  = N
-    -- ^ Nil (leaf).
-  | B String Tok BTree BTree
-    -- ^ Binary node.
-  deriving (Show)
-
 -- | Convert potential keyword into token or use fallback conversion.
 eitherResIdent :: (String -> Tok) -> String -> Tok
-eitherResIdent tv s = treeFind resWords
-  where
-  treeFind N = tv s
-  treeFind (B a t left right) =
-    case compare s a of
-      LT -> treeFind left
-      GT -> treeFind right
-      EQ -> t
+eitherResIdent tv s = fromMaybe (tv s) (Map.lookup s resWords)
 
--- | The keywords and symbols of the language organized as binary search tree.
-resWords :: BTree
-resWords =
-    b "def" 38
-      (b "=>" 19
-           (b "," 10
-                (b ")" 5
-                     (b "%" 3
-                          (b "$" 2
-                               (b "!" 1
-                                    N
-                                    N)
-                               N)
-                          (b "(" 4
-                               N
-                               N))
-                     (b "+" 8
-                          (b "**" 7
-                               (b "*" 6
-                                    N
-                                    N)
-                               N)
-                          (b "++" 9
-                               N
-                               N)))
-                (b ":" 15
-                     (b "." 13
-                          (b "->" 12
-                               (b "-" 11
-                                    N
-                                    N)
-                               N)
-                          (b "/" 14
-                               N
-                               N))
-                     (b "<" 17
-                          (b ";" 16
-                               N
-                               N)
-                          (b "=" 18
-                               N
-                               N))))
-           (b "[" 29
-                (b "PType" 24
-                     (b "@" 22
-                          (b "?" 21
-                               (b ">" 20
-                                    N
-                                    N)
-                               N)
-                          (b "Lin" 23
-                               N
-                               N))
-                     (b "Tok" 27
-                          (b "Strs" 26
-                               (b "Str" 25
-                                    N
-                                    N)
-                               N)
-                          (b "Type" 28
-                               N
-                               N)))
-                (b "case" 34
-                     (b "_" 32
-                          (b "]" 31
-                               (b "\\" 30
-                                    N
-                                    N)
-                               N)
-                          (b "abstract" 33
-                               N
-                               N))
-                     (b "concrete" 36
-                          (b "cat" 35
-                               N
-                               N)
-                          (b "data" 37
-                               N
-                               N)))))
-      (b "package" 57
-           (b "let" 48
-                (b "in" 43
-                     (b "fun" 41
-                          (b "fn" 40
-                               (b "flags" 39
-                                    N
-                                    N)
-                               N)
-                          (b "grammar" 42
-                               N
-                               N))
-                     (b "instance" 46
-                          (b "incomplete" 45
-                               (b "include" 44
-                                    N
-                                    N)
-                               N)
-                          (b "interface" 47
-                               N
-                               N)))
-                (b "of" 53
-                     (b "lindef" 51
-                          (b "lincat" 50
-                               (b "lin" 49
-                                    N
-                                    N)
-                               N)
-                          (b "lintype" 52
-                               N
-                               N))
-                     (b "oper" 55
-                          (b "open" 54
-                               N
-                               N)
-                          (b "out" 56
-                               N
-                               N))))
-           (b "transfer" 67
-                (b "resource" 62
-                     (b "pre" 60
-                          (b "pattern" 59
-                               (b "param" 58
-                                    N
-                                    N)
-                               N)
-                          (b "printname" 61
-                               N
-                               N))
-                     (b "table" 65
-                          (b "strs" 64
-                               (b "reuse" 63
-                                    N
-                                    N)
-                               N)
-                          (b "tokenizer" 66
-                               N
-                               N)))
-                (b "with" 72
-                     (b "variants" 70
-                          (b "var" 69
-                               (b "union" 68
-                                    N
-                                    N)
-                               N)
-                          (b "where" 71
-                               N
-                               N))
-                     (b "|" 74
-                          (b "{" 73
-                               N
-                               N)
-                          (b "}" 75
-                               N
-                               N)))))
-  where
-  b s n = B bs (TS bs n)
-    where
-    bs = s
+-- | The keywords and symbols of the language organized as a Map.
+resWords :: Map String Tok
+resWords = Map.fromAscList
+  [ ("!", TS "!" 1)
+  , ("$", TS "$" 2)
+  , ("%", TS "%" 3)
+  , ("(", TS "(" 4)
+  , (")", TS ")" 5)
+  , ("*", TS "*" 6)
+  , ("**", TS "**" 7)
+  , ("+", TS "+" 8)
+  , ("++", TS "++" 9)
+  , (",", TS "," 10)
+  , ("-", TS "-" 11)
+  , ("->", TS "->" 12)
+  , (".", TS "." 13)
+  , ("/", TS "/" 14)
+  , (":", TS ":" 15)
+  , (";", TS ";" 16)
+  , ("<", TS "<" 17)
+  , ("=", TS "=" 18)
+  , ("=>", TS "=>" 19)
+  , (">", TS ">" 20)
+  , ("?", TS "?" 21)
+  , ("@", TS "@" 22)
+  , ("Lin", TS "Lin" 23)
+  , ("PType", TS "PType" 24)
+  , ("Str", TS "Str" 25)
+  , ("Strs", TS "Strs" 26)
+  , ("Tok", TS "Tok" 27)
+  , ("Type", TS "Type" 28)
+  , ("[", TS "[" 29)
+  , ("\\", TS "\\" 30)
+  , ("]", TS "]" 31)
+  , ("_", TS "_" 32)
+  , ("abstract", TS "abstract" 33)
+  , ("case", TS "case" 34)
+  , ("cat", TS "cat" 35)
+  , ("concrete", TS "concrete" 36)
+  , ("data", TS "data" 37)
+  , ("def", TS "def" 38)
+  , ("flags", TS "flags" 39)
+  , ("fn", TS "fn" 40)
+  , ("fun", TS "fun" 41)
+  , ("grammar", TS "grammar" 42)
+  , ("in", TS "in" 43)
+  , ("include", TS "include" 44)
+  , ("incomplete", TS "incomplete" 45)
+  , ("instance", TS "instance" 46)
+  , ("interface", TS "interface" 47)
+  , ("let", TS "let" 48)
+  , ("lin", TS "lin" 49)
+  , ("lincat", TS "lincat" 50)
+  , ("lindef", TS "lindef" 51)
+  , ("lintype", TS "lintype" 52)
+  , ("of", TS "of" 53)
+  , ("open", TS "open" 54)
+  , ("oper", TS "oper" 55)
+  , ("out", TS "out" 56)
+  , ("package", TS "package" 57)
+  , ("param", TS "param" 58)
+  , ("pattern", TS "pattern" 59)
+  , ("pre", TS "pre" 60)
+  , ("printname", TS "printname" 61)
+  , ("resource", TS "resource" 62)
+  , ("reuse", TS "reuse" 63)
+  , ("strs", TS "strs" 64)
+  , ("table", TS "table" 65)
+  , ("tokenizer", TS "tokenizer" 66)
+  , ("transfer", TS "transfer" 67)
+  , ("union", TS "union" 68)
+  , ("var", TS "var" 69)
+  , ("variants", TS "variants" 70)
+  , ("where", TS "where" 71)
+  , ("with", TS "with" 72)
+  , ("{", TS "{" 73)
+  , ("|", TS "|" 74)
+  , ("}", TS "}" 75)
+  ]
 
 -- | Unquote string literal.
 unescapeInitTail :: String -> String

@@ -13,9 +13,12 @@ module LexJavaletteLight where
 import Prelude
 
 import qualified Data.Bits
-import Data.Char     (ord)
-import Data.Function (on)
-import Data.Word     (Word8)
+import           Data.Char     (ord)
+import           Data.Function (on)
+import           Data.Maybe    (fromMaybe)
+import qualified Data.Map      as Map
+import           Data.Map      (Map)
+import           Data.Word     (Word8)
 }
 
 -- Predefined character classes
@@ -138,59 +141,27 @@ tokenText t = case t of
 prToken :: Token -> String
 prToken t = tokenText t
 
--- | Finite map from text to token organized as binary search tree.
-data BTree
-  = N
-    -- ^ Nil (leaf).
-  | B String Tok BTree BTree
-    -- ^ Binary node.
-  deriving (Show)
-
 -- | Convert potential keyword into token or use fallback conversion.
 eitherResIdent :: (String -> Tok) -> String -> Tok
-eitherResIdent tv s = treeFind resWords
-  where
-  treeFind N = tv s
-  treeFind (B a t left right) =
-    case compare s a of
-      LT -> treeFind left
-      GT -> treeFind right
-      EQ -> t
+eitherResIdent tv s = fromMaybe (tv s) (Map.lookup s resWords)
 
--- | The keywords and symbols of the language organized as binary search tree.
-resWords :: BTree
-resWords =
-    b "<" 7
-      (b "+" 4
-           (b ")" 2
-                (b "(" 1
-                     N
-                     N)
-                (b "*" 3
-                     N
-                     N))
-           (b ";" 6
-                (b "++" 5
-                     N
-                     N)
-                N))
-      (b "while" 11
-           (b "double" 9
-                (b "=" 8
-                     N
-                     N)
-                (b "int" 10
-                     N
-                     N))
-           (b "}" 13
-                (b "{" 12
-                     N
-                     N)
-                N))
-  where
-  b s n = B bs (TS bs n)
-    where
-    bs = s
+-- | The keywords and symbols of the language organized as a Map.
+resWords :: Map String Tok
+resWords = Map.fromAscList
+  [ ("(", TS "(" 1)
+  , (")", TS ")" 2)
+  , ("*", TS "*" 3)
+  , ("+", TS "+" 4)
+  , ("++", TS "++" 5)
+  , (";", TS ";" 6)
+  , ("<", TS "<" 7)
+  , ("=", TS "=" 8)
+  , ("double", TS "double" 9)
+  , ("int", TS "int" 10)
+  , ("while", TS "while" 11)
+  , ("{", TS "{" 12)
+  , ("}", TS "}" 13)
+  ]
 
 -- | Unquote string literal.
 unescapeInitTail :: String -> String

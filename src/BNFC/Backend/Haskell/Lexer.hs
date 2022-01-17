@@ -83,9 +83,12 @@ prelude cfName inDir nameSpace tokenText = vsep $
   Utils.when (tokenText /= StringToken) [ tokenTextImport tokenText, emptyDoc ]
   ++
   [ "import qualified Data.Bits"
-  , "import Data.Char     (ord)"
-  , "import Data.Function (on)"
-  , "import Data.Word     (Word8)"
+  , "import           Data.Char     (ord)"
+  , "import           Data.Function (on)"
+  , "import           Data.Maybe    (fromMaybe)"
+  , "import qualified Data.Map      as Map"
+  , "import           Data.Map      (Map)"
+  , "import           Data.Word     (Word8)"
   , rbrace
   ]
 
@@ -253,43 +256,16 @@ restOfAlex tokenText toks lbnf = vsep
     , "prToken :: Token -> String"
     , "prToken t =" <+> applyP stringUnpack "tokenText t"
     , emptyDoc
-    , "-- | Finite map from text to token organized as binary search tree."
-    , "data BTree"
-    , indent 2 $ vsep
-      [ "= N"
-      , indent 2 "-- ^ Nil (leaf)."
-      , "| B" <+> stringType <+> "Tok BTree BTree"
-      , indent 2 "-- ^ Binary node."
-      , "deriving (Show)"
-      ]
-    , emptyDoc
     , "-- | Convert potential keyword into token or use fallback conversion."
     , "eitherResIdent :: (" <> stringType <+> "-> Tok) ->" <+> stringType <+> "-> Tok"
-    , "eitherResIdent tv s = treeFind resWords"
-    , indent 2 $ vsep
-      [ "where"
-      , "treeFind N = tv s"
-      , "treeFind (B a t left right) ="
-      , indent 2 $ vsep
-        [ "case compare s a of"
-        , indent 2 $ vsep
-          [ "LT -> treeFind left"
-          , "GT -> treeFind right"
-          , "EQ -> t"
-          ]
-        ]
-      ]
+    , "eitherResIdent tv s = fromMaybe (tv s) (Map.lookup s resWords)"
     , emptyDoc
-    , "-- | The keywords and symbols of the language organized as binary search tree."
-    , "resWords :: BTree"
-    , "resWords ="
-    , indent 2 $ btree2doc $ sorted2tree symbolsKeywords
-    , vsep $ Utils.unless (null symbolsKeywords)
-      [ indent 2 "where"
-      , indent 2 "b s n = B bs (TS bs n)"
-      , indent 4 "where"
-      , indent 4 "bs =" <+> apply stringPack "s"
-      ]
+    , "-- | The keywords and symbols of the language organized as a Map."
+    , "resWords :: Map String Tok"
+    , "resWords = Map.fromAscList"
+    , indent 2 $ vsep $ zipWith
+      (<+>) ("[" : repeat ",") tokenTuples
+    , indent 2 rbracket
     , emptyDoc
     , "-- | Unquote string literal."
     , "unescapeInitTail ::" <+> stringType <+> "->" <+> stringType
@@ -401,6 +377,13 @@ restOfAlex tokenText toks lbnf = vsep
       (\(s,i) -> (fromString (escapeChars $ toList s), i))
       (Map.toList $ _lbnfSymbolsKeywords lbnf)
 
+    tokenTuples :: [Doc ()]
+    tokenTuples = map toTokTuple symbolsKeywords
+
+    -- tuple containing resersed word and corresponding token.
+    toTokTuple :: (Doc (), Int) -> Doc ()
+    toTokTuple (n, i) = tupled [dquotes n, "TS" <+> dquotes n <+> fromString (show i)]
+
     lineComment :: LineComment -> Doc ()
     lineComment (LineComment s) = vsep
       [ "-- Line comment" <+> s'
@@ -493,41 +476,6 @@ restOfAlex tokenText toks lbnf = vsep
     applyP ""   s = fromString s
     applyP "id" s = fromString s
     applyP f    s = fromString f <+> lparen <> fromString s <> rparen
-
------------------------------------------------------------
-
--- | Binary search tree.
-data BTree
-  = N
-  | B (Doc ()) Int BTree BTree
-
-isN :: BTree -> Bool
-isN N = True
-isN _ = False
-
-btree2doc :: BTree -> Doc ()
-btree2doc N = fromString "N"
-btree2doc (B d v t1 t2) = hang 4 $ vsep
-  [ indent 2 $ "b" <+> dquotes d <+> (fromString . show) v
-  , (if isN t1 then id else parens) (btree2doc' t1)
-  , (if isN t2 then id else parens) (btree2doc' t2)
-  ]
-
-btree2doc' :: BTree -> Doc ()
-btree2doc' N = fromString "N"
-btree2doc' (B d v t1 t2) = hang 4 $ vsep
-  [ "b" <+> dquotes d <+> (fromString . show) v
-  , (if isN t1 then id else parens) (btree2doc' t1)
-  , (if isN t2 then id else parens) (btree2doc' t2)
-  ]
-
--- | Create a balanced search tree from a sorted list.
-
-sorted2tree :: [(Doc (), Int)] -> BTree
-sorted2tree [] = N
-sorted2tree xs = B x n (sorted2tree t1) (sorted2tree t2)
-  where
-  (t1, (x,n) : t2) = splitAt (length xs `div` 2) xs
 
 -----------------------------------------------------------
 

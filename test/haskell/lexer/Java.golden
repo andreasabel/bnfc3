@@ -13,9 +13,12 @@ module LexJava where
 import Prelude
 
 import qualified Data.Bits
-import Data.Char     (ord)
-import Data.Function (on)
-import Data.Word     (Word8)
+import           Data.Char     (ord)
+import           Data.Function (on)
+import           Data.Maybe    (fromMaybe)
+import qualified Data.Map      as Map
+import           Data.Map      (Map)
+import           Data.Word     (Word8)
 }
 
 -- Predefined character classes
@@ -238,229 +241,112 @@ tokenText t = case t of
 prToken :: Token -> String
 prToken t = tokenText t
 
--- | Finite map from text to token organized as binary search tree.
-data BTree
-  = N
-    -- ^ Nil (leaf).
-  | B String Tok BTree BTree
-    -- ^ Binary node.
-  deriving (Show)
-
 -- | Convert potential keyword into token or use fallback conversion.
 eitherResIdent :: (String -> Tok) -> String -> Tok
-eitherResIdent tv s = treeFind resWords
-  where
-  treeFind N = tv s
-  treeFind (B a t left right) =
-    case compare s a of
-      LT -> treeFind left
-      GT -> treeFind right
-      EQ -> t
+eitherResIdent tv s = fromMaybe (tv s) (Map.lookup s resWords)
 
--- | The keywords and symbols of the language organized as binary search tree.
-resWords :: BTree
-resWords =
-    b "catch" 50
-      (b ":" 25
-           (b "++" 13
-                (b "&=" 7
-                     (b "%=" 4
-                          (b "!=" 2
-                               (b "!" 1
-                                    N
-                                    N)
-                               (b "%" 3
-                                    N
-                                    N))
-                          (b "&&" 6
-                               (b "&" 5
-                                    N
-                                    N)
-                               N))
-                     (b "*" 10
-                          (b ")" 9
-                               (b "(" 8
-                                    N
-                                    N)
-                               N)
-                          (b "+" 12
-                               (b "*=" 11
-                                    N
-                                    N)
-                               N)))
-                (b "." 19
-                     (b "-" 16
-                          (b "," 15
-                               (b "+=" 14
-                                    N
-                                    N)
-                               N)
-                          (b "-=" 18
-                               (b "--" 17
-                                    N
-                                    N)
-                               N))
-                     (b ".this" 22
-                          (b ".class" 21
-                               (b ".*" 20
-                                    N
-                                    N)
-                               N)
-                          (b "/=" 24
-                               (b "/" 23
-                                    N
-                                    N)
-                               N))))
-           (b ">>>=" 38
-                (b "==" 32
-                     (b "<<=" 29
-                          (b "<" 27
-                               (b ";" 26
-                                    N
-                                    N)
-                               (b "<<" 28
-                                    N
-                                    N))
-                          (b "=" 31
-                               (b "<=" 30
-                                    N
-                                    N)
-                               N))
-                     (b ">>" 35
-                          (b ">=" 34
-                               (b ">" 33
-                                    N
-                                    N)
-                               N)
-                          (b ">>>" 37
-                               (b ">>=" 36
-                                    N
-                                    N)
-                               N)))
-                (b "^=" 44
-                     (b "[]" 41
-                          (b "[" 40
-                               (b "?" 39
-                                    N
-                                    N)
-                               N)
-                          (b "^" 43
-                               (b "]" 42
-                                    N
-                                    N)
-                               N))
-                     (b "break" 47
-                          (b "boolean" 46
-                               (b "abstract" 45
-                                    N
-                                    N)
-                               N)
-                          (b "case" 49
-                               (b "byte" 48
-                                    N
-                                    N)
-                               N)))))
-      (b "package" 75
-           (b "float" 63
-                (b "else" 57
-                     (b "default" 54
-                          (b "class" 52
-                               (b "char" 51
-                                    N
-                                    N)
-                               (b "continue" 53
-                                    N
-                                    N))
-                          (b "double" 56
-                               (b "do" 55
-                                    N
-                                    N)
-                               N))
-                     (b "false" 60
-                          (b "extends" 59
-                               (b "else if" 58
-                                    N
-                                    N)
-                               N)
-                          (b "finally" 62
-                               (b "final" 61
-                                    N
-                                    N)
-                               N)))
-                (b "int" 69
-                     (b "implements" 66
-                          (b "if" 65
-                               (b "for" 64
-                                    N
-                                    N)
-                               N)
-                          (b "instanceof" 68
-                               (b "import" 67
-                                    N
-                                    N)
-                               N))
-                     (b "native" 72
-                          (b "long" 71
-                               (b "interface" 70
-                                    N
-                                    N)
-                               N)
-                          (b "null" 74
-                               (b "new" 73
-                                    N
-                                    N)
-                               N))))
-           (b "throws" 87
-                (b "static" 81
-                     (b "public" 78
-                          (b "protected" 77
-                               (b "private" 76
-                                    N
-                                    N)
-                               N)
-                          (b "short" 80
-                               (b "return" 79
-                                    N
-                                    N)
-                               N))
-                     (b "synchronized" 84
-                          (b "switch" 83
-                               (b "super" 82
-                                    N
-                                    N)
-                               N)
-                          (b "throw" 86
-                               (b "this" 85
-                                    N
-                                    N)
-                               N)))
-                (b "{" 93
-                     (b "try" 90
-                          (b "true" 89
-                               (b "transient" 88
-                                    N
-                                    N)
-                               N)
-                          (b "while" 92
-                               (b "volatile" 91
-                                    N
-                                    N)
-                               N))
-                     (b "||" 96
-                          (b "|=" 95
-                               (b "|" 94
-                                    N
-                                    N)
-                               N)
-                          (b "~" 98
-                               (b "}" 97
-                                    N
-                                    N)
-                               N)))))
-  where
-  b s n = B bs (TS bs n)
-    where
-    bs = s
+-- | The keywords and symbols of the language organized as a Map.
+resWords :: Map String Tok
+resWords = Map.fromAscList
+  [ ("!", TS "!" 1)
+  , ("!=", TS "!=" 2)
+  , ("%", TS "%" 3)
+  , ("%=", TS "%=" 4)
+  , ("&", TS "&" 5)
+  , ("&&", TS "&&" 6)
+  , ("&=", TS "&=" 7)
+  , ("(", TS "(" 8)
+  , (")", TS ")" 9)
+  , ("*", TS "*" 10)
+  , ("*=", TS "*=" 11)
+  , ("+", TS "+" 12)
+  , ("++", TS "++" 13)
+  , ("+=", TS "+=" 14)
+  , (",", TS "," 15)
+  , ("-", TS "-" 16)
+  , ("--", TS "--" 17)
+  , ("-=", TS "-=" 18)
+  , (".", TS "." 19)
+  , (".*", TS ".*" 20)
+  , (".class", TS ".class" 21)
+  , (".this", TS ".this" 22)
+  , ("/", TS "/" 23)
+  , ("/=", TS "/=" 24)
+  , (":", TS ":" 25)
+  , (";", TS ";" 26)
+  , ("<", TS "<" 27)
+  , ("<<", TS "<<" 28)
+  , ("<<=", TS "<<=" 29)
+  , ("<=", TS "<=" 30)
+  , ("=", TS "=" 31)
+  , ("==", TS "==" 32)
+  , (">", TS ">" 33)
+  , (">=", TS ">=" 34)
+  , (">>", TS ">>" 35)
+  , (">>=", TS ">>=" 36)
+  , (">>>", TS ">>>" 37)
+  , (">>>=", TS ">>>=" 38)
+  , ("?", TS "?" 39)
+  , ("[", TS "[" 40)
+  , ("[]", TS "[]" 41)
+  , ("]", TS "]" 42)
+  , ("^", TS "^" 43)
+  , ("^=", TS "^=" 44)
+  , ("abstract", TS "abstract" 45)
+  , ("boolean", TS "boolean" 46)
+  , ("break", TS "break" 47)
+  , ("byte", TS "byte" 48)
+  , ("case", TS "case" 49)
+  , ("catch", TS "catch" 50)
+  , ("char", TS "char" 51)
+  , ("class", TS "class" 52)
+  , ("continue", TS "continue" 53)
+  , ("default", TS "default" 54)
+  , ("do", TS "do" 55)
+  , ("double", TS "double" 56)
+  , ("else", TS "else" 57)
+  , ("else if", TS "else if" 58)
+  , ("extends", TS "extends" 59)
+  , ("false", TS "false" 60)
+  , ("final", TS "final" 61)
+  , ("finally", TS "finally" 62)
+  , ("float", TS "float" 63)
+  , ("for", TS "for" 64)
+  , ("if", TS "if" 65)
+  , ("implements", TS "implements" 66)
+  , ("import", TS "import" 67)
+  , ("instanceof", TS "instanceof" 68)
+  , ("int", TS "int" 69)
+  , ("interface", TS "interface" 70)
+  , ("long", TS "long" 71)
+  , ("native", TS "native" 72)
+  , ("new", TS "new" 73)
+  , ("null", TS "null" 74)
+  , ("package", TS "package" 75)
+  , ("private", TS "private" 76)
+  , ("protected", TS "protected" 77)
+  , ("public", TS "public" 78)
+  , ("return", TS "return" 79)
+  , ("short", TS "short" 80)
+  , ("static", TS "static" 81)
+  , ("super", TS "super" 82)
+  , ("switch", TS "switch" 83)
+  , ("synchronized", TS "synchronized" 84)
+  , ("this", TS "this" 85)
+  , ("throw", TS "throw" 86)
+  , ("throws", TS "throws" 87)
+  , ("transient", TS "transient" 88)
+  , ("true", TS "true" 89)
+  , ("try", TS "try" 90)
+  , ("volatile", TS "volatile" 91)
+  , ("while", TS "while" 92)
+  , ("{", TS "{" 93)
+  , ("|", TS "|" 94)
+  , ("|=", TS "|=" 95)
+  , ("||", TS "||" 96)
+  , ("}", TS "}" 97)
+  , ("~", TS "~" 98)
+  ]
 
 -- | Unquote string literal.
 unescapeInitTail :: String -> String

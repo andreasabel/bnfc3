@@ -13,9 +13,12 @@ module LexCubicaltt where
 import Prelude
 
 import qualified Data.Bits
-import Data.Char     (ord)
-import Data.Function (on)
-import Data.Word     (Word8)
+import           Data.Char     (ord)
+import           Data.Function (on)
+import           Data.Maybe    (fromMaybe)
+import qualified Data.Map      as Map
+import           Data.Map      (Map)
+import           Data.Word     (Word8)
 }
 
 -- Predefined character classes
@@ -148,133 +151,64 @@ tokenText t = case t of
 prToken :: Token -> String
 prToken t = tokenText t
 
--- | Finite map from text to token organized as binary search tree.
-data BTree
-  = N
-    -- ^ Nil (leaf).
-  | B String Tok BTree BTree
-    -- ^ Binary node.
-  deriving (Show)
-
 -- | Convert potential keyword into token or use fallback conversion.
 eitherResIdent :: (String -> Tok) -> String -> Tok
-eitherResIdent tv s = treeFind resWords
-  where
-  treeFind N = tv s
-  treeFind (B a t left right) =
-    case compare s a of
-      LT -> treeFind left
-      GT -> treeFind right
-      EQ -> t
+eitherResIdent tv s = fromMaybe (tv s) (Map.lookup s resWords)
 
--- | The keywords and symbols of the language organized as binary search tree.
-resWords :: BTree
-resWords =
-    b "data" 26
-      (b "<" 13
-           (b ".1" 7
-                (b "," 4
-                     (b ")" 2
-                          (b "(" 1
-                               N
-                               N)
-                          (b "*" 3
-                               N
-                               N))
-                     (b "->" 6
-                          (b "-" 5
-                               N
-                               N)
-                          N))
-                (b "1" 10
-                     (b "0" 9
-                          (b ".2" 8
-                               N
-                               N)
-                          N)
-                     (b ";" 12
-                          (b ":" 11
-                               N
-                               N)
-                          N)))
-           (b "U" 20
-                (b "Glue" 17
-                     (b ">" 15
-                          (b "=" 14
-                               N
-                               N)
-                          (b "@" 16
-                               N
-                               N))
-                     (b "PathP" 19
-                          (b "Id" 18
-                               N
-                               N)
-                          N))
-                (b "\\/" 23
-                     (b "\\" 22
-                          (b "[" 21
-                               N
-                               N)
-                          N)
-                     (b "comp" 25
-                          (b "]" 24
-                               N
-                               N)
-                          N))))
-      (b "split" 39
-           (b "import" 33
-                (b "hdata" 30
-                     (b "glue" 28
-                          (b "fill" 27
-                               N
-                               N)
-                          (b "hComp" 29
-                               N
-                               N))
-                     (b "idJ" 32
-                          (b "idC" 31
-                               N
-                               N)
-                          N))
-                (b "module" 36
-                     (b "let" 35
-                          (b "in" 34
-                               N
-                               N)
-                          N)
-                     (b "opaque" 38
-                          (b "mutual" 37
-                               N
-                               N)
-                          N)))
-           (b "unglue" 45
-                (b "transparent_all" 42
-                     (b "transparent" 41
-                          (b "split@" 40
-                               N
-                               N)
-                          N)
-                     (b "undefined" 44
-                          (b "transport" 43
-                               N
-                               N)
-                          N))
-                (b "{" 48
-                     (b "with" 47
-                          (b "where" 46
-                               N
-                               N)
-                          N)
-                     (b "}" 50
-                          (b "|" 49
-                               N
-                               N)
-                          N))))
-  where
-  b s n = B bs (TS bs n)
-    where
-    bs = s
+-- | The keywords and symbols of the language organized as a Map.
+resWords :: Map String Tok
+resWords = Map.fromAscList
+  [ ("(", TS "(" 1)
+  , (")", TS ")" 2)
+  , ("*", TS "*" 3)
+  , (",", TS "," 4)
+  , ("-", TS "-" 5)
+  , ("->", TS "->" 6)
+  , (".1", TS ".1" 7)
+  , (".2", TS ".2" 8)
+  , ("0", TS "0" 9)
+  , ("1", TS "1" 10)
+  , (":", TS ":" 11)
+  , (";", TS ";" 12)
+  , ("<", TS "<" 13)
+  , ("=", TS "=" 14)
+  , (">", TS ">" 15)
+  , ("@", TS "@" 16)
+  , ("Glue", TS "Glue" 17)
+  , ("Id", TS "Id" 18)
+  , ("PathP", TS "PathP" 19)
+  , ("U", TS "U" 20)
+  , ("[", TS "[" 21)
+  , ("\\", TS "\\" 22)
+  , ("\\/", TS "\\/" 23)
+  , ("]", TS "]" 24)
+  , ("comp", TS "comp" 25)
+  , ("data", TS "data" 26)
+  , ("fill", TS "fill" 27)
+  , ("glue", TS "glue" 28)
+  , ("hComp", TS "hComp" 29)
+  , ("hdata", TS "hdata" 30)
+  , ("idC", TS "idC" 31)
+  , ("idJ", TS "idJ" 32)
+  , ("import", TS "import" 33)
+  , ("in", TS "in" 34)
+  , ("let", TS "let" 35)
+  , ("module", TS "module" 36)
+  , ("mutual", TS "mutual" 37)
+  , ("opaque", TS "opaque" 38)
+  , ("split", TS "split" 39)
+  , ("split@", TS "split@" 40)
+  , ("transparent", TS "transparent" 41)
+  , ("transparent_all", TS "transparent_all" 42)
+  , ("transport", TS "transport" 43)
+  , ("undefined", TS "undefined" 44)
+  , ("unglue", TS "unglue" 45)
+  , ("where", TS "where" 46)
+  , ("with", TS "with" 47)
+  , ("{", TS "{" 48)
+  , ("|", TS "|" 49)
+  , ("}", TS "}" 50)
+  ]
 
 -- | Unquote string literal.
 unescapeInitTail :: String -> String

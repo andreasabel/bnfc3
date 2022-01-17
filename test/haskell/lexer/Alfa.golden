@@ -13,9 +13,12 @@ module LexAlfa where
 import Prelude
 
 import qualified Data.Bits
-import Data.Char     (ord)
-import Data.Function (on)
-import Data.Word     (Word8)
+import           Data.Char     (ord)
+import           Data.Function (on)
+import           Data.Maybe    (fromMaybe)
+import qualified Data.Map      as Map
+import           Data.Map      (Map)
+import           Data.Word     (Word8)
 }
 
 -- Predefined character classes
@@ -164,111 +167,53 @@ tokenText t = case t of
 prToken :: Token -> String
 prToken t = tokenText t
 
--- | Finite map from text to token organized as binary search tree.
-data BTree
-  = N
-    -- ^ Nil (leaf).
-  | B String Tok BTree BTree
-    -- ^ Binary node.
-  deriving (Show)
-
 -- | Convert potential keyword into token or use fallback conversion.
 eitherResIdent :: (String -> Tok) -> String -> Tok
-eitherResIdent tv s = treeFind resWords
-  where
-  treeFind N = tv s
-  treeFind (B a t left right) =
-    case compare s a of
-      LT -> treeFind left
-      GT -> treeFind right
-      EQ -> t
+eitherResIdent tv s = fromMaybe (tv s) (Map.lookup s resWords)
 
--- | The keywords and symbols of the language organized as binary search tree.
-resWords :: BTree
-resWords =
-    b "idata" 20
-      (b "?" 10
-           (b "->" 5
-                (b ")" 3
-                     (b "(" 2
-                          (b "#" 1
-                               N
-                               N)
-                          N)
-                     (b "," 4
-                          N
-                          N))
-                (b ";" 8
-                     (b "::" 7
-                          (b "." 6
-                               N
-                               N)
-                          N)
-                     (b "=" 9
-                          N
-                          N)))
-           (b "_" 15
-                (b "Type" 13
-                     (b "Set" 12
-                          (b "@_" 11
-                               N
-                               N)
-                          N)
-                     (b "\\" 14
-                          N
-                          N))
-                (b "concrete" 18
-                     (b "case" 17
-                          (b "abstract" 16
-                               N
-                               N)
-                          N)
-                     (b "data" 19
-                          N
-                          N))))
-      (b "public" 30
-           (b "of" 25
-                (b "let" 23
-                     (b "in" 22
-                          (b "import" 21
-                               N
-                               N)
-                          N)
-                     (b "mutual" 24
-                          N
-                          N))
-                (b "postulate" 28
-                     (b "package" 27
-                          (b "open" 26
-                               N
-                               N)
-                          N)
-                     (b "private" 29
-                          N
-                          N)))
-           (b "where" 35
-                (b "type" 33
-                     (b "struct" 32
-                          (b "sig" 31
-                               N
-                               N)
-                          N)
-                     (b "use" 34
-                          N
-                          N))
-                (b "|->" 38
-                     (b "|" 37
-                          (b "{" 36
-                               N
-                               N)
-                          N)
-                     (b "}" 39
-                          N
-                          N))))
-  where
-  b s n = B bs (TS bs n)
-    where
-    bs = s
+-- | The keywords and symbols of the language organized as a Map.
+resWords :: Map String Tok
+resWords = Map.fromAscList
+  [ ("#", TS "#" 1)
+  , ("(", TS "(" 2)
+  , (")", TS ")" 3)
+  , (",", TS "," 4)
+  , ("->", TS "->" 5)
+  , (".", TS "." 6)
+  , ("::", TS "::" 7)
+  , (";", TS ";" 8)
+  , ("=", TS "=" 9)
+  , ("?", TS "?" 10)
+  , ("@_", TS "@_" 11)
+  , ("Set", TS "Set" 12)
+  , ("Type", TS "Type" 13)
+  , ("\\", TS "\\" 14)
+  , ("_", TS "_" 15)
+  , ("abstract", TS "abstract" 16)
+  , ("case", TS "case" 17)
+  , ("concrete", TS "concrete" 18)
+  , ("data", TS "data" 19)
+  , ("idata", TS "idata" 20)
+  , ("import", TS "import" 21)
+  , ("in", TS "in" 22)
+  , ("let", TS "let" 23)
+  , ("mutual", TS "mutual" 24)
+  , ("of", TS "of" 25)
+  , ("open", TS "open" 26)
+  , ("package", TS "package" 27)
+  , ("postulate", TS "postulate" 28)
+  , ("private", TS "private" 29)
+  , ("public", TS "public" 30)
+  , ("sig", TS "sig" 31)
+  , ("struct", TS "struct" 32)
+  , ("type", TS "type" 33)
+  , ("use", TS "use" 34)
+  , ("where", TS "where" 35)
+  , ("{", TS "{" 36)
+  , ("|", TS "|" 37)
+  , ("|->", TS "|->" 38)
+  , ("}", TS "}" 39)
+  ]
 
 -- | Unquote string literal.
 unescapeInitTail :: String -> String

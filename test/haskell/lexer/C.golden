@@ -13,9 +13,12 @@ module LexC where
 import Prelude
 
 import qualified Data.Bits
-import Data.Char     (ord)
-import Data.Function (on)
-import Data.Word     (Word8)
+import           Data.Char     (ord)
+import           Data.Function (on)
+import           Data.Maybe    (fromMaybe)
+import qualified Data.Map      as Map
+import           Data.Map      (Map)
+import           Data.Word     (Word8)
 }
 
 -- Predefined character classes
@@ -232,191 +235,93 @@ tokenText t = case t of
 prToken :: Token -> String
 prToken t = tokenText t
 
--- | Finite map from text to token organized as binary search tree.
-data BTree
-  = N
-    -- ^ Nil (leaf).
-  | B String Tok BTree BTree
-    -- ^ Binary node.
-  deriving (Show)
-
 -- | Convert potential keyword into token or use fallback conversion.
 eitherResIdent :: (String -> Tok) -> String -> Tok
-eitherResIdent tv s = treeFind resWords
-  where
-  treeFind N = tv s
-  treeFind (B a t left right) =
-    case compare s a of
-      LT -> treeFind left
-      GT -> treeFind right
-      EQ -> t
+eitherResIdent tv s = fromMaybe (tv s) (Map.lookup s resWords)
 
--- | The keywords and symbols of the language organized as binary search tree.
-resWords :: BTree
-resWords =
-    b "^" 40
-      (b "." 20
-           (b "*" 10
-                (b "&" 5
-                     (b "%" 3
-                          (b "!=" 2
-                               (b "!" 1
-                                    N
-                                    N)
-                               N)
-                          (b "%=" 4
-                               N
-                               N))
-                     (b "(" 8
-                          (b "&=" 7
-                               (b "&&" 6
-                                    N
-                                    N)
-                               N)
-                          (b ")" 9
-                               N
-                               N)))
-                (b "," 15
-                     (b "++" 13
-                          (b "+" 12
-                               (b "*=" 11
-                                    N
-                                    N)
-                               N)
-                          (b "+=" 14
-                               N
-                               N))
-                     (b "-=" 18
-                          (b "--" 17
-                               (b "-" 16
-                                    N
-                                    N)
-                               N)
-                          (b "->" 19
-                               N
-                               N))))
-           (b "=" 30
-                (b ";" 25
-                     (b "/=" 23
-                          (b "/" 22
-                               (b "..." 21
-                                    N
-                                    N)
-                               N)
-                          (b ":" 24
-                               N
-                               N))
-                     (b "<<=" 28
-                          (b "<<" 27
-                               (b "<" 26
-                                    N
-                                    N)
-                               N)
-                          (b "<=" 29
-                               N
-                               N)))
-                (b ">>=" 35
-                     (b ">=" 33
-                          (b ">" 32
-                               (b "==" 31
-                                    N
-                                    N)
-                               N)
-                          (b ">>" 34
-                               N
-                               N))
-                     (b "[" 38
-                          (b "Typedef_name" 37
-                               (b "?" 36
-                                    N
-                                    N)
-                               N)
-                          (b "]" 39
-                               N
-                               N)))))
-      (b "register" 60
-           (b "double" 50
-                (b "char" 45
-                     (b "break" 43
-                          (b "auto" 42
-                               (b "^=" 41
-                                    N
-                                    N)
-                               N)
-                          (b "case" 44
-                               N
-                               N))
-                     (b "default" 48
-                          (b "continue" 47
-                               (b "const" 46
-                                    N
-                                    N)
-                               N)
-                          (b "do" 49
-                               N
-                               N)))
-                (b "for" 55
-                     (b "extern" 53
-                          (b "enum" 52
-                               (b "else" 51
-                                    N
-                                    N)
-                               N)
-                          (b "float" 54
-                               N
-                               N))
-                     (b "int" 58
-                          (b "if" 57
-                               (b "goto" 56
-                                    N
-                                    N)
-                               N)
-                          (b "long" 59
-                               N
-                               N))))
-           (b "unsigned" 70
-                (b "static" 65
-                     (b "signed" 63
-                          (b "short" 62
-                               (b "return" 61
-                                    N
-                                    N)
-                               N)
-                          (b "sizeof" 64
-                               N
-                               N))
-                     (b "typedef" 68
-                          (b "switch" 67
-                               (b "struct" 66
-                                    N
-                                    N)
-                               N)
-                          (b "union" 69
-                               N
-                               N)))
-                (b "|" 75
-                     (b "while" 73
-                          (b "volatile" 72
-                               (b "void" 71
-                                    N
-                                    N)
-                               N)
-                          (b "{" 74
-                               N
-                               N))
-                     (b "}" 78
-                          (b "||" 77
-                               (b "|=" 76
-                                    N
-                                    N)
-                               N)
-                          (b "~" 79
-                               N
-                               N)))))
-  where
-  b s n = B bs (TS bs n)
-    where
-    bs = s
+-- | The keywords and symbols of the language organized as a Map.
+resWords :: Map String Tok
+resWords = Map.fromAscList
+  [ ("!", TS "!" 1)
+  , ("!=", TS "!=" 2)
+  , ("%", TS "%" 3)
+  , ("%=", TS "%=" 4)
+  , ("&", TS "&" 5)
+  , ("&&", TS "&&" 6)
+  , ("&=", TS "&=" 7)
+  , ("(", TS "(" 8)
+  , (")", TS ")" 9)
+  , ("*", TS "*" 10)
+  , ("*=", TS "*=" 11)
+  , ("+", TS "+" 12)
+  , ("++", TS "++" 13)
+  , ("+=", TS "+=" 14)
+  , (",", TS "," 15)
+  , ("-", TS "-" 16)
+  , ("--", TS "--" 17)
+  , ("-=", TS "-=" 18)
+  , ("->", TS "->" 19)
+  , (".", TS "." 20)
+  , ("...", TS "..." 21)
+  , ("/", TS "/" 22)
+  , ("/=", TS "/=" 23)
+  , (":", TS ":" 24)
+  , (";", TS ";" 25)
+  , ("<", TS "<" 26)
+  , ("<<", TS "<<" 27)
+  , ("<<=", TS "<<=" 28)
+  , ("<=", TS "<=" 29)
+  , ("=", TS "=" 30)
+  , ("==", TS "==" 31)
+  , (">", TS ">" 32)
+  , (">=", TS ">=" 33)
+  , (">>", TS ">>" 34)
+  , (">>=", TS ">>=" 35)
+  , ("?", TS "?" 36)
+  , ("Typedef_name", TS "Typedef_name" 37)
+  , ("[", TS "[" 38)
+  , ("]", TS "]" 39)
+  , ("^", TS "^" 40)
+  , ("^=", TS "^=" 41)
+  , ("auto", TS "auto" 42)
+  , ("break", TS "break" 43)
+  , ("case", TS "case" 44)
+  , ("char", TS "char" 45)
+  , ("const", TS "const" 46)
+  , ("continue", TS "continue" 47)
+  , ("default", TS "default" 48)
+  , ("do", TS "do" 49)
+  , ("double", TS "double" 50)
+  , ("else", TS "else" 51)
+  , ("enum", TS "enum" 52)
+  , ("extern", TS "extern" 53)
+  , ("float", TS "float" 54)
+  , ("for", TS "for" 55)
+  , ("goto", TS "goto" 56)
+  , ("if", TS "if" 57)
+  , ("int", TS "int" 58)
+  , ("long", TS "long" 59)
+  , ("register", TS "register" 60)
+  , ("return", TS "return" 61)
+  , ("short", TS "short" 62)
+  , ("signed", TS "signed" 63)
+  , ("sizeof", TS "sizeof" 64)
+  , ("static", TS "static" 65)
+  , ("struct", TS "struct" 66)
+  , ("switch", TS "switch" 67)
+  , ("typedef", TS "typedef" 68)
+  , ("union", TS "union" 69)
+  , ("unsigned", TS "unsigned" 70)
+  , ("void", TS "void" 71)
+  , ("volatile", TS "volatile" 72)
+  , ("while", TS "while" 73)
+  , ("{", TS "{" 74)
+  , ("|", TS "|" 75)
+  , ("|=", TS "|=" 76)
+  , ("||", TS "||" 77)
+  , ("}", TS "}" 78)
+  , ("~", TS "~" 79)
+  ]
 
 -- | Unquote string literal.
 unescapeInitTail :: String -> String

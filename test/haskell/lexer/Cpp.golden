@@ -13,9 +13,12 @@ module LexCpp where
 import Prelude
 
 import qualified Data.Bits
-import Data.Char     (ord)
-import Data.Function (on)
-import Data.Word     (Word8)
+import           Data.Char     (ord)
+import           Data.Function (on)
+import           Data.Maybe    (fromMaybe)
+import qualified Data.Map      as Map
+import           Data.Map      (Map)
+import           Data.Word     (Word8)
 }
 
 -- Predefined character classes
@@ -150,97 +153,46 @@ tokenText t = case t of
 prToken :: Token -> String
 prToken t = tokenText t
 
--- | Finite map from text to token organized as binary search tree.
-data BTree
-  = N
-    -- ^ Nil (leaf).
-  | B String Tok BTree BTree
-    -- ^ Binary node.
-  deriving (Show)
-
 -- | Convert potential keyword into token or use fallback conversion.
 eitherResIdent :: (String -> Tok) -> String -> Tok
-eitherResIdent tv s = treeFind resWords
-  where
-  treeFind N = tv s
-  treeFind (B a t left right) =
-    case compare s a of
-      LT -> treeFind left
-      GT -> treeFind right
-      EQ -> t
+eitherResIdent tv s = fromMaybe (tv s) (Map.lookup s resWords)
 
--- | The keywords and symbols of the language organized as binary search tree.
-resWords :: BTree
-resWords =
-    b ">" 17
-      (b "-" 9
-           (b "*" 5
-                (b "(" 3
-                     (b "&&" 2
-                          (b "!=" 1
-                               N
-                               N)
-                          N)
-                     (b ")" 4
-                          N
-                          N))
-                (b "++" 7
-                     (b "+" 6
-                          N
-                          N)
-                     (b "," 8
-                          N
-                          N)))
-           (b "<" 13
-                (b "/" 11
-                     (b "--" 10
-                          N
-                          N)
-                     (b ";" 12
-                          N
-                          N))
-                (b "=" 15
-                     (b "<=" 14
-                          N
-                          N)
-                     (b "==" 16
-                          N
-                          N))))
-      (b "return" 25
-           (b "else" 21
-                (b "bool" 19
-                     (b ">=" 18
-                          N
-                          N)
-                     (b "double" 20
-                          N
-                          N))
-                (b "if" 23
-                     (b "false" 22
-                          N
-                          N)
-                     (b "int" 24
-                          N
-                          N)))
-           (b "while" 29
-                (b "true" 27
-                     (b "string" 26
-                          N
-                          N)
-                     (b "void" 28
-                          N
-                          N))
-                (b "||" 31
-                     (b "{" 30
-                          N
-                          N)
-                     (b "}" 32
-                          N
-                          N))))
-  where
-  b s n = B bs (TS bs n)
-    where
-    bs = s
+-- | The keywords and symbols of the language organized as a Map.
+resWords :: Map String Tok
+resWords = Map.fromAscList
+  [ ("!=", TS "!=" 1)
+  , ("&&", TS "&&" 2)
+  , ("(", TS "(" 3)
+  , (")", TS ")" 4)
+  , ("*", TS "*" 5)
+  , ("+", TS "+" 6)
+  , ("++", TS "++" 7)
+  , (",", TS "," 8)
+  , ("-", TS "-" 9)
+  , ("--", TS "--" 10)
+  , ("/", TS "/" 11)
+  , (";", TS ";" 12)
+  , ("<", TS "<" 13)
+  , ("<=", TS "<=" 14)
+  , ("=", TS "=" 15)
+  , ("==", TS "==" 16)
+  , (">", TS ">" 17)
+  , (">=", TS ">=" 18)
+  , ("bool", TS "bool" 19)
+  , ("double", TS "double" 20)
+  , ("else", TS "else" 21)
+  , ("false", TS "false" 22)
+  , ("if", TS "if" 23)
+  , ("int", TS "int" 24)
+  , ("return", TS "return" 25)
+  , ("string", TS "string" 26)
+  , ("true", TS "true" 27)
+  , ("void", TS "void" 28)
+  , ("while", TS "while" 29)
+  , ("{", TS "{" 30)
+  , ("||", TS "||" 31)
+  , ("}", TS "}" 32)
+  ]
 
 -- | Unquote string literal.
 unescapeInitTail :: String -> String

@@ -75,6 +75,7 @@ executable printer-test-normal
   build-depends:
     , array                        ^>=0.5.4.0
     , base
+    , containers                    >= 0.6.0.1 && < 0.7
     , filepath                     ^>=1.4
     , pretty-show
     , prettyprinter                ^>=1.7.0
@@ -157,6 +158,7 @@ executable printer-test-functor
   build-depends:
     , array                        ^>=0.5.4.0
     , base
+    , containers                    >= 0.6.0.1 && < 0.7
     , filepath                     ^>=1.4
     , pretty-show
     , prettyprinter                ^>=1.7.0
@@ -252,6 +254,7 @@ executable printer-test-gadt
   build-depends:
     , array                        ^>=0.5.4.0
     , base
+    , containers                    >= 0.6.0.1 && < 0.7
     , filepath                     ^>=1.4
     , mtl                          ^>=2.2.2
     , pretty-show

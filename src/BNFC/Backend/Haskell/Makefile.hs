@@ -87,7 +87,7 @@ makefileDoc lbnf hsOpts force cfName outDir pathToGrammar =
     [ "# Makefile for building the parser and test program."
     , emptyDoc
     , "GHC        = ghc"
-    , "GHC_OPTS   = -package prettyprinter -package prettyprinter-ansi-terminal"
+    , "GHC_OPTS   = -package containers -package prettyprinter -package prettyprinter-ansi-terminal"
     , "HAPPY      = happy"
     , "HAPPY_OPTS = --array --info --ghc --coerce"
     , "ALEX       = alex"
