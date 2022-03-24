@@ -1,7 +1,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 
 module BNFC.Backend.Haskell.AbstractSyntax
-  ( haskellAbstractSyntax, printFunctions )
+  ( cf2abs, haskellAbstractSyntax, printFunctions )
 
   where
 
@@ -113,7 +113,7 @@ cf2doc lbnf cfName inDir nameSpace astRules functions toks functor generic hasDa
 
     tokens = if null toks
              then Nothing
-             else Just $ printTokens generic toks
+             else Just $ printTokens generic tokenText toks
 
     posDef = if defPosition
              then Just positionDef
@@ -509,21 +509,28 @@ printFunction functor label fun = vsep [ haddock, header, withBody ]
 
 -- | Print user defined tokens.
 
-printTokens :: Bool -> [(CatName,TokenDef)] -> Doc ()
-printTokens generic =
-  vsep . intersperse emptyDoc . fmap (uncurry (printToken generic))
+printTokens :: Bool -> TokenText -> [(CatName,TokenDef)] -> Doc ()
+printTokens generic tokenText =
+  vsep . intersperse emptyDoc . fmap (uncurry (printToken generic tokenText))
 
-printToken :: Bool -> CatName -> TokenDef -> Doc ()
-printToken generic catName tokenDef = case tokenDef of
+printToken :: Bool -> TokenText -> CatName -> TokenDef -> Doc ()
+printToken generic tokenText catName tokenDef = case tokenDef of
   (TokenDef PositionToken _ _) -> vsep
     [ hang 4 $ vsep ["newtype" <+> tName
-      ,"=" <+> tName <+> "(" <> "(C.Int, C.Int)" <> "," <+> "T.String" <> ")"]
+      ,"=" <+> tName <+> "(" <> "(C.Int, C.Int)" <> "," <+> argType <> ")"]
     , derivingClassesTokens generic False]
       where
         tName = (fromString . toList) catName
+        argType = tokArgType tokenText
   (TokenDef NoPositionToken _ _) -> vsep
     [ hang 4 $ vsep [ "newtype" <+> tName
-      , "=" <+> tName <+> "T.String" ]
+      , "=" <+> tName <+> argType ]
     , derivingClassesTokens generic True ]
       where
         tName = fromString . toList $ catName
+        argType = tokArgType tokenText
+
+tokArgType :: TokenText -> Doc ()
+tokArgType = \case
+  StringToken -> "T.String"
+  TextToken   -> "Data.Text.Text"

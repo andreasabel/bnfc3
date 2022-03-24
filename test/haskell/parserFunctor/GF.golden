@@ -7,10 +7,84 @@
 module ParGF
   ( happyError
   , myLexer
-  , pExp
   , pGrammar
+  , pListModDef
   , pModDef
+  , pConcSpec
+  , pListConcSpec
+  , pConcExp
+  , pListTransfer
+  , pTransfer
+  , pModType
+  , pModBody
+  , pListTopDef
+  , pExtend
+  , pListOpenDecl
+  , pOpens
+  , pOpenDecl
+  , pComplMod
+  , pQualOpen
+  , pListIncluded
+  , pIncluded
+  , pDef
+  , pTopDef
+  , pCatDef
+  , pFunDef
+  , pDataDef
+  , pDataConstr
+  , pListDataConstr
+  , pParDef
+  , pParConstr
+  , pPrintDef
+  , pFlagDef
+  , pListDef
+  , pListCatDef
+  , pListFunDef
+  , pListDataDef
+  , pListParDef
+  , pListPrintDef
+  , pListFlagDef
+  , pListParConstr
+  , pListIdent
+  , pName
+  , pListName
+  , pLocDef
+  , pListLocDef
+  , pExp4
+  , pExp3
+  , pExp2
+  , pExp1
+  , pExp
+  , pListExp
+  , pExps
+  , pPatt1
+  , pPatt
+  , pPattAss
+  , pLabel
+  , pSort
+  , pListPattAss
+  , pPattAlt
+  , pListPatt
+  , pListPattAlt
+  , pBind
+  , pListBind
+  , pDecl
+  , pTupleComp
+  , pPattTupleComp
+  , pListTupleComp
+  , pListPattTupleComp
+  , pCase
+  , pListCase
+  , pEquation
+  , pListEquation
+  , pAltern
+  , pListAltern
+  , pDDecl
+  , pListDDecl
   , pOldGrammar
+  , pIncludeDecl
+  , pFileName
+  , pListFileName
   ) where
 
 import Prelude
@@ -20,10 +94,84 @@ import LexGF
 
 }
 
-%name pExp_internal Exp
 %name pGrammar_internal Grammar
+%name pListModDef_internal ListModDef
 %name pModDef_internal ModDef
+%name pConcSpec_internal ConcSpec
+%name pListConcSpec_internal ListConcSpec
+%name pConcExp_internal ConcExp
+%name pListTransfer_internal ListTransfer
+%name pTransfer_internal Transfer
+%name pModType_internal ModType
+%name pModBody_internal ModBody
+%name pListTopDef_internal ListTopDef
+%name pExtend_internal Extend
+%name pListOpenDecl_internal ListOpenDecl
+%name pOpens_internal Opens
+%name pOpenDecl_internal OpenDecl
+%name pComplMod_internal ComplMod
+%name pQualOpen_internal QualOpen
+%name pListIncluded_internal ListIncluded
+%name pIncluded_internal Included
+%name pDef_internal Def
+%name pTopDef_internal TopDef
+%name pCatDef_internal CatDef
+%name pFunDef_internal FunDef
+%name pDataDef_internal DataDef
+%name pDataConstr_internal DataConstr
+%name pListDataConstr_internal ListDataConstr
+%name pParDef_internal ParDef
+%name pParConstr_internal ParConstr
+%name pPrintDef_internal PrintDef
+%name pFlagDef_internal FlagDef
+%name pListDef_internal ListDef
+%name pListCatDef_internal ListCatDef
+%name pListFunDef_internal ListFunDef
+%name pListDataDef_internal ListDataDef
+%name pListParDef_internal ListParDef
+%name pListPrintDef_internal ListPrintDef
+%name pListFlagDef_internal ListFlagDef
+%name pListParConstr_internal ListParConstr
+%name pListIdent_internal ListIdent
+%name pName_internal Name
+%name pListName_internal ListName
+%name pLocDef_internal LocDef
+%name pListLocDef_internal ListLocDef
+%name pExp4_internal Exp4
+%name pExp3_internal Exp3
+%name pExp2_internal Exp2
+%name pExp1_internal Exp1
+%name pExp_internal Exp
+%name pListExp_internal ListExp
+%name pExps_internal Exps
+%name pPatt1_internal Patt1
+%name pPatt_internal Patt
+%name pPattAss_internal PattAss
+%name pLabel_internal Label
+%name pSort_internal Sort
+%name pListPattAss_internal ListPattAss
+%name pPattAlt_internal PattAlt
+%name pListPatt_internal ListPatt
+%name pListPattAlt_internal ListPattAlt
+%name pBind_internal Bind
+%name pListBind_internal ListBind
+%name pDecl_internal Decl
+%name pTupleComp_internal TupleComp
+%name pPattTupleComp_internal PattTupleComp
+%name pListTupleComp_internal ListTupleComp
+%name pListPattTupleComp_internal ListPattTupleComp
+%name pCase_internal Case
+%name pListCase_internal ListCase
+%name pEquation_internal Equation
+%name pListEquation_internal ListEquation
+%name pAltern_internal Altern
+%name pListAltern_internal ListAltern
+%name pDDecl_internal DDecl
+%name pListDDecl_internal ListDDecl
 %name pOldGrammar_internal OldGrammar
+%name pIncludeDecl_internal IncludeDecl
+%name pFileName_internal FileName
+%name pListFileName_internal ListFileName
 %monad { Err } { (>>=) } { return }
 %tokentype {Token}
 
@@ -612,15 +760,237 @@ myLexer = tokens
 
 -- Entrypoints
 
-pExp :: [Token] -> Err AbsGF.Exp
-pExp = fmap snd . pExp_internal
-
 pGrammar :: [Token] -> Err AbsGF.Grammar
 pGrammar = fmap snd . pGrammar_internal
+
+pListModDef :: [Token] -> Err [AbsGF.ModDef]
+pListModDef = fmap snd . pListModDef_internal
 
 pModDef :: [Token] -> Err AbsGF.ModDef
 pModDef = fmap snd . pModDef_internal
 
+pConcSpec :: [Token] -> Err AbsGF.ConcSpec
+pConcSpec = fmap snd . pConcSpec_internal
+
+pListConcSpec :: [Token] -> Err [AbsGF.ConcSpec]
+pListConcSpec = fmap snd . pListConcSpec_internal
+
+pConcExp :: [Token] -> Err AbsGF.ConcExp
+pConcExp = fmap snd . pConcExp_internal
+
+pListTransfer :: [Token] -> Err [AbsGF.Transfer]
+pListTransfer = fmap snd . pListTransfer_internal
+
+pTransfer :: [Token] -> Err AbsGF.Transfer
+pTransfer = fmap snd . pTransfer_internal
+
+pModType :: [Token] -> Err AbsGF.ModType
+pModType = fmap snd . pModType_internal
+
+pModBody :: [Token] -> Err AbsGF.ModBody
+pModBody = fmap snd . pModBody_internal
+
+pListTopDef :: [Token] -> Err [AbsGF.TopDef]
+pListTopDef = fmap snd . pListTopDef_internal
+
+pExtend :: [Token] -> Err AbsGF.Extend
+pExtend = fmap snd . pExtend_internal
+
+pListOpenDecl :: [Token] -> Err [AbsGF.OpenDecl]
+pListOpenDecl = fmap snd . pListOpenDecl_internal
+
+pOpens :: [Token] -> Err AbsGF.Opens
+pOpens = fmap snd . pOpens_internal
+
+pOpenDecl :: [Token] -> Err AbsGF.OpenDecl
+pOpenDecl = fmap snd . pOpenDecl_internal
+
+pComplMod :: [Token] -> Err AbsGF.ComplMod
+pComplMod = fmap snd . pComplMod_internal
+
+pQualOpen :: [Token] -> Err AbsGF.QualOpen
+pQualOpen = fmap snd . pQualOpen_internal
+
+pListIncluded :: [Token] -> Err [AbsGF.Included]
+pListIncluded = fmap snd . pListIncluded_internal
+
+pIncluded :: [Token] -> Err AbsGF.Included
+pIncluded = fmap snd . pIncluded_internal
+
+pDef :: [Token] -> Err AbsGF.Def
+pDef = fmap snd . pDef_internal
+
+pTopDef :: [Token] -> Err AbsGF.TopDef
+pTopDef = fmap snd . pTopDef_internal
+
+pCatDef :: [Token] -> Err AbsGF.CatDef
+pCatDef = fmap snd . pCatDef_internal
+
+pFunDef :: [Token] -> Err AbsGF.FunDef
+pFunDef = fmap snd . pFunDef_internal
+
+pDataDef :: [Token] -> Err AbsGF.DataDef
+pDataDef = fmap snd . pDataDef_internal
+
+pDataConstr :: [Token] -> Err AbsGF.DataConstr
+pDataConstr = fmap snd . pDataConstr_internal
+
+pListDataConstr :: [Token] -> Err [AbsGF.DataConstr]
+pListDataConstr = fmap snd . pListDataConstr_internal
+
+pParDef :: [Token] -> Err AbsGF.ParDef
+pParDef = fmap snd . pParDef_internal
+
+pParConstr :: [Token] -> Err AbsGF.ParConstr
+pParConstr = fmap snd . pParConstr_internal
+
+pPrintDef :: [Token] -> Err AbsGF.PrintDef
+pPrintDef = fmap snd . pPrintDef_internal
+
+pFlagDef :: [Token] -> Err AbsGF.FlagDef
+pFlagDef = fmap snd . pFlagDef_internal
+
+pListDef :: [Token] -> Err [AbsGF.Def]
+pListDef = fmap snd . pListDef_internal
+
+pListCatDef :: [Token] -> Err [AbsGF.CatDef]
+pListCatDef = fmap snd . pListCatDef_internal
+
+pListFunDef :: [Token] -> Err [AbsGF.FunDef]
+pListFunDef = fmap snd . pListFunDef_internal
+
+pListDataDef :: [Token] -> Err [AbsGF.DataDef]
+pListDataDef = fmap snd . pListDataDef_internal
+
+pListParDef :: [Token] -> Err [AbsGF.ParDef]
+pListParDef = fmap snd . pListParDef_internal
+
+pListPrintDef :: [Token] -> Err [AbsGF.PrintDef]
+pListPrintDef = fmap snd . pListPrintDef_internal
+
+pListFlagDef :: [Token] -> Err [AbsGF.FlagDef]
+pListFlagDef = fmap snd . pListFlagDef_internal
+
+pListParConstr :: [Token] -> Err [AbsGF.ParConstr]
+pListParConstr = fmap snd . pListParConstr_internal
+
+pListIdent :: [Token] -> Err [AbsGF.Ident]
+pListIdent = fmap snd . pListIdent_internal
+
+pName :: [Token] -> Err AbsGF.Name
+pName = fmap snd . pName_internal
+
+pListName :: [Token] -> Err [AbsGF.Name]
+pListName = fmap snd . pListName_internal
+
+pLocDef :: [Token] -> Err AbsGF.LocDef
+pLocDef = fmap snd . pLocDef_internal
+
+pListLocDef :: [Token] -> Err [AbsGF.LocDef]
+pListLocDef = fmap snd . pListLocDef_internal
+
+pExp4 :: [Token] -> Err AbsGF.Exp
+pExp4 = fmap snd . pExp4_internal
+
+pExp3 :: [Token] -> Err AbsGF.Exp
+pExp3 = fmap snd . pExp3_internal
+
+pExp2 :: [Token] -> Err AbsGF.Exp
+pExp2 = fmap snd . pExp2_internal
+
+pExp1 :: [Token] -> Err AbsGF.Exp
+pExp1 = fmap snd . pExp1_internal
+
+pExp :: [Token] -> Err AbsGF.Exp
+pExp = fmap snd . pExp_internal
+
+pListExp :: [Token] -> Err [AbsGF.Exp]
+pListExp = fmap snd . pListExp_internal
+
+pExps :: [Token] -> Err AbsGF.Exps
+pExps = fmap snd . pExps_internal
+
+pPatt1 :: [Token] -> Err AbsGF.Patt
+pPatt1 = fmap snd . pPatt1_internal
+
+pPatt :: [Token] -> Err AbsGF.Patt
+pPatt = fmap snd . pPatt_internal
+
+pPattAss :: [Token] -> Err AbsGF.PattAss
+pPattAss = fmap snd . pPattAss_internal
+
+pLabel :: [Token] -> Err AbsGF.Label
+pLabel = fmap snd . pLabel_internal
+
+pSort :: [Token] -> Err AbsGF.Sort
+pSort = fmap snd . pSort_internal
+
+pListPattAss :: [Token] -> Err [AbsGF.PattAss]
+pListPattAss = fmap snd . pListPattAss_internal
+
+pPattAlt :: [Token] -> Err AbsGF.PattAlt
+pPattAlt = fmap snd . pPattAlt_internal
+
+pListPatt :: [Token] -> Err [AbsGF.Patt]
+pListPatt = fmap snd . pListPatt_internal
+
+pListPattAlt :: [Token] -> Err [AbsGF.PattAlt]
+pListPattAlt = fmap snd . pListPattAlt_internal
+
+pBind :: [Token] -> Err AbsGF.Bind
+pBind = fmap snd . pBind_internal
+
+pListBind :: [Token] -> Err [AbsGF.Bind]
+pListBind = fmap snd . pListBind_internal
+
+pDecl :: [Token] -> Err AbsGF.Decl
+pDecl = fmap snd . pDecl_internal
+
+pTupleComp :: [Token] -> Err AbsGF.TupleComp
+pTupleComp = fmap snd . pTupleComp_internal
+
+pPattTupleComp :: [Token] -> Err AbsGF.PattTupleComp
+pPattTupleComp = fmap snd . pPattTupleComp_internal
+
+pListTupleComp :: [Token] -> Err [AbsGF.TupleComp]
+pListTupleComp = fmap snd . pListTupleComp_internal
+
+pListPattTupleComp :: [Token] -> Err [AbsGF.PattTupleComp]
+pListPattTupleComp = fmap snd . pListPattTupleComp_internal
+
+pCase :: [Token] -> Err AbsGF.Case
+pCase = fmap snd . pCase_internal
+
+pListCase :: [Token] -> Err [AbsGF.Case]
+pListCase = fmap snd . pListCase_internal
+
+pEquation :: [Token] -> Err AbsGF.Equation
+pEquation = fmap snd . pEquation_internal
+
+pListEquation :: [Token] -> Err [AbsGF.Equation]
+pListEquation = fmap snd . pListEquation_internal
+
+pAltern :: [Token] -> Err AbsGF.Altern
+pAltern = fmap snd . pAltern_internal
+
+pListAltern :: [Token] -> Err [AbsGF.Altern]
+pListAltern = fmap snd . pListAltern_internal
+
+pDDecl :: [Token] -> Err AbsGF.DDecl
+pDDecl = fmap snd . pDDecl_internal
+
+pListDDecl :: [Token] -> Err [AbsGF.DDecl]
+pListDDecl = fmap snd . pListDDecl_internal
+
 pOldGrammar :: [Token] -> Err AbsGF.OldGrammar
 pOldGrammar = fmap snd . pOldGrammar_internal
+
+pIncludeDecl :: [Token] -> Err AbsGF.IncludeDecl
+pIncludeDecl = fmap snd . pIncludeDecl_internal
+
+pFileName :: [Token] -> Err AbsGF.FileName
+pFileName = fmap snd . pFileName_internal
+
+pListFileName :: [Token] -> Err [AbsGF.FileName]
+pListFileName = fmap snd . pListFileName_internal
 }

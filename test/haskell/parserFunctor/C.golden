@@ -7,9 +7,73 @@
 module ParC
   ( happyError
   , myLexer
-  , pExp
   , pProgram
+  , pListExternal_declaration
+  , pExternal_declaration
+  , pFunction_def
+  , pDec
+  , pListDec
+  , pListDeclaration_specifier
+  , pDeclaration_specifier
+  , pListInit_declarator
+  , pInit_declarator
+  , pType_specifier
+  , pStorage_class_specifier
+  , pType_qualifier
+  , pStruct_or_union_spec
+  , pStruct_or_union
+  , pListStruct_dec
+  , pStruct_dec
+  , pListSpec_qual
+  , pSpec_qual
+  , pListStruct_declarator
+  , pStruct_declarator
+  , pEnum_specifier
+  , pListEnumerator
+  , pEnumerator
+  , pDeclarator
+  , pDirect_declarator
+  , pPointer
+  , pListType_qualifier
+  , pParameter_type
+  , pParameter_declarations
+  , pParameter_declaration
+  , pListIdent
+  , pInitializer
+  , pInitializers
+  , pType_name
+  , pAbstract_declarator
+  , pDir_abs_dec
   , pStm
+  , pLabeled_stm
+  , pCompound_stm
+  , pExpression_stm
+  , pSelection_stm
+  , pIter_stm
+  , pJump_stm
+  , pListStm
+  , pExp
+  , pExp2
+  , pExp3
+  , pExp4
+  , pExp5
+  , pExp6
+  , pExp7
+  , pExp8
+  , pExp9
+  , pExp10
+  , pExp11
+  , pExp12
+  , pExp13
+  , pExp14
+  , pExp15
+  , pExp16
+  , pExp17
+  , pConstant
+  , pConstant_expression
+  , pUnary_operator
+  , pListExp2
+  , pAssignment_op
   ) where
 
 import Prelude
@@ -19,9 +83,73 @@ import LexC
 
 }
 
-%name pExp_internal Exp
 %name pProgram_internal Program
+%name pListExternal_declaration_internal ListExternal_declaration
+%name pExternal_declaration_internal External_declaration
+%name pFunction_def_internal Function_def
+%name pDec_internal Dec
+%name pListDec_internal ListDec
+%name pListDeclaration_specifier_internal ListDeclaration_specifier
+%name pDeclaration_specifier_internal Declaration_specifier
+%name pListInit_declarator_internal ListInit_declarator
+%name pInit_declarator_internal Init_declarator
+%name pType_specifier_internal Type_specifier
+%name pStorage_class_specifier_internal Storage_class_specifier
+%name pType_qualifier_internal Type_qualifier
+%name pStruct_or_union_spec_internal Struct_or_union_spec
+%name pStruct_or_union_internal Struct_or_union
+%name pListStruct_dec_internal ListStruct_dec
+%name pStruct_dec_internal Struct_dec
+%name pListSpec_qual_internal ListSpec_qual
+%name pSpec_qual_internal Spec_qual
+%name pListStruct_declarator_internal ListStruct_declarator
+%name pStruct_declarator_internal Struct_declarator
+%name pEnum_specifier_internal Enum_specifier
+%name pListEnumerator_internal ListEnumerator
+%name pEnumerator_internal Enumerator
+%name pDeclarator_internal Declarator
+%name pDirect_declarator_internal Direct_declarator
+%name pPointer_internal Pointer
+%name pListType_qualifier_internal ListType_qualifier
+%name pParameter_type_internal Parameter_type
+%name pParameter_declarations_internal Parameter_declarations
+%name pParameter_declaration_internal Parameter_declaration
+%name pListIdent_internal ListIdent
+%name pInitializer_internal Initializer
+%name pInitializers_internal Initializers
+%name pType_name_internal Type_name
+%name pAbstract_declarator_internal Abstract_declarator
+%name pDir_abs_dec_internal Dir_abs_dec
 %name pStm_internal Stm
+%name pLabeled_stm_internal Labeled_stm
+%name pCompound_stm_internal Compound_stm
+%name pExpression_stm_internal Expression_stm
+%name pSelection_stm_internal Selection_stm
+%name pIter_stm_internal Iter_stm
+%name pJump_stm_internal Jump_stm
+%name pListStm_internal ListStm
+%name pExp_internal Exp
+%name pExp2_internal Exp2
+%name pExp3_internal Exp3
+%name pExp4_internal Exp4
+%name pExp5_internal Exp5
+%name pExp6_internal Exp6
+%name pExp7_internal Exp7
+%name pExp8_internal Exp8
+%name pExp9_internal Exp9
+%name pExp10_internal Exp10
+%name pExp11_internal Exp11
+%name pExp12_internal Exp12
+%name pExp13_internal Exp13
+%name pExp14_internal Exp14
+%name pExp15_internal Exp15
+%name pExp16_internal Exp16
+%name pExp17_internal Exp17
+%name pConstant_internal Constant
+%name pConstant_expression_internal Constant_expression
+%name pUnary_operator_internal Unary_operator
+%name pListExp2_internal ListExp2
+%name pAssignment_op_internal Assignment_op
 %monad { Err } { (>>=) } { return }
 %tokentype {Token}
 
@@ -630,12 +758,204 @@ myLexer = tokens
 
 -- Entrypoints
 
-pExp :: [Token] -> Err AbsC.Exp
-pExp = fmap snd . pExp_internal
-
 pProgram :: [Token] -> Err AbsC.Program
 pProgram = fmap snd . pProgram_internal
 
+pListExternal_declaration :: [Token] -> Err [AbsC.External_declaration]
+pListExternal_declaration = fmap snd . pListExternal_declaration_internal
+
+pExternal_declaration :: [Token] -> Err AbsC.External_declaration
+pExternal_declaration = fmap snd . pExternal_declaration_internal
+
+pFunction_def :: [Token] -> Err AbsC.Function_def
+pFunction_def = fmap snd . pFunction_def_internal
+
+pDec :: [Token] -> Err AbsC.Dec
+pDec = fmap snd . pDec_internal
+
+pListDec :: [Token] -> Err [AbsC.Dec]
+pListDec = fmap snd . pListDec_internal
+
+pListDeclaration_specifier :: [Token] -> Err [AbsC.Declaration_specifier]
+pListDeclaration_specifier = fmap snd . pListDeclaration_specifier_internal
+
+pDeclaration_specifier :: [Token] -> Err AbsC.Declaration_specifier
+pDeclaration_specifier = fmap snd . pDeclaration_specifier_internal
+
+pListInit_declarator :: [Token] -> Err [AbsC.Init_declarator]
+pListInit_declarator = fmap snd . pListInit_declarator_internal
+
+pInit_declarator :: [Token] -> Err AbsC.Init_declarator
+pInit_declarator = fmap snd . pInit_declarator_internal
+
+pType_specifier :: [Token] -> Err AbsC.Type_specifier
+pType_specifier = fmap snd . pType_specifier_internal
+
+pStorage_class_specifier :: [Token] -> Err AbsC.Storage_class_specifier
+pStorage_class_specifier = fmap snd . pStorage_class_specifier_internal
+
+pType_qualifier :: [Token] -> Err AbsC.Type_qualifier
+pType_qualifier = fmap snd . pType_qualifier_internal
+
+pStruct_or_union_spec :: [Token] -> Err AbsC.Struct_or_union_spec
+pStruct_or_union_spec = fmap snd . pStruct_or_union_spec_internal
+
+pStruct_or_union :: [Token] -> Err AbsC.Struct_or_union
+pStruct_or_union = fmap snd . pStruct_or_union_internal
+
+pListStruct_dec :: [Token] -> Err [AbsC.Struct_dec]
+pListStruct_dec = fmap snd . pListStruct_dec_internal
+
+pStruct_dec :: [Token] -> Err AbsC.Struct_dec
+pStruct_dec = fmap snd . pStruct_dec_internal
+
+pListSpec_qual :: [Token] -> Err [AbsC.Spec_qual]
+pListSpec_qual = fmap snd . pListSpec_qual_internal
+
+pSpec_qual :: [Token] -> Err AbsC.Spec_qual
+pSpec_qual = fmap snd . pSpec_qual_internal
+
+pListStruct_declarator :: [Token] -> Err [AbsC.Struct_declarator]
+pListStruct_declarator = fmap snd . pListStruct_declarator_internal
+
+pStruct_declarator :: [Token] -> Err AbsC.Struct_declarator
+pStruct_declarator = fmap snd . pStruct_declarator_internal
+
+pEnum_specifier :: [Token] -> Err AbsC.Enum_specifier
+pEnum_specifier = fmap snd . pEnum_specifier_internal
+
+pListEnumerator :: [Token] -> Err [AbsC.Enumerator]
+pListEnumerator = fmap snd . pListEnumerator_internal
+
+pEnumerator :: [Token] -> Err AbsC.Enumerator
+pEnumerator = fmap snd . pEnumerator_internal
+
+pDeclarator :: [Token] -> Err AbsC.Declarator
+pDeclarator = fmap snd . pDeclarator_internal
+
+pDirect_declarator :: [Token] -> Err AbsC.Direct_declarator
+pDirect_declarator = fmap snd . pDirect_declarator_internal
+
+pPointer :: [Token] -> Err AbsC.Pointer
+pPointer = fmap snd . pPointer_internal
+
+pListType_qualifier :: [Token] -> Err [AbsC.Type_qualifier]
+pListType_qualifier = fmap snd . pListType_qualifier_internal
+
+pParameter_type :: [Token] -> Err AbsC.Parameter_type
+pParameter_type = fmap snd . pParameter_type_internal
+
+pParameter_declarations :: [Token] -> Err AbsC.Parameter_declarations
+pParameter_declarations = fmap snd . pParameter_declarations_internal
+
+pParameter_declaration :: [Token] -> Err AbsC.Parameter_declaration
+pParameter_declaration = fmap snd . pParameter_declaration_internal
+
+pListIdent :: [Token] -> Err [AbsC.Ident]
+pListIdent = fmap snd . pListIdent_internal
+
+pInitializer :: [Token] -> Err AbsC.Initializer
+pInitializer = fmap snd . pInitializer_internal
+
+pInitializers :: [Token] -> Err AbsC.Initializers
+pInitializers = fmap snd . pInitializers_internal
+
+pType_name :: [Token] -> Err AbsC.Type_name
+pType_name = fmap snd . pType_name_internal
+
+pAbstract_declarator :: [Token] -> Err AbsC.Abstract_declarator
+pAbstract_declarator = fmap snd . pAbstract_declarator_internal
+
+pDir_abs_dec :: [Token] -> Err AbsC.Dir_abs_dec
+pDir_abs_dec = fmap snd . pDir_abs_dec_internal
+
 pStm :: [Token] -> Err AbsC.Stm
 pStm = fmap snd . pStm_internal
+
+pLabeled_stm :: [Token] -> Err AbsC.Labeled_stm
+pLabeled_stm = fmap snd . pLabeled_stm_internal
+
+pCompound_stm :: [Token] -> Err AbsC.Compound_stm
+pCompound_stm = fmap snd . pCompound_stm_internal
+
+pExpression_stm :: [Token] -> Err AbsC.Expression_stm
+pExpression_stm = fmap snd . pExpression_stm_internal
+
+pSelection_stm :: [Token] -> Err AbsC.Selection_stm
+pSelection_stm = fmap snd . pSelection_stm_internal
+
+pIter_stm :: [Token] -> Err AbsC.Iter_stm
+pIter_stm = fmap snd . pIter_stm_internal
+
+pJump_stm :: [Token] -> Err AbsC.Jump_stm
+pJump_stm = fmap snd . pJump_stm_internal
+
+pListStm :: [Token] -> Err [AbsC.Stm]
+pListStm = fmap snd . pListStm_internal
+
+pExp :: [Token] -> Err AbsC.Exp
+pExp = fmap snd . pExp_internal
+
+pExp2 :: [Token] -> Err AbsC.Exp
+pExp2 = fmap snd . pExp2_internal
+
+pExp3 :: [Token] -> Err AbsC.Exp
+pExp3 = fmap snd . pExp3_internal
+
+pExp4 :: [Token] -> Err AbsC.Exp
+pExp4 = fmap snd . pExp4_internal
+
+pExp5 :: [Token] -> Err AbsC.Exp
+pExp5 = fmap snd . pExp5_internal
+
+pExp6 :: [Token] -> Err AbsC.Exp
+pExp6 = fmap snd . pExp6_internal
+
+pExp7 :: [Token] -> Err AbsC.Exp
+pExp7 = fmap snd . pExp7_internal
+
+pExp8 :: [Token] -> Err AbsC.Exp
+pExp8 = fmap snd . pExp8_internal
+
+pExp9 :: [Token] -> Err AbsC.Exp
+pExp9 = fmap snd . pExp9_internal
+
+pExp10 :: [Token] -> Err AbsC.Exp
+pExp10 = fmap snd . pExp10_internal
+
+pExp11 :: [Token] -> Err AbsC.Exp
+pExp11 = fmap snd . pExp11_internal
+
+pExp12 :: [Token] -> Err AbsC.Exp
+pExp12 = fmap snd . pExp12_internal
+
+pExp13 :: [Token] -> Err AbsC.Exp
+pExp13 = fmap snd . pExp13_internal
+
+pExp14 :: [Token] -> Err AbsC.Exp
+pExp14 = fmap snd . pExp14_internal
+
+pExp15 :: [Token] -> Err AbsC.Exp
+pExp15 = fmap snd . pExp15_internal
+
+pExp16 :: [Token] -> Err AbsC.Exp
+pExp16 = fmap snd . pExp16_internal
+
+pExp17 :: [Token] -> Err AbsC.Exp
+pExp17 = fmap snd . pExp17_internal
+
+pConstant :: [Token] -> Err AbsC.Constant
+pConstant = fmap snd . pConstant_internal
+
+pConstant_expression :: [Token] -> Err AbsC.Constant_expression
+pConstant_expression = fmap snd . pConstant_expression_internal
+
+pUnary_operator :: [Token] -> Err AbsC.Unary_operator
+pUnary_operator = fmap snd . pUnary_operator_internal
+
+pListExp2 :: [Token] -> Err [AbsC.Exp]
+pListExp2 = fmap snd . pListExp2_internal
+
+pAssignment_op :: [Token] -> Err AbsC.Assignment_op
+pAssignment_op = fmap snd . pAssignment_op_internal
 }

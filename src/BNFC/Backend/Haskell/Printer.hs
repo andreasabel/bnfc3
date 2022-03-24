@@ -38,7 +38,8 @@ haskellPrinter lbnf = do
       rules         = filterRules $ astRules st
       tks           = tokens st
       funct         = functor $ haskellOpts st
-      prettyPrinter = cf2printer lbnf cfName inDirectory nSpace useGadt rules tks funct
+      tt            = tokenText $ haskellOpts st
+      prettyPrinter = cf2printer lbnf cfName inDirectory nSpace useGadt rules tks funct tt
   return [(mkFilePath inDirectory nSpace cfName "Print" "hs", prettyPrinter)]
   where
     filterRules :: [(Type, [(Label, ([Type], (Integer, ARHS)))])]
@@ -60,9 +61,10 @@ cf2printer :: LBNF
            -> [(Type, [(Label, ([Type], (Integer, ARHS)))])]
            -> [(CatName,TokenDef)]
            -> Bool
+           -> TokenText
            -> String
-cf2printer lbnf cfName inDir nameSpace gadt astRules tks funct =
-  docToString defaultLayoutOptions $ cf2doc lbnf cfName inDir nameSpace gadt astRules tks funct
+cf2printer lbnf cfName inDir nameSpace gadt astRules tks funct tokenText =
+  docToString defaultLayoutOptions $ cf2doc lbnf cfName inDir nameSpace gadt astRules tks funct tokenText
 
 
 cf2doc :: LBNF
@@ -73,8 +75,9 @@ cf2doc :: LBNF
        -> [(Type, [(Label, ([Type], (Integer, ARHS)))])]
        -> [(CatName,TokenDef)]
        -> Bool
+       -> TokenText
        -> Doc ()
-cf2doc lbnf cfName inDir nameSpace gadt astRules tokens functor =
+cf2doc lbnf cfName inDir nameSpace gadt astRules tokens functor tokenText =
   (vsep . intersperse emptyDoc) $
     printPrologue lbnf cfName inDir nameSpace gadt absName astRules
     :
@@ -87,7 +90,7 @@ cf2doc lbnf cfName inDir nameSpace gadt astRules tokens functor =
     tokenPrintInstances =
       if null tokens
       then Nothing
-      else Just $ printTokenInstances absName tokens
+      else Just $ printTokenInstances absName tokenText tokens
 
     catPrintInstances =
       if null astRules
@@ -240,12 +243,12 @@ printPrologue lbnf cfFileName inDir nameSpace gadt absName astRules =
 
 -- | Print tokens instances for the printer.
 
-printTokenInstances :: ModuleName -> [(CatName,TokenDef)] -> Doc ()
-printTokenInstances absName =
-  vsep . intersperse emptyDoc . fmap (printTokenInstance absName)
+printTokenInstances :: ModuleName -> TokenText -> [(CatName,TokenDef)] -> Doc ()
+printTokenInstances absName tokenText =
+  vsep . intersperse emptyDoc . fmap (printTokenInstance absName tokenText)
 
-printTokenInstance :: ModuleName -> (CatName,TokenDef) -> Doc ()
-printTokenInstance absName (cName, tokenDef) =
+printTokenInstance :: ModuleName -> TokenText -> (CatName,TokenDef) -> Doc ()
+printTokenInstance absName tokenText (cName, tokenDef) =
   case tokenDef of
     (TokenDef PositionToken _ _)   ->
       hang 2 $ vsep
@@ -262,7 +265,12 @@ printTokenInstance absName (cName, tokenDef) =
   where
     cat' = parseTokenName cName
     absModule = fromString absName <> dot
-    rhs = "=" <+> "token" <+> "Tok" <> cat' <+> parens "fromString i"
+    rhs = "=" <+> "token" <+> "Tok" <> cat' <+>
+      parens
+       ( if isStringToken tokenText
+         then "fromString i"
+         else "fromString $ T.unpack i"
+        )
 
 -- | Print cateries instances for the printer.
 

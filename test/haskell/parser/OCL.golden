@@ -7,9 +7,69 @@
 module ParOCL
   ( happyError
   , myLexer
-  , pConstrnt
-  , pExpression
   , pOCLfile
+  , pListOCLPackage
+  , pOCLPackage
+  , pPackageName
+  , pOCLExpressions
+  , pListConstrnt
+  , pConstrnt
+  , pListConstrBody
+  , pConstrBody
+  , pContextDeclaration
+  , pClassifierContext
+  , pOperationContext
+  , pStereotype
+  , pOperationName
+  , pListFormalParameter
+  , pFormalParameter
+  , pTypeSpecifier
+  , pCollectionType
+  , pReturnType
+  , pOCLExpression
+  , pLetExpression
+  , pListLetExpression
+  , pIfExpression
+  , pExpression
+  , pExpression1
+  , pExpression2
+  , pExpression3
+  , pExpression4
+  , pExpression5
+  , pExpression6
+  , pExpression7
+  , pExpression8
+  , pMessageArg
+  , pListMessageArg
+  , pPropertyCall
+  , pPathName
+  , pPName
+  , pListPName
+  , pPossQualifiers
+  , pQualifiers
+  , pPossTimeExpression
+  , pPossPropCallParam
+  , pDeclarator
+  , pDeclaratorVarList
+  , pListIdent
+  , pListExpression
+  , pPropertyCallParameters
+  , pPCPHelper
+  , pListPCPHelper
+  , pOCLLiteral
+  , pSimpleTypeSpecifier
+  , pLiteralCollection
+  , pListCollectionItem
+  , pCollectionItem
+  , pOCLNumber
+  , pLogicalOperator
+  , pCollectionKind
+  , pEqualityOperator
+  , pRelationalOperator
+  , pAddOperator
+  , pMultiplyOperator
+  , pUnaryOperator
+  , pPostfixOperator
   ) where
 
 import Prelude
@@ -19,9 +79,69 @@ import LexOCL
 
 }
 
-%name pConstrnt Constrnt
-%name pExpression Expression
 %name pOCLfile OCLfile
+%name pListOCLPackage ListOCLPackage
+%name pOCLPackage OCLPackage
+%name pPackageName PackageName
+%name pOCLExpressions OCLExpressions
+%name pListConstrnt ListConstrnt
+%name pConstrnt Constrnt
+%name pListConstrBody ListConstrBody
+%name pConstrBody ConstrBody
+%name pContextDeclaration ContextDeclaration
+%name pClassifierContext ClassifierContext
+%name pOperationContext OperationContext
+%name pStereotype Stereotype
+%name pOperationName OperationName
+%name pListFormalParameter ListFormalParameter
+%name pFormalParameter FormalParameter
+%name pTypeSpecifier TypeSpecifier
+%name pCollectionType CollectionType
+%name pReturnType ReturnType
+%name pOCLExpression OCLExpression
+%name pLetExpression LetExpression
+%name pListLetExpression ListLetExpression
+%name pIfExpression IfExpression
+%name pExpression Expression
+%name pExpression1 Expression1
+%name pExpression2 Expression2
+%name pExpression3 Expression3
+%name pExpression4 Expression4
+%name pExpression5 Expression5
+%name pExpression6 Expression6
+%name pExpression7 Expression7
+%name pExpression8 Expression8
+%name pMessageArg MessageArg
+%name pListMessageArg ListMessageArg
+%name pPropertyCall PropertyCall
+%name pPathName PathName
+%name pPName PName
+%name pListPName ListPName
+%name pPossQualifiers PossQualifiers
+%name pQualifiers Qualifiers
+%name pPossTimeExpression PossTimeExpression
+%name pPossPropCallParam PossPropCallParam
+%name pDeclarator Declarator
+%name pDeclaratorVarList DeclaratorVarList
+%name pListIdent ListIdent
+%name pListExpression ListExpression
+%name pPropertyCallParameters PropertyCallParameters
+%name pPCPHelper PCPHelper
+%name pListPCPHelper ListPCPHelper
+%name pOCLLiteral OCLLiteral
+%name pSimpleTypeSpecifier SimpleTypeSpecifier
+%name pLiteralCollection LiteralCollection
+%name pListCollectionItem ListCollectionItem
+%name pCollectionItem CollectionItem
+%name pOCLNumber OCLNumber
+%name pLogicalOperator LogicalOperator
+%name pCollectionKind CollectionKind
+%name pEqualityOperator EqualityOperator
+%name pRelationalOperator RelationalOperator
+%name pAddOperator AddOperator
+%name pMultiplyOperator MultiplyOperator
+%name pUnaryOperator UnaryOperator
+%name pPostfixOperator PostfixOperator
 %monad { Err } { (>>=) } { return }
 %tokentype {Token}
 

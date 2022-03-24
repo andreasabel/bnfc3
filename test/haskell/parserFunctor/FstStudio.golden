@@ -8,6 +8,15 @@ module ParFstStudio
   ( happyError
   , myLexer
   , pProgram
+  , pDef
+  , pExp
+  , pExp1
+  , pExp2
+  , pExp3
+  , pExp4
+  , pListDef
+  , pListExp
+  , pListIdent
   ) where
 
 import Prelude
@@ -18,6 +27,15 @@ import LexFstStudio
 }
 
 %name pProgram_internal Program
+%name pDef_internal Def
+%name pExp_internal Exp
+%name pExp1_internal Exp1
+%name pExp2_internal Exp2
+%name pExp3_internal Exp3
+%name pExp4_internal Exp4
+%name pListDef_internal ListDef
+%name pListExp_internal ListExp
+%name pListIdent_internal ListIdent
 %monad { Err } { (>>=) } { return }
 %tokentype {Token}
 
@@ -160,4 +178,31 @@ myLexer = tokens
 
 pProgram :: [Token] -> Err AbsFstStudio.Program
 pProgram = fmap snd . pProgram_internal
+
+pDef :: [Token] -> Err AbsFstStudio.Def
+pDef = fmap snd . pDef_internal
+
+pExp :: [Token] -> Err AbsFstStudio.Exp
+pExp = fmap snd . pExp_internal
+
+pExp1 :: [Token] -> Err AbsFstStudio.Exp
+pExp1 = fmap snd . pExp1_internal
+
+pExp2 :: [Token] -> Err AbsFstStudio.Exp
+pExp2 = fmap snd . pExp2_internal
+
+pExp3 :: [Token] -> Err AbsFstStudio.Exp
+pExp3 = fmap snd . pExp3_internal
+
+pExp4 :: [Token] -> Err AbsFstStudio.Exp
+pExp4 = fmap snd . pExp4_internal
+
+pListDef :: [Token] -> Err [AbsFstStudio.Def]
+pListDef = fmap snd . pListDef_internal
+
+pListExp :: [Token] -> Err [AbsFstStudio.Exp]
+pListExp = fmap snd . pListExp_internal
+
+pListIdent :: [Token] -> Err [AbsFstStudio.Ident]
+pListIdent = fmap snd . pListIdent_internal
 }

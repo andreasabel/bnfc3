@@ -8,6 +8,37 @@ module ParCore
   ( happyError
   , myLexer
   , pModule
+  , pTdef
+  , pListTdef
+  , pMaybeTy
+  , pCdef
+  , pListTyt
+  , pTyt
+  , pListCdef
+  , pVdefg
+  , pListVdefg
+  , pVdef
+  , pListVdef
+  , pExp2
+  , pExp1
+  , pExp
+  , pBind
+  , pListBind
+  , pAlt
+  , pListAlt
+  , pVbind
+  , pListVbind
+  , pTbind
+  , pListTbind
+  , pATbind
+  , pListATbind
+  , pTy2
+  , pTy1
+  , pTy
+  , pKind1
+  , pKind
+  , pLit
+  , pQualIdent
   ) where
 
 import Prelude
@@ -18,6 +49,37 @@ import LexCore
 }
 
 %name pModule_internal Module
+%name pTdef_internal Tdef
+%name pListTdef_internal ListTdef
+%name pMaybeTy_internal MaybeTy
+%name pCdef_internal Cdef
+%name pListTyt_internal ListTyt
+%name pTyt_internal Tyt
+%name pListCdef_internal ListCdef
+%name pVdefg_internal Vdefg
+%name pListVdefg_internal ListVdefg
+%name pVdef_internal Vdef
+%name pListVdef_internal ListVdef
+%name pExp2_internal Exp2
+%name pExp1_internal Exp1
+%name pExp_internal Exp
+%name pBind_internal Bind
+%name pListBind_internal ListBind
+%name pAlt_internal Alt
+%name pListAlt_internal ListAlt
+%name pVbind_internal Vbind
+%name pListVbind_internal ListVbind
+%name pTbind_internal Tbind
+%name pListTbind_internal ListTbind
+%name pATbind_internal ATbind
+%name pListATbind_internal ListATbind
+%name pTy2_internal Ty2
+%name pTy1_internal Ty1
+%name pTy_internal Ty
+%name pKind1_internal Kind1
+%name pKind_internal Kind
+%name pLit_internal Lit
+%name pQualIdent_internal QualIdent
 %monad { Err } { (>>=) } { return }
 %tokentype {Token}
 
@@ -260,4 +322,97 @@ myLexer = tokens
 
 pModule :: [Token] -> Err AbsCore.Module
 pModule = fmap snd . pModule_internal
+
+pTdef :: [Token] -> Err AbsCore.Tdef
+pTdef = fmap snd . pTdef_internal
+
+pListTdef :: [Token] -> Err [AbsCore.Tdef]
+pListTdef = fmap snd . pListTdef_internal
+
+pMaybeTy :: [Token] -> Err AbsCore.MaybeTy
+pMaybeTy = fmap snd . pMaybeTy_internal
+
+pCdef :: [Token] -> Err AbsCore.Cdef
+pCdef = fmap snd . pCdef_internal
+
+pListTyt :: [Token] -> Err [AbsCore.Tyt]
+pListTyt = fmap snd . pListTyt_internal
+
+pTyt :: [Token] -> Err AbsCore.Tyt
+pTyt = fmap snd . pTyt_internal
+
+pListCdef :: [Token] -> Err [AbsCore.Cdef]
+pListCdef = fmap snd . pListCdef_internal
+
+pVdefg :: [Token] -> Err AbsCore.Vdefg
+pVdefg = fmap snd . pVdefg_internal
+
+pListVdefg :: [Token] -> Err [AbsCore.Vdefg]
+pListVdefg = fmap snd . pListVdefg_internal
+
+pVdef :: [Token] -> Err AbsCore.Vdef
+pVdef = fmap snd . pVdef_internal
+
+pListVdef :: [Token] -> Err [AbsCore.Vdef]
+pListVdef = fmap snd . pListVdef_internal
+
+pExp2 :: [Token] -> Err AbsCore.Exp
+pExp2 = fmap snd . pExp2_internal
+
+pExp1 :: [Token] -> Err AbsCore.Exp
+pExp1 = fmap snd . pExp1_internal
+
+pExp :: [Token] -> Err AbsCore.Exp
+pExp = fmap snd . pExp_internal
+
+pBind :: [Token] -> Err AbsCore.Bind
+pBind = fmap snd . pBind_internal
+
+pListBind :: [Token] -> Err [AbsCore.Bind]
+pListBind = fmap snd . pListBind_internal
+
+pAlt :: [Token] -> Err AbsCore.Alt
+pAlt = fmap snd . pAlt_internal
+
+pListAlt :: [Token] -> Err [AbsCore.Alt]
+pListAlt = fmap snd . pListAlt_internal
+
+pVbind :: [Token] -> Err AbsCore.Vbind
+pVbind = fmap snd . pVbind_internal
+
+pListVbind :: [Token] -> Err [AbsCore.Vbind]
+pListVbind = fmap snd . pListVbind_internal
+
+pTbind :: [Token] -> Err AbsCore.Tbind
+pTbind = fmap snd . pTbind_internal
+
+pListTbind :: [Token] -> Err [AbsCore.Tbind]
+pListTbind = fmap snd . pListTbind_internal
+
+pATbind :: [Token] -> Err AbsCore.ATbind
+pATbind = fmap snd . pATbind_internal
+
+pListATbind :: [Token] -> Err [AbsCore.ATbind]
+pListATbind = fmap snd . pListATbind_internal
+
+pTy2 :: [Token] -> Err AbsCore.Ty
+pTy2 = fmap snd . pTy2_internal
+
+pTy1 :: [Token] -> Err AbsCore.Ty
+pTy1 = fmap snd . pTy1_internal
+
+pTy :: [Token] -> Err AbsCore.Ty
+pTy = fmap snd . pTy_internal
+
+pKind1 :: [Token] -> Err AbsCore.Kind
+pKind1 = fmap snd . pKind1_internal
+
+pKind :: [Token] -> Err AbsCore.Kind
+pKind = fmap snd . pKind_internal
+
+pLit :: [Token] -> Err AbsCore.Lit
+pLit = fmap snd . pLit_internal
+
+pQualIdent :: [Token] -> Err AbsCore.QualIdent
+pQualIdent = fmap snd . pQualIdent_internal
 }

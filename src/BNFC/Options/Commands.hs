@@ -4,6 +4,7 @@ module BNFC.Options.Commands where
 
 import BNFC.Prelude
 
+import BNFC.Backend.Agda.Options     ( AgdaBackendOptions, agdaOptionsParser )
 import BNFC.Backend.C                ( CBackendOptions, cOptionsParser )
 import BNFC.Backend.CPP              ( CppBackendOptions, cppOptionsParser )
 import BNFC.Backend.Haskell.Options  ( HaskellBackendOptions, haskellOptionsParser )
@@ -24,7 +25,10 @@ commandsParser = hsubparser
   <> command "cpp" (info (Cpp <$> cppOptionsParser) (progDesc "Output C++ code"))
 
   <> command "haskell" (info (Haskell <$> haskellOptionsParser)
-    (progDesc "Output Haskell code for use with Alex and Happy (default)"))
+    (progDesc "Output Haskell code for use with Alex and Happy"))
+
+  <> command "agda" (info (Agda <$> agdaOptionsParser)
+    (progDesc "Output Haskell code for use with Alex and Happy together with Agda bindings for AST, parser and printer"))
 
   <> command "java" (info (Java <$> javaOptionsParser) (progDesc "Output Java code"))
 
@@ -40,7 +44,8 @@ commandsParser = hsubparser
   )
 
 data Command
-  = C CBackendOptions
+  = Agda AgdaBackendOptions
+  | C CBackendOptions
   | Cpp CppBackendOptions
   | Haskell HaskellBackendOptions
   | Java JavaBackendOptions

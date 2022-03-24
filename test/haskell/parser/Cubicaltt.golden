@@ -7,8 +7,37 @@
 module ParCubicaltt
   ( happyError
   , myLexer
-  , pExp
   , pModule
+  , pImp
+  , pListImp
+  , pDecl
+  , pListDecl
+  , pExpWhere
+  , pExp
+  , pExp1
+  , pExp2
+  , pExp3
+  , pExp4
+  , pExp5
+  , pListExp
+  , pDir
+  , pSystem
+  , pFace
+  , pListFace
+  , pSide
+  , pListSide
+  , pFormula
+  , pFormula1
+  , pFormula2
+  , pBranch
+  , pListBranch
+  , pLabel
+  , pListLabel
+  , pTele
+  , pListTele
+  , pPTele
+  , pListPTele
+  , pListAIdent
   ) where
 
 import Prelude
@@ -18,8 +47,37 @@ import LexCubicaltt
 
 }
 
-%name pExp Exp
 %name pModule Module
+%name pImp Imp
+%name pListImp ListImp
+%name pDecl Decl
+%name pListDecl ListDecl
+%name pExpWhere ExpWhere
+%name pExp Exp
+%name pExp1 Exp1
+%name pExp2 Exp2
+%name pExp3 Exp3
+%name pExp4 Exp4
+%name pExp5 Exp5
+%name pListExp ListExp
+%name pDir Dir
+%name pSystem System
+%name pFace Face
+%name pListFace ListFace
+%name pSide Side
+%name pListSide ListSide
+%name pFormula Formula
+%name pFormula1 Formula1
+%name pFormula2 Formula2
+%name pBranch Branch
+%name pListBranch ListBranch
+%name pLabel Label
+%name pListLabel ListLabel
+%name pTele Tele
+%name pListTele ListTele
+%name pPTele PTele
+%name pListPTele ListPTele
+%name pListAIdent ListAIdent
 %monad { Err } { (>>=) } { return }
 %tokentype {Token}
 

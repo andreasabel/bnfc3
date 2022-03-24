@@ -7,9 +7,69 @@
 module ParOCL
   ( happyError
   , myLexer
-  , pConstrnt
-  , pExpression
   , pOCLfile
+  , pListOCLPackage
+  , pOCLPackage
+  , pPackageName
+  , pOCLExpressions
+  , pListConstrnt
+  , pConstrnt
+  , pListConstrBody
+  , pConstrBody
+  , pContextDeclaration
+  , pClassifierContext
+  , pOperationContext
+  , pStereotype
+  , pOperationName
+  , pListFormalParameter
+  , pFormalParameter
+  , pTypeSpecifier
+  , pCollectionType
+  , pReturnType
+  , pOCLExpression
+  , pLetExpression
+  , pListLetExpression
+  , pIfExpression
+  , pExpression
+  , pExpression1
+  , pExpression2
+  , pExpression3
+  , pExpression4
+  , pExpression5
+  , pExpression6
+  , pExpression7
+  , pExpression8
+  , pMessageArg
+  , pListMessageArg
+  , pPropertyCall
+  , pPathName
+  , pPName
+  , pListPName
+  , pPossQualifiers
+  , pQualifiers
+  , pPossTimeExpression
+  , pPossPropCallParam
+  , pDeclarator
+  , pDeclaratorVarList
+  , pListIdent
+  , pListExpression
+  , pPropertyCallParameters
+  , pPCPHelper
+  , pListPCPHelper
+  , pOCLLiteral
+  , pSimpleTypeSpecifier
+  , pLiteralCollection
+  , pListCollectionItem
+  , pCollectionItem
+  , pOCLNumber
+  , pLogicalOperator
+  , pCollectionKind
+  , pEqualityOperator
+  , pRelationalOperator
+  , pAddOperator
+  , pMultiplyOperator
+  , pUnaryOperator
+  , pPostfixOperator
   ) where
 
 import Prelude
@@ -19,9 +79,69 @@ import LexOCL
 
 }
 
-%name pConstrnt_internal Constrnt
-%name pExpression_internal Expression
 %name pOCLfile_internal OCLfile
+%name pListOCLPackage_internal ListOCLPackage
+%name pOCLPackage_internal OCLPackage
+%name pPackageName_internal PackageName
+%name pOCLExpressions_internal OCLExpressions
+%name pListConstrnt_internal ListConstrnt
+%name pConstrnt_internal Constrnt
+%name pListConstrBody_internal ListConstrBody
+%name pConstrBody_internal ConstrBody
+%name pContextDeclaration_internal ContextDeclaration
+%name pClassifierContext_internal ClassifierContext
+%name pOperationContext_internal OperationContext
+%name pStereotype_internal Stereotype
+%name pOperationName_internal OperationName
+%name pListFormalParameter_internal ListFormalParameter
+%name pFormalParameter_internal FormalParameter
+%name pTypeSpecifier_internal TypeSpecifier
+%name pCollectionType_internal CollectionType
+%name pReturnType_internal ReturnType
+%name pOCLExpression_internal OCLExpression
+%name pLetExpression_internal LetExpression
+%name pListLetExpression_internal ListLetExpression
+%name pIfExpression_internal IfExpression
+%name pExpression_internal Expression
+%name pExpression1_internal Expression1
+%name pExpression2_internal Expression2
+%name pExpression3_internal Expression3
+%name pExpression4_internal Expression4
+%name pExpression5_internal Expression5
+%name pExpression6_internal Expression6
+%name pExpression7_internal Expression7
+%name pExpression8_internal Expression8
+%name pMessageArg_internal MessageArg
+%name pListMessageArg_internal ListMessageArg
+%name pPropertyCall_internal PropertyCall
+%name pPathName_internal PathName
+%name pPName_internal PName
+%name pListPName_internal ListPName
+%name pPossQualifiers_internal PossQualifiers
+%name pQualifiers_internal Qualifiers
+%name pPossTimeExpression_internal PossTimeExpression
+%name pPossPropCallParam_internal PossPropCallParam
+%name pDeclarator_internal Declarator
+%name pDeclaratorVarList_internal DeclaratorVarList
+%name pListIdent_internal ListIdent
+%name pListExpression_internal ListExpression
+%name pPropertyCallParameters_internal PropertyCallParameters
+%name pPCPHelper_internal PCPHelper
+%name pListPCPHelper_internal ListPCPHelper
+%name pOCLLiteral_internal OCLLiteral
+%name pSimpleTypeSpecifier_internal SimpleTypeSpecifier
+%name pLiteralCollection_internal LiteralCollection
+%name pListCollectionItem_internal ListCollectionItem
+%name pCollectionItem_internal CollectionItem
+%name pOCLNumber_internal OCLNumber
+%name pLogicalOperator_internal LogicalOperator
+%name pCollectionKind_internal CollectionKind
+%name pEqualityOperator_internal EqualityOperator
+%name pRelationalOperator_internal RelationalOperator
+%name pAddOperator_internal AddOperator
+%name pMultiplyOperator_internal MultiplyOperator
+%name pUnaryOperator_internal UnaryOperator
+%name pPostfixOperator_internal PostfixOperator
 %monad { Err } { (>>=) } { return }
 %tokentype {Token}
 
@@ -452,12 +572,192 @@ myLexer = tokens
 
 -- Entrypoints
 
+pOCLfile :: [Token] -> Err AbsOCL.OCLfile
+pOCLfile = fmap snd . pOCLfile_internal
+
+pListOCLPackage :: [Token] -> Err [AbsOCL.OCLPackage]
+pListOCLPackage = fmap snd . pListOCLPackage_internal
+
+pOCLPackage :: [Token] -> Err AbsOCL.OCLPackage
+pOCLPackage = fmap snd . pOCLPackage_internal
+
+pPackageName :: [Token] -> Err AbsOCL.PackageName
+pPackageName = fmap snd . pPackageName_internal
+
+pOCLExpressions :: [Token] -> Err AbsOCL.OCLExpressions
+pOCLExpressions = fmap snd . pOCLExpressions_internal
+
+pListConstrnt :: [Token] -> Err [AbsOCL.Constrnt]
+pListConstrnt = fmap snd . pListConstrnt_internal
+
 pConstrnt :: [Token] -> Err AbsOCL.Constrnt
 pConstrnt = fmap snd . pConstrnt_internal
+
+pListConstrBody :: [Token] -> Err [AbsOCL.ConstrBody]
+pListConstrBody = fmap snd . pListConstrBody_internal
+
+pConstrBody :: [Token] -> Err AbsOCL.ConstrBody
+pConstrBody = fmap snd . pConstrBody_internal
+
+pContextDeclaration :: [Token] -> Err AbsOCL.ContextDeclaration
+pContextDeclaration = fmap snd . pContextDeclaration_internal
+
+pClassifierContext :: [Token] -> Err AbsOCL.ClassifierContext
+pClassifierContext = fmap snd . pClassifierContext_internal
+
+pOperationContext :: [Token] -> Err AbsOCL.OperationContext
+pOperationContext = fmap snd . pOperationContext_internal
+
+pStereotype :: [Token] -> Err AbsOCL.Stereotype
+pStereotype = fmap snd . pStereotype_internal
+
+pOperationName :: [Token] -> Err AbsOCL.OperationName
+pOperationName = fmap snd . pOperationName_internal
+
+pListFormalParameter :: [Token] -> Err [AbsOCL.FormalParameter]
+pListFormalParameter = fmap snd . pListFormalParameter_internal
+
+pFormalParameter :: [Token] -> Err AbsOCL.FormalParameter
+pFormalParameter = fmap snd . pFormalParameter_internal
+
+pTypeSpecifier :: [Token] -> Err AbsOCL.TypeSpecifier
+pTypeSpecifier = fmap snd . pTypeSpecifier_internal
+
+pCollectionType :: [Token] -> Err AbsOCL.CollectionType
+pCollectionType = fmap snd . pCollectionType_internal
+
+pReturnType :: [Token] -> Err AbsOCL.ReturnType
+pReturnType = fmap snd . pReturnType_internal
+
+pOCLExpression :: [Token] -> Err AbsOCL.OCLExpression
+pOCLExpression = fmap snd . pOCLExpression_internal
+
+pLetExpression :: [Token] -> Err AbsOCL.LetExpression
+pLetExpression = fmap snd . pLetExpression_internal
+
+pListLetExpression :: [Token] -> Err [AbsOCL.LetExpression]
+pListLetExpression = fmap snd . pListLetExpression_internal
+
+pIfExpression :: [Token] -> Err AbsOCL.IfExpression
+pIfExpression = fmap snd . pIfExpression_internal
 
 pExpression :: [Token] -> Err AbsOCL.Expression
 pExpression = fmap snd . pExpression_internal
 
-pOCLfile :: [Token] -> Err AbsOCL.OCLfile
-pOCLfile = fmap snd . pOCLfile_internal
+pExpression1 :: [Token] -> Err AbsOCL.Expression
+pExpression1 = fmap snd . pExpression1_internal
+
+pExpression2 :: [Token] -> Err AbsOCL.Expression
+pExpression2 = fmap snd . pExpression2_internal
+
+pExpression3 :: [Token] -> Err AbsOCL.Expression
+pExpression3 = fmap snd . pExpression3_internal
+
+pExpression4 :: [Token] -> Err AbsOCL.Expression
+pExpression4 = fmap snd . pExpression4_internal
+
+pExpression5 :: [Token] -> Err AbsOCL.Expression
+pExpression5 = fmap snd . pExpression5_internal
+
+pExpression6 :: [Token] -> Err AbsOCL.Expression
+pExpression6 = fmap snd . pExpression6_internal
+
+pExpression7 :: [Token] -> Err AbsOCL.Expression
+pExpression7 = fmap snd . pExpression7_internal
+
+pExpression8 :: [Token] -> Err AbsOCL.Expression
+pExpression8 = fmap snd . pExpression8_internal
+
+pMessageArg :: [Token] -> Err AbsOCL.MessageArg
+pMessageArg = fmap snd . pMessageArg_internal
+
+pListMessageArg :: [Token] -> Err [AbsOCL.MessageArg]
+pListMessageArg = fmap snd . pListMessageArg_internal
+
+pPropertyCall :: [Token] -> Err AbsOCL.PropertyCall
+pPropertyCall = fmap snd . pPropertyCall_internal
+
+pPathName :: [Token] -> Err AbsOCL.PathName
+pPathName = fmap snd . pPathName_internal
+
+pPName :: [Token] -> Err AbsOCL.PName
+pPName = fmap snd . pPName_internal
+
+pListPName :: [Token] -> Err [AbsOCL.PName]
+pListPName = fmap snd . pListPName_internal
+
+pPossQualifiers :: [Token] -> Err AbsOCL.PossQualifiers
+pPossQualifiers = fmap snd . pPossQualifiers_internal
+
+pQualifiers :: [Token] -> Err AbsOCL.Qualifiers
+pQualifiers = fmap snd . pQualifiers_internal
+
+pPossTimeExpression :: [Token] -> Err AbsOCL.PossTimeExpression
+pPossTimeExpression = fmap snd . pPossTimeExpression_internal
+
+pPossPropCallParam :: [Token] -> Err AbsOCL.PossPropCallParam
+pPossPropCallParam = fmap snd . pPossPropCallParam_internal
+
+pDeclarator :: [Token] -> Err AbsOCL.Declarator
+pDeclarator = fmap snd . pDeclarator_internal
+
+pDeclaratorVarList :: [Token] -> Err AbsOCL.DeclaratorVarList
+pDeclaratorVarList = fmap snd . pDeclaratorVarList_internal
+
+pListIdent :: [Token] -> Err [AbsOCL.Ident]
+pListIdent = fmap snd . pListIdent_internal
+
+pListExpression :: [Token] -> Err [AbsOCL.Expression]
+pListExpression = fmap snd . pListExpression_internal
+
+pPropertyCallParameters :: [Token] -> Err AbsOCL.PropertyCallParameters
+pPropertyCallParameters = fmap snd . pPropertyCallParameters_internal
+
+pPCPHelper :: [Token] -> Err AbsOCL.PCPHelper
+pPCPHelper = fmap snd . pPCPHelper_internal
+
+pListPCPHelper :: [Token] -> Err [AbsOCL.PCPHelper]
+pListPCPHelper = fmap snd . pListPCPHelper_internal
+
+pOCLLiteral :: [Token] -> Err AbsOCL.OCLLiteral
+pOCLLiteral = fmap snd . pOCLLiteral_internal
+
+pSimpleTypeSpecifier :: [Token] -> Err AbsOCL.SimpleTypeSpecifier
+pSimpleTypeSpecifier = fmap snd . pSimpleTypeSpecifier_internal
+
+pLiteralCollection :: [Token] -> Err AbsOCL.LiteralCollection
+pLiteralCollection = fmap snd . pLiteralCollection_internal
+
+pListCollectionItem :: [Token] -> Err [AbsOCL.CollectionItem]
+pListCollectionItem = fmap snd . pListCollectionItem_internal
+
+pCollectionItem :: [Token] -> Err AbsOCL.CollectionItem
+pCollectionItem = fmap snd . pCollectionItem_internal
+
+pOCLNumber :: [Token] -> Err AbsOCL.OCLNumber
+pOCLNumber = fmap snd . pOCLNumber_internal
+
+pLogicalOperator :: [Token] -> Err AbsOCL.LogicalOperator
+pLogicalOperator = fmap snd . pLogicalOperator_internal
+
+pCollectionKind :: [Token] -> Err AbsOCL.CollectionKind
+pCollectionKind = fmap snd . pCollectionKind_internal
+
+pEqualityOperator :: [Token] -> Err AbsOCL.EqualityOperator
+pEqualityOperator = fmap snd . pEqualityOperator_internal
+
+pRelationalOperator :: [Token] -> Err AbsOCL.RelationalOperator
+pRelationalOperator = fmap snd . pRelationalOperator_internal
+
+pAddOperator :: [Token] -> Err AbsOCL.AddOperator
+pAddOperator = fmap snd . pAddOperator_internal
+
+pMultiplyOperator :: [Token] -> Err AbsOCL.MultiplyOperator
+pMultiplyOperator = fmap snd . pMultiplyOperator_internal
+
+pUnaryOperator :: [Token] -> Err AbsOCL.UnaryOperator
+pUnaryOperator = fmap snd . pUnaryOperator_internal
+
+pPostfixOperator :: [Token] -> Err AbsOCL.PostfixOperator
+pPostfixOperator = fmap snd . pPostfixOperator_internal
 }

@@ -25,3 +25,11 @@ prPrec i j d = if i > j then parens d else d
 
 docToString :: LayoutOptions -> Doc () -> String
 docToString layoutOpts = renderString . layoutSmart layoutOpts
+
+-- | Replace all occurences of a value by another value
+replace :: (Eq a, Functor f) =>
+           a    -- ^ Value to replace
+        -> a    -- ^ Value to replace it with
+        -> f a
+        -> f a
+replace x y xs = (\z ->  if z == x then y else z) <$> xs

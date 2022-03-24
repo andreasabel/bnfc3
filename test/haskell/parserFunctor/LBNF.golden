@@ -8,6 +8,27 @@ module ParLBNF
   ( happyError
   , myLexer
   , pGrammar
+  , pListDef
+  , pListItem
+  , pDef
+  , pItem
+  , pCat
+  , pLabel
+  , pLabelId
+  , pProfItem
+  , pIntList
+  , pListInteger
+  , pListIntList
+  , pListProfItem
+  , pListString
+  , pListRHS
+  , pRHS
+  , pMinimumSize
+  , pReg2
+  , pReg1
+  , pReg3
+  , pReg
+  , pListIdent
   ) where
 
 import Prelude
@@ -18,6 +39,27 @@ import LexLBNF
 }
 
 %name pGrammar_internal Grammar
+%name pListDef_internal ListDef
+%name pListItem_internal ListItem
+%name pDef_internal Def
+%name pItem_internal Item
+%name pCat_internal Cat
+%name pLabel_internal Label
+%name pLabelId_internal LabelId
+%name pProfItem_internal ProfItem
+%name pIntList_internal IntList
+%name pListInteger_internal ListInteger
+%name pListIntList_internal ListIntList
+%name pListProfItem_internal ListProfItem
+%name pListString_internal ListString
+%name pListRHS_internal ListRHS
+%name pRHS_internal RHS
+%name pMinimumSize_internal MinimumSize
+%name pReg2_internal Reg2
+%name pReg1_internal Reg1
+%name pReg3_internal Reg3
+%name pReg_internal Reg
+%name pListIdent_internal ListIdent
 %monad { Err } { (>>=) } { return }
 %tokentype {Token}
 
@@ -232,4 +274,67 @@ myLexer = tokens
 
 pGrammar :: [Token] -> Err AbsLBNF.Grammar
 pGrammar = fmap snd . pGrammar_internal
+
+pListDef :: [Token] -> Err [AbsLBNF.Def]
+pListDef = fmap snd . pListDef_internal
+
+pListItem :: [Token] -> Err [AbsLBNF.Item]
+pListItem = fmap snd . pListItem_internal
+
+pDef :: [Token] -> Err AbsLBNF.Def
+pDef = fmap snd . pDef_internal
+
+pItem :: [Token] -> Err AbsLBNF.Item
+pItem = fmap snd . pItem_internal
+
+pCat :: [Token] -> Err AbsLBNF.Cat
+pCat = fmap snd . pCat_internal
+
+pLabel :: [Token] -> Err AbsLBNF.Label
+pLabel = fmap snd . pLabel_internal
+
+pLabelId :: [Token] -> Err AbsLBNF.LabelId
+pLabelId = fmap snd . pLabelId_internal
+
+pProfItem :: [Token] -> Err AbsLBNF.ProfItem
+pProfItem = fmap snd . pProfItem_internal
+
+pIntList :: [Token] -> Err AbsLBNF.IntList
+pIntList = fmap snd . pIntList_internal
+
+pListInteger :: [Token] -> Err [Integer]
+pListInteger = fmap snd . pListInteger_internal
+
+pListIntList :: [Token] -> Err [AbsLBNF.IntList]
+pListIntList = fmap snd . pListIntList_internal
+
+pListProfItem :: [Token] -> Err [AbsLBNF.ProfItem]
+pListProfItem = fmap snd . pListProfItem_internal
+
+pListString :: [Token] -> Err [String]
+pListString = fmap snd . pListString_internal
+
+pListRHS :: [Token] -> Err [AbsLBNF.RHS]
+pListRHS = fmap snd . pListRHS_internal
+
+pRHS :: [Token] -> Err AbsLBNF.RHS
+pRHS = fmap snd . pRHS_internal
+
+pMinimumSize :: [Token] -> Err AbsLBNF.MinimumSize
+pMinimumSize = fmap snd . pMinimumSize_internal
+
+pReg2 :: [Token] -> Err AbsLBNF.Reg
+pReg2 = fmap snd . pReg2_internal
+
+pReg1 :: [Token] -> Err AbsLBNF.Reg
+pReg1 = fmap snd . pReg1_internal
+
+pReg3 :: [Token] -> Err AbsLBNF.Reg
+pReg3 = fmap snd . pReg3_internal
+
+pReg :: [Token] -> Err AbsLBNF.Reg
+pReg = fmap snd . pReg_internal
+
+pListIdent :: [Token] -> Err [AbsLBNF.Ident]
+pListIdent = fmap snd . pListIdent_internal
 }

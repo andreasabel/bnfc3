@@ -22,6 +22,8 @@ import BNFC.Options.Target
 import BNFC.Backend.CommonInterface.Backend
 import BNFC.Backend.CommonInterface.Write
 
+import BNFC.Backend.Agda             ()
+import BNFC.Backend.Latex            ()
 import BNFC.Backend.Haskell          ()
 import BNFC.Backend.Txt2Tags         ()
 
@@ -90,6 +92,7 @@ runBnfcGrammar opts grammar = runWriter $ do
           lbnf <- withExcept show $ except eitherLBNF
           case command opts of
             Check                 -> return []
+            Agda agdaOpts         -> runBackend @'TargetAgda (globalOptions opts) agdaOpts lbnf
             C _cOpts              -> undefined
             Cpp _cppOpts          -> undefined
             Haskell hsOpts        -> runBackend @'TargetHaskell (globalOptions opts) hsOpts lbnf

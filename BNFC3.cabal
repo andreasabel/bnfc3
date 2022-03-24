@@ -130,6 +130,21 @@ library
         BNFC.Backend.Latex.Latex
         BNFC.Backend.Latex.Makefile
         BNFC.Backend.Latex.State
+        -- Agda backend
+        BNFC.Backend.Agda.AbstractSyntax
+        BNFC.Backend.Agda.InitState
+        BNFC.Backend.Agda.IOLib
+        BNFC.Backend.Agda.Lexer
+        BNFC.Backend.Agda.Main
+        BNFC.Backend.Agda.Makefile
+        BNFC.Backend.Agda.Options
+        BNFC.Backend.Agda.Parser
+        BNFC.Backend.Agda.Printer
+        BNFC.Backend.Agda.State
+        BNFC.Backend.Agda.Template
+        BNFC.Backend.Agda.Test
+        BNFC.Backend.Agda.Utilities.Utils
+        BNFC.Backend.Agda.Utilities.ReservedWords
         -- Haskell backend
         BNFC.Backend.Haskell.AbstractSyntax
         BNFC.Backend.Haskell.InitState
@@ -243,6 +258,19 @@ executable bnfc3
 
     build-depends:    base, BNFC3
 
+test-suite bnfc3-test-agda
+    import:           common-language-options
+    type:             exitcode-stdio-1.0
+    hs-source-dirs:   test/agda/makefile
+    main-is:          Main.hs
+    autogen-modules:  Paths_BNFC3
+    other-modules:    Paths_BNFC3
+
+    build-depends:
+        , base
+        , BNFC3
+        , filepath      ^>= 1.4
+        , text          ^>= 1.2.3.1
 
 test-suite bnfc3-test-check
     import:           common-language-options

@@ -7,8 +7,37 @@
 module ParCubicaltt
   ( happyError
   , myLexer
-  , pExp
   , pModule
+  , pImp
+  , pListImp
+  , pDecl
+  , pListDecl
+  , pExpWhere
+  , pExp
+  , pExp1
+  , pExp2
+  , pExp3
+  , pExp4
+  , pExp5
+  , pListExp
+  , pDir
+  , pSystem
+  , pFace
+  , pListFace
+  , pSide
+  , pListSide
+  , pFormula
+  , pFormula1
+  , pFormula2
+  , pBranch
+  , pListBranch
+  , pLabel
+  , pListLabel
+  , pTele
+  , pListTele
+  , pPTele
+  , pListPTele
+  , pListAIdent
   ) where
 
 import Prelude
@@ -18,8 +47,37 @@ import LexCubicaltt
 
 }
 
-%name pExp_internal Exp
 %name pModule_internal Module
+%name pImp_internal Imp
+%name pListImp_internal ListImp
+%name pDecl_internal Decl
+%name pListDecl_internal ListDecl
+%name pExpWhere_internal ExpWhere
+%name pExp_internal Exp
+%name pExp1_internal Exp1
+%name pExp2_internal Exp2
+%name pExp3_internal Exp3
+%name pExp4_internal Exp4
+%name pExp5_internal Exp5
+%name pListExp_internal ListExp
+%name pDir_internal Dir
+%name pSystem_internal System
+%name pFace_internal Face
+%name pListFace_internal ListFace
+%name pSide_internal Side
+%name pListSide_internal ListSide
+%name pFormula_internal Formula
+%name pFormula1_internal Formula1
+%name pFormula2_internal Formula2
+%name pBranch_internal Branch
+%name pListBranch_internal ListBranch
+%name pLabel_internal Label
+%name pListLabel_internal ListLabel
+%name pTele_internal Tele
+%name pListTele_internal ListTele
+%name pPTele_internal PTele
+%name pListPTele_internal ListPTele
+%name pListAIdent_internal ListAIdent
 %monad { Err } { (>>=) } { return }
 %tokentype {Token}
 
@@ -289,9 +347,96 @@ myLexer = tokens
 
 -- Entrypoints
 
+pModule :: [Token] -> Err AbsCubicaltt.Module
+pModule = fmap snd . pModule_internal
+
+pImp :: [Token] -> Err AbsCubicaltt.Imp
+pImp = fmap snd . pImp_internal
+
+pListImp :: [Token] -> Err [AbsCubicaltt.Imp]
+pListImp = fmap snd . pListImp_internal
+
+pDecl :: [Token] -> Err AbsCubicaltt.Decl
+pDecl = fmap snd . pDecl_internal
+
+pListDecl :: [Token] -> Err [AbsCubicaltt.Decl]
+pListDecl = fmap snd . pListDecl_internal
+
+pExpWhere :: [Token] -> Err AbsCubicaltt.ExpWhere
+pExpWhere = fmap snd . pExpWhere_internal
+
 pExp :: [Token] -> Err AbsCubicaltt.Exp
 pExp = fmap snd . pExp_internal
 
-pModule :: [Token] -> Err AbsCubicaltt.Module
-pModule = fmap snd . pModule_internal
+pExp1 :: [Token] -> Err AbsCubicaltt.Exp
+pExp1 = fmap snd . pExp1_internal
+
+pExp2 :: [Token] -> Err AbsCubicaltt.Exp
+pExp2 = fmap snd . pExp2_internal
+
+pExp3 :: [Token] -> Err AbsCubicaltt.Exp
+pExp3 = fmap snd . pExp3_internal
+
+pExp4 :: [Token] -> Err AbsCubicaltt.Exp
+pExp4 = fmap snd . pExp4_internal
+
+pExp5 :: [Token] -> Err AbsCubicaltt.Exp
+pExp5 = fmap snd . pExp5_internal
+
+pListExp :: [Token] -> Err [AbsCubicaltt.Exp]
+pListExp = fmap snd . pListExp_internal
+
+pDir :: [Token] -> Err AbsCubicaltt.Dir
+pDir = fmap snd . pDir_internal
+
+pSystem :: [Token] -> Err AbsCubicaltt.System
+pSystem = fmap snd . pSystem_internal
+
+pFace :: [Token] -> Err AbsCubicaltt.Face
+pFace = fmap snd . pFace_internal
+
+pListFace :: [Token] -> Err [AbsCubicaltt.Face]
+pListFace = fmap snd . pListFace_internal
+
+pSide :: [Token] -> Err AbsCubicaltt.Side
+pSide = fmap snd . pSide_internal
+
+pListSide :: [Token] -> Err [AbsCubicaltt.Side]
+pListSide = fmap snd . pListSide_internal
+
+pFormula :: [Token] -> Err AbsCubicaltt.Formula
+pFormula = fmap snd . pFormula_internal
+
+pFormula1 :: [Token] -> Err AbsCubicaltt.Formula
+pFormula1 = fmap snd . pFormula1_internal
+
+pFormula2 :: [Token] -> Err AbsCubicaltt.Formula
+pFormula2 = fmap snd . pFormula2_internal
+
+pBranch :: [Token] -> Err AbsCubicaltt.Branch
+pBranch = fmap snd . pBranch_internal
+
+pListBranch :: [Token] -> Err [AbsCubicaltt.Branch]
+pListBranch = fmap snd . pListBranch_internal
+
+pLabel :: [Token] -> Err AbsCubicaltt.Label
+pLabel = fmap snd . pLabel_internal
+
+pListLabel :: [Token] -> Err [AbsCubicaltt.Label]
+pListLabel = fmap snd . pListLabel_internal
+
+pTele :: [Token] -> Err AbsCubicaltt.Tele
+pTele = fmap snd . pTele_internal
+
+pListTele :: [Token] -> Err [AbsCubicaltt.Tele]
+pListTele = fmap snd . pListTele_internal
+
+pPTele :: [Token] -> Err AbsCubicaltt.PTele
+pPTele = fmap snd . pPTele_internal
+
+pListPTele :: [Token] -> Err [AbsCubicaltt.PTele]
+pListPTele = fmap snd . pListPTele_internal
+
+pListAIdent :: [Token] -> Err [AbsCubicaltt.AIdent]
+pListAIdent = fmap snd . pListAIdent_internal
 }
