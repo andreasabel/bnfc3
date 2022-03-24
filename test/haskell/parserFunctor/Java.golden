@@ -8,6 +8,79 @@ module ParJava
   ( happyError
   , myLexer
   , pProgramFile
+  , pImport
+  , pListImport
+  , pTypeDeclaration
+  , pListTypeDeclaration
+  , pClassHeader
+  , pFieldDeclaration
+  , pListFieldDeclaration
+  , pMethodBody
+  , pLVarStatement
+  , pListLVarStatement
+  , pBody
+  , pStm
+  , pDeclaratorName
+  , pVarDecl
+  , pListVarDecl
+  , pVariableInits
+  , pArrayInits
+  , pMethodDecl
+  , pParameter
+  , pListParameter
+  , pSelectionStm
+  , pElseIfStm
+  , pListElseIfStm
+  , pJumpStm
+  , pGuardStm
+  , pCatch
+  , pListCatch
+  , pIterStm
+  , pForInit
+  , pModifier
+  , pListModifier
+  , pBasicType
+  , pTypeSpec
+  , pTypeName
+  , pListTypeName
+  , pBracketsOpt
+  , pListBracketsOpt
+  , pListIdent
+  , pExp
+  , pExp2
+  , pExp3
+  , pExp4
+  , pExp5
+  , pExp6
+  , pExp7
+  , pExp8
+  , pExp9
+  , pExp10
+  , pExp11
+  , pExp12
+  , pExp13
+  , pExp14
+  , pExp15
+  , pExp16
+  , pExp17
+  , pExp18
+  , pSpecName
+  , pNewAlloc
+  , pArrAcc
+  , pSpecExp
+  , pSpecExpNP
+  , pMthCall
+  , pFieldAcc
+  , pArgs
+  , pDimExpr
+  , pListDimExpr
+  , pListExp
+  , pExp1
+  , pConstant
+  , pUnary_operator
+  , pAssignment_op
+  , pSemi
+  , pListSemi
   ) where
 
 import Prelude
@@ -18,6 +91,79 @@ import LexJava
 }
 
 %name pProgramFile_internal ProgramFile
+%name pImport_internal Import
+%name pListImport_internal ListImport
+%name pTypeDeclaration_internal TypeDeclaration
+%name pListTypeDeclaration_internal ListTypeDeclaration
+%name pClassHeader_internal ClassHeader
+%name pFieldDeclaration_internal FieldDeclaration
+%name pListFieldDeclaration_internal ListFieldDeclaration
+%name pMethodBody_internal MethodBody
+%name pLVarStatement_internal LVarStatement
+%name pListLVarStatement_internal ListLVarStatement
+%name pBody_internal Body
+%name pStm_internal Stm
+%name pDeclaratorName_internal DeclaratorName
+%name pVarDecl_internal VarDecl
+%name pListVarDecl_internal ListVarDecl
+%name pVariableInits_internal VariableInits
+%name pArrayInits_internal ArrayInits
+%name pMethodDecl_internal MethodDecl
+%name pParameter_internal Parameter
+%name pListParameter_internal ListParameter
+%name pSelectionStm_internal SelectionStm
+%name pElseIfStm_internal ElseIfStm
+%name pListElseIfStm_internal ListElseIfStm
+%name pJumpStm_internal JumpStm
+%name pGuardStm_internal GuardStm
+%name pCatch_internal Catch
+%name pListCatch_internal ListCatch
+%name pIterStm_internal IterStm
+%name pForInit_internal ForInit
+%name pModifier_internal Modifier
+%name pListModifier_internal ListModifier
+%name pBasicType_internal BasicType
+%name pTypeSpec_internal TypeSpec
+%name pTypeName_internal TypeName
+%name pListTypeName_internal ListTypeName
+%name pBracketsOpt_internal BracketsOpt
+%name pListBracketsOpt_internal ListBracketsOpt
+%name pListIdent_internal ListIdent
+%name pExp_internal Exp
+%name pExp2_internal Exp2
+%name pExp3_internal Exp3
+%name pExp4_internal Exp4
+%name pExp5_internal Exp5
+%name pExp6_internal Exp6
+%name pExp7_internal Exp7
+%name pExp8_internal Exp8
+%name pExp9_internal Exp9
+%name pExp10_internal Exp10
+%name pExp11_internal Exp11
+%name pExp12_internal Exp12
+%name pExp13_internal Exp13
+%name pExp14_internal Exp14
+%name pExp15_internal Exp15
+%name pExp16_internal Exp16
+%name pExp17_internal Exp17
+%name pExp18_internal Exp18
+%name pSpecName_internal SpecName
+%name pNewAlloc_internal NewAlloc
+%name pArrAcc_internal ArrAcc
+%name pSpecExp_internal SpecExp
+%name pSpecExpNP_internal SpecExpNP
+%name pMthCall_internal MthCall
+%name pFieldAcc_internal FieldAcc
+%name pArgs_internal Args
+%name pDimExpr_internal DimExpr
+%name pListDimExpr_internal ListDimExpr
+%name pListExp_internal ListExp
+%name pExp1_internal Exp1
+%name pConstant_internal Constant
+%name pUnary_operator_internal Unary_operator
+%name pAssignment_op_internal Assignment_op
+%name pSemi_internal Semi
+%name pListSemi_internal ListSemi
 %monad { Err } { (>>=) } { return }
 %tokentype {Token}
 
@@ -692,4 +838,223 @@ myLexer = tokens
 
 pProgramFile :: [Token] -> Err AbsJava.ProgramFile
 pProgramFile = fmap snd . pProgramFile_internal
+
+pImport :: [Token] -> Err AbsJava.Import
+pImport = fmap snd . pImport_internal
+
+pListImport :: [Token] -> Err [AbsJava.Import]
+pListImport = fmap snd . pListImport_internal
+
+pTypeDeclaration :: [Token] -> Err AbsJava.TypeDeclaration
+pTypeDeclaration = fmap snd . pTypeDeclaration_internal
+
+pListTypeDeclaration :: [Token] -> Err [AbsJava.TypeDeclaration]
+pListTypeDeclaration = fmap snd . pListTypeDeclaration_internal
+
+pClassHeader :: [Token] -> Err AbsJava.ClassHeader
+pClassHeader = fmap snd . pClassHeader_internal
+
+pFieldDeclaration :: [Token] -> Err AbsJava.FieldDeclaration
+pFieldDeclaration = fmap snd . pFieldDeclaration_internal
+
+pListFieldDeclaration :: [Token] -> Err [AbsJava.FieldDeclaration]
+pListFieldDeclaration = fmap snd . pListFieldDeclaration_internal
+
+pMethodBody :: [Token] -> Err AbsJava.MethodBody
+pMethodBody = fmap snd . pMethodBody_internal
+
+pLVarStatement :: [Token] -> Err AbsJava.LVarStatement
+pLVarStatement = fmap snd . pLVarStatement_internal
+
+pListLVarStatement :: [Token] -> Err [AbsJava.LVarStatement]
+pListLVarStatement = fmap snd . pListLVarStatement_internal
+
+pBody :: [Token] -> Err AbsJava.Body
+pBody = fmap snd . pBody_internal
+
+pStm :: [Token] -> Err AbsJava.Stm
+pStm = fmap snd . pStm_internal
+
+pDeclaratorName :: [Token] -> Err AbsJava.DeclaratorName
+pDeclaratorName = fmap snd . pDeclaratorName_internal
+
+pVarDecl :: [Token] -> Err AbsJava.VarDecl
+pVarDecl = fmap snd . pVarDecl_internal
+
+pListVarDecl :: [Token] -> Err [AbsJava.VarDecl]
+pListVarDecl = fmap snd . pListVarDecl_internal
+
+pVariableInits :: [Token] -> Err AbsJava.VariableInits
+pVariableInits = fmap snd . pVariableInits_internal
+
+pArrayInits :: [Token] -> Err AbsJava.ArrayInits
+pArrayInits = fmap snd . pArrayInits_internal
+
+pMethodDecl :: [Token] -> Err AbsJava.MethodDecl
+pMethodDecl = fmap snd . pMethodDecl_internal
+
+pParameter :: [Token] -> Err AbsJava.Parameter
+pParameter = fmap snd . pParameter_internal
+
+pListParameter :: [Token] -> Err [AbsJava.Parameter]
+pListParameter = fmap snd . pListParameter_internal
+
+pSelectionStm :: [Token] -> Err AbsJava.SelectionStm
+pSelectionStm = fmap snd . pSelectionStm_internal
+
+pElseIfStm :: [Token] -> Err AbsJava.ElseIfStm
+pElseIfStm = fmap snd . pElseIfStm_internal
+
+pListElseIfStm :: [Token] -> Err [AbsJava.ElseIfStm]
+pListElseIfStm = fmap snd . pListElseIfStm_internal
+
+pJumpStm :: [Token] -> Err AbsJava.JumpStm
+pJumpStm = fmap snd . pJumpStm_internal
+
+pGuardStm :: [Token] -> Err AbsJava.GuardStm
+pGuardStm = fmap snd . pGuardStm_internal
+
+pCatch :: [Token] -> Err AbsJava.Catch
+pCatch = fmap snd . pCatch_internal
+
+pListCatch :: [Token] -> Err [AbsJava.Catch]
+pListCatch = fmap snd . pListCatch_internal
+
+pIterStm :: [Token] -> Err AbsJava.IterStm
+pIterStm = fmap snd . pIterStm_internal
+
+pForInit :: [Token] -> Err AbsJava.ForInit
+pForInit = fmap snd . pForInit_internal
+
+pModifier :: [Token] -> Err AbsJava.Modifier
+pModifier = fmap snd . pModifier_internal
+
+pListModifier :: [Token] -> Err [AbsJava.Modifier]
+pListModifier = fmap snd . pListModifier_internal
+
+pBasicType :: [Token] -> Err AbsJava.BasicType
+pBasicType = fmap snd . pBasicType_internal
+
+pTypeSpec :: [Token] -> Err AbsJava.TypeSpec
+pTypeSpec = fmap snd . pTypeSpec_internal
+
+pTypeName :: [Token] -> Err AbsJava.TypeName
+pTypeName = fmap snd . pTypeName_internal
+
+pListTypeName :: [Token] -> Err [AbsJava.TypeName]
+pListTypeName = fmap snd . pListTypeName_internal
+
+pBracketsOpt :: [Token] -> Err AbsJava.BracketsOpt
+pBracketsOpt = fmap snd . pBracketsOpt_internal
+
+pListBracketsOpt :: [Token] -> Err [AbsJava.BracketsOpt]
+pListBracketsOpt = fmap snd . pListBracketsOpt_internal
+
+pListIdent :: [Token] -> Err [AbsJava.Ident]
+pListIdent = fmap snd . pListIdent_internal
+
+pExp :: [Token] -> Err AbsJava.Exp
+pExp = fmap snd . pExp_internal
+
+pExp2 :: [Token] -> Err AbsJava.Exp
+pExp2 = fmap snd . pExp2_internal
+
+pExp3 :: [Token] -> Err AbsJava.Exp
+pExp3 = fmap snd . pExp3_internal
+
+pExp4 :: [Token] -> Err AbsJava.Exp
+pExp4 = fmap snd . pExp4_internal
+
+pExp5 :: [Token] -> Err AbsJava.Exp
+pExp5 = fmap snd . pExp5_internal
+
+pExp6 :: [Token] -> Err AbsJava.Exp
+pExp6 = fmap snd . pExp6_internal
+
+pExp7 :: [Token] -> Err AbsJava.Exp
+pExp7 = fmap snd . pExp7_internal
+
+pExp8 :: [Token] -> Err AbsJava.Exp
+pExp8 = fmap snd . pExp8_internal
+
+pExp9 :: [Token] -> Err AbsJava.Exp
+pExp9 = fmap snd . pExp9_internal
+
+pExp10 :: [Token] -> Err AbsJava.Exp
+pExp10 = fmap snd . pExp10_internal
+
+pExp11 :: [Token] -> Err AbsJava.Exp
+pExp11 = fmap snd . pExp11_internal
+
+pExp12 :: [Token] -> Err AbsJava.Exp
+pExp12 = fmap snd . pExp12_internal
+
+pExp13 :: [Token] -> Err AbsJava.Exp
+pExp13 = fmap snd . pExp13_internal
+
+pExp14 :: [Token] -> Err AbsJava.Exp
+pExp14 = fmap snd . pExp14_internal
+
+pExp15 :: [Token] -> Err AbsJava.Exp
+pExp15 = fmap snd . pExp15_internal
+
+pExp16 :: [Token] -> Err AbsJava.Exp
+pExp16 = fmap snd . pExp16_internal
+
+pExp17 :: [Token] -> Err AbsJava.Exp
+pExp17 = fmap snd . pExp17_internal
+
+pExp18 :: [Token] -> Err AbsJava.Exp
+pExp18 = fmap snd . pExp18_internal
+
+pSpecName :: [Token] -> Err AbsJava.SpecName
+pSpecName = fmap snd . pSpecName_internal
+
+pNewAlloc :: [Token] -> Err AbsJava.NewAlloc
+pNewAlloc = fmap snd . pNewAlloc_internal
+
+pArrAcc :: [Token] -> Err AbsJava.ArrAcc
+pArrAcc = fmap snd . pArrAcc_internal
+
+pSpecExp :: [Token] -> Err AbsJava.SpecExp
+pSpecExp = fmap snd . pSpecExp_internal
+
+pSpecExpNP :: [Token] -> Err AbsJava.SpecExpNP
+pSpecExpNP = fmap snd . pSpecExpNP_internal
+
+pMthCall :: [Token] -> Err AbsJava.MthCall
+pMthCall = fmap snd . pMthCall_internal
+
+pFieldAcc :: [Token] -> Err AbsJava.FieldAcc
+pFieldAcc = fmap snd . pFieldAcc_internal
+
+pArgs :: [Token] -> Err AbsJava.Args
+pArgs = fmap snd . pArgs_internal
+
+pDimExpr :: [Token] -> Err AbsJava.DimExpr
+pDimExpr = fmap snd . pDimExpr_internal
+
+pListDimExpr :: [Token] -> Err [AbsJava.DimExpr]
+pListDimExpr = fmap snd . pListDimExpr_internal
+
+pListExp :: [Token] -> Err [AbsJava.Exp]
+pListExp = fmap snd . pListExp_internal
+
+pExp1 :: [Token] -> Err AbsJava.Exp
+pExp1 = fmap snd . pExp1_internal
+
+pConstant :: [Token] -> Err AbsJava.Constant
+pConstant = fmap snd . pConstant_internal
+
+pUnary_operator :: [Token] -> Err AbsJava.Unary_operator
+pUnary_operator = fmap snd . pUnary_operator_internal
+
+pAssignment_op :: [Token] -> Err AbsJava.Assignment_op
+pAssignment_op = fmap snd . pAssignment_op_internal
+
+pSemi :: [Token] -> Err AbsJava.Semi
+pSemi = fmap snd . pSemi_internal
+
+pListSemi :: [Token] -> Err [AbsJava.Semi]
+pListSemi = fmap snd . pListSemi_internal
 }

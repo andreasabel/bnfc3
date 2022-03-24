@@ -63,14 +63,14 @@ cf2doc :: LBNF
        -> Bool
        -> Doc ()
 cf2doc lbnf rules cfName inDir nameSpace tokenText tokens functor = (vsep . intersperse emptyDoc)
-  [ header parName absName lexName tokenText entryPoints
-  , declarations functor entryPoints
+  [ header parName absName lexName tokenText parsers
+  , declarations functor parsers
   -- TODO align tokens.
   , tokensList lbnf tokens functor
   , delimiter
   , specialRules lbnf absName tokenText functor tokens
   , happyRules absName functor rules
-  , footer absName tokenText functor entryPoints
+  , footer absName usedBuiltins tokenText functor parsers
   ]
   where
     parName :: ModuleName
@@ -79,12 +79,12 @@ cf2doc lbnf rules cfName inDir nameSpace tokenText tokens functor = (vsep . inte
     absName = mkModule inDir nameSpace cfName "Abs"
     lexName :: ModuleName
     lexName = mkModule inDir nameSpace cfName "Lex"
-    -- Grammar declaired entrypoints, or, iff no entrypoints are declaired,
-    -- all parsable categories.
-    entryPoints :: [Cat]
-    entryPoints = Map.keys $ _lbnfEntryPoints lbnf
+    parsers :: [Cat]
+    parsers = fst <$> rules
     delimiter :: Doc ()
     delimiter = "%%"
+    usedBuiltins :: [String]
+    usedBuiltins = toList . printBuiltinCat <$> Map.keys (_lbnfParserBuiltins lbnf)
 
 header :: ModuleName -> ModuleName -> ModuleName -> TokenText -> [Cat] -> Doc ()
 header parName absName lexName tokenText entryPoints = vsep
@@ -349,8 +349,8 @@ constructRule functor absName (rhs, label) =
       | otherwise     = fromString $ absName ++ "." ++ s
 
 
-footer :: ModuleName -> TokenText -> Bool -> [Cat] -> Doc ()
-footer absName tokenText functor entryPoints = vsep
+footer :: ModuleName -> [String] -> TokenText -> Bool -> [Cat] -> Doc ()
+footer absName usedBuiltins tokenText functor entryPoints = vsep
   [ lbrace
   , emptyDoc
   , "type Err = Either String"
@@ -385,5 +385,10 @@ footer absName tokenText functor entryPoints = vsep
         c' :: Doc ()
         c' =
           if isCatList c
-          then brackets $ fromString (qualify absName (printTypeName (catToType c)))
+          then
+            if catName `elem` usedBuiltins
+            then brackets $ fromString catName
+            else brackets $ fromString (qualify absName catName)
           else fromString (qualify absName (printTypeName (catToType c)))
+        catName :: String
+        catName = printTypeName (catToType c)

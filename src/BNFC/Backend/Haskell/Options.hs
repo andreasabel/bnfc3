@@ -14,7 +14,6 @@ data HaskellBackendOptions = HaskellOpts
   , generic     :: Bool
   , xml         :: Bool
   , xmlt        :: Bool
-  , agda        :: Bool
   , gadt        :: Bool
   }
 
@@ -27,7 +26,6 @@ haskellOptionsParser = HaskellOpts
     <*> oGeneric
     <*> oXml
     <*> oXmlt
-    <*> oAgda
     <*> oGadt
 
   where
@@ -81,12 +79,6 @@ haskellOptionsParser = HaskellOpts
           ( long "xmlt"
          <> help "DTD and an XML printer, another encoding" )
 
-    -- agda option
-    oAgda =
-      switch
-          ( long "agda"
-         <> help "Also generate Agda bindings for the abstract syntax" )
-
     -- gadt option
     oGadt =
       switch
@@ -111,10 +103,19 @@ data TokenText
   | TextToken        -- ^ Represent strings as @Data.Text@.
   deriving (Bounded , Enum, Eq, Ord, Show)
 
+isStringToken :: TokenText -> Bool
+isStringToken = \case
+  StringToken -> True
+  TextToken   -> False
+
+isTextToken :: TokenText -> Bool
+isTextToken = \case
+  StringToken -> False
+  TextToken   -> True
 
 printHaskellOptions :: HaskellBackendOptions -> String
 printHaskellOptions opts = unwords $ filter (not . null)
-  [ nSpace, dir, tt, funct, gen, xml', xmlt', agda', gadt' ]
+  [ nSpace, dir, tt, funct, gen, xml', xmlt', gadt' ]
 
   where
 
@@ -135,7 +136,5 @@ printHaskellOptions opts = unwords $ filter (not . null)
     xml' = if xml opts then "--xml" else ""
 
     xmlt' = if xml opts then "--xmlt" else ""
-
-    agda' = if agda opts then "--agda" else ""
 
     gadt' = if gadt opts then "--gadt" else ""

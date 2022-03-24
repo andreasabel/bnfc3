@@ -6,22 +6,18 @@ import BNFC.Prelude
 
 -- | Target languages
 data TargetLanguage =
-  TargetC | TargetCpp | TargetCppNoStl
-  | TargetHaskell | TargetHaskellGadt | TargetLatex
+  TargetAgda | TargetC | TargetCpp | TargetCppNoStl
+  | TargetHaskell | TargetLatex
   | TargetJava | TargetOCaml | TargetPygments
   | TargetTxt2Tags | TargetCheck
   deriving (Eq, Bounded, Enum, Ord)
 
--- | List of Haskell target.
-haskellTargets :: [TargetLanguage]
-haskellTargets = [ TargetHaskell, TargetHaskellGadt ]
-
 instance Show TargetLanguage where
+  show TargetAgda        = "Agda"
   show TargetC           = "C"
   show TargetCpp         = "C++"
   show TargetCppNoStl    = "C++ (without STL)"
   show TargetHaskell     = "Haskell"
-  show TargetHaskellGadt = "Haskell (with GADT)"
   show TargetLatex       = "Latex"
   show TargetJava        = "Java"
   show TargetOCaml       = "OCaml"

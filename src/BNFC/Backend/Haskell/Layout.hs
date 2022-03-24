@@ -1,6 +1,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 
-module BNFC.Backend.Haskell.Layout (haskellLayout) where
+module BNFC.Backend.Haskell.Layout (cf2layout, haskellLayout) where
 
 import BNFC.CF
 

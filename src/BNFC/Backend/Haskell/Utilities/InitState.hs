@@ -2,7 +2,14 @@
 
 -- | Utilies for Haskell state initialitation.
 
-module BNFC.Backend.Haskell.Utilities.InitState where
+module BNFC.Backend.Haskell.Utilities.InitState
+  ( getTokens
+  , processFunctions
+  , processParserRules
+  , processRules
+  , sortTokens
+  )
+  where
 
 import BNFC.Prelude
 

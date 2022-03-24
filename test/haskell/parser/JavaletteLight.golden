@@ -7,9 +7,14 @@
 module ParJavaletteLight
   ( happyError
   , myLexer
-  , pExp
   , pProg
   , pStm
+  , pExp
+  , pExp1
+  , pExp2
+  , pExp3
+  , pListStm
+  , pTyp
   ) where
 
 import Prelude
@@ -19,9 +24,14 @@ import LexJavaletteLight
 
 }
 
-%name pExp Exp
 %name pProg Prog
 %name pStm Stm
+%name pExp Exp
+%name pExp1 Exp1
+%name pExp2 Exp2
+%name pExp3 Exp3
+%name pListStm ListStm
+%name pTyp Typ
 %monad { Err } { (>>=) } { return }
 %tokentype {Token}
 

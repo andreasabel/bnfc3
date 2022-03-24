@@ -8,6 +8,37 @@ module ParCore
   ( happyError
   , myLexer
   , pModule
+  , pTdef
+  , pListTdef
+  , pMaybeTy
+  , pCdef
+  , pListTyt
+  , pTyt
+  , pListCdef
+  , pVdefg
+  , pListVdefg
+  , pVdef
+  , pListVdef
+  , pExp2
+  , pExp1
+  , pExp
+  , pBind
+  , pListBind
+  , pAlt
+  , pListAlt
+  , pVbind
+  , pListVbind
+  , pTbind
+  , pListTbind
+  , pATbind
+  , pListATbind
+  , pTy2
+  , pTy1
+  , pTy
+  , pKind1
+  , pKind
+  , pLit
+  , pQualIdent
   ) where
 
 import Prelude
@@ -18,6 +49,37 @@ import LexCore
 }
 
 %name pModule Module
+%name pTdef Tdef
+%name pListTdef ListTdef
+%name pMaybeTy MaybeTy
+%name pCdef Cdef
+%name pListTyt ListTyt
+%name pTyt Tyt
+%name pListCdef ListCdef
+%name pVdefg Vdefg
+%name pListVdefg ListVdefg
+%name pVdef Vdef
+%name pListVdef ListVdef
+%name pExp2 Exp2
+%name pExp1 Exp1
+%name pExp Exp
+%name pBind Bind
+%name pListBind ListBind
+%name pAlt Alt
+%name pListAlt ListAlt
+%name pVbind Vbind
+%name pListVbind ListVbind
+%name pTbind Tbind
+%name pListTbind ListTbind
+%name pATbind ATbind
+%name pListATbind ListATbind
+%name pTy2 Ty2
+%name pTy1 Ty1
+%name pTy Ty
+%name pKind1 Kind1
+%name pKind Kind
+%name pLit Lit
+%name pQualIdent QualIdent
 %monad { Err } { (>>=) } { return }
 %tokentype {Token}
 

@@ -8,6 +8,40 @@ module ParAlfa
   ( happyError
   , myLexer
   , pListDecl
+  , pListDef
+  , pDecl
+  , pDef
+  , pExp4
+  , pExp3
+  , pExp1
+  , pExp
+  , pExp2
+  , pArrow
+  , pTyping
+  , pListTyping
+  , pVarDecl
+  , pBound
+  , pListBound
+  , pListVarDecl
+  , pFieldDecl
+  , pListFieldDecl
+  , pBranch
+  , pListBranch
+  , pConstructor
+  , pListConstructor
+  , pIndConstructor
+  , pListIndConstructor
+  , pListExp2
+  , pBinding
+  , pListBinding
+  , pPackageBody
+  , pOpenArg
+  , pDefAttr
+  , pImport
+  , pListDefAttr
+  , pListAIdent
+  , pListOpenArg
+  , pAIdent
   ) where
 
 import Prelude
@@ -18,6 +52,40 @@ import LexAlfa
 }
 
 %name pListDecl ListDecl
+%name pListDef ListDef
+%name pDecl Decl
+%name pDef Def
+%name pExp4 Exp4
+%name pExp3 Exp3
+%name pExp1 Exp1
+%name pExp Exp
+%name pExp2 Exp2
+%name pArrow Arrow
+%name pTyping Typing
+%name pListTyping ListTyping
+%name pVarDecl VarDecl
+%name pBound Bound
+%name pListBound ListBound
+%name pListVarDecl ListVarDecl
+%name pFieldDecl FieldDecl
+%name pListFieldDecl ListFieldDecl
+%name pBranch Branch
+%name pListBranch ListBranch
+%name pConstructor Constructor
+%name pListConstructor ListConstructor
+%name pIndConstructor IndConstructor
+%name pListIndConstructor ListIndConstructor
+%name pListExp2 ListExp2
+%name pBinding Binding
+%name pListBinding ListBinding
+%name pPackageBody PackageBody
+%name pOpenArg OpenArg
+%name pDefAttr DefAttr
+%name pImport Import
+%name pListDefAttr ListDefAttr
+%name pListAIdent ListAIdent
+%name pListOpenArg ListOpenArg
+%name pAIdent AIdent
 %monad { Err } { (>>=) } { return }
 %tokentype {Token}
 

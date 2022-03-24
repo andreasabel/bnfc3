@@ -7,10 +7,84 @@
 module ParGF
   ( happyError
   , myLexer
-  , pExp
   , pGrammar
+  , pListModDef
   , pModDef
+  , pConcSpec
+  , pListConcSpec
+  , pConcExp
+  , pListTransfer
+  , pTransfer
+  , pModType
+  , pModBody
+  , pListTopDef
+  , pExtend
+  , pListOpenDecl
+  , pOpens
+  , pOpenDecl
+  , pComplMod
+  , pQualOpen
+  , pListIncluded
+  , pIncluded
+  , pDef
+  , pTopDef
+  , pCatDef
+  , pFunDef
+  , pDataDef
+  , pDataConstr
+  , pListDataConstr
+  , pParDef
+  , pParConstr
+  , pPrintDef
+  , pFlagDef
+  , pListDef
+  , pListCatDef
+  , pListFunDef
+  , pListDataDef
+  , pListParDef
+  , pListPrintDef
+  , pListFlagDef
+  , pListParConstr
+  , pListIdent
+  , pName
+  , pListName
+  , pLocDef
+  , pListLocDef
+  , pExp4
+  , pExp3
+  , pExp2
+  , pExp1
+  , pExp
+  , pListExp
+  , pExps
+  , pPatt1
+  , pPatt
+  , pPattAss
+  , pLabel
+  , pSort
+  , pListPattAss
+  , pPattAlt
+  , pListPatt
+  , pListPattAlt
+  , pBind
+  , pListBind
+  , pDecl
+  , pTupleComp
+  , pPattTupleComp
+  , pListTupleComp
+  , pListPattTupleComp
+  , pCase
+  , pListCase
+  , pEquation
+  , pListEquation
+  , pAltern
+  , pListAltern
+  , pDDecl
+  , pListDDecl
   , pOldGrammar
+  , pIncludeDecl
+  , pFileName
+  , pListFileName
   ) where
 
 import Prelude
@@ -20,10 +94,84 @@ import LexGF
 
 }
 
-%name pExp Exp
 %name pGrammar Grammar
+%name pListModDef ListModDef
 %name pModDef ModDef
+%name pConcSpec ConcSpec
+%name pListConcSpec ListConcSpec
+%name pConcExp ConcExp
+%name pListTransfer ListTransfer
+%name pTransfer Transfer
+%name pModType ModType
+%name pModBody ModBody
+%name pListTopDef ListTopDef
+%name pExtend Extend
+%name pListOpenDecl ListOpenDecl
+%name pOpens Opens
+%name pOpenDecl OpenDecl
+%name pComplMod ComplMod
+%name pQualOpen QualOpen
+%name pListIncluded ListIncluded
+%name pIncluded Included
+%name pDef Def
+%name pTopDef TopDef
+%name pCatDef CatDef
+%name pFunDef FunDef
+%name pDataDef DataDef
+%name pDataConstr DataConstr
+%name pListDataConstr ListDataConstr
+%name pParDef ParDef
+%name pParConstr ParConstr
+%name pPrintDef PrintDef
+%name pFlagDef FlagDef
+%name pListDef ListDef
+%name pListCatDef ListCatDef
+%name pListFunDef ListFunDef
+%name pListDataDef ListDataDef
+%name pListParDef ListParDef
+%name pListPrintDef ListPrintDef
+%name pListFlagDef ListFlagDef
+%name pListParConstr ListParConstr
+%name pListIdent ListIdent
+%name pName Name
+%name pListName ListName
+%name pLocDef LocDef
+%name pListLocDef ListLocDef
+%name pExp4 Exp4
+%name pExp3 Exp3
+%name pExp2 Exp2
+%name pExp1 Exp1
+%name pExp Exp
+%name pListExp ListExp
+%name pExps Exps
+%name pPatt1 Patt1
+%name pPatt Patt
+%name pPattAss PattAss
+%name pLabel Label
+%name pSort Sort
+%name pListPattAss ListPattAss
+%name pPattAlt PattAlt
+%name pListPatt ListPatt
+%name pListPattAlt ListPattAlt
+%name pBind Bind
+%name pListBind ListBind
+%name pDecl Decl
+%name pTupleComp TupleComp
+%name pPattTupleComp PattTupleComp
+%name pListTupleComp ListTupleComp
+%name pListPattTupleComp ListPattTupleComp
+%name pCase Case
+%name pListCase ListCase
+%name pEquation Equation
+%name pListEquation ListEquation
+%name pAltern Altern
+%name pListAltern ListAltern
+%name pDDecl DDecl
+%name pListDDecl ListDDecl
 %name pOldGrammar OldGrammar
+%name pIncludeDecl IncludeDecl
+%name pFileName FileName
+%name pListFileName ListFileName
 %monad { Err } { (>>=) } { return }
 %tokentype {Token}
 

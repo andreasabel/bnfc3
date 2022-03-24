@@ -197,7 +197,7 @@ restOfAlex tokenText toks lbnf = vsep
     , "tok f p = PT p . f"
     , emptyDoc
     , "-- | Token without position."
-    , tokDataTypes toks
+    , tokDataTypes tokenText toks
     , emptyDoc
     , "-- | Smart constructor for 'Tok' for the sake of backwards compatibility."
     , "pattern TS :: " <> stringType <> " -> Int -> Tok"
@@ -261,7 +261,9 @@ restOfAlex tokenText toks lbnf = vsep
     , "eitherResIdent tv s = fromMaybe (tv s) (Map.lookup s resWords)"
     , emptyDoc
     , "-- | The keywords and symbols of the language organized as a Map."
-    , "resWords :: Map String Tok"
+    , if isStringToken tokenText
+      then "resWords :: Map String Tok"
+      else "resWords :: Map Data.Text.Text Tok"
     , "resWords = Map.fromAscList"
     , indent 2 $ vsep $ zipWith
       (<+>) ("[" : repeat ",") tokenTuples
@@ -382,7 +384,13 @@ restOfAlex tokenText toks lbnf = vsep
 
     -- tuple containing resersed word and corresponding token.
     toTokTuple :: (Doc (), Int) -> Doc ()
-    toTokTuple (n, i) = tupled [dquotes n, "TS" <+> dquotes n <+> fromString (show i)]
+    toTokTuple (n, i) =
+      if isStringToken tokenText
+      then tupled [dquotes n, "TS" <+> dquotes n <+> fromString (show i)]
+      else tupled
+        [ "Data.Text.pack" <+> dquotes n
+        , "TS" <+> parens ( "Data.Text.pack" <+> dquotes n) <+> fromString (show i)
+        ]
 
     lineComment :: LineComment -> Doc ()
     lineComment (LineComment s) = vsep
@@ -425,18 +433,33 @@ restOfAlex tokenText toks lbnf = vsep
     usedBuiltins:: [BuiltinCat]
     usedBuiltins = Map.keys $ _lbnfParserBuiltins lbnf
 
-    tokDataTypes :: [Token] -> Doc ()
-    tokDataTypes tokens = vsep $
-      [ "data Tok"
-      , indent 2 "= TK {-# UNPACK #-} !TokSymbol  -- ^ Reserved word or symbol."
-      , indent 2 "| TL !String                    -- ^ String literal."
-      , indent 2 "| TI !String                    -- ^ Integer literal."
-      , indent 2 "| TV !String                    -- ^ Identifier."
-      , indent 2 "| TD !String                    -- ^ Float literal."
-      , indent 2 "| TC !String                    -- ^ Character literal."
-          ]
-      ++ (indent 2 . tokDataType <$> filter isUserDefined tokens)
-      ++ [space <> space <> "deriving (Eq, Show, Ord)"]
+    tokDataTypes :: TokenText -> [Token] -> Doc ()
+    tokDataTypes tt tokens =
+      if isStringToken tt
+      then
+        vsep $
+          [ "data Tok"
+          , indent 2 "= TK {-# UNPACK #-} !TokSymbol  -- ^ Reserved word or symbol."
+          , indent 2 "| TL !String                    -- ^ String literal."
+          , indent 2 "| TI !String                    -- ^ Integer literal."
+          , indent 2 "| TV !String                    -- ^ Identifier."
+          , indent 2 "| TD !String                    -- ^ Float literal."
+          , indent 2 "| TC !String                    -- ^ Character literal."
+              ]
+          ++ (indent 2 . tokDataType <$> filter isUserDefined tokens)
+          ++ [space <> space <> "deriving (Eq, Show, Ord)"]
+      else
+        vsep $
+          [ "data Tok"
+          , indent 2 "= TK {-# UNPACK #-} !TokSymbol  -- ^ Reserved word or symbol."
+          , indent 2 "| TL !Data.Text.Text            -- ^ String literal."
+          , indent 2 "| TI !Data.Text.Text            -- ^ Integer literal."
+          , indent 2 "| TV !Data.Text.Text            -- ^ Identifier."
+          , indent 2 "| TD !Data.Text.Text            -- ^ Float literal."
+          , indent 2 "| TC !Data.Text.Text            -- ^ Character literal."
+              ]
+          ++ (indent 2 . tokDataType <$> filter isUserDefined tokens)
+          ++ [space <> space <> "deriving (Eq, Show, Ord)"]
 
     tokDataType :: Token -> Doc ()
     tokDataType token = vsep
