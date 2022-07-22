@@ -120,17 +120,13 @@ printPrologue lbnf cfFileName inDir nameSpace gadt absName astRules =
 
     printPragmas :: Doc ()
     printPragmas = vsep $
-      [ "{-# LANGUAGE CPP #-}"
-      , "{-# LANGUAGE FlexibleInstances #-}"
+      [ "{-# LANGUAGE FlexibleInstances #-}"
       , "{-# LANGUAGE LambdaCase #-}"
       ]
       ++
       Utils.when gadt [ "{-# LANGUAGE GADTs #-}" ]
       ++
       [ "{-# LANGUAGE OverloadedStrings #-}"
-      , "#if __GLASGOW_HASKELL__ <= 708"
-      , "{-# LANGUAGE OverlappingInstances #-}"
-      , "#endif"
       , emptyDoc
       , "{-# OPTIONS_GHC -fno-warn-incomplete-patterns #-}"
       ]
@@ -153,14 +149,14 @@ printPrologue lbnf cfFileName inDir nameSpace gadt absName astRules =
     printImports = vsep
       [ "import qualified" <+> fromString absName
       , emptyDoc
+      , "import           Prelude"
       , "import           Data.String    (fromString)"
       , "import qualified Data.Text      as T"
-      , "import           Data.Text      (Text)"
       , "import           Data.Text.Lazy (unpack)"
       , emptyDoc
       , "import Prettyprinter"
-      , "import Prettyprinter.Render.Util.SimpleDocTree"
-      , "import Prettyprinter.Render.Terminal" ]
+      , "import Prettyprinter.Render.Terminal"
+      ]
 
     printTree :: Doc ()
     printTree = vsep
