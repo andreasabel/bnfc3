@@ -170,7 +170,7 @@ printPrologue lbnf cfFileName inDir nameSpace gadt absName astRules =
     streamTree :: Doc ()
     streamTree = vsep
       [ "streamTree :: Print a => (Doc Ann -> Doc AnsiStyle) -> a -> SimpleDocStream AnsiStyle"
-      , "streamTree f a = layoutSmart defaultLayoutOptions $ f (docTree 0 a)" ]
+      , "streamTree f = layoutSmart defaultLayoutOptions . f . docTree 0" ]
 
     printDocTree :: Doc ()
     printDocTree = vsep
@@ -197,33 +197,34 @@ printPrologue lbnf cfFileName inDir nameSpace gadt absName astRules =
     prtPrec :: Doc ()
     prtPrec = vsep
       [ "prPrec :: Int -> Int -> Doc Ann -> Doc Ann"
-      , "prPrec i j d = if i > j then parens d else d" ]
+      , "prPrec i j = if i > j then parens else id" ]
 
     prtInteger :: Doc ()
     prtInteger = vsep
       [ "instance Print Integer where"
-      , indent 2 "prt _ x = annotate (Literal LitInteger) (fromString $ show x)" ]
+      , indent 2 "prt _ x = annotate (Literal LitInteger) $ fromString $ show x" ]
 
     prtDouble :: Doc ()
     prtDouble = vsep
       [ "instance Print Double where"
-      , indent 2 "prt _ x = annotate (Literal LitDouble) (fromString $ show x)" ]
+      , indent 2 "prt _ x = annotate (Literal LitDouble) $ fromString $ show x" ]
 
     prtChar :: Doc ()
     prtChar = vsep
       [ "instance Print Char where"
-      , indent 2 "prt _ x = annotate (Literal LitChar) (pretty '\\'' <> mkEsc '\\'' x <> pretty '\\'')"
+      , indent 2 "prt _ x = annotate (Literal LitChar) $ pretty '\\'' <> mkEsc '\\'' x <> pretty '\\''"
       ]
 
     prtString :: Doc ()
     prtString = vsep
       [ "instance Print String where"
-      , indent 2 "prt _ x = printString x" ]
+      , indent 2 "prt _ x = printString x"
+      ]
 
     printString :: Doc ()
     printString = vsep
       [ "printString :: String -> Doc Ann"
-      , "printString s = annotate (Literal LitString) (pretty '\"' <> hcat (map (mkEsc '\"') s) <> pretty '\"')" ]
+      , "printString s = annotate (Literal LitString) $ pretty '\"' <> hcat (map (mkEsc '\"') s) <> pretty '\"'" ]
 
     mkEsc :: Doc ()
     mkEsc = vsep
@@ -250,7 +251,7 @@ printTokenInstance absName tokenText (cName, tokenDef) =
       hang 2 $ vsep
         [ "instance Print" <+> absModule <> cat'
             <+> "where"
-        , "prt _" <+> parens (absModule <> cat' <+> "(_,i)")
+        , "prt _" <+> parens (absModule <> cat' <+> "(_, i)")
           <+> rhs ]
     (TokenDef NoPositionToken _ _) ->
       hang 2 $ vsep

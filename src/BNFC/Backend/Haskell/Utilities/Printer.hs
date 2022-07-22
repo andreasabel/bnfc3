@@ -78,30 +78,34 @@ annDoc = hang 2 $ vsep
 annotateKeyword :: Doc ()
 annotateKeyword = vsep
   [ "keyword :: Doc Ann -> Doc Ann"
-  , "keyword = annotate Keyword" ]
+  , "keyword = annotate Keyword"
+  ]
 
 -- | Annotate literals with Cyan color.
 annotateLiteral :: Doc ()
 annotateLiteral = vsep
   [ "literal :: Literal -> Doc Ann -> Doc Ann"
-  , "literal lit = annotate (Literal lit)"
+  , "literal = annotate . Literal"
   ]
 
 -- | Annotate tokens with Green color.
 annotateToken :: Doc ()
 annotateToken = vsep
   [ "token :: Token -> Doc Ann -> Doc Ann"
-  , "token tkn = annotate (Token tkn)" ]
+  , "token = annotate . Token"
+  ]
 
 annotateCategory :: Doc ()
 annotateCategory = vsep
   [ "category :: Category -> Doc Ann -> Doc Ann"
-  , "category ct = annotate (Category ct)" ]
+  , "category = annotate . Category"
+  ]
 
 annotateListCategory :: Doc ()
 annotateListCategory = vsep
   [ "listcat :: ListCat -> Doc Ann -> Doc Ann"
-  , "listcat ct = annotate (ListCat ct)" ]
+  , "listcat = annotate . ListCat"
+  ]
 
 printAnn :: [String] -> [String] -> [String] -> Doc ()
 printAnn tkns cts lstcts = (vsep . intersperse emptyDoc) $
@@ -127,15 +131,15 @@ annotations items = ann <$> items
     ann :: Item' String1 -> String
     ann (Terminal _) = "keyword"
     ann (NTerminal category) = case category of
-      (Cat bc) -> case bc of
-        (BuiltinCat _) -> ""
-        (IdentCat _) -> ""
-        (TokenCat _) -> ""
-        (BaseCat c) ->
+      Cat bc -> case bc of
+        BuiltinCat _ -> ""
+        IdentCat _ -> ""
+        TokenCat _ -> ""
+        BaseCat c ->
           "category " ++ "Cat" ++ avoidReservedWords (toList c)
-      (ListCat c) ->
+      ListCat c ->
         "listcat " ++ avoidReservedWords (printCatName c) ++ "List"
-      (CoerceCat c _) ->
+      CoerceCat c _ ->
         "category " ++ "Cat" ++ avoidReservedWords (toList c)
 
 annToAnsiStyle :: Doc ()
@@ -145,11 +149,11 @@ annToAnsiStyle = vsep
     [ "annToAnsiStyle = reAnnotate annToColor"
     , "where"
     , "annToColor :: Ann -> AnsiStyle"
-    , "annToColor Keyword = color Magenta"
-    , "annToColor (Literal _) = color Cyan"
-    , "annToColor (Token _) = color Green"
+    , "annToColor Keyword      = color Magenta"
+    , "annToColor (Literal _)  = color Cyan"
+    , "annToColor (Token _)    = color Green"
     , "annToColor (Category _) = color Yellow"
-    , "annToColor (ListCat _) = color Yellow"
+    , "annToColor (ListCat _)  = color Yellow"
     ]
   ]
 
@@ -182,29 +186,30 @@ renderFunction = vsep
       [ vsep
         [ "-- Output character after pending indentation."
         , "char :: Char -> SimpleDocStream AnsiStyle -> SimpleDocStream AnsiStyle"
-        , "char c doc = pending $ SChar c doc"
+        , "char c = pending . SChar c"
         ]
       , vsep
         [ "-- Continue rendering in new line with new indentation."
         , "new :: Int -> SimpleDocStream AnsiStyle -> SimpleDocStream AnsiStyle"
-        , "new i doc = SLine i $ render i True doc"
+        , "new i = SLine i . render i True"
         ]
       , vsep
         [ "onNewLine :: Int -> Bool -> SimpleDocStream AnsiStyle -> SimpleDocStream AnsiStyle"
-        , "onNewLine i p doc ="
+        , "onNewLine i p ="
         , indent 2 "if p"
-        , indent 2 "then indent i doc"
-        , indent 2 "else SLine i doc"
+        , indent 2 "then indent i"
+        , indent 2 "else SLine i"
         ]
       , vsep
         [ "-- Indentation (spaces) for given indentation level."
         , "indent :: Int -> SimpleDocStream AnsiStyle -> SimpleDocStream AnsiStyle"
-        , "indent i doc = SText (2*i) (T.pack $ replicate (2*i) ' ') doc"
+        , "indent i = SText indentation $ T.pack $ replicate indentation ' '"
+        , "  where indentation = 2 * i"
         ]
       , vsep
         [ "-- Output pending indentation."
         , "pending :: SimpleDocStream AnsiStyle -> SimpleDocStream AnsiStyle"
-        , "pending doc = if p then indent i doc else doc"
+        , "pending = if p then indent i else id"
         ]
       ]
     ]
