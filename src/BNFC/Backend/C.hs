@@ -11,9 +11,6 @@ import BNFC.Options.Target
 
 import BNFC.Backend.CommonInterface.Backend
 
-import Control.Monad.Except
-import Control.Monad.State
-
 import Options.Applicative
 
 instance Backend 'TargetC where

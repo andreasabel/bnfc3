@@ -62,8 +62,6 @@ import Data.Text.Lazy (unpack)
 import Prettyprinter.Render.Text
 
 import System.Exit (exitFailure)
-import System.FilePath ((</>))
-
 
 main :: IO ()
 main = do
@@ -210,7 +208,7 @@ cubicalttParserLayout = Cubicaltt.Par.pModule . Cubicaltt.Layout.resolveLayout F
 cubicalttPrinter :: Cubicaltt.Abs.Module -> String
 cubicalttPrinter = unpack . renderLazy . Cubicaltt.Print.streamTree Cubicaltt.Print.annToAnsiStyle
 
-gfParser :: String -> Err GF.Abs.Grammar 
+gfParser :: String -> Err GF.Abs.Grammar
 gfParser = GF.Par.pGrammar . GF.Par.myLexer
 gfPrinter :: GF.Abs.Grammar -> String
 gfPrinter = unpack . renderLazy . GF.Print.streamTree GF.Print.annToAnsiStyle

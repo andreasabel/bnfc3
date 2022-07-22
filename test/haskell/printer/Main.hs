@@ -7,8 +7,6 @@ import Paths_BNFC3 (getDataDir)
 
 import BNFC.Prelude
 
-import System.FilePath ((</>), (<.>))
-
 main :: IO ()
 main = do
   dir <- getDataDir

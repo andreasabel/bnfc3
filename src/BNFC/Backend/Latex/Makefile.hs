@@ -2,21 +2,14 @@
 
 module BNFC.Backend.Latex.Makefile where
 
-import BNFC.Backend.CommonInterface.Backend
-
-import BNFC.CF
-
-import BNFC.Options.GlobalOptions
-
-import BNFC.Backend.Latex.State
-
 import BNFC.Prelude
 
-import Control.Monad.State
+import BNFC.Backend.CommonInterface.Backend
+import BNFC.Backend.Latex.State
+import BNFC.CF
+import BNFC.Options.GlobalOptions
 
 import Data.String (fromString)
-
-import System.FilePath (takeBaseName)
 
 import Prettyprinter
 import Prettyprinter.Render.String

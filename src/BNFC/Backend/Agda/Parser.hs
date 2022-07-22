@@ -2,11 +2,10 @@
 
 module BNFC.Backend.Agda.Parser (agdaParser) where
 
-import BNFC.CF
-
-import BNFC.Options.GlobalOptions
-
 import BNFC.Prelude
+
+import BNFC.CF
+import BNFC.Options.GlobalOptions
 
 import BNFC.Backend.CommonInterface.Backend
 import BNFC.Backend.Common.Utils as Utils
@@ -20,15 +19,11 @@ import BNFC.Backend.Haskell.Parser (cf2parser)
 import BNFC.Backend.Haskell.Utilities.Parser
 import BNFC.Backend.Haskell.Utilities.Utils
 
-import Control.Monad.State
-
 import           Data.List       (intersperse)
 import qualified Data.Map as Map
 import           Data.String     (fromString)
 
 import Prettyprinter
-import System.FilePath (takeBaseName)
-
 
 agdaParser :: LBNF -> State AgdaBackendState Result
 agdaParser lbnf = do

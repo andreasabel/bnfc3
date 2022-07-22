@@ -3,13 +3,9 @@
 
 module BNFC.Backend.Agda.Utilities.Utils where
 
-import BNFC.Backend.Common.Utils as Utils
-
-import BNFC.CF
-
 import BNFC.Prelude
-
-import Control.Monad.State
+import BNFC.CF
+import BNFC.Backend.Common.Utils as Utils
 
 import qualified Data.Map as Map
 import           Data.String (fromString)

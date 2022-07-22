@@ -5,9 +5,6 @@ module BNFC.Main where
 
 import BNFC.Prelude
 
-import Control.Monad.Except
-import Control.Monad.Trans.Except
-
 import System.Directory              (getCurrentDirectory)
 import System.Environment            (getArgs)
 import System.Exit                   (die, exitFailure)

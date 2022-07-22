@@ -2,6 +2,8 @@
 
 module BNFC.Backend.Haskell.GADT.AbstractSyntax where
 
+import BNFC.Prelude
+
 import BNFC.CF
 
 import BNFC.Backend.CommonInterface.Backend
@@ -19,17 +21,11 @@ import BNFC.Backend.Haskell.Utilities.Utils
 
 import BNFC.Options.GlobalOptions
 
-import BNFC.Prelude
-
-import Control.Monad.State
-
 import qualified Data.Map     as Map
 import           Data.List   (intersperse)
 import           Data.String (fromString)
 
 import Prettyprinter
-
-import System.FilePath (takeBaseName)
 
 
 haskellAbstractSyntaxGADT :: LBNF -> State HaskellBackendState Result

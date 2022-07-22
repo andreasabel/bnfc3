@@ -2,9 +2,9 @@
 
 module BNFC.Backend.Agda.IOLib (agdaIOLib) where
 
-import BNFC.Options.GlobalOptions
-
 import BNFC.Prelude
+
+import BNFC.Options.GlobalOptions
 
 import BNFC.Backend.CommonInterface.Backend
 import BNFC.Backend.Common.Utils as Utils
@@ -13,12 +13,9 @@ import BNFC.Backend.Agda.Options
 import BNFC.Backend.Agda.State
 import BNFC.Backend.Haskell.Utilities.Utils
 
-import Control.Monad.State
-
 import Data.String     (fromString)
 
 import Prettyprinter
-import System.FilePath (takeBaseName)
 
 agdaIOLib :: State AgdaBackendState Result
 agdaIOLib = do

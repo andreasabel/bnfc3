@@ -4,15 +4,11 @@ module BNFC.Backend.Haskell.Parser where
 
 import BNFC.Prelude
 
-import Control.Monad.State
-
 import Prettyprinter
 
 import           Data.List   (intersperse)
 import qualified Data.Map    as Map
 import           Data.String (fromString)
-
-import System.FilePath (takeBaseName)
 
 import BNFC.Backend.Common.StringUtils (escapeChars)
 import BNFC.Backend.Common.Utils as Utils

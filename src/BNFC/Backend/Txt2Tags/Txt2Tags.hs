@@ -7,15 +7,10 @@ import BNFC.Prelude
 
 import Prettyprinter
 
-import Control.Monad.State
-
-import           Data.Foldable   (fold)
 import           Data.List       (intercalate, intersperse)
 import           Data.List.Split (chunksOf)
 import qualified Data.Map        as Map
 import           Data.String     (fromString)
-
-import System.FilePath (takeBaseName, (<.>))
 
 import BNFC.Backend.CommonInterface.Backend
 import BNFC.Backend.Common.Utils as Utils

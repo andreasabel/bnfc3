@@ -2,11 +2,9 @@
 
 module BNFC.Backend.Agda.Main (agdaMain) where
 
-import BNFC.CF
-
-import BNFC.Options.GlobalOptions
-
 import BNFC.Prelude
+import BNFC.CF
+import BNFC.Options.GlobalOptions
 
 import BNFC.Backend.CommonInterface.Backend
 import BNFC.Backend.Common.Utils as Utils
@@ -15,14 +13,11 @@ import BNFC.Backend.Agda.Options
 import BNFC.Backend.Agda.State
 import BNFC.Backend.Haskell.Utilities.Utils
 
-import Control.Monad.State
-
 import qualified Data.Map        as Map
 import           Data.List       (sortBy)
 import           Data.String     (fromString)
 
 import Prettyprinter
-import System.FilePath (takeBaseName)
 
 agdaMain :: LBNF -> State AgdaBackendState Result
 agdaMain lbnf = do

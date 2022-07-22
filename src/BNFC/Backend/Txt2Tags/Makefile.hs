@@ -13,11 +13,7 @@ import BNFC.Options.GlobalOptions
 
 import BNFC.Prelude
 
-import Control.Monad.State
-
 import Data.String (fromString)
-
-import System.FilePath (takeBaseName)
 
 import Prettyprinter
 import Prettyprinter.Render.String

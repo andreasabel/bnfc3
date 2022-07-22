@@ -7,13 +7,7 @@
 
 module BNFC.Backend.CommonInterface.Backend where
 
-import Control.Monad.Except
-import Control.Monad.Writer
-import Control.Monad.State
-
 import Options.Applicative ( Parser )
-
-import System.FilePath
 
 import BNFC.CF
 import BNFC.Prelude

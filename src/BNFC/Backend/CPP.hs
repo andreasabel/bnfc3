@@ -6,11 +6,6 @@ module BNFC.Backend.CPP where
 
 import BNFC.Prelude
 
-import Control.Monad.Except
-import Control.Monad.State
-#if !MIN_VERSION_base(4,13,0)
-import Control.Applicative ((<*>))
-#endif
 import Options.Applicative
 
 import BNFC.CF

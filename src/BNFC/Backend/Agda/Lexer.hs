@@ -1,8 +1,8 @@
 module BNFC.Backend.Agda.Lexer where
 
+import BNFC.Prelude
 import BNFC.CF
 import BNFC.Options.GlobalOptions
-import BNFC.Prelude
 
 import BNFC.Backend.Agda.Options
 import BNFC.Backend.Agda.State
@@ -11,10 +11,6 @@ import BNFC.Backend.Haskell.Options (TokenText (..))
 import BNFC.Backend.Haskell.Utilities.Utils
 import BNFC.Backend.Haskell.Layout (cf2layout)
 import BNFC.Backend.Haskell.Lexer (cf2lexer)
-
-import Control.Monad.State
-
-import System.FilePath ( takeBaseName )
 
 agdaLexer :: LBNF -> State AgdaBackendState Result
 agdaLexer lbnf = do

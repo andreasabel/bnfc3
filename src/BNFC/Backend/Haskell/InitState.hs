@@ -2,8 +2,6 @@ module BNFC.Backend.Haskell.InitState where
 
 import BNFC.Prelude
 
-import Control.Monad.Except
-
 import qualified Data.Map as Map
 
 import BNFC.CF

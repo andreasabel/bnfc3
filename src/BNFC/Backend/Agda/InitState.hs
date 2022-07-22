@@ -2,8 +2,6 @@ module BNFC.Backend.Agda.InitState where
 
 import BNFC.Prelude
 
-import Control.Monad.Except
-
 import BNFC.CF
 
 import BNFC.Backend.Agda.Options
@@ -14,7 +12,6 @@ import BNFC.Backend.Haskell.Utilities.InitState
 
 import BNFC.Options.GlobalOptions
 
-import           Data.Bifunctor (second)
 import qualified Data.Map as Map
 
 agdaInitState :: LBNF -> GlobalOptions -> AgdaBackendOptions -> Except String AgdaBackendState
@@ -56,7 +53,7 @@ filterRules :: [String]
 filterRules fNames rules =
   filter
   (\(_,l) -> not (null l))
-  (Data.Bifunctor.second (filterLabelsAgdaAST fNames) <$> rules)
+  (second (filterLabelsAgdaAST fNames) <$> rules)
 
 -- | Filter @Label@s that will be printed in the Agda AST datatypes.
 

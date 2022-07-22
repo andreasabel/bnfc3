@@ -6,15 +6,11 @@ module BNFC.Backend.Haskell.Printer where
 
 import BNFC.Prelude
 
-import Control.Monad.State
-
 import qualified Data.Map                  as Map
 import           Data.List                 (intersperse, sortBy, (\\))
 import           Data.String               (fromString)
 
 import Prettyprinter
-
-import System.FilePath (takeBaseName)
 
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.CommonInterface.Backend

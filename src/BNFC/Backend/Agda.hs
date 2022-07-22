@@ -21,9 +21,6 @@ import BNFC.Backend.Agda.Test
 import BNFC.Backend.Agda.Printer
 import BNFC.Backend.Agda.State
 
-import Control.Monad.Except
-import Control.Monad.State
-
 import Options.Applicative
 
 instance Backend 'TargetAgda where

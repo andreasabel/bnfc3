@@ -2,8 +2,6 @@ module BNFC.Backend.Txt2Tags.InitState where
 
 import BNFC.Prelude
 
-import Control.Monad.Except
-
 import BNFC.Backend.Txt2Tags.Options
 import BNFC.Backend.Txt2Tags.State
 

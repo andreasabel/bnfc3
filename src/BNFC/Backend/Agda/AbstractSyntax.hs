@@ -2,9 +2,9 @@
 
 module BNFC.Backend.Agda.AbstractSyntax where
 
+import BNFC.Prelude
 import BNFC.CF
 import BNFC.Options.GlobalOptions
-import BNFC.Prelude
 
 import BNFC.Backend.Agda.IOLib
 import BNFC.Backend.Agda.Main
@@ -21,18 +21,12 @@ import BNFC.Backend.Haskell.Options (TokenText (..))
 import BNFC.Backend.Haskell.Template (cf2template)
 import BNFC.Backend.Haskell.Utilities.Utils
 
-import Control.Monad.State
-
-import           Data.Bifunctor  (second)
 import qualified Data.Map as Map
 import           Data.List       (intersperse)
 import qualified BNFC.Utils.List1 as List1
 import           Data.String     (fromString)
 
 import Prettyprinter
-
-import System.FilePath ( takeBaseName )
-
 
 agdaAbstractSyntax :: LBNF -> State AgdaBackendState Result
 agdaAbstractSyntax lbnf = do
@@ -73,7 +67,7 @@ agdaAbstractSyntax lbnf = do
     filterRules rules =
       filter
       (\(_,l) -> not (null l))
-      (Data.Bifunctor.second (filterLabelsAST fNames) <$> rules)
+      (second (filterLabelsAST fNames) <$> rules)
 
     -- Functions names.
     fNames :: [String]

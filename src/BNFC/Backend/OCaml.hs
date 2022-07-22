@@ -3,16 +3,13 @@
 
 module BNFC.Backend.OCaml where
 
-import BNFC.CF
 import BNFC.Prelude
+import BNFC.CF
 
 import BNFC.Options.GlobalOptions
 import BNFC.Options.Target
 
 import BNFC.Backend.CommonInterface.Backend
-
-import Control.Monad.Except
-import Control.Monad.State
 
 import Options.Applicative
 

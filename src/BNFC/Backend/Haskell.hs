@@ -22,9 +22,6 @@ import BNFC.Backend.Haskell.Test
 import BNFC.Backend.Haskell.Printer
 import BNFC.Backend.Haskell.State
 
-import Control.Monad.Except
-import Control.Monad.State
-
 import Options.Applicative
 
 instance Backend 'TargetHaskell where

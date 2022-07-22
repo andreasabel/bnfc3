@@ -1,8 +1,8 @@
 module BNFC.Backend.Agda.Printer where
 
+import BNFC.Prelude
 import BNFC.CF
 import BNFC.Options.GlobalOptions
-import BNFC.Prelude
 
 import BNFC.Backend.Agda.Options
 import BNFC.Backend.Agda.State
@@ -11,12 +11,7 @@ import BNFC.Backend.Haskell.Utilities.Utils
 import BNFC.Backend.Haskell.Options (TokenText (..))
 import BNFC.Backend.Haskell.Printer (cf2printer)
 
-import Control.Monad.State
-
-import           Data.Bifunctor
 import qualified Data.Map as Map
-
-import System.FilePath ( takeBaseName )
 
 agdaPrinter :: LBNF -> State AgdaBackendState Result
 agdaPrinter lbnf = do
@@ -35,7 +30,7 @@ agdaPrinter lbnf = do
     filterRules rules =
       filter
       (\(_,l) -> not (null l))
-      (Data.Bifunctor.second (filterLabelsPrinter fNames) <$> rules)
+      (second (filterLabelsPrinter fNames) <$> rules)
 
     -- Functions names.
     fNames :: [String]

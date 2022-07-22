@@ -5,31 +5,25 @@ module BNFC.Backend.Haskell.AbstractSyntax
 
   where
 
+import BNFC.Prelude
+
 import BNFC.CF
 
 import BNFC.Backend.CommonInterface.Backend
-
 import BNFC.Backend.Common.Utils as Utils
 
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State
 import BNFC.Backend.Haskell.Template (haskellTemplate)
-
 import BNFC.Backend.Haskell.Utilities.Utils
 
 import BNFC.Options.GlobalOptions
-
-import BNFC.Prelude
-
-import Control.Monad.State
 
 import qualified Data.Map        as Map
 import           Data.List       (intersperse)
 import           Data.String     (fromString)
 
 import Prettyprinter
-
-import System.FilePath (takeBaseName)
 
 haskellAbstractSyntax :: LBNF -> State HaskellBackendState Result
 haskellAbstractSyntax lbnf = do

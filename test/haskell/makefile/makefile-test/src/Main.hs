@@ -6,8 +6,6 @@ import Data.Text       (pack)
 
 import Shelly          hiding ((</>))
 
-import System.FilePath (takeBaseName, (</>))
-
 main :: IO ()
 main = shelly $ mapM_ runTest exampleGrammars
 

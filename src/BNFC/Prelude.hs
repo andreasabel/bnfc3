@@ -2,42 +2,7 @@
 
 module BNFC.Prelude
   ( module Prelude
-
-  , module BNFC.Utils.Decoration
-  , module BNFC.Utils.List1
-  , module BNFC.Utils.List2
-  , module BNFC.Utils.Singleton
-  , module BNFC.Utils.Panic
-
-  , module Control.Monad
-  , module Control.Monad.Except
-  , module Control.Monad.Reader
-  , module Control.Monad.State
-  , module Control.Monad.Trans
-  , module Control.Monad.Trans.Control
-  , module Control.Monad.Writer
-
-  , module Data.Bifunctor
-  , module Data.Char
-  , module Data.Containers.ListUtils
-  , module Data.Either
-  , module Data.Foldable
-  , module Data.Function
-  , module Data.Functor
-  -- , module Data.Functor.Compat
-  , module Data.Maybe
-  , module Data.Semigroup
-  , module Data.Tuple
-
-  -- , module Data.List.Extra
-
-  , module Data.List.NonEmpty
-  , module Data.Map
-  , module Data.Set
-
-  , module Lens.Micro
-  , module Lens.Micro.Mtl
-
+  , module X
   , spanEnd
   , forMM_
   )
@@ -48,47 +13,45 @@ module BNFC.Prelude
 
 import Prelude hiding (exp)
 
-import BNFC.Utils.Decoration
-import BNFC.Utils.List1             ( List1, pattern (:|), (<|), nonEmpty, String1, trim1 )
-import BNFC.Utils.List2             ( List2(..) )
-import BNFC.Utils.Singleton
-import BNFC.Utils.Panic
+import BNFC.Utils.Decoration        as X
+import BNFC.Utils.List1             as X ( List1, pattern (:|), (<|), nonEmpty, String1, trim1 )
+import BNFC.Utils.List2             as X ( List2(..) )
+import BNFC.Utils.Singleton         as X
+import BNFC.Utils.Panic             as X
 
-import Control.Monad
-import Control.Monad.Except         ( MonadError(..), ExceptT(..), runExceptT )
-import Control.Monad.Reader         ( MonadReader(..), asks, ReaderT(..), mapReaderT, runReaderT )
-import Control.Monad.State          ( MonadState(..), gets, modify, StateT(..), evalStateT, execStateT )
-import Control.Monad.Trans          ( MonadTrans(..), lift )
-import Control.Monad.Trans.Control  ( MonadTransControl(..), liftThrough )
-import Control.Monad.Writer         ( MonadWriter(..), WriterT(..), Writer, runWriter )
+import Control.Monad                as X
+import Control.Monad.Except         as X ( MonadError(..), Except, runExcept, ExceptT(..), runExceptT )
+import Control.Monad.Trans.Except   as X ( except, withExcept )
+import Control.Monad.Reader         as X ( MonadReader(..), asks, ReaderT(..), mapReaderT, runReaderT )
+import Control.Monad.State          as X ( MonadState(..), gets, modify, State, evalState, StateT(..), evalStateT, execStateT )
+import Control.Monad.Trans          as X ( MonadTrans(..), lift )
+import Control.Monad.Trans.Control  as X ( MonadTransControl(..), liftThrough )
+import Control.Monad.Writer         as X ( MonadWriter(..), WriterT(..), Writer, runWriter )
 
-import Data.Bifunctor
-import Data.Char
-import Data.Containers.ListUtils    ( nubOrd )
-import Data.Either
-import Data.Foldable                ( all, toList )
-import Data.Function                ( on )
-import Data.Functor
+import Data.Bifunctor               as X
+import Data.Char                    as X
+import Data.Containers.ListUtils    as X ( nubOrd )
+import Data.Either                  as X
+import Data.Foldable                as X ( all, fold, toList )
+import Data.Function                as X ( on )
+import Data.Functor                 as X
 -- (<&>) is also exported by Lens.Micro
 -- import Data.Functor.Compat          ( (<&>) )
-import Data.Maybe
-import Data.Semigroup               ( Semigroup(..) )
-import Data.Tuple
+import Data.Maybe                   as X
+import Data.Semigroup               as X ( Semigroup(..) )
+import Data.Tuple                   as X
 
 -- extra: export functions individually
 -- import Data.List.Extra              ( trim )
 
 -- containers: only export types and operators
-import Data.List.NonEmpty           ( pattern (:|), (<|) )
-import Data.Map                     ( Map )
-import Data.Set                     ( Set )
+import Data.Map                     as X ( Map )
+import Data.Set                     as X ( Set )
 
-import Lens.Micro
-import Lens.Micro.Mtl
+import System.FilePath              as X
 
-import qualified Data.List.NonEmpty
-
--- * Non-empty lists and their utilities.
+import Lens.Micro                   as X
+import Lens.Micro.Mtl               as X
 
 -- * List utilities
 

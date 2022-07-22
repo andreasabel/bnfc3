@@ -12,8 +12,6 @@ import Paths_BNFC3 (getDataDir)
 
 import Data.Text (pack)
 
-import System.FilePath ((</>), (<.>))
-
 main :: IO ()
 main = do
   dir <- getDataDir

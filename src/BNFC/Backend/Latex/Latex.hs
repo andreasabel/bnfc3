@@ -4,16 +4,12 @@ module BNFC.Backend.Latex.Latex where
 
 import BNFC.Prelude
 
-import Control.Monad.State
-
-import           Data.Foldable   (fold)
 import           Data.List       (intercalate, intersperse)
 import           Data.List.Split (chunksOf)
 import qualified Data.Map        as Map
 import           Data.String     (fromString)
 
 import Prettyprinter
-import System.FilePath (takeBaseName, (<.>))
 
 import BNFC.CF
 

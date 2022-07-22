@@ -9,7 +9,6 @@ import BNFC.Prelude
 import Control.DeepSeq (rnf)
 
 import System.Directory (createDirectoryIfMissing)
-import System.FilePath  (dropFileName, (</>))
 import System.IO        (pattern ReadMode, hClose, hGetContents, openFile)
 import System.IO.Error
 

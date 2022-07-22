@@ -4,14 +4,10 @@ module BNFC.Backend.Haskell.Makefile where
 
 import BNFC.Prelude
 
-import Control.Monad.State
-
 import Data.List       (intersperse)
 
 import Prettyprinter
 import Prettyprinter.Render.String
-
-import System.FilePath (dropExtension, takeBaseName, (</>), (<.>))
 
 import BNFC.Backend.CommonInterface.Backend ( Result )
 

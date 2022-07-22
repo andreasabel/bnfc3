@@ -17,9 +17,6 @@ import BNFC.Prelude
 import BNFC.Options.GlobalOptions
 import BNFC.Options.Target
 
-import Control.Monad.Except
-import Control.Monad.State
-
 import Options.Applicative
 
 data LatexBackendOptions = LatexOpts
