@@ -1,6 +1,6 @@
 cabal-version:      2.4
 name:               BNFC3
-version:            3.0
+version:            0.0.0.0
 
 category: Parsing
 synopsis: A compiler front-end generator.
@@ -30,14 +30,15 @@ maintainer:         bnfc-dev@googlegroups.com
 -- copyright:
 
 tested-with:
-    GHC == 8.0.2
-    GHC == 8.2.2
-    GHC == 8.4.4
-    GHC == 8.6.5
-    GHC == 8.8.4
+    GHC == 9.4.1
+    GHC == 9.2.3
+    GHC == 9.0.2
     GHC == 8.10.7
-    GHC == 9.0.1
-    GHC == 9.2.1
+    GHC == 8.8.4
+    GHC == 8.6.5
+    GHC == 8.4.4
+    GHC == 8.2.2
+    GHC == 8.0.2
 
 extra-source-files:
     CHANGELOG.md
@@ -239,7 +240,7 @@ library
       , monad-control               ^>= 1.0.2.3
       , mtl                         ^>= 2.2.2
       , filepath                    ^>= 1.4
-      , optparse-applicative        ^>= 0.16
+      , optparse-applicative        ^>= 0.17.0.0
       , prettyprinter               ^>= 1.7.0
       , prettyprinter-ansi-terminal ^>= 1.1.2
       , pretty-show
@@ -258,108 +259,66 @@ executable bnfc3
 
     build-depends:    base, BNFC3
 
-test-suite bnfc3-test-agda
+-- * Test suites
+
+common common-test-suite-options
     import:           common-language-options
+    autogen-modules:  Paths_BNFC3
+    other-modules:    Paths_BNFC3
+
+    build-depends:
+        , base
+        , BNFC3
+        , filepath
+        , text          ^>= 1.2.3.1
+                     || ^>= 2.0
+
+test-suite bnfc3-test-agda
+    import:           common-test-suite-options
     type:             exitcode-stdio-1.0
     hs-source-dirs:   test/agda/makefile
     main-is:          Main.hs
-    autogen-modules:  Paths_BNFC3
-    other-modules:    Paths_BNFC3
 
+-- * Tasty test suites
+
+common tasty-test-suite
+    import:           common-test-suite-options
     build-depends:
-        , base
-        , BNFC3
-        , filepath      ^>= 1.4
-        , text          ^>= 1.2.3.1
+        , tasty         ^>= 1.4.2
+        , tasty-silver   >= 3.2.3
 
 test-suite bnfc3-test-check
-    import:           common-language-options
+    import:           tasty-test-suite
     type:             exitcode-stdio-1.0
     hs-source-dirs:   test/check
     main-is:          Main.hs
-    autogen-modules:  Paths_BNFC3
-    other-modules:    Paths_BNFC3
-
-    build-depends:
-        , base
-        , BNFC3
-        , filepath      ^>= 1.4
-        , tasty         ^>= 1.4.2
-        , tasty-silver   >= 3.2.3
-        , text          ^>= 1.2.3.1
 
 test-suite bnfc3-test-haskell
-    import:           common-language-options
+    import:           tasty-test-suite
     type:             exitcode-stdio-1.0
     hs-source-dirs:   test/haskell
     main-is:          Main.hs
-    autogen-modules:  Paths_BNFC3
-    other-modules:    Paths_BNFC3
-
-    build-depends:
-        , base
-        , BNFC3
-        , filepath      ^>= 1.4
-        , tasty         ^>= 1.4.2
-        , tasty-silver   >= 3.2.3
-        , text          ^>= 1.2.3.1
 
 test-suite bnfc3-test-haskell-printer
-    import:           common-language-options
+    import:           tasty-test-suite
     type:             exitcode-stdio-1.0
     hs-source-dirs:   test/haskell/printer
     main-is:          Main.hs
-    autogen-modules:  Paths_BNFC3
-    other-modules:    Paths_BNFC3
-
-    build-depends:
-        , base
-        , BNFC3
-        , filepath      ^>= 1.4
-        , text          ^>= 1.2.3.1
 
 test-suite bnfc3-test-haskell-makefile
-    import:           common-language-options
+    import:           tasty-test-suite
     type:             exitcode-stdio-1.0
     hs-source-dirs:   test/haskell/makefile
     main-is:          Main.hs
-    autogen-modules:  Paths_BNFC3
-    other-modules:    Paths_BNFC3
-
-    build-depends:
-        , base
-        , BNFC3
-        , filepath      ^>= 1.4
-        , text          ^>= 1.2.3.1
 
 test-suite bnfc3-test-latex
-    import:           common-language-options
+    import:           tasty-test-suite
     type:             exitcode-stdio-1.0
     hs-source-dirs:   test/latex
     main-is:          Main.hs
-    autogen-modules:  Paths_BNFC3
-    other-modules:    Paths_BNFC3
-
-    build-depends:
-        , base
-        , BNFC3
-        , filepath      ^>= 1.4
-        , tasty         ^>= 1.4.2
-        , tasty-silver   >= 3.2.3
-        , text          ^>= 1.2.3.1
 
 test-suite bnfc3-test-txt2tags
-    import:           common-language-options
+    import:           tasty-test-suite
     type:             exitcode-stdio-1.0
     hs-source-dirs:   test/txt2tags
     main-is:          Main.hs
-    autogen-modules:  Paths_BNFC3
-    other-modules:    Paths_BNFC3
-
-    build-depends:
-        , base
-        , BNFC3
-        , filepath      ^>= 1.4
-        , tasty         ^>= 1.4.2
-        , tasty-silver   >= 3.2.3
-        , text          ^>= 1.2.3.1
