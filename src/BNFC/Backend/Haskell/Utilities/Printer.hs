@@ -51,17 +51,17 @@ literalDoc = hang 2 $ vsep
   , "| LitDouble" ]
 
 tokenDoc :: [String] -> Doc ()
-tokenDoc tkns = hang 2 $ vsep $ "data Token " : constructors
+tokenDoc tkns = hang 2 $ vsep $ "data Token" : constructors
   where
     constructors = zipWith (\a b -> fromString $ a ++ b) ("= " : repeat "| ") tkns
 
 catDoc :: [String] -> Doc ()
-catDoc categories = hang 2 $ vsep $ "data Category " : constructors
+catDoc categories = hang 2 $ vsep $ "data Category" : constructors
   where
     constructors = zipWith (\a b -> fromString $ a ++ b) ("= " : repeat "| ") categories
 
 listcatDoc :: [String] -> Doc ()
-listcatDoc lstcts = hang 2 $ vsep $ "data ListCat " : constructors
+listcatDoc lstcts = hang 2 $ vsep $ "data ListCat" : constructors
   where
     constructors = zipWith (\a b -> fromString $ a ++ b) ("= " : repeat "| ") lstcts
 
@@ -84,7 +84,8 @@ annotateKeyword = vsep
 annotateLiteral :: Doc ()
 annotateLiteral = vsep
   [ "literal :: Literal -> Doc Ann -> Doc Ann"
-  , "literal lit = annotate (Literal lit) " ]
+  , "literal lit = annotate (Literal lit)"
+  ]
 
 -- | Annotate tokens with Green color.
 annotateToken :: Doc ()
