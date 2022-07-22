@@ -122,6 +122,7 @@ printPrologue lbnf cfFileName inDir nameSpace gadt absName astRules =
     printPragmas = vsep $
       [ "{-# LANGUAGE CPP #-}"
       , "{-# LANGUAGE FlexibleInstances #-}"
+      , "{-# LANGUAGE LambdaCase #-}"
       ]
       ++
       Utils.when gadt [ "{-# LANGUAGE GADTs #-}" ]
@@ -229,7 +230,7 @@ printPrologue lbnf cfFileName inDir nameSpace gadt absName astRules =
     mkEsc :: Doc ()
     mkEsc = vsep
       [ "mkEsc :: Char -> Char -> Doc Ann"
-      , "mkEsc q s = case s of"
+      , "mkEsc q = \\case"
       , "  s | s == q -> pretty '\\\\' <> pretty s"
       , "  '\\\\' -> fromString \"\\\\\\\\\""
       , "  '\\n' -> fromString \"\\\\n\""
@@ -238,7 +239,7 @@ printPrologue lbnf cfFileName inDir nameSpace gadt absName astRules =
       ]
 
 
--- | Print tokens instances for the printer.
+-- | Print token instances for the printer.
 
 printTokenInstances :: ModuleName -> TokenText -> [(CatName,TokenDef)] -> Doc ()
 printTokenInstances absName tokenText =
@@ -269,7 +270,7 @@ printTokenInstance absName tokenText (cName, tokenDef) =
          else "fromString $ T.unpack i"
         )
 
--- | Print cateries instances for the printer.
+-- | Print category instances for the printer.
 
 printCatInstances :: ModuleName
                   -> Bool
@@ -310,9 +311,9 @@ printCatInstance absName functor t labelsRhs =
       | otherwise = absModule <> parseType t
     instances = vsep $ fmap snd $
       sortBy (compare `on` fst) $
-      fmap
-      (printCase absModule functor)
-      ((\(l,(_,tup)) -> (l,tup)) <$> labelsRhs)
+      fmap (printCase absModule functor) $
+      fmap (\(l,(_,tup)) -> (l,tup)) $
+      labelsRhs
 
 printCase :: Doc ()
           -> Bool
@@ -342,8 +343,8 @@ printCase absModule functor (label, (p, arhs)) = case label of
             <+> hsep (printArgs arhs) <> ")"
   LDef _ -> panic "LDef labels should have been filtered out"
   LWild  -> panic "LWild labels should have been filtered out"
-  LNil -> (p, "prt" <+> "_" <+> "[]" <+> "=" <+> "emptyDoc")
-  LCons -> (p, "prt" <+> "_" <+> lcons <+> "="
+  LNil   -> (p, "prt" <+> "_" <+> "[]" <+> "=" <+> "emptyDoc")
+  LCons  -> (p, "prt" <+> "_" <+> lcons <+> "="
       <+> "hsep" <+> brackets (hsep (rhsToPrint arhs)))
     where
       lcons = parens $ head (printArgs arhs) <> ":" <> head (tail (printArgs arhs))
@@ -358,8 +359,8 @@ rhsToPrint items =
   where
     prtItem :: (String,((String, Integer), Bool)) -> Doc ()
     prtItem (a, ((s, p), b))
-      | null a = if b then prtNT else prtT
-      | b = fromString a <+> parens prtNT
+      | null a    = if b then prtNT else prtT
+      | b         = fromString a <+> parens prtNT
       | otherwise = fromString a <+> parens prtT
       where
         prtNT = "prt" <+> (fromString . show) p <+> fromString s
