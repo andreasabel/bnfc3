@@ -423,9 +423,6 @@ printConstructor usedBuiltins tokenNames functor label items =
              applyWhen (isTypeBuiltin t) addQualified $
              fromString $ printTypeName t
 
-      applyWhen :: Bool -> (a -> a) -> a -> a
-      applyWhen True  f x = f x
-      applyWhen False _ x = x
       addQualified :: Doc () -> Doc ()
       addQualified name = "T." <> name
       isTypeBuiltin :: Type -> Bool
@@ -461,21 +458,18 @@ printFunction functor label fun = vsep [ haddock, header, withBody ]
     header = name <+> "::" <+> paramsTypes <+> "->" <+> returnType
     paramsTypes :: Doc ()
     paramsTypes =
-      if functor
-      then "a ->" <+> hsep (intersperse "->" (paramT <$> types))
-      else hsep (intersperse "->" (paramT <$> types))
+      applyWhen functor ("a ->" <+>) $
+      hsep (intersperse "->" (paramT <$> types))
     paramT :: Type -> Doc ()
     paramT t =
-      if functor && not (isBuiltinType t)
-      then (fromString . printTypeName) t <> "' a"
-      else (fromString . printTypeName) t
+      applyWhen (functor && not (isBuiltinType t)) (<> "' a") $
+      (fromString . printTypeName) t
     types :: [Type]
     types = paramType <$> funPars fun
     returnType :: Doc ()
     returnType =
-      if functor
-      then (fromString . printTypeName . funType) fun <> "' a"
-      else (fromString . printTypeName . funType) fun
+      applyWhen functor (<> "' a") $
+      (fromString . printTypeName . funType) fun
     paramsNames :: [Doc ()]
     paramsNames = fromString . toList . paramName <$> funPars fun
     withBody :: Doc ()

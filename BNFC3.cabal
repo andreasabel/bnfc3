@@ -109,6 +109,7 @@ library
         BNFC.Types.Regex
         -- Utils
         BNFC.Utils.Decoration
+        BNFC.Utils.Function
         BNFC.Utils.List1
         BNFC.Utils.List2
         BNFC.Utils.Singleton

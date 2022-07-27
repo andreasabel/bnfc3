@@ -258,9 +258,6 @@ printTree usedBuiltins tokenText astRules tokens = vsep
           applyWhen (isTypeBuiltin ty) addQualified $
           fromString $ printTypeName ty
 
-        applyWhen :: Bool -> (a -> a) -> a -> a
-        applyWhen True  f x = f x
-        applyWhen False _ x = x
         addQualified :: Doc () -> Doc ()
         addQualified name = "P." <> name
         isTypeBuiltin :: Type -> Bool
