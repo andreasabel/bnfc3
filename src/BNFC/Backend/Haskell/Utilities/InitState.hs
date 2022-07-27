@@ -83,7 +83,7 @@ getTokens lbnf = builtins ++ userDefined
 -- | Sort functions (define pragma) and avoid reserved words.
 
 processFunctions :: Functions -> [(LabelName,Function)]
-processFunctions = map checkFunction . sortFunctions
+processFunctions = map sanitizeFunction . sortFunctions
 
 -- | Sort functions (define pragma) according to their
 -- definition order in the .cf file.
@@ -98,7 +98,7 @@ sortFunctions
 
 processParserRules :: ParserRules -> [(Cat, Map RHS RuleLabel)]
 processParserRules =
-  map (second $ Map.map checkRuleLabel) . sortParserRules
+  map (second $ Map.map sanitizeRuleLabel) . sortParserRules
 
 -- | Sort parser rules according to their
 -- definition order in the .cf file.
@@ -114,37 +114,39 @@ sortParserRules
 
 -- | Avoid reserved words in functions from @define@ pragmas.
 
-checkFunction :: (LabelName, Function)
+sanitizeFunction :: (LabelName, Function)
               -> (LabelName, Function)
-checkFunction (l,f) = (avoidReservedWords1 l, checkFun f)
+sanitizeFunction (l, f) = (avoidReservedWords1 l, sanitizeFun f)
 
-checkFun :: Function -> Function
-checkFun f@Function {funPars=params, funBody=body} =
-  f {funPars = checkPars params, funBody = checkBody body}
+sanitizeFun :: Function -> Function
+sanitizeFun f@Function{ funPars = params, funBody = body } =
+  f{ funPars = sanitizePars params, funBody = sanitizeBody body }
 
-checkPars :: [Parameter] -> [Parameter]
-checkPars pars = checkPar <$> pars
+sanitizePars :: [Parameter] -> [Parameter]
+sanitizePars pars = sanitizePar <$> pars
 
-checkPar :: Parameter -> Parameter
-checkPar p = p { paramName = avoidReservedWords1 $ paramName p}
+sanitizePar :: Parameter -> Parameter
+sanitizePar p = p { paramName = avoidReservedWords1 $ paramName p}
 
-checkBody :: Exp -> Exp
-checkBody (App l t exps)   = App (checkLabel l) t (checkBody <$> exps)
-checkBody (Var p)          = Var $ checkPar p
-checkBody e@(LitInteger _) = e
-checkBody e@(LitDouble _)  = e
-checkBody e@(LitChar _)    = e
-checkBody e@(LitString _)  = e
+sanitizeBody :: Exp -> Exp
+sanitizeBody = \case
+  App l t exps     -> App (sanitizeLabel l) t (map sanitizeBody exps)
+  Var p            -> Var $ sanitizePar p
+  e@(LitInteger _) -> e
+  e@(LitDouble _)  -> e
+  e@(LitChar _)    -> e
+  e@(LitString _)  -> e
 
 -- | Avoid reserved words in parser rules labels.
 
-checkRuleLabel :: RuleLabel -> RuleLabel
-checkRuleLabel rl = rl { ruleLabel = checkLabel $ ruleLabel rl}
+sanitizeRuleLabel :: RuleLabel -> RuleLabel
+sanitizeRuleLabel rl = rl { ruleLabel = sanitizeLabel $ ruleLabel rl}
 
-checkLabel :: Label -> Label
-checkLabel l@(LId _)    = l
-checkLabel (LDef lName) = LDef $ avoidReservedWords1 lName
-checkLabel LWild        = LWild
-checkLabel LNil         = LNil
-checkLabel LSg          = LSg
-checkLabel LCons        = LCons
+sanitizeLabel :: Label -> Label
+sanitizeLabel = \case
+  l@LId{}    -> l
+  LDef lName -> LDef $ avoidReservedWords1 lName
+  LWild      -> LWild
+  LNil       -> LNil
+  LSg        -> LSg
+  LCons      -> LCons

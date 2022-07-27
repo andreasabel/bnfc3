@@ -6,8 +6,6 @@ import BNFC.CF
 
 import BNFC.Prelude
 
-import Data.Bifunctor (second)
-
 -- | A list of Agda keywords that would clash with generated names.
 agdaReservedWords :: [String]
 agdaReservedWords =
@@ -81,11 +79,7 @@ avoidAgdaReservedWords s
 -- | Apply agdaLower function to AST rhs types.
 avoidResWordsASTRulesAgda :: [(Type, [(Label, [Type])])]
                           -> [(Type, [(Label, [Type])])]
-avoidResWordsASTRulesAgda = map avoidResWordsTypes
-  where
-    avoidResWordsTypes :: (Type, [(Label, [Type])])
-                       -> (Type, [(Label, [Type])])
-    avoidResWordsTypes (t, rhs) = (t, map (Data.Bifunctor.second (avoidResWordsType <$>)) rhs)
+avoidResWordsASTRulesAgda = map $ second $ map $ second $ map avoidResWordsType
 
 lowerLabel :: Label -> Label
 lowerLabel = \case
@@ -103,16 +97,16 @@ avoidResWordsType = \case
 
 avoidResWordsCat :: Cat -> Cat
 avoidResWordsCat = \case
-  Cat bc -> Cat $ avoidResWordsBaseCat bc
-  ListCat ca -> ListCat $ avoidResWordsCat ca
+  Cat bc         -> Cat $ avoidResWordsBaseCat bc
+  ListCat ca     -> ListCat $ avoidResWordsCat ca
   CoerceCat ne n -> CoerceCat (avoidAgdaReservedWords ne) n
 
 avoidResWordsBaseCat :: BaseCat -> BaseCat
 avoidResWordsBaseCat = \case
   BuiltinCat bc -> BuiltinCat bc
-  IdentCat ic -> IdentCat ic
-  TokenCat ne -> TokenCat $ avoidAgdaReservedWords ne
-  BaseCat ne -> BaseCat $ avoidAgdaReservedWords ne
+  IdentCat ic   -> IdentCat ic
+  TokenCat ne   -> TokenCat $ avoidAgdaReservedWords ne
+  BaseCat ne    -> BaseCat $ avoidAgdaReservedWords ne
 
 -- Apply agdaLower function to user defined functions names and body labels.
 -- Check for Agda reserved words.
@@ -121,22 +115,23 @@ processFunctionsAgda :: [(LabelName, Function)]
 processFunctionsAgda = map processFunction
   where
     processFunction :: (LabelName, Function) -> (LabelName, Function)
-    processFunction (label,fun) = (agdaLower label, checkFun fun)
+    processFunction (label, fun) = (agdaLower label, sanitizeFun fun)
 
-checkFun :: Function -> Function
-checkFun f@Function {funPars=params, funBody=body} =
-  f {funPars = checkPars params, funBody = checkBody body}
+sanitizeFun :: Function -> Function
+sanitizeFun f@Function{ funPars = params, funBody = body } =
+  f{ funPars = sanitizePars params, funBody = sanitizeBody body }
 
-checkPars :: [Parameter] -> [Parameter]
-checkPars pars = checkPar <$> pars
+sanitizePars :: [Parameter] -> [Parameter]
+sanitizePars = map sanitizePar
 
-checkPar :: Parameter -> Parameter
-checkPar p = p { paramName = avoidAgdaReservedWords $ paramName p}
+sanitizePar :: Parameter -> Parameter
+sanitizePar p = p { paramName = avoidAgdaReservedWords $ paramName p}
 
-checkBody :: Exp -> Exp
-checkBody (App l t exps)   = App (lowerLabel l) t (checkBody <$> exps)
-checkBody (Var p)          = Var $ checkPar p
-checkBody e@(LitInteger _) = e
-checkBody e@(LitDouble _)  = e
-checkBody e@(LitChar _)    = e
-checkBody e@(LitString _)  = e
+sanitizeBody :: Exp -> Exp
+sanitizeBody = \case
+  App l t exps     -> App (lowerLabel l) t (map sanitizeBody exps)
+  Var p            -> Var $ sanitizePar p
+  e@(LitInteger _) -> e
+  e@(LitDouble _)  -> e
+  e@(LitChar _)    -> e
+  e@(LitString _)  -> e
