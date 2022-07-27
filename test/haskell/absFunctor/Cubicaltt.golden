@@ -37,90 +37,90 @@ data Imp' a
 
 type Decl = Decl' BNFC'Position
 data Decl' a
-    = DeclData a AIdent [Tele' a] [Label' a]
-    -- ^ Decl ::= "data" AIdent Tele "=" Label
-    | DeclDef a AIdent [Tele' a] (Exp' a) (ExpWhere' a)
+    = DeclDef a AIdent [Tele' a] (Exp' a) (ExpWhere' a)
     -- ^ Decl ::= AIdent Tele ":" Exp "=" ExpWhere
+    | DeclData a AIdent [Tele' a] [Label' a]
+    -- ^ Decl ::= "data" AIdent Tele "=" Label
     | DeclHData a AIdent [Tele' a] [Label' a]
     -- ^ Decl ::= "hdata" AIdent Tele "=" Label
+    | DeclSplit a AIdent [Tele' a] (Exp' a) [Branch' a]
+    -- ^ Decl ::= AIdent Tele ":" Exp "=" "split" "{" Branch "}"
+    | DeclUndef a AIdent [Tele' a] (Exp' a)
+    -- ^ Decl ::= AIdent Tele ":" Exp "=" "undefined"
     | DeclMutual a [Decl' a]
     -- ^ Decl ::= "mutual" "{" Decl "}"
     | DeclOpaque a AIdent
     -- ^ Decl ::= "opaque" AIdent
-    | DeclSplit a AIdent [Tele' a] (Exp' a) [Branch' a]
-    -- ^ Decl ::= AIdent Tele ":" Exp "=" "split" "{" Branch "}"
     | DeclTransparent a AIdent
     -- ^ Decl ::= "transparent" AIdent
     | DeclTransparentAll a
     -- ^ Decl ::= "transparent_all"
-    | DeclUndef a AIdent [Tele' a] (Exp' a)
-    -- ^ Decl ::= AIdent Tele ":" Exp "=" "undefined"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type ExpWhere = ExpWhere' BNFC'Position
 data ExpWhere' a
-    = NoWhere a (Exp' a)
-    -- ^ ExpWhere ::= Exp
-    | Where a (Exp' a) [Decl' a]
+    = Where a (Exp' a) [Decl' a]
     -- ^ ExpWhere ::= Exp "where" "{" Decl "}"
+    | NoWhere a (Exp' a)
+    -- ^ ExpWhere ::= Exp
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Exp = Exp' BNFC'Position
 data Exp' a
-    = App a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp2 Exp3
-    | AppFormula a (Exp' a) (Formula' a)
-    -- ^ Exp ::= Exp2 "@" Formula
-    | Comp a (Exp' a) (Exp' a) (System' a)
-    -- ^ Exp ::= "comp" Exp4 Exp4 System
-    | Fill a (Exp' a) (Exp' a) (System' a)
-    -- ^ Exp ::= "fill" Exp4 Exp4 System
-    | Fst a (Exp' a)
-    -- ^ Exp ::= Exp4 ".1"
-    | Fun a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp2 "->" Exp1
-    | Glue a (Exp' a) (System' a)
-    -- ^ Exp ::= "Glue" Exp4 System
-    | GlueElem a (Exp' a) (System' a)
-    -- ^ Exp ::= "glue" Exp4 System
-    | HComp a (Exp' a) (Exp' a) (System' a)
-    -- ^ Exp ::= "hComp" Exp4 Exp4 System
-    | Hole a HoleIdent
-    -- ^ Exp ::= HoleIdent
-    | Id a (Exp' a) (Exp' a) (Exp' a)
-    -- ^ Exp ::= "Id" Exp4 Exp4 Exp3
-    | IdJ a (Exp' a) (Exp' a) (Exp' a) (Exp' a) (Exp' a) (Exp' a)
-    -- ^ Exp ::= "idJ" Exp4 Exp4 Exp4 Exp4 Exp4 Exp4
-    | IdPair a (Exp' a) (System' a)
-    -- ^ Exp ::= "idC" Exp4 System
+    = Let a [Decl' a] (Exp' a)
+    -- ^ Exp ::= "let" "{" Decl "}" "in" Exp
     | Lam a [PTele' a] (Exp' a)
     -- ^ Exp ::= "\\" PTele "->" Exp
-    | Let a [Decl' a] (Exp' a)
-    -- ^ Exp ::= "let" "{" Decl "}" "in" Exp
-    | PCon a AIdent (Exp' a)
-    -- ^ Exp ::= AIdent "{" Exp "}"
     | PLam a [AIdent] (Exp' a)
     -- ^ Exp ::= "<" AIdent ">" Exp
-    | Pair a (Exp' a) [Exp' a]
-    -- ^ Exp ::= "(" Exp "," Exp ")"
-    | PathP a (Exp' a) (Exp' a) (Exp' a)
-    -- ^ Exp ::= "PathP" Exp4 Exp4 Exp4
+    | Split a (Exp' a) [Branch' a]
+    -- ^ Exp ::= "split@" Exp "with" "{" Branch "}"
+    | Fun a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp2 "->" Exp1
     | Pi a [PTele' a] (Exp' a)
     -- ^ Exp ::= PTele "->" Exp1
     | Sigma a [PTele' a] (Exp' a)
     -- ^ Exp ::= PTele "*" Exp1
-    | Snd a (Exp' a)
-    -- ^ Exp ::= Exp4 ".2"
-    | Split a (Exp' a) [Branch' a]
-    -- ^ Exp ::= "split@" Exp "with" "{" Branch "}"
+    | AppFormula a (Exp' a) (Formula' a)
+    -- ^ Exp ::= Exp2 "@" Formula
+    | App a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp2 Exp3
+    | PathP a (Exp' a) (Exp' a) (Exp' a)
+    -- ^ Exp ::= "PathP" Exp4 Exp4 Exp4
+    | Comp a (Exp' a) (Exp' a) (System' a)
+    -- ^ Exp ::= "comp" Exp4 Exp4 System
+    | HComp a (Exp' a) (Exp' a) (System' a)
+    -- ^ Exp ::= "hComp" Exp4 Exp4 System
     | Trans a (Exp' a) (Exp' a)
     -- ^ Exp ::= "transport" Exp4 Exp4
-    | U a
-    -- ^ Exp ::= "U"
+    | Fill a (Exp' a) (Exp' a) (System' a)
+    -- ^ Exp ::= "fill" Exp4 Exp4 System
+    | Glue a (Exp' a) (System' a)
+    -- ^ Exp ::= "Glue" Exp4 System
+    | GlueElem a (Exp' a) (System' a)
+    -- ^ Exp ::= "glue" Exp4 System
     | UnGlueElem a (Exp' a) (System' a)
     -- ^ Exp ::= "unglue" Exp4 System
+    | Id a (Exp' a) (Exp' a) (Exp' a)
+    -- ^ Exp ::= "Id" Exp4 Exp4 Exp3
+    | IdPair a (Exp' a) (System' a)
+    -- ^ Exp ::= "idC" Exp4 System
+    | IdJ a (Exp' a) (Exp' a) (Exp' a) (Exp' a) (Exp' a) (Exp' a)
+    -- ^ Exp ::= "idJ" Exp4 Exp4 Exp4 Exp4 Exp4 Exp4
+    | Fst a (Exp' a)
+    -- ^ Exp ::= Exp4 ".1"
+    | Snd a (Exp' a)
+    -- ^ Exp ::= Exp4 ".2"
+    | Pair a (Exp' a) [Exp' a]
+    -- ^ Exp ::= "(" Exp "," Exp ")"
     | Var a AIdent
     -- ^ Exp ::= AIdent
+    | PCon a AIdent (Exp' a)
+    -- ^ Exp ::= AIdent "{" Exp "}"
+    | U a
+    -- ^ Exp ::= "U"
+    | Hole a HoleIdent
+    -- ^ Exp ::= HoleIdent
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Dir = Dir' BNFC'Position
@@ -151,16 +151,16 @@ data Side' a
 
 type Formula = Formula' BNFC'Position
 data Formula' a
-    = Atom a AIdent
-    -- ^ Formula ::= AIdent
+    = Disj a (Formula' a) (Formula' a)
+    -- ^ Formula ::= Formula "\\/" Formula1
     | Conj a (Formula' a) CIdent (Formula' a)
     -- ^ Formula ::= Formula1 CIdent Formula2
-    | Dir a (Dir' a)
-    -- ^ Formula ::= Dir
-    | Disj a (Formula' a) (Formula' a)
-    -- ^ Formula ::= Formula "\\/" Formula1
     | Neg a (Formula' a)
     -- ^ Formula ::= "-" Formula2
+    | Atom a AIdent
+    -- ^ Formula ::= AIdent
+    | Dir a (Dir' a)
+    -- ^ Formula ::= Dir
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Branch = Branch' BNFC'Position
@@ -228,50 +228,50 @@ instance HasPosition Imp where
 
 instance HasPosition Decl where
   hasPosition = \case
-    DeclData p _ _ _ -> p
     DeclDef p _ _ _ _ -> p
+    DeclData p _ _ _ -> p
     DeclHData p _ _ _ -> p
+    DeclSplit p _ _ _ _ -> p
+    DeclUndef p _ _ _ -> p
     DeclMutual p _ -> p
     DeclOpaque p _ -> p
-    DeclSplit p _ _ _ _ -> p
     DeclTransparent p _ -> p
     DeclTransparentAll p -> p
-    DeclUndef p _ _ _ -> p
 
 instance HasPosition ExpWhere where
   hasPosition = \case
-    NoWhere p _ -> p
     Where p _ _ -> p
+    NoWhere p _ -> p
 
 instance HasPosition Exp where
   hasPosition = \case
-    App p _ _ -> p
-    AppFormula p _ _ -> p
-    Comp p _ _ _ -> p
-    Fill p _ _ _ -> p
-    Fst p _ -> p
-    Fun p _ _ -> p
-    Glue p _ _ -> p
-    GlueElem p _ _ -> p
-    HComp p _ _ _ -> p
-    Hole p _ -> p
-    Id p _ _ _ -> p
-    IdJ p _ _ _ _ _ _ -> p
-    IdPair p _ _ -> p
-    Lam p _ _ -> p
     Let p _ _ -> p
-    PCon p _ _ -> p
+    Lam p _ _ -> p
     PLam p _ _ -> p
-    Pair p _ _ -> p
-    PathP p _ _ _ -> p
+    Split p _ _ -> p
+    Fun p _ _ -> p
     Pi p _ _ -> p
     Sigma p _ _ -> p
-    Snd p _ -> p
-    Split p _ _ -> p
+    AppFormula p _ _ -> p
+    App p _ _ -> p
+    PathP p _ _ _ -> p
+    Comp p _ _ _ -> p
+    HComp p _ _ _ -> p
     Trans p _ _ -> p
-    U p -> p
+    Fill p _ _ _ -> p
+    Glue p _ _ -> p
+    GlueElem p _ _ -> p
     UnGlueElem p _ _ -> p
+    Id p _ _ _ -> p
+    IdPair p _ _ -> p
+    IdJ p _ _ _ _ _ _ -> p
+    Fst p _ -> p
+    Snd p _ -> p
+    Pair p _ _ -> p
     Var p _ -> p
+    PCon p _ _ -> p
+    U p -> p
+    Hole p _ -> p
 
 instance HasPosition Dir where
   hasPosition = \case
@@ -292,11 +292,11 @@ instance HasPosition Side where
 
 instance HasPosition Formula where
   hasPosition = \case
-    Atom p _ -> p
-    Conj p _ _ _ -> p
-    Dir p _ -> p
     Disj p _ _ -> p
+    Conj p _ _ _ -> p
     Neg p _ -> p
+    Atom p _ -> p
+    Dir p _ -> p
 
 instance HasPosition Branch where
   hasPosition = \case

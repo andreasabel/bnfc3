@@ -19,7 +19,7 @@ failure x = Left $ "Undefined case: " ++ show x
 transExp :: Show a => AbsCalc.Exp' a -> Result
 transExp x = case x of
   AbsCalc.EAdd _ exp1 exp2 -> failure x
+  AbsCalc.ESub _ exp1 exp2 -> failure x
+  AbsCalc.EMul _ exp1 exp2 -> failure x
   AbsCalc.EDiv _ exp1 exp2 -> failure x
   AbsCalc.EInt _ n -> failure x
-  AbsCalc.EMul _ exp1 exp2 -> failure x
-  AbsCalc.ESub _ exp1 exp2 -> failure x

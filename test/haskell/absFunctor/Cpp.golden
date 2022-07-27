@@ -43,14 +43,10 @@ data Arg' a
 
 type Stm = Stm' BNFC'Position
 data Stm' a
-    = SBlock a [Stm' a]
-    -- ^ Stm ::= "{" Stm "}"
+    = SExp a (Exp' a)
+    -- ^ Stm ::= Exp ";"
     | SDecls a (Type' a) [Id]
     -- ^ Stm ::= Type Id ";"
-    | SExp a (Exp' a)
-    -- ^ Stm ::= Exp ";"
-    | SIfElse a (Exp' a) (Stm' a) (Stm' a)
-    -- ^ Stm ::= "if" "(" Exp ")" Stm "else" Stm
     | SInit a (Type' a) Id (Exp' a)
     -- ^ Stm ::= Type Id "=" Exp ";"
     | SReturn a (Exp' a)
@@ -59,58 +55,62 @@ data Stm' a
     -- ^ Stm ::= "return" ";"
     | SWhile a (Exp' a) (Stm' a)
     -- ^ Stm ::= "while" "(" Exp ")" Stm
+    | SBlock a [Stm' a]
+    -- ^ Stm ::= "{" Stm "}"
+    | SIfElse a (Exp' a) (Stm' a) (Stm' a)
+    -- ^ Stm ::= "if" "(" Exp ")" Stm "else" Stm
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Exp = Exp' BNFC'Position
 data Exp' a
-    = EAnd a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp4 "&&" Exp5
-    | EApp a Id [Exp' a]
-    -- ^ Exp ::= Id "(" Exp ")"
-    | EAss a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp3 "=" Exp2
-    | EDecr a (Exp' a)
-    -- ^ Exp ::= "--" Exp14
-    | EDiv a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp12 "/" Exp13
-    | EDouble a T.Double
-    -- ^ Exp ::= Double
-    | EEq a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp8 "==" Exp9
+    = ETrue a
+    -- ^ Exp ::= "true"
     | EFalse a
     -- ^ Exp ::= "false"
-    | EGt a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp9 ">" Exp10
-    | EGtEq a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp9 ">=" Exp10
-    | EId a Id
-    -- ^ Exp ::= Id
-    | EIncr a (Exp' a)
-    -- ^ Exp ::= "++" Exp14
     | EInt a T.Integer
     -- ^ Exp ::= Integer
-    | ELt a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp9 "<" Exp10
-    | ELtEq a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp9 "<=" Exp10
-    | EMinus a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp11 "-" Exp12
-    | ENEq a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp8 "!=" Exp9
-    | EOr a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp3 "||" Exp4
-    | EPDecr a (Exp' a)
-    -- ^ Exp ::= Exp15 "--"
-    | EPIncr a (Exp' a)
-    -- ^ Exp ::= Exp15 "++"
-    | EPlus a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp11 "+" Exp12
+    | EDouble a T.Double
+    -- ^ Exp ::= Double
     | EString a T.String
     -- ^ Exp ::= String
+    | EId a Id
+    -- ^ Exp ::= Id
+    | EApp a Id [Exp' a]
+    -- ^ Exp ::= Id "(" Exp ")"
+    | EPIncr a (Exp' a)
+    -- ^ Exp ::= Exp15 "++"
+    | EPDecr a (Exp' a)
+    -- ^ Exp ::= Exp15 "--"
+    | EIncr a (Exp' a)
+    -- ^ Exp ::= "++" Exp14
+    | EDecr a (Exp' a)
+    -- ^ Exp ::= "--" Exp14
     | ETimes a (Exp' a) (Exp' a)
     -- ^ Exp ::= Exp12 "*" Exp13
-    | ETrue a
-    -- ^ Exp ::= "true"
+    | EDiv a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp12 "/" Exp13
+    | EPlus a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp11 "+" Exp12
+    | EMinus a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp11 "-" Exp12
+    | ELt a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp9 "<" Exp10
+    | EGt a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp9 ">" Exp10
+    | ELtEq a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp9 "<=" Exp10
+    | EGtEq a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp9 ">=" Exp10
+    | EEq a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp8 "==" Exp9
+    | ENEq a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp8 "!=" Exp9
+    | EAnd a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp4 "&&" Exp5
+    | EOr a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp3 "||" Exp4
+    | EAss a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp3 "=" Exp2
     | ETyped a (Exp' a) (Type' a)
     -- ^ Exp ::= "(" Exp ":" Type ")"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
@@ -162,41 +162,41 @@ instance HasPosition Arg where
 
 instance HasPosition Stm where
   hasPosition = \case
-    SBlock p _ -> p
-    SDecls p _ _ -> p
     SExp p _ -> p
-    SIfElse p _ _ _ -> p
+    SDecls p _ _ -> p
     SInit p _ _ _ -> p
     SReturn p _ -> p
     SReturnVoid p -> p
     SWhile p _ _ -> p
+    SBlock p _ -> p
+    SIfElse p _ _ _ -> p
 
 instance HasPosition Exp where
   hasPosition = \case
-    EAnd p _ _ -> p
-    EApp p _ _ -> p
-    EAss p _ _ -> p
-    EDecr p _ -> p
-    EDiv p _ _ -> p
-    EDouble p _ -> p
-    EEq p _ _ -> p
-    EFalse p -> p
-    EGt p _ _ -> p
-    EGtEq p _ _ -> p
-    EId p _ -> p
-    EIncr p _ -> p
-    EInt p _ -> p
-    ELt p _ _ -> p
-    ELtEq p _ _ -> p
-    EMinus p _ _ -> p
-    ENEq p _ _ -> p
-    EOr p _ _ -> p
-    EPDecr p _ -> p
-    EPIncr p _ -> p
-    EPlus p _ _ -> p
-    EString p _ -> p
-    ETimes p _ _ -> p
     ETrue p -> p
+    EFalse p -> p
+    EInt p _ -> p
+    EDouble p _ -> p
+    EString p _ -> p
+    EId p _ -> p
+    EApp p _ _ -> p
+    EPIncr p _ -> p
+    EPDecr p _ -> p
+    EIncr p _ -> p
+    EDecr p _ -> p
+    ETimes p _ _ -> p
+    EDiv p _ _ -> p
+    EPlus p _ _ -> p
+    EMinus p _ _ -> p
+    ELt p _ _ -> p
+    EGt p _ _ -> p
+    ELtEq p _ _ -> p
+    EGtEq p _ _ -> p
+    EEq p _ _ -> p
+    ENEq p _ _ -> p
+    EAnd p _ _ -> p
+    EOr p _ _ -> p
+    EAss p _ _ -> p
     ETyped p _ _ -> p
 
 instance HasPosition Type where

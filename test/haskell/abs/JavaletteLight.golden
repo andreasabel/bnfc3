@@ -18,10 +18,10 @@ data Prog
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Stm
-    = SAss Ident Exp
-    -- ^ Stm ::= Ident "=" Exp ";"
-    | SDecl Typ Ident
+    = SDecl Typ Ident
     -- ^ Stm ::= Typ Ident ";"
+    | SAss Ident Exp
+    -- ^ Stm ::= Ident "=" Exp ";"
     | SIncr Ident
     -- ^ Stm ::= Ident "++" ";"
     | SWhile Exp [Stm]
@@ -29,11 +29,7 @@ data Stm
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Exp
-    = EDouble T.Double
-    -- ^ Exp ::= Double
-    | EInt T.Integer
-    -- ^ Exp ::= Integer
-    | ELt Exp Exp
+    = ELt Exp Exp
     -- ^ Exp ::= Exp1 "<" Exp1
     | EPlus Exp Exp
     -- ^ Exp ::= Exp1 "+" Exp2
@@ -41,15 +37,19 @@ data Exp
     -- ^ Exp ::= Exp2 "*" Exp3
     | EVar Ident
     -- ^ Exp ::= Ident
+    | EInt T.Integer
+    -- ^ Exp ::= Integer
+    | EDouble T.Double
+    -- ^ Exp ::= Double
     | ExpT Typ Exp
     -- ^ Exp ::= Typ "(" Exp ")"
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Typ
-    = TDouble
-    -- ^ Typ ::= "double"
-    | TInt
+    = TInt
     -- ^ Typ ::= "int"
+    | TDouble
+    -- ^ Typ ::= "double"
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 newtype Ident

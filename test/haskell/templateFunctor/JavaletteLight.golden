@@ -26,22 +26,22 @@ transProg x = case x of
 
 transStm :: Show a => AbsJavaletteLight.Stm' a -> Result
 transStm x = case x of
-  AbsJavaletteLight.SAss _ x exp -> failure x
   AbsJavaletteLight.SDecl _ typ x -> failure x
+  AbsJavaletteLight.SAss _ x exp -> failure x
   AbsJavaletteLight.SIncr _ x -> failure x
   AbsJavaletteLight.SWhile _ exp stms -> failure x
 
 transExp :: Show a => AbsJavaletteLight.Exp' a -> Result
 transExp x = case x of
-  AbsJavaletteLight.EDouble _ d -> failure x
-  AbsJavaletteLight.EInt _ n -> failure x
   AbsJavaletteLight.ELt _ exp1 exp2 -> failure x
   AbsJavaletteLight.EPlus _ exp1 exp2 -> failure x
   AbsJavaletteLight.ETimes _ exp1 exp2 -> failure x
   AbsJavaletteLight.EVar _ x -> failure x
+  AbsJavaletteLight.EInt _ n -> failure x
+  AbsJavaletteLight.EDouble _ d -> failure x
   AbsJavaletteLight.ExpT _ typ exp -> failure x
 
 transTyp :: Show a => AbsJavaletteLight.Typ' a -> Result
 transTyp x = case x of
-  AbsJavaletteLight.TDouble _ -> failure x
   AbsJavaletteLight.TInt _ -> failure x
+  AbsJavaletteLight.TDouble _ -> failure x

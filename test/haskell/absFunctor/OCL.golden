@@ -55,30 +55,30 @@ data Constrnt' a
 
 type ConstrBody = ConstrBody' BNFC'Position
 data ConstrBody' a
-    = CB a (Stereotype' a) (OCLExpression' a)
-    -- ^ ConstrBody ::= Stereotype ":" OCLExpression
+    = CBDefNamed a Ident [LetExpression' a]
+    -- ^ ConstrBody ::= "def" Ident ":" LetExpression
     | CBDef a [LetExpression' a]
     -- ^ ConstrBody ::= "def" ":" LetExpression
-    | CBDefNamed a Ident [LetExpression' a]
-    -- ^ ConstrBody ::= "def" Ident ":" LetExpression
     | CBNamed a (Stereotype' a) Ident (OCLExpression' a)
     -- ^ ConstrBody ::= Stereotype Ident ":" OCLExpression
+    | CB a (Stereotype' a) (OCLExpression' a)
+    -- ^ ConstrBody ::= Stereotype ":" OCLExpression
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type ContextDeclaration = ContextDeclaration' BNFC'Position
 data ContextDeclaration' a
-    = CDClassif a (ClassifierContext' a)
-    -- ^ ContextDeclaration ::= "context" ClassifierContext
-    | CDOper a (OperationContext' a)
+    = CDOper a (OperationContext' a)
     -- ^ ContextDeclaration ::= "context" OperationContext
+    | CDClassif a (ClassifierContext' a)
+    -- ^ ContextDeclaration ::= "context" ClassifierContext
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type ClassifierContext = ClassifierContext' BNFC'Position
 data ClassifierContext' a
-    = CC a Ident
-    -- ^ ClassifierContext ::= Ident
-    | CCType a Ident Ident
+    = CCType a Ident Ident
     -- ^ ClassifierContext ::= Ident ":" Ident
+    | CC a Ident
+    -- ^ ClassifierContext ::= Ident
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type OperationContext = OperationContext' BNFC'Position
@@ -91,48 +91,48 @@ data OperationContext' a
 
 type Stereotype = Stereotype' BNFC'Position
 data Stereotype' a
-    = Inv a
-    -- ^ Stereotype ::= "inv"
+    = Pre a
+    -- ^ Stereotype ::= "pre"
     | Post a
     -- ^ Stereotype ::= "post"
-    | Pre a
-    -- ^ Stereotype ::= "pre"
+    | Inv a
+    -- ^ Stereotype ::= "inv"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type OperationName = OperationName' BNFC'Position
 data OperationName' a
-    = Add a
-    -- ^ OperationName ::= "+"
-    | And a
-    -- ^ OperationName ::= "and"
-    | Div a
-    -- ^ OperationName ::= "/"
+    = OpName a Ident
+    -- ^ OperationName ::= Ident
     | Eq a
     -- ^ OperationName ::= "="
-    | GRT a
-    -- ^ OperationName ::= ">"
-    | GRTE a
-    -- ^ OperationName ::= ">="
-    | Impl a
-    -- ^ OperationName ::= "implies"
+    | Add a
+    -- ^ OperationName ::= "+"
+    | Sub a
+    -- ^ OperationName ::= "-"
     | LST a
     -- ^ OperationName ::= "<"
     | LSTE a
     -- ^ OperationName ::= "<="
+    | GRT a
+    -- ^ OperationName ::= ">"
+    | GRTE a
+    -- ^ OperationName ::= ">="
+    | Div a
+    -- ^ OperationName ::= "/"
     | Mult a
     -- ^ OperationName ::= "*"
     | NEq a
     -- ^ OperationName ::= "<>"
+    | Impl a
+    -- ^ OperationName ::= "implies"
     | Not a
     -- ^ OperationName ::= "not"
-    | OpName a Ident
-    -- ^ OperationName ::= Ident
     | Or a
     -- ^ OperationName ::= "or"
-    | Sub a
-    -- ^ OperationName ::= "-"
     | Xor a
     -- ^ OperationName ::= "xor"
+    | And a
+    -- ^ OperationName ::= "and"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type FormalParameter = FormalParameter' BNFC'Position
@@ -143,10 +143,10 @@ data FormalParameter' a
 
 type TypeSpecifier = TypeSpecifier' BNFC'Position
 data TypeSpecifier' a
-    = TScoll a (CollectionType' a)
-    -- ^ TypeSpecifier ::= CollectionType
-    | TSsimple a (SimpleTypeSpecifier' a)
+    = TSsimple a (SimpleTypeSpecifier' a)
     -- ^ TypeSpecifier ::= SimpleTypeSpecifier
+    | TScoll a (CollectionType' a)
+    -- ^ TypeSpecifier ::= CollectionType
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type CollectionType = CollectionType' BNFC'Position
@@ -171,12 +171,12 @@ data OCLExpression' a
 
 type LetExpression = LetExpression' BNFC'Position
 data LetExpression' a
-    = LE a Ident [FormalParameter' a] (Expression' a)
-    -- ^ LetExpression ::= "let" Ident "(" FormalParameter ")" "=" Expression
-    | LENoParam a Ident (Expression' a)
+    = LENoParam a Ident (Expression' a)
     -- ^ LetExpression ::= "let" Ident "=" Expression
     | LENoParamType a Ident (TypeSpecifier' a) (Expression' a)
     -- ^ LetExpression ::= "let" Ident ":" TypeSpecifier "=" Expression
+    | LE a Ident [FormalParameter' a] (Expression' a)
+    -- ^ LetExpression ::= "let" Ident "(" FormalParameter ")" "=" Expression
     | LEType a Ident [FormalParameter' a] (TypeSpecifier' a) (Expression' a)
     -- ^ LetExpression ::= "let" Ident "(" FormalParameter ")" ":" TypeSpecifier "=" Expression
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
@@ -189,34 +189,34 @@ data IfExpression' a
 
 type Expression = Expression' BNFC'Position
 data Expression' a
-    = EExplPropCall a (Expression' a) (PostfixOperator' a) (PropertyCall' a)
-    -- ^ Expression ::= Expression7 PostfixOperator PropertyCall
-    | EIfExp a (IfExpression' a)
-    -- ^ Expression ::= IfExpression
-    | EImplPropCall a (PropertyCall' a)
-    -- ^ Expression ::= PropertyCall
-    | ELit a (OCLLiteral' a)
-    -- ^ Expression ::= OCLLiteral
-    | ELitColl a (LiteralCollection' a)
-    -- ^ Expression ::= LiteralCollection
-    | EMessage a (Expression' a) (PathName' a) [MessageArg' a]
-    -- ^ Expression ::= Expression7 "^" PathName "(" MessageArg ")"
-    | ENull a
-    -- ^ Expression ::= "null"
-    | EOpAdd a (Expression' a) (AddOperator' a) (Expression' a)
-    -- ^ Expression ::= Expression4 AddOperator Expression5
-    | EOpEq a (Expression' a) (EqualityOperator' a) (Expression' a)
-    -- ^ Expression ::= Expression2 EqualityOperator Expression3
-    | EOpImpl a (Expression' a) (Expression' a)
+    = EOpImpl a (Expression' a) (Expression' a)
     -- ^ Expression ::= Expression "implies" Expression1
     | EOpLog a (Expression' a) (LogicalOperator' a) (Expression' a)
     -- ^ Expression ::= Expression1 LogicalOperator Expression2
-    | EOpMul a (Expression' a) (MultiplyOperator' a) (Expression' a)
-    -- ^ Expression ::= Expression5 MultiplyOperator Expression6
+    | EOpEq a (Expression' a) (EqualityOperator' a) (Expression' a)
+    -- ^ Expression ::= Expression2 EqualityOperator Expression3
     | EOpRel a (Expression' a) (RelationalOperator' a) (Expression' a)
     -- ^ Expression ::= Expression3 RelationalOperator Expression4
+    | EOpAdd a (Expression' a) (AddOperator' a) (Expression' a)
+    -- ^ Expression ::= Expression4 AddOperator Expression5
+    | EOpMul a (Expression' a) (MultiplyOperator' a) (Expression' a)
+    -- ^ Expression ::= Expression5 MultiplyOperator Expression6
     | EOpUn a (UnaryOperator' a) (Expression' a)
     -- ^ Expression ::= UnaryOperator Expression7
+    | EExplPropCall a (Expression' a) (PostfixOperator' a) (PropertyCall' a)
+    -- ^ Expression ::= Expression7 PostfixOperator PropertyCall
+    | EMessage a (Expression' a) (PathName' a) [MessageArg' a]
+    -- ^ Expression ::= Expression7 "^" PathName "(" MessageArg ")"
+    | EImplPropCall a (PropertyCall' a)
+    -- ^ Expression ::= PropertyCall
+    | ELitColl a (LiteralCollection' a)
+    -- ^ Expression ::= LiteralCollection
+    | ELit a (OCLLiteral' a)
+    -- ^ Expression ::= OCLLiteral
+    | EIfExp a (IfExpression' a)
+    -- ^ Expression ::= IfExpression
+    | ENull a
+    -- ^ Expression ::= "null"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type MessageArg = MessageArg' BNFC'Position
@@ -263,10 +263,10 @@ data Qualifiers' a
 
 type PossTimeExpression = PossTimeExpression' BNFC'Position
 data PossTimeExpression' a
-    = AtPre a
-    -- ^ PossTimeExpression ::= "@" "pre"
-    | NoTE a
+    = NoTE a
     -- ^ PossTimeExpression ::=
+    | AtPre a
+    -- ^ PossTimeExpression ::= "@" "pre"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type PossPropCallParam = PossPropCallParam' BNFC'Position
@@ -295,38 +295,38 @@ data DeclaratorVarList' a
 
 type PropertyCallParameters = PropertyCallParameters' BNFC'Position
 data PropertyCallParameters' a
-    = PCP a [Expression' a]
-    -- ^ PropertyCallParameters ::= "(" Expression ")"
-    | PCPConcrete a (Expression' a) [PCPHelper' a]
-    -- ^ PropertyCallParameters ::= "(" Expression PCPHelper ")"
-    | PCPDecl a (Declarator' a) [Expression' a]
+    = PCPDecl a (Declarator' a) [Expression' a]
     -- ^ PropertyCallParameters ::= "(" Declarator Expression ")"
+    | PCP a [Expression' a]
+    -- ^ PropertyCallParameters ::= "(" Expression ")"
     | PCPNoDeclNoParam a
     -- ^ PropertyCallParameters ::= "(" ")"
+    | PCPConcrete a (Expression' a) [PCPHelper' a]
+    -- ^ PropertyCallParameters ::= "(" Expression PCPHelper ")"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type PCPHelper = PCPHelper' BNFC'Position
 data PCPHelper' a
-    = PCPBar a (Expression' a)
-    -- ^ PCPHelper ::= "|" Expression
+    = PCPComma a (Expression' a)
+    -- ^ PCPHelper ::= "," Expression
     | PCPColon a (SimpleTypeSpecifier' a)
     -- ^ PCPHelper ::= ":" SimpleTypeSpecifier
-    | PCPComma a (Expression' a)
-    -- ^ PCPHelper ::= "," Expression
     | PCPIterate a Ident (TypeSpecifier' a) (Expression' a)
     -- ^ PCPHelper ::= ";" Ident ":" TypeSpecifier "=" Expression
+    | PCPBar a (Expression' a)
+    -- ^ PCPHelper ::= "|" Expression
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type OCLLiteral = OCLLiteral' BNFC'Position
 data OCLLiteral' a
-    = LitBoolFalse a
-    -- ^ OCLLiteral ::= "false"
-    | LitBoolTrue a
-    -- ^ OCLLiteral ::= "true"
+    = LitStr a T.String
+    -- ^ OCLLiteral ::= String
     | LitNum a (OCLNumber' a)
     -- ^ OCLLiteral ::= OCLNumber
-    | LitStr a T.String
-    -- ^ OCLLiteral ::= String
+    | LitBoolTrue a
+    -- ^ OCLLiteral ::= "true"
+    | LitBoolFalse a
+    -- ^ OCLLiteral ::= "false"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type SimpleTypeSpecifier = SimpleTypeSpecifier' BNFC'Position
@@ -353,10 +353,10 @@ data CollectionItem' a
 
 type OCLNumber = OCLNumber' BNFC'Position
 data OCLNumber' a
-    = NumDouble a T.Double
-    -- ^ OCLNumber ::= Double
-    | NumInt a T.Integer
+    = NumInt a T.Integer
     -- ^ OCLNumber ::= Integer
+    | NumDouble a T.Double
+    -- ^ OCLNumber ::= Double
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type LogicalOperator = LogicalOperator' BNFC'Position
@@ -371,14 +371,14 @@ data LogicalOperator' a
 
 type CollectionKind = CollectionKind' BNFC'Position
 data CollectionKind' a
-    = Bag a
+    = Set a
+    -- ^ CollectionKind ::= "Set"
+    | Bag a
     -- ^ CollectionKind ::= "Bag"
-    | Collection a
-    -- ^ CollectionKind ::= "Collection"
     | Sequence a
     -- ^ CollectionKind ::= "Sequence"
-    | Set a
-    -- ^ CollectionKind ::= "Set"
+    | Collection a
+    -- ^ CollectionKind ::= "Collection"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type EqualityOperator = EqualityOperator' BNFC'Position
@@ -411,10 +411,10 @@ data AddOperator' a
 
 type MultiplyOperator = MultiplyOperator' BNFC'Position
 data MultiplyOperator' a
-    = MDiv a
-    -- ^ MultiplyOperator ::= "/"
-    | MMult a
+    = MMult a
     -- ^ MultiplyOperator ::= "*"
+    | MDiv a
+    -- ^ MultiplyOperator ::= "/"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type UnaryOperator = UnaryOperator' BNFC'Position
@@ -427,10 +427,10 @@ data UnaryOperator' a
 
 type PostfixOperator = PostfixOperator' BNFC'Position
 data PostfixOperator' a
-    = PArrow a
-    -- ^ PostfixOperator ::= "->"
-    | PDot a
+    = PDot a
     -- ^ PostfixOperator ::= "."
+    | PArrow a
+    -- ^ PostfixOperator ::= "->"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 newtype Ident
@@ -474,20 +474,20 @@ instance HasPosition Constrnt where
 
 instance HasPosition ConstrBody where
   hasPosition = \case
-    CB p _ _ -> p
-    CBDef p _ -> p
     CBDefNamed p _ _ -> p
+    CBDef p _ -> p
     CBNamed p _ _ _ -> p
+    CB p _ _ -> p
 
 instance HasPosition ContextDeclaration where
   hasPosition = \case
-    CDClassif p _ -> p
     CDOper p _ -> p
+    CDClassif p _ -> p
 
 instance HasPosition ClassifierContext where
   hasPosition = \case
-    CC p _ -> p
     CCType p _ _ -> p
+    CC p _ -> p
 
 instance HasPosition OperationContext where
   hasPosition = \case
@@ -496,28 +496,28 @@ instance HasPosition OperationContext where
 
 instance HasPosition Stereotype where
   hasPosition = \case
-    Inv p -> p
-    Post p -> p
     Pre p -> p
+    Post p -> p
+    Inv p -> p
 
 instance HasPosition OperationName where
   hasPosition = \case
-    Add p -> p
-    And p -> p
-    Div p -> p
+    OpName p _ -> p
     Eq p -> p
-    GRT p -> p
-    GRTE p -> p
-    Impl p -> p
+    Add p -> p
+    Sub p -> p
     LST p -> p
     LSTE p -> p
+    GRT p -> p
+    GRTE p -> p
+    Div p -> p
     Mult p -> p
     NEq p -> p
+    Impl p -> p
     Not p -> p
-    OpName p _ -> p
     Or p -> p
-    Sub p -> p
     Xor p -> p
+    And p -> p
 
 instance HasPosition FormalParameter where
   hasPosition = \case
@@ -525,8 +525,8 @@ instance HasPosition FormalParameter where
 
 instance HasPosition TypeSpecifier where
   hasPosition = \case
-    TScoll p _ -> p
     TSsimple p _ -> p
+    TScoll p _ -> p
 
 instance HasPosition CollectionType where
   hasPosition = \case
@@ -543,9 +543,9 @@ instance HasPosition OCLExpression where
 
 instance HasPosition LetExpression where
   hasPosition = \case
-    LE p _ _ _ -> p
     LENoParam p _ _ -> p
     LENoParamType p _ _ _ -> p
+    LE p _ _ _ -> p
     LEType p _ _ _ _ -> p
 
 instance HasPosition IfExpression where
@@ -554,20 +554,20 @@ instance HasPosition IfExpression where
 
 instance HasPosition Expression where
   hasPosition = \case
-    EExplPropCall p _ _ _ -> p
-    EIfExp p _ -> p
-    EImplPropCall p _ -> p
-    ELit p _ -> p
-    ELitColl p _ -> p
-    EMessage p _ _ _ -> p
-    ENull p -> p
-    EOpAdd p _ _ _ -> p
-    EOpEq p _ _ _ -> p
     EOpImpl p _ _ -> p
     EOpLog p _ _ _ -> p
-    EOpMul p _ _ _ -> p
+    EOpEq p _ _ _ -> p
     EOpRel p _ _ _ -> p
+    EOpAdd p _ _ _ -> p
+    EOpMul p _ _ _ -> p
     EOpUn p _ _ -> p
+    EExplPropCall p _ _ _ -> p
+    EMessage p _ _ _ -> p
+    EImplPropCall p _ -> p
+    ELitColl p _ -> p
+    ELit p _ -> p
+    EIfExp p _ -> p
+    ENull p -> p
 
 instance HasPosition MessageArg where
   hasPosition = \case
@@ -598,8 +598,8 @@ instance HasPosition Qualifiers where
 
 instance HasPosition PossTimeExpression where
   hasPosition = \case
-    AtPre p -> p
     NoTE p -> p
+    AtPre p -> p
 
 instance HasPosition PossPropCallParam where
   hasPosition = \case
@@ -618,24 +618,24 @@ instance HasPosition DeclaratorVarList where
 
 instance HasPosition PropertyCallParameters where
   hasPosition = \case
-    PCP p _ -> p
-    PCPConcrete p _ _ -> p
     PCPDecl p _ _ -> p
+    PCP p _ -> p
     PCPNoDeclNoParam p -> p
+    PCPConcrete p _ _ -> p
 
 instance HasPosition PCPHelper where
   hasPosition = \case
-    PCPBar p _ -> p
-    PCPColon p _ -> p
     PCPComma p _ -> p
+    PCPColon p _ -> p
     PCPIterate p _ _ _ -> p
+    PCPBar p _ -> p
 
 instance HasPosition OCLLiteral where
   hasPosition = \case
-    LitBoolFalse p -> p
-    LitBoolTrue p -> p
-    LitNum p _ -> p
     LitStr p _ -> p
+    LitNum p _ -> p
+    LitBoolTrue p -> p
+    LitBoolFalse p -> p
 
 instance HasPosition SimpleTypeSpecifier where
   hasPosition = \case
@@ -653,8 +653,8 @@ instance HasPosition CollectionItem where
 
 instance HasPosition OCLNumber where
   hasPosition = \case
-    NumDouble p _ -> p
     NumInt p _ -> p
+    NumDouble p _ -> p
 
 instance HasPosition LogicalOperator where
   hasPosition = \case
@@ -664,10 +664,10 @@ instance HasPosition LogicalOperator where
 
 instance HasPosition CollectionKind where
   hasPosition = \case
-    Bag p -> p
-    Collection p -> p
-    Sequence p -> p
     Set p -> p
+    Bag p -> p
+    Sequence p -> p
+    Collection p -> p
 
 instance HasPosition EqualityOperator where
   hasPosition = \case
@@ -688,8 +688,8 @@ instance HasPosition AddOperator where
 
 instance HasPosition MultiplyOperator where
   hasPosition = \case
-    MDiv p -> p
     MMult p -> p
+    MDiv p -> p
 
 instance HasPosition UnaryOperator where
   hasPosition = \case
@@ -698,5 +698,5 @@ instance HasPosition UnaryOperator where
 
 instance HasPosition PostfixOperator where
   hasPosition = \case
-    PArrow p -> p
     PDot p -> p
+    PArrow p -> p

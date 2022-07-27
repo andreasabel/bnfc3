@@ -39,82 +39,82 @@ data External_declaration' a
 
 type Function_def = Function_def' BNFC'Position
 data Function_def' a
-    = NewFunc a [Declaration_specifier' a] (Declarator' a) (Compound_stm' a)
-    -- ^ Function_def ::= Declaration_specifier Declarator Compound_stm
-    | NewFuncInt a (Declarator' a) (Compound_stm' a)
-    -- ^ Function_def ::= Declarator Compound_stm
-    | OldFunc a [Declaration_specifier' a] (Declarator' a) [Dec' a] (Compound_stm' a)
+    = OldFunc a [Declaration_specifier' a] (Declarator' a) [Dec' a] (Compound_stm' a)
     -- ^ Function_def ::= Declaration_specifier Declarator Dec Compound_stm
+    | NewFunc a [Declaration_specifier' a] (Declarator' a) (Compound_stm' a)
+    -- ^ Function_def ::= Declaration_specifier Declarator Compound_stm
     | OldFuncInt a (Declarator' a) [Dec' a] (Compound_stm' a)
     -- ^ Function_def ::= Declarator Dec Compound_stm
+    | NewFuncInt a (Declarator' a) (Compound_stm' a)
+    -- ^ Function_def ::= Declarator Compound_stm
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Dec = Dec' BNFC'Position
 data Dec' a
-    = Declarators a [Declaration_specifier' a] [Init_declarator' a]
-    -- ^ Dec ::= Declaration_specifier Init_declarator ";"
-    | NoDeclarator a [Declaration_specifier' a]
+    = NoDeclarator a [Declaration_specifier' a]
     -- ^ Dec ::= Declaration_specifier ";"
+    | Declarators a [Declaration_specifier' a] [Init_declarator' a]
+    -- ^ Dec ::= Declaration_specifier Init_declarator ";"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Declaration_specifier = Declaration_specifier' BNFC'Position
 data Declaration_specifier' a
-    = SpecProp a (Type_qualifier' a)
-    -- ^ Declaration_specifier ::= Type_qualifier
+    = Type a (Type_specifier' a)
+    -- ^ Declaration_specifier ::= Type_specifier
     | Storage a (Storage_class_specifier' a)
     -- ^ Declaration_specifier ::= Storage_class_specifier
-    | Type a (Type_specifier' a)
-    -- ^ Declaration_specifier ::= Type_specifier
+    | SpecProp a (Type_qualifier' a)
+    -- ^ Declaration_specifier ::= Type_qualifier
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Init_declarator = Init_declarator' BNFC'Position
 data Init_declarator' a
-    = InitDecl a (Declarator' a) (Initializer' a)
-    -- ^ Init_declarator ::= Declarator "=" Initializer
-    | OnlyDecl a (Declarator' a)
+    = OnlyDecl a (Declarator' a)
     -- ^ Init_declarator ::= Declarator
+    | InitDecl a (Declarator' a) (Initializer' a)
+    -- ^ Init_declarator ::= Declarator "=" Initializer
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Type_specifier = Type_specifier' BNFC'Position
 data Type_specifier' a
-    = Tchar a
+    = Tvoid a
+    -- ^ Type_specifier ::= "void"
+    | Tchar a
     -- ^ Type_specifier ::= "char"
-    | Tdouble a
-    -- ^ Type_specifier ::= "double"
-    | Tenum a (Enum_specifier' a)
-    -- ^ Type_specifier ::= Enum_specifier
-    | Tfloat a
-    -- ^ Type_specifier ::= "float"
+    | Tshort a
+    -- ^ Type_specifier ::= "short"
     | Tint a
     -- ^ Type_specifier ::= "int"
     | Tlong a
     -- ^ Type_specifier ::= "long"
-    | Tname a
-    -- ^ Type_specifier ::= "Typedef_name"
-    | Tshort a
-    -- ^ Type_specifier ::= "short"
+    | Tfloat a
+    -- ^ Type_specifier ::= "float"
+    | Tdouble a
+    -- ^ Type_specifier ::= "double"
     | Tsigned a
     -- ^ Type_specifier ::= "signed"
-    | Tstruct a (Struct_or_union_spec' a)
-    -- ^ Type_specifier ::= Struct_or_union_spec
     | Tunsigned a
     -- ^ Type_specifier ::= "unsigned"
-    | Tvoid a
-    -- ^ Type_specifier ::= "void"
+    | Tstruct a (Struct_or_union_spec' a)
+    -- ^ Type_specifier ::= Struct_or_union_spec
+    | Tenum a (Enum_specifier' a)
+    -- ^ Type_specifier ::= Enum_specifier
+    | Tname a
+    -- ^ Type_specifier ::= "Typedef_name"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Storage_class_specifier = Storage_class_specifier' BNFC'Position
 data Storage_class_specifier' a
-    = GlobalPrograms a
+    = MyType a
+    -- ^ Storage_class_specifier ::= "typedef"
+    | GlobalPrograms a
     -- ^ Storage_class_specifier ::= "extern"
-    | LocalBlock a
-    -- ^ Storage_class_specifier ::= "auto"
     | LocalProgram a
     -- ^ Storage_class_specifier ::= "static"
+    | LocalBlock a
+    -- ^ Storage_class_specifier ::= "auto"
     | LocalReg a
     -- ^ Storage_class_specifier ::= "register"
-    | MyType a
-    -- ^ Storage_class_specifier ::= "typedef"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Type_qualifier = Type_qualifier' BNFC'Position
@@ -129,10 +129,10 @@ type Struct_or_union_spec = Struct_or_union_spec' BNFC'Position
 data Struct_or_union_spec' a
     = Tag a (Struct_or_union' a) Ident [Struct_dec' a]
     -- ^ Struct_or_union_spec ::= Struct_or_union Ident "{" Struct_dec "}"
-    | TagType a (Struct_or_union' a) Ident
-    -- ^ Struct_or_union_spec ::= Struct_or_union Ident
     | Unique a (Struct_or_union' a) [Struct_dec' a]
     -- ^ Struct_or_union_spec ::= Struct_or_union "{" Struct_dec "}"
+    | TagType a (Struct_or_union' a) Ident
+    -- ^ Struct_or_union_spec ::= Struct_or_union Ident
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Struct_or_union = Struct_or_union' BNFC'Position
@@ -151,20 +151,20 @@ data Struct_dec' a
 
 type Spec_qual = Spec_qual' BNFC'Position
 data Spec_qual' a
-    = QualSpec a (Type_qualifier' a)
-    -- ^ Spec_qual ::= Type_qualifier
-    | TypeSpec a (Type_specifier' a)
+    = TypeSpec a (Type_specifier' a)
     -- ^ Spec_qual ::= Type_specifier
+    | QualSpec a (Type_qualifier' a)
+    -- ^ Spec_qual ::= Type_qualifier
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Struct_declarator = Struct_declarator' BNFC'Position
 data Struct_declarator' a
-    = DecField a (Declarator' a) (Constant_expression' a)
-    -- ^ Struct_declarator ::= Declarator ":" Constant_expression
-    | Decl a (Declarator' a)
+    = Decl a (Declarator' a)
     -- ^ Struct_declarator ::= Declarator
     | Field a (Constant_expression' a)
     -- ^ Struct_declarator ::= ":" Constant_expression
+    | DecField a (Declarator' a) (Constant_expression' a)
+    -- ^ Struct_declarator ::= Declarator ":" Constant_expression
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Enum_specifier = Enum_specifier' BNFC'Position
@@ -179,10 +179,10 @@ data Enum_specifier' a
 
 type Enumerator = Enumerator' BNFC'Position
 data Enumerator' a
-    = EnumInit a Ident (Constant_expression' a)
-    -- ^ Enumerator ::= Ident "=" Constant_expression
-    | Plain a Ident
+    = Plain a Ident
     -- ^ Enumerator ::= Ident
+    | EnumInit a Ident (Constant_expression' a)
+    -- ^ Enumerator ::= Ident "=" Constant_expression
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Declarator = Declarator' BNFC'Position
@@ -195,30 +195,30 @@ data Declarator' a
 
 type Direct_declarator = Direct_declarator' BNFC'Position
 data Direct_declarator' a
-    = Incomplete a (Direct_declarator' a)
-    -- ^ Direct_declarator ::= Direct_declarator "[" "]"
-    | InnitArray a (Direct_declarator' a) (Constant_expression' a)
-    -- ^ Direct_declarator ::= Direct_declarator "[" Constant_expression "]"
-    | Name a Ident
+    = Name a Ident
     -- ^ Direct_declarator ::= Ident
-    | NewFuncDec a (Direct_declarator' a) (Parameter_type' a)
-    -- ^ Direct_declarator ::= Direct_declarator "(" Parameter_type ")"
-    | OldFuncDec a (Direct_declarator' a)
-    -- ^ Direct_declarator ::= Direct_declarator "(" ")"
-    | OldFuncDef a (Direct_declarator' a) [Ident]
-    -- ^ Direct_declarator ::= Direct_declarator "(" Ident ")"
     | ParenDecl a (Declarator' a)
     -- ^ Direct_declarator ::= "(" Declarator ")"
+    | InnitArray a (Direct_declarator' a) (Constant_expression' a)
+    -- ^ Direct_declarator ::= Direct_declarator "[" Constant_expression "]"
+    | Incomplete a (Direct_declarator' a)
+    -- ^ Direct_declarator ::= Direct_declarator "[" "]"
+    | NewFuncDec a (Direct_declarator' a) (Parameter_type' a)
+    -- ^ Direct_declarator ::= Direct_declarator "(" Parameter_type ")"
+    | OldFuncDef a (Direct_declarator' a) [Ident]
+    -- ^ Direct_declarator ::= Direct_declarator "(" Ident ")"
+    | OldFuncDec a (Direct_declarator' a)
+    -- ^ Direct_declarator ::= Direct_declarator "(" ")"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Pointer = Pointer' BNFC'Position
 data Pointer' a
     = Point a
     -- ^ Pointer ::= "*"
-    | PointPoint a (Pointer' a)
-    -- ^ Pointer ::= "*" Pointer
     | PointQual a [Type_qualifier' a]
     -- ^ Pointer ::= "*" Type_qualifier
+    | PointPoint a (Pointer' a)
+    -- ^ Pointer ::= "*" Pointer
     | PointQualPoint a [Type_qualifier' a] (Pointer' a)
     -- ^ Pointer ::= "*" Type_qualifier Pointer
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
@@ -233,20 +233,20 @@ data Parameter_type' a
 
 type Parameter_declarations = Parameter_declarations' BNFC'Position
 data Parameter_declarations' a
-    = MoreParamDec a (Parameter_declarations' a) (Parameter_declaration' a)
-    -- ^ Parameter_declarations ::= Parameter_declarations "," Parameter_declaration
-    | ParamDec a (Parameter_declaration' a)
+    = ParamDec a (Parameter_declaration' a)
     -- ^ Parameter_declarations ::= Parameter_declaration
+    | MoreParamDec a (Parameter_declarations' a) (Parameter_declaration' a)
+    -- ^ Parameter_declarations ::= Parameter_declarations "," Parameter_declaration
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Parameter_declaration = Parameter_declaration' BNFC'Position
 data Parameter_declaration' a
-    = Abstract a [Declaration_specifier' a] (Abstract_declarator' a)
-    -- ^ Parameter_declaration ::= Declaration_specifier Abstract_declarator
-    | OnlyType a [Declaration_specifier' a]
+    = OnlyType a [Declaration_specifier' a]
     -- ^ Parameter_declaration ::= Declaration_specifier
     | TypeAndParam a [Declaration_specifier' a] (Declarator' a)
     -- ^ Parameter_declaration ::= Declaration_specifier Declarator
+    | Abstract a [Declaration_specifier' a] (Abstract_declarator' a)
+    -- ^ Parameter_declaration ::= Declaration_specifier Abstract_declarator
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Initializer = Initializer' BNFC'Position
@@ -269,80 +269,80 @@ data Initializers' a
 
 type Type_name = Type_name' BNFC'Position
 data Type_name' a
-    = ExtendedType a [Spec_qual' a] (Abstract_declarator' a)
-    -- ^ Type_name ::= Spec_qual Abstract_declarator
-    | PlainType a [Spec_qual' a]
+    = PlainType a [Spec_qual' a]
     -- ^ Type_name ::= Spec_qual
+    | ExtendedType a [Spec_qual' a] (Abstract_declarator' a)
+    -- ^ Type_name ::= Spec_qual Abstract_declarator
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Abstract_declarator = Abstract_declarator' BNFC'Position
 data Abstract_declarator' a
-    = Advanced a (Dir_abs_dec' a)
+    = PointerStart a (Pointer' a)
+    -- ^ Abstract_declarator ::= Pointer
+    | Advanced a (Dir_abs_dec' a)
     -- ^ Abstract_declarator ::= Dir_abs_dec
     | PointAdvanced a (Pointer' a) (Dir_abs_dec' a)
     -- ^ Abstract_declarator ::= Pointer Dir_abs_dec
-    | PointerStart a (Pointer' a)
-    -- ^ Abstract_declarator ::= Pointer
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Dir_abs_dec = Dir_abs_dec' BNFC'Position
 data Dir_abs_dec' a
-    = Array a
+    = WithinParentes a (Abstract_declarator' a)
+    -- ^ Dir_abs_dec ::= "(" Abstract_declarator ")"
+    | Array a
     -- ^ Dir_abs_dec ::= "[" "]"
-    | Initiated a (Dir_abs_dec' a) (Constant_expression' a)
-    -- ^ Dir_abs_dec ::= Dir_abs_dec "[" Constant_expression "]"
     | InitiatedArray a (Constant_expression' a)
     -- ^ Dir_abs_dec ::= "[" Constant_expression "]"
-    | NewFuncExpr a (Dir_abs_dec' a) (Parameter_type' a)
-    -- ^ Dir_abs_dec ::= Dir_abs_dec "(" Parameter_type ")"
+    | UnInitiated a (Dir_abs_dec' a)
+    -- ^ Dir_abs_dec ::= Dir_abs_dec "[" "]"
+    | Initiated a (Dir_abs_dec' a) (Constant_expression' a)
+    -- ^ Dir_abs_dec ::= Dir_abs_dec "[" Constant_expression "]"
+    | OldFunction a
+    -- ^ Dir_abs_dec ::= "(" ")"
     | NewFunction a (Parameter_type' a)
     -- ^ Dir_abs_dec ::= "(" Parameter_type ")"
     | OldFuncExpr a (Dir_abs_dec' a)
     -- ^ Dir_abs_dec ::= Dir_abs_dec "(" ")"
-    | OldFunction a
-    -- ^ Dir_abs_dec ::= "(" ")"
-    | UnInitiated a (Dir_abs_dec' a)
-    -- ^ Dir_abs_dec ::= Dir_abs_dec "[" "]"
-    | WithinParentes a (Abstract_declarator' a)
-    -- ^ Dir_abs_dec ::= "(" Abstract_declarator ")"
+    | NewFuncExpr a (Dir_abs_dec' a) (Parameter_type' a)
+    -- ^ Dir_abs_dec ::= Dir_abs_dec "(" Parameter_type ")"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Stm = Stm' BNFC'Position
 data Stm' a
-    = CompS a (Compound_stm' a)
+    = LabelS a (Labeled_stm' a)
+    -- ^ Stm ::= Labeled_stm
+    | CompS a (Compound_stm' a)
     -- ^ Stm ::= Compound_stm
     | ExprS a (Expression_stm' a)
     -- ^ Stm ::= Expression_stm
+    | SelS a (Selection_stm' a)
+    -- ^ Stm ::= Selection_stm
     | IterS a (Iter_stm' a)
     -- ^ Stm ::= Iter_stm
     | JumpS a (Jump_stm' a)
     -- ^ Stm ::= Jump_stm
-    | LabelS a (Labeled_stm' a)
-    -- ^ Stm ::= Labeled_stm
-    | SelS a (Selection_stm' a)
-    -- ^ Stm ::= Selection_stm
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Labeled_stm = Labeled_stm' BNFC'Position
 data Labeled_stm' a
     = SlabelOne a Ident (Stm' a)
     -- ^ Labeled_stm ::= Ident ":" Stm
-    | SlabelThree a (Stm' a)
-    -- ^ Labeled_stm ::= "default" ":" Stm
     | SlabelTwo a (Constant_expression' a) (Stm' a)
     -- ^ Labeled_stm ::= "case" Constant_expression ":" Stm
+    | SlabelThree a (Stm' a)
+    -- ^ Labeled_stm ::= "default" ":" Stm
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Compound_stm = Compound_stm' BNFC'Position
 data Compound_stm' a
-    = ScompFour a [Dec' a] [Stm' a]
-    -- ^ Compound_stm ::= "{" Dec Stm "}"
-    | ScompOne a
+    = ScompOne a
     -- ^ Compound_stm ::= "{" "}"
-    | ScompThree a [Dec' a]
-    -- ^ Compound_stm ::= "{" Dec "}"
     | ScompTwo a [Stm' a]
     -- ^ Compound_stm ::= "{" Stm "}"
+    | ScompThree a [Dec' a]
+    -- ^ Compound_stm ::= "{" Dec "}"
+    | ScompFour a [Dec' a] [Stm' a]
+    -- ^ Compound_stm ::= "{" Dec Stm "}"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Expression_stm = Expression_stm' BNFC'Position
@@ -357,156 +357,156 @@ type Selection_stm = Selection_stm' BNFC'Position
 data Selection_stm' a
     = SselOne a (Exp' a) (Stm' a)
     -- ^ Selection_stm ::= "if" "(" Exp ")" Stm
-    | SselThree a (Exp' a) (Stm' a)
-    -- ^ Selection_stm ::= "switch" "(" Exp ")" Stm
     | SselTwo a (Exp' a) (Stm' a) (Stm' a)
     -- ^ Selection_stm ::= "if" "(" Exp ")" Stm "else" Stm
+    | SselThree a (Exp' a) (Stm' a)
+    -- ^ Selection_stm ::= "switch" "(" Exp ")" Stm
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Iter_stm = Iter_stm' BNFC'Position
 data Iter_stm' a
-    = SiterFour a (Expression_stm' a) (Expression_stm' a) (Exp' a) (Stm' a)
-    -- ^ Iter_stm ::= "for" "(" Expression_stm Expression_stm Exp ")" Stm
-    | SiterOne a (Exp' a) (Stm' a)
+    = SiterOne a (Exp' a) (Stm' a)
     -- ^ Iter_stm ::= "while" "(" Exp ")" Stm
-    | SiterThree a (Expression_stm' a) (Expression_stm' a) (Stm' a)
-    -- ^ Iter_stm ::= "for" "(" Expression_stm Expression_stm ")" Stm
     | SiterTwo a (Stm' a) (Exp' a)
     -- ^ Iter_stm ::= "do" Stm "while" "(" Exp ")" ";"
+    | SiterThree a (Expression_stm' a) (Expression_stm' a) (Stm' a)
+    -- ^ Iter_stm ::= "for" "(" Expression_stm Expression_stm ")" Stm
+    | SiterFour a (Expression_stm' a) (Expression_stm' a) (Exp' a) (Stm' a)
+    -- ^ Iter_stm ::= "for" "(" Expression_stm Expression_stm Exp ")" Stm
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Jump_stm = Jump_stm' BNFC'Position
 data Jump_stm' a
-    = SjumpFive a (Exp' a)
-    -- ^ Jump_stm ::= "return" Exp ";"
-    | SjumpFour a
-    -- ^ Jump_stm ::= "return" ";"
-    | SjumpOne a Ident
+    = SjumpOne a Ident
     -- ^ Jump_stm ::= "goto" Ident ";"
-    | SjumpThree a
-    -- ^ Jump_stm ::= "break" ";"
     | SjumpTwo a
     -- ^ Jump_stm ::= "continue" ";"
+    | SjumpThree a
+    -- ^ Jump_stm ::= "break" ";"
+    | SjumpFour a
+    -- ^ Jump_stm ::= "return" ";"
+    | SjumpFive a (Exp' a)
+    -- ^ Jump_stm ::= "return" Exp ";"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Exp = Exp' BNFC'Position
 data Exp' a
-    = Earray a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp16 "[" Exp "]"
+    = Ecomma a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp "," Exp2
     | Eassign a (Exp' a) (Assignment_op' a) (Exp' a)
     -- ^ Exp ::= Exp15 Assignment_op Exp2
-    | Ebitand a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp8 "&" Exp9
-    | Ebitexor a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp7 "^" Exp8
+    | Econdition a (Exp' a) (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp4 "?" Exp ":" Exp3
+    | Elor a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp4 "||" Exp5
+    | Eland a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp5 "&&" Exp6
     | Ebitor a (Exp' a) (Exp' a)
     -- ^ Exp ::= Exp6 "|" Exp7
+    | Ebitexor a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp7 "^" Exp8
+    | Ebitand a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp8 "&" Exp9
+    | Eeq a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp9 "==" Exp10
+    | Eneq a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp9 "!=" Exp10
+    | Elthen a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp10 "<" Exp11
+    | Egrthen a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp10 ">" Exp11
+    | Ele a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp10 "<=" Exp11
+    | Ege a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp10 ">=" Exp11
+    | Eleft a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp11 "<<" Exp12
+    | Eright a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp11 ">>" Exp12
+    | Eplus a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp12 "+" Exp13
+    | Eminus a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp12 "-" Exp13
+    | Etimes a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp13 "*" Exp14
+    | Ediv a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp13 "/" Exp14
+    | Emod a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp13 "%" Exp14
+    | Etypeconv a (Type_name' a) (Exp' a)
+    -- ^ Exp ::= "(" Type_name ")" Exp14
+    | Epreinc a (Exp' a)
+    -- ^ Exp ::= "++" Exp15
+    | Epredec a (Exp' a)
+    -- ^ Exp ::= "--" Exp15
+    | Epreop a (Unary_operator' a) (Exp' a)
+    -- ^ Exp ::= Unary_operator Exp14
     | Ebytesexpr a (Exp' a)
     -- ^ Exp ::= "sizeof" Exp15
     | Ebytestype a (Type_name' a)
     -- ^ Exp ::= "sizeof" "(" Type_name ")"
-    | Ecomma a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "," Exp2
-    | Econdition a (Exp' a) (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp4 "?" Exp ":" Exp3
-    | Econst a (Constant' a)
-    -- ^ Exp ::= Constant
-    | Ediv a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp13 "/" Exp14
-    | Eeq a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp9 "==" Exp10
+    | Earray a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp16 "[" Exp "]"
     | Efunk a (Exp' a)
     -- ^ Exp ::= Exp16 "(" ")"
     | Efunkpar a (Exp' a) [Exp' a]
     -- ^ Exp ::= Exp16 "(" Exp2 ")"
-    | Ege a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp10 ">=" Exp11
-    | Egrthen a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp10 ">" Exp11
-    | Eland a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp5 "&&" Exp6
-    | Ele a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp10 "<=" Exp11
-    | Eleft a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp11 "<<" Exp12
-    | Elor a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp4 "||" Exp5
-    | Elthen a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp10 "<" Exp11
-    | Eminus a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp12 "-" Exp13
-    | Emod a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp13 "%" Exp14
-    | Eneq a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp9 "!=" Exp10
-    | Eplus a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp12 "+" Exp13
-    | Epoint a (Exp' a) Ident
-    -- ^ Exp ::= Exp16 "->" Ident
-    | Epostdec a (Exp' a)
-    -- ^ Exp ::= Exp16 "--"
-    | Epostinc a (Exp' a)
-    -- ^ Exp ::= Exp16 "++"
-    | Epredec a (Exp' a)
-    -- ^ Exp ::= "--" Exp15
-    | Epreinc a (Exp' a)
-    -- ^ Exp ::= "++" Exp15
-    | Epreop a (Unary_operator' a) (Exp' a)
-    -- ^ Exp ::= Unary_operator Exp14
-    | Eright a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp11 ">>" Exp12
     | Eselect a (Exp' a) Ident
     -- ^ Exp ::= Exp16 "." Ident
-    | Estring a T.String
-    -- ^ Exp ::= String
-    | Etimes a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp13 "*" Exp14
-    | Etypeconv a (Type_name' a) (Exp' a)
-    -- ^ Exp ::= "(" Type_name ")" Exp14
+    | Epoint a (Exp' a) Ident
+    -- ^ Exp ::= Exp16 "->" Ident
+    | Epostinc a (Exp' a)
+    -- ^ Exp ::= Exp16 "++"
+    | Epostdec a (Exp' a)
+    -- ^ Exp ::= Exp16 "--"
     | Evar a Ident
     -- ^ Exp ::= Ident
+    | Econst a (Constant' a)
+    -- ^ Exp ::= Constant
+    | Estring a T.String
+    -- ^ Exp ::= String
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Constant = Constant' BNFC'Position
 data Constant' a
-    = Ecdouble a CDouble
+    = Efloat a T.Double
+    -- ^ Constant ::= Double
+    | Echar a T.Char
+    -- ^ Constant ::= Char
+    | Eunsigned a Unsigned
+    -- ^ Constant ::= Unsigned
+    | Elong a Long
+    -- ^ Constant ::= Long
+    | Eunsignlong a UnsignedLong
+    -- ^ Constant ::= UnsignedLong
+    | Ehexadec a Hexadecimal
+    -- ^ Constant ::= Hexadecimal
+    | Ehexaunsign a HexUnsigned
+    -- ^ Constant ::= HexUnsigned
+    | Ehexalong a HexLong
+    -- ^ Constant ::= HexLong
+    | Ehexaunslong a HexUnsLong
+    -- ^ Constant ::= HexUnsLong
+    | Eoctal a Octal
+    -- ^ Constant ::= Octal
+    | Eoctalunsign a OctalUnsigned
+    -- ^ Constant ::= OctalUnsigned
+    | Eoctallong a OctalLong
+    -- ^ Constant ::= OctalLong
+    | Eoctalunslong a OctalUnsLong
+    -- ^ Constant ::= OctalUnsLong
+    | Ecdouble a CDouble
     -- ^ Constant ::= CDouble
     | Ecfloat a CFloat
     -- ^ Constant ::= CFloat
-    | Echar a T.Char
-    -- ^ Constant ::= Char
     | Eclongdouble a CLongDouble
     -- ^ Constant ::= CLongDouble
-    | Edouble a T.Double
-    -- ^ Constant ::= Double
-    | Efloat a T.Double
-    -- ^ Constant ::= Double
-    | Ehexadec a Hexadecimal
-    -- ^ Constant ::= Hexadecimal
-    | Ehexalong a HexLong
-    -- ^ Constant ::= HexLong
-    | Ehexaunsign a HexUnsigned
-    -- ^ Constant ::= HexUnsigned
-    | Ehexaunslong a HexUnsLong
-    -- ^ Constant ::= HexUnsLong
     | Eint a T.Integer
     -- ^ Constant ::= Integer
-    | Elong a Long
-    -- ^ Constant ::= Long
     | Elonger a T.Integer
     -- ^ Constant ::= Integer
-    | Eoctal a Octal
-    -- ^ Constant ::= Octal
-    | Eoctallong a OctalLong
-    -- ^ Constant ::= OctalLong
-    | Eoctalunsign a OctalUnsigned
-    -- ^ Constant ::= OctalUnsigned
-    | Eoctalunslong a OctalUnsLong
-    -- ^ Constant ::= OctalUnsLong
-    | Eunsigned a Unsigned
-    -- ^ Constant ::= Unsigned
-    | Eunsignlong a UnsignedLong
-    -- ^ Constant ::= UnsignedLong
+    | Edouble a T.Double
+    -- ^ Constant ::= Double
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Constant_expression = Constant_expression' BNFC'Position
@@ -519,42 +519,42 @@ type Unary_operator = Unary_operator' BNFC'Position
 data Unary_operator' a
     = Address a
     -- ^ Unary_operator ::= "&"
-    | Complement a
-    -- ^ Unary_operator ::= "~"
     | Indirection a
     -- ^ Unary_operator ::= "*"
-    | Logicalneg a
-    -- ^ Unary_operator ::= "!"
-    | Negative a
-    -- ^ Unary_operator ::= "-"
     | Plus a
     -- ^ Unary_operator ::= "+"
+    | Negative a
+    -- ^ Unary_operator ::= "-"
+    | Complement a
+    -- ^ Unary_operator ::= "~"
+    | Logicalneg a
+    -- ^ Unary_operator ::= "!"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Assignment_op = Assignment_op' BNFC'Position
 data Assignment_op' a
     = Assign a
     -- ^ Assignment_op ::= "="
-    | AssignAdd a
-    -- ^ Assignment_op ::= "+="
-    | AssignAnd a
-    -- ^ Assignment_op ::= "&="
-    | AssignDiv a
-    -- ^ Assignment_op ::= "/="
-    | AssignLeft a
-    -- ^ Assignment_op ::= "<<="
-    | AssignMod a
-    -- ^ Assignment_op ::= "%="
     | AssignMul a
     -- ^ Assignment_op ::= "*="
-    | AssignOr a
-    -- ^ Assignment_op ::= "|="
-    | AssignRight a
-    -- ^ Assignment_op ::= ">>="
+    | AssignDiv a
+    -- ^ Assignment_op ::= "/="
+    | AssignMod a
+    -- ^ Assignment_op ::= "%="
+    | AssignAdd a
+    -- ^ Assignment_op ::= "+="
     | AssignSub a
     -- ^ Assignment_op ::= "-="
+    | AssignLeft a
+    -- ^ Assignment_op ::= "<<="
+    | AssignRight a
+    -- ^ Assignment_op ::= ">>="
+    | AssignAnd a
+    -- ^ Assignment_op ::= "&="
     | AssignXor a
     -- ^ Assignment_op ::= "^="
+    | AssignOr a
+    -- ^ Assignment_op ::= "|="
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 newtype Ident
@@ -643,49 +643,49 @@ instance HasPosition External_declaration where
 
 instance HasPosition Function_def where
   hasPosition = \case
-    NewFunc p _ _ _ -> p
-    NewFuncInt p _ _ -> p
     OldFunc p _ _ _ _ -> p
+    NewFunc p _ _ _ -> p
     OldFuncInt p _ _ _ -> p
+    NewFuncInt p _ _ -> p
 
 instance HasPosition Dec where
   hasPosition = \case
-    Declarators p _ _ -> p
     NoDeclarator p _ -> p
+    Declarators p _ _ -> p
 
 instance HasPosition Declaration_specifier where
   hasPosition = \case
-    SpecProp p _ -> p
-    Storage p _ -> p
     Type p _ -> p
+    Storage p _ -> p
+    SpecProp p _ -> p
 
 instance HasPosition Init_declarator where
   hasPosition = \case
-    InitDecl p _ _ -> p
     OnlyDecl p _ -> p
+    InitDecl p _ _ -> p
 
 instance HasPosition Type_specifier where
   hasPosition = \case
+    Tvoid p -> p
     Tchar p -> p
-    Tdouble p -> p
-    Tenum p _ -> p
-    Tfloat p -> p
+    Tshort p -> p
     Tint p -> p
     Tlong p -> p
-    Tname p -> p
-    Tshort p -> p
+    Tfloat p -> p
+    Tdouble p -> p
     Tsigned p -> p
-    Tstruct p _ -> p
     Tunsigned p -> p
-    Tvoid p -> p
+    Tstruct p _ -> p
+    Tenum p _ -> p
+    Tname p -> p
 
 instance HasPosition Storage_class_specifier where
   hasPosition = \case
-    GlobalPrograms p -> p
-    LocalBlock p -> p
-    LocalProgram p -> p
-    LocalReg p -> p
     MyType p -> p
+    GlobalPrograms p -> p
+    LocalProgram p -> p
+    LocalBlock p -> p
+    LocalReg p -> p
 
 instance HasPosition Type_qualifier where
   hasPosition = \case
@@ -695,8 +695,8 @@ instance HasPosition Type_qualifier where
 instance HasPosition Struct_or_union_spec where
   hasPosition = \case
     Tag p _ _ _ -> p
-    TagType p _ _ -> p
     Unique p _ _ -> p
+    TagType p _ _ -> p
 
 instance HasPosition Struct_or_union where
   hasPosition = \case
@@ -709,14 +709,14 @@ instance HasPosition Struct_dec where
 
 instance HasPosition Spec_qual where
   hasPosition = \case
-    QualSpec p _ -> p
     TypeSpec p _ -> p
+    QualSpec p _ -> p
 
 instance HasPosition Struct_declarator where
   hasPosition = \case
-    DecField p _ _ -> p
     Decl p _ -> p
     Field p _ -> p
+    DecField p _ _ -> p
 
 instance HasPosition Enum_specifier where
   hasPosition = \case
@@ -726,8 +726,8 @@ instance HasPosition Enum_specifier where
 
 instance HasPosition Enumerator where
   hasPosition = \case
-    EnumInit p _ _ -> p
     Plain p _ -> p
+    EnumInit p _ _ -> p
 
 instance HasPosition Declarator where
   hasPosition = \case
@@ -736,19 +736,19 @@ instance HasPosition Declarator where
 
 instance HasPosition Direct_declarator where
   hasPosition = \case
-    Incomplete p _ -> p
-    InnitArray p _ _ -> p
     Name p _ -> p
-    NewFuncDec p _ _ -> p
-    OldFuncDec p _ -> p
-    OldFuncDef p _ _ -> p
     ParenDecl p _ -> p
+    InnitArray p _ _ -> p
+    Incomplete p _ -> p
+    NewFuncDec p _ _ -> p
+    OldFuncDef p _ _ -> p
+    OldFuncDec p _ -> p
 
 instance HasPosition Pointer where
   hasPosition = \case
     Point p -> p
-    PointPoint p _ -> p
     PointQual p _ -> p
+    PointPoint p _ -> p
     PointQualPoint p _ _ -> p
 
 instance HasPosition Parameter_type where
@@ -758,14 +758,14 @@ instance HasPosition Parameter_type where
 
 instance HasPosition Parameter_declarations where
   hasPosition = \case
-    MoreParamDec p _ _ -> p
     ParamDec p _ -> p
+    MoreParamDec p _ _ -> p
 
 instance HasPosition Parameter_declaration where
   hasPosition = \case
-    Abstract p _ _ -> p
     OnlyType p _ -> p
     TypeAndParam p _ _ -> p
+    Abstract p _ _ -> p
 
 instance HasPosition Initializer where
   hasPosition = \case
@@ -780,48 +780,48 @@ instance HasPosition Initializers where
 
 instance HasPosition Type_name where
   hasPosition = \case
-    ExtendedType p _ _ -> p
     PlainType p _ -> p
+    ExtendedType p _ _ -> p
 
 instance HasPosition Abstract_declarator where
   hasPosition = \case
+    PointerStart p _ -> p
     Advanced p _ -> p
     PointAdvanced p _ _ -> p
-    PointerStart p _ -> p
 
 instance HasPosition Dir_abs_dec where
   hasPosition = \case
+    WithinParentes p _ -> p
     Array p -> p
-    Initiated p _ _ -> p
     InitiatedArray p _ -> p
-    NewFuncExpr p _ _ -> p
+    UnInitiated p _ -> p
+    Initiated p _ _ -> p
+    OldFunction p -> p
     NewFunction p _ -> p
     OldFuncExpr p _ -> p
-    OldFunction p -> p
-    UnInitiated p _ -> p
-    WithinParentes p _ -> p
+    NewFuncExpr p _ _ -> p
 
 instance HasPosition Stm where
   hasPosition = \case
+    LabelS p _ -> p
     CompS p _ -> p
     ExprS p _ -> p
+    SelS p _ -> p
     IterS p _ -> p
     JumpS p _ -> p
-    LabelS p _ -> p
-    SelS p _ -> p
 
 instance HasPosition Labeled_stm where
   hasPosition = \case
     SlabelOne p _ _ -> p
-    SlabelThree p _ -> p
     SlabelTwo p _ _ -> p
+    SlabelThree p _ -> p
 
 instance HasPosition Compound_stm where
   hasPosition = \case
-    ScompFour p _ _ -> p
     ScompOne p -> p
-    ScompThree p _ -> p
     ScompTwo p _ -> p
+    ScompThree p _ -> p
+    ScompFour p _ _ -> p
 
 instance HasPosition Expression_stm where
   hasPosition = \case
@@ -831,85 +831,85 @@ instance HasPosition Expression_stm where
 instance HasPosition Selection_stm where
   hasPosition = \case
     SselOne p _ _ -> p
-    SselThree p _ _ -> p
     SselTwo p _ _ _ -> p
+    SselThree p _ _ -> p
 
 instance HasPosition Iter_stm where
   hasPosition = \case
-    SiterFour p _ _ _ _ -> p
     SiterOne p _ _ -> p
-    SiterThree p _ _ _ -> p
     SiterTwo p _ _ -> p
+    SiterThree p _ _ _ -> p
+    SiterFour p _ _ _ _ -> p
 
 instance HasPosition Jump_stm where
   hasPosition = \case
-    SjumpFive p _ -> p
-    SjumpFour p -> p
     SjumpOne p _ -> p
-    SjumpThree p -> p
     SjumpTwo p -> p
+    SjumpThree p -> p
+    SjumpFour p -> p
+    SjumpFive p _ -> p
 
 instance HasPosition Exp where
   hasPosition = \case
-    Earray p _ _ -> p
+    Ecomma p _ _ -> p
     Eassign p _ _ _ -> p
-    Ebitand p _ _ -> p
-    Ebitexor p _ _ -> p
+    Econdition p _ _ _ -> p
+    Elor p _ _ -> p
+    Eland p _ _ -> p
     Ebitor p _ _ -> p
+    Ebitexor p _ _ -> p
+    Ebitand p _ _ -> p
+    Eeq p _ _ -> p
+    Eneq p _ _ -> p
+    Elthen p _ _ -> p
+    Egrthen p _ _ -> p
+    Ele p _ _ -> p
+    Ege p _ _ -> p
+    Eleft p _ _ -> p
+    Eright p _ _ -> p
+    Eplus p _ _ -> p
+    Eminus p _ _ -> p
+    Etimes p _ _ -> p
+    Ediv p _ _ -> p
+    Emod p _ _ -> p
+    Etypeconv p _ _ -> p
+    Epreinc p _ -> p
+    Epredec p _ -> p
+    Epreop p _ _ -> p
     Ebytesexpr p _ -> p
     Ebytestype p _ -> p
-    Ecomma p _ _ -> p
-    Econdition p _ _ _ -> p
-    Econst p _ -> p
-    Ediv p _ _ -> p
-    Eeq p _ _ -> p
+    Earray p _ _ -> p
     Efunk p _ -> p
     Efunkpar p _ _ -> p
-    Ege p _ _ -> p
-    Egrthen p _ _ -> p
-    Eland p _ _ -> p
-    Ele p _ _ -> p
-    Eleft p _ _ -> p
-    Elor p _ _ -> p
-    Elthen p _ _ -> p
-    Eminus p _ _ -> p
-    Emod p _ _ -> p
-    Eneq p _ _ -> p
-    Eplus p _ _ -> p
-    Epoint p _ _ -> p
-    Epostdec p _ -> p
-    Epostinc p _ -> p
-    Epredec p _ -> p
-    Epreinc p _ -> p
-    Epreop p _ _ -> p
-    Eright p _ _ -> p
     Eselect p _ _ -> p
-    Estring p _ -> p
-    Etimes p _ _ -> p
-    Etypeconv p _ _ -> p
+    Epoint p _ _ -> p
+    Epostinc p _ -> p
+    Epostdec p _ -> p
     Evar p _ -> p
+    Econst p _ -> p
+    Estring p _ -> p
 
 instance HasPosition Constant where
   hasPosition = \case
+    Efloat p _ -> p
+    Echar p _ -> p
+    Eunsigned p _ -> p
+    Elong p _ -> p
+    Eunsignlong p _ -> p
+    Ehexadec p _ -> p
+    Ehexaunsign p _ -> p
+    Ehexalong p _ -> p
+    Ehexaunslong p _ -> p
+    Eoctal p _ -> p
+    Eoctalunsign p _ -> p
+    Eoctallong p _ -> p
+    Eoctalunslong p _ -> p
     Ecdouble p _ -> p
     Ecfloat p _ -> p
-    Echar p _ -> p
     Eclongdouble p _ -> p
-    Edouble p _ -> p
-    Efloat p _ -> p
-    Ehexadec p _ -> p
-    Ehexalong p _ -> p
-    Ehexaunsign p _ -> p
-    Ehexaunslong p _ -> p
     Eint p _ -> p
-    Elong p _ -> p
     Elonger p _ -> p
-    Eoctal p _ -> p
-    Eoctallong p _ -> p
-    Eoctalunsign p _ -> p
-    Eoctalunslong p _ -> p
-    Eunsigned p _ -> p
-    Eunsignlong p _ -> p
+    Edouble p _ -> p
 
 instance HasPosition Constant_expression where
   hasPosition = \case
@@ -918,22 +918,22 @@ instance HasPosition Constant_expression where
 instance HasPosition Unary_operator where
   hasPosition = \case
     Address p -> p
-    Complement p -> p
     Indirection p -> p
-    Logicalneg p -> p
-    Negative p -> p
     Plus p -> p
+    Negative p -> p
+    Complement p -> p
+    Logicalneg p -> p
 
 instance HasPosition Assignment_op where
   hasPosition = \case
     Assign p -> p
-    AssignAdd p -> p
-    AssignAnd p -> p
-    AssignDiv p -> p
-    AssignLeft p -> p
-    AssignMod p -> p
     AssignMul p -> p
-    AssignOr p -> p
-    AssignRight p -> p
+    AssignDiv p -> p
+    AssignMod p -> p
+    AssignAdd p -> p
     AssignSub p -> p
+    AssignLeft p -> p
+    AssignRight p -> p
+    AssignAnd p -> p
     AssignXor p -> p
+    AssignOr p -> p

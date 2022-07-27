@@ -44,14 +44,14 @@ data Transfer
 data ModType
     = MTAbstract Ident
     -- ^ ModType ::= "abstract" Ident
+    | MTResource Ident
+    -- ^ ModType ::= "resource" Ident
+    | MTInterface Ident
+    -- ^ ModType ::= "interface" Ident
     | MTConcrete Ident Ident
     -- ^ ModType ::= "concrete" Ident "of" Ident
     | MTInstance Ident Ident
     -- ^ ModType ::= "instance" Ident "of" Ident
-    | MTInterface Ident
-    -- ^ ModType ::= "interface" Ident
-    | MTResource Ident
-    -- ^ ModType ::= "resource" Ident
     | MTTransfer Ident OpenDecl OpenDecl
     -- ^ ModType ::= "transfer" Ident ":" OpenDecl "->" OpenDecl
   deriving (C.Eq, C.Ord, C.Show, C.Read)
@@ -59,14 +59,14 @@ data ModType
 data ModBody
     = MBody Extend Opens [TopDef]
     -- ^ ModBody ::= Extend Opens "{" TopDef "}"
-    | MReuse Ident
-    -- ^ ModBody ::= "reuse" Ident
-    | MUnion [Included]
-    -- ^ ModBody ::= "union" Included
     | MWith Ident [OpenDecl]
     -- ^ ModBody ::= Ident "with" OpenDecl
     | MWithE [Included] Ident [OpenDecl]
     -- ^ ModBody ::= Included "**" Ident "with" OpenDecl
+    | MReuse Ident
+    -- ^ ModBody ::= "reuse" Ident
+    | MUnion [Included]
+    -- ^ ModBody ::= "union" Included
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Extend
@@ -86,10 +86,10 @@ data Opens
 data OpenDecl
     = OName Ident
     -- ^ OpenDecl ::= Ident
-    | OQual QualOpen Ident Ident
-    -- ^ OpenDecl ::= "(" QualOpen Ident "=" Ident ")"
     | OQualQO QualOpen Ident
     -- ^ OpenDecl ::= "(" QualOpen Ident ")"
+    | OQual QualOpen Ident Ident
+    -- ^ OpenDecl ::= "(" QualOpen Ident "=" Ident ")"
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data ComplMod
@@ -111,10 +111,10 @@ data QualOpen
 data Included
     = IAll Ident
     -- ^ Included ::= Ident
-    | IMinus Ident [Ident]
-    -- ^ Included ::= Ident "-" "[" Ident "]"
     | ISome Ident [Ident]
     -- ^ Included ::= Ident "[" Ident "]"
+    | IMinus Ident [Ident]
+    -- ^ Included ::= Ident "-" "[" Ident "]"
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Def
@@ -122,62 +122,62 @@ data Def
     -- ^ Def ::= Name ":" Exp
     | DDef [Name] Exp
     -- ^ Def ::= Name "=" Exp
-    | DFull [Name] Exp Exp
-    -- ^ Def ::= Name ":" Exp "=" Exp
     | DPatt Name [Patt] Exp
     -- ^ Def ::= Name Patt "=" Exp
+    | DFull [Name] Exp Exp
+    -- ^ Def ::= Name ":" Exp "=" Exp
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data TopDef
     = DefCat [CatDef]
     -- ^ TopDef ::= "cat" CatDef
-    | DefData [DataDef]
-    -- ^ TopDef ::= "data" DataDef
-    | DefDef [Def]
-    -- ^ TopDef ::= "def" Def
-    | DefFlag [FlagDef]
-    -- ^ TopDef ::= "flags" FlagDef
     | DefFun [FunDef]
     -- ^ TopDef ::= "fun" FunDef
     | DefFunData [FunDef]
     -- ^ TopDef ::= "data" FunDef
-    | DefLin [Def]
-    -- ^ TopDef ::= "lin" Def
+    | DefDef [Def]
+    -- ^ TopDef ::= "def" Def
+    | DefData [DataDef]
+    -- ^ TopDef ::= "data" DataDef
+    | DefTrans [Def]
+    -- ^ TopDef ::= "transfer" Def
+    | DefPar [ParDef]
+    -- ^ TopDef ::= "param" ParDef
+    | DefOper [Def]
+    -- ^ TopDef ::= "oper" Def
     | DefLincat [PrintDef]
     -- ^ TopDef ::= "lincat" PrintDef
     | DefLindef [Def]
     -- ^ TopDef ::= "lindef" Def
-    | DefLintype [Def]
-    -- ^ TopDef ::= "lintype" Def
-    | DefOper [Def]
-    -- ^ TopDef ::= "oper" Def
-    | DefPackage Ident [TopDef]
-    -- ^ TopDef ::= "package" Ident "=" "{" TopDef "}" ";"
-    | DefPar [ParDef]
-    -- ^ TopDef ::= "param" ParDef
-    | DefPattern [Def]
-    -- ^ TopDef ::= "pattern" Def
+    | DefLin [Def]
+    -- ^ TopDef ::= "lin" Def
     | DefPrintCat [PrintDef]
     -- ^ TopDef ::= "printname" "cat" PrintDef
     | DefPrintFun [PrintDef]
     -- ^ TopDef ::= "printname" "fun" PrintDef
+    | DefFlag [FlagDef]
+    -- ^ TopDef ::= "flags" FlagDef
     | DefPrintOld [PrintDef]
     -- ^ TopDef ::= "printname" PrintDef
-    | DefTokenizer Ident
-    -- ^ TopDef ::= "tokenizer" Ident ";"
-    | DefTrans [Def]
-    -- ^ TopDef ::= "transfer" Def
+    | DefLintype [Def]
+    -- ^ TopDef ::= "lintype" Def
+    | DefPattern [Def]
+    -- ^ TopDef ::= "pattern" Def
+    | DefPackage Ident [TopDef]
+    -- ^ TopDef ::= "package" Ident "=" "{" TopDef "}" ";"
     | DefVars [Def]
     -- ^ TopDef ::= "var" Def
+    | DefTokenizer Ident
+    -- ^ TopDef ::= "tokenizer" Ident ";"
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data CatDef
-    = ListCatDefC Ident [DDecl]
+    = SimpleCatDef Ident [DDecl]
+    -- ^ CatDef ::= Ident DDecl
+    | ListCatDefC Ident [DDecl]
     -- ^ CatDef ::= "[" Ident DDecl "]"
     | ListSizeCatDef Ident [DDecl] T.Integer
     -- ^ CatDef ::= "[" Ident DDecl "]" "{" Integer "}"
-    | SimpleCatDef Ident [DDecl]
-    -- ^ CatDef ::= Ident DDecl
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data FunDef
@@ -198,12 +198,12 @@ data DataConstr
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data ParDef
-    = ParDefAbs Ident
-    -- ^ ParDef ::= Ident
-    | ParDefDir Ident [ParConstr]
+    = ParDefDir Ident [ParConstr]
     -- ^ ParDef ::= Ident "=" ParConstr
     | ParDefIndir Ident Ident
     -- ^ ParDef ::= Ident "=" "(" "in" Ident ")"
+    | ParDefAbs Ident
+    -- ^ ParDef ::= Ident
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data ParConstr
@@ -238,120 +238,120 @@ data LocDef
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Exp
-    = EAbstr [Bind] Exp
-    -- ^ Exp ::= "\\" Bind "->" Exp
-    | EApp Exp Exp
-    -- ^ Exp ::= Exp2 Exp3
-    | ECTable [Bind] Exp
-    -- ^ Exp ::= "\\" "\\" Bind "=>" Exp
-    | ECase Exp [Case]
-    -- ^ Exp ::= "case" Exp "of" "{" Case "}"
-    | EConAt Ident Exp
-    -- ^ Exp ::= Ident "@" Exp4
-    | EConcat Exp Exp
-    -- ^ Exp ::= Exp1 "++" Exp
-    | ECons Ident
-    -- ^ Exp ::= "%" Ident "%"
+    = EIdent Ident
+    -- ^ Exp ::= Ident
     | EConstr Ident
     -- ^ Exp ::= "{" Ident "}"
-    | EData
-    -- ^ Exp ::= "data"
-    | EEmpty
-    -- ^ Exp ::= "[" "]"
-    | EEqs [Equation]
-    -- ^ Exp ::= "fn" "{" Equation "}"
-    | EExtend Exp Exp
-    -- ^ Exp ::= Exp1 "**" Exp2
-    | EGlue Exp Exp
-    -- ^ Exp ::= Exp1 "+" Exp
-    | EIdent Ident
-    -- ^ Exp ::= Ident
-    | EIndir Ident
-    -- ^ Exp ::= "(" "in" Ident ")"
-    | EInt T.Integer
-    -- ^ Exp ::= Integer
-    | ELString LString
-    -- ^ Exp ::= LString
-    | ELet [LocDef] Exp
-    -- ^ Exp ::= "let" "{" LocDef "}" "in" Exp
-    | ELetb [LocDef] Exp
-    -- ^ Exp ::= "let" LocDef "in" Exp
-    | ELin Ident
-    -- ^ Exp ::= "Lin" Ident
-    | EList Ident Exps
-    -- ^ Exp ::= "[" Ident Exps "]"
-    | EMeta
-    -- ^ Exp ::= "?"
-    | EPre Exp [Altern]
-    -- ^ Exp ::= "pre" "{" Exp ";" Altern "}"
-    | EProd Decl Exp
-    -- ^ Exp ::= Decl "->" Exp
-    | EProj Exp Label
-    -- ^ Exp ::= Exp3 "." Label
-    | EQCons Ident Ident
-    -- ^ Exp ::= "%" Ident "." Ident
-    | EQConstr Ident Ident
-    -- ^ Exp ::= "{" Ident "." Ident "}"
-    | ERecord [LocDef]
-    -- ^ Exp ::= "{" LocDef "}"
-    | ESelect Exp Exp
-    -- ^ Exp ::= Exp1 "!" Exp2
+    | ECons Ident
+    -- ^ Exp ::= "%" Ident "%"
     | ESort Sort
     -- ^ Exp ::= Sort
     | EString T.String
     -- ^ Exp ::= String
+    | EInt T.Integer
+    -- ^ Exp ::= Integer
+    | EMeta
+    -- ^ Exp ::= "?"
+    | EEmpty
+    -- ^ Exp ::= "[" "]"
+    | EData
+    -- ^ Exp ::= "data"
+    | EList Ident Exps
+    -- ^ Exp ::= "[" Ident Exps "]"
     | EStrings T.String
     -- ^ Exp ::= "[" String "]"
-    | EStrs [Exp]
-    -- ^ Exp ::= "strs" "{" Exp "}"
-    | ETTable Exp [Case]
-    -- ^ Exp ::= "table" Exp4 "{" Case "}"
-    | ETType Exp Exp
-    -- ^ Exp ::= Exp1 "=>" Exp
-    | ETable [Case]
-    -- ^ Exp ::= "table" "{" Case "}"
-    | ETupTyp Exp Exp
-    -- ^ Exp ::= Exp1 "*" Exp2
+    | ERecord [LocDef]
+    -- ^ Exp ::= "{" LocDef "}"
     | ETuple [TupleComp]
     -- ^ Exp ::= "<" TupleComp ">"
+    | EIndir Ident
+    -- ^ Exp ::= "(" "in" Ident ")"
     | ETyped Exp Exp
     -- ^ Exp ::= "<" Exp ":" Exp ">"
+    | EProj Exp Label
+    -- ^ Exp ::= Exp3 "." Label
+    | EQConstr Ident Ident
+    -- ^ Exp ::= "{" Ident "." Ident "}"
+    | EQCons Ident Ident
+    -- ^ Exp ::= "%" Ident "." Ident
+    | EApp Exp Exp
+    -- ^ Exp ::= Exp2 Exp3
+    | ETable [Case]
+    -- ^ Exp ::= "table" "{" Case "}"
+    | ETTable Exp [Case]
+    -- ^ Exp ::= "table" Exp4 "{" Case "}"
     | EVTable Exp [Exp]
     -- ^ Exp ::= "table" Exp4 "[" Exp "]"
+    | ECase Exp [Case]
+    -- ^ Exp ::= "case" Exp "of" "{" Case "}"
     | EVariants [Exp]
     -- ^ Exp ::= "variants" "{" Exp "}"
+    | EPre Exp [Altern]
+    -- ^ Exp ::= "pre" "{" Exp ";" Altern "}"
+    | EStrs [Exp]
+    -- ^ Exp ::= "strs" "{" Exp "}"
+    | EConAt Ident Exp
+    -- ^ Exp ::= Ident "@" Exp4
+    | ESelect Exp Exp
+    -- ^ Exp ::= Exp1 "!" Exp2
+    | ETupTyp Exp Exp
+    -- ^ Exp ::= Exp1 "*" Exp2
+    | EExtend Exp Exp
+    -- ^ Exp ::= Exp1 "**" Exp2
+    | EAbstr [Bind] Exp
+    -- ^ Exp ::= "\\" Bind "->" Exp
+    | ECTable [Bind] Exp
+    -- ^ Exp ::= "\\" "\\" Bind "=>" Exp
+    | EProd Decl Exp
+    -- ^ Exp ::= Decl "->" Exp
+    | ETType Exp Exp
+    -- ^ Exp ::= Exp1 "=>" Exp
+    | EConcat Exp Exp
+    -- ^ Exp ::= Exp1 "++" Exp
+    | EGlue Exp Exp
+    -- ^ Exp ::= Exp1 "+" Exp
+    | ELet [LocDef] Exp
+    -- ^ Exp ::= "let" "{" LocDef "}" "in" Exp
+    | ELetb [LocDef] Exp
+    -- ^ Exp ::= "let" LocDef "in" Exp
     | EWhere Exp [LocDef]
     -- ^ Exp ::= Exp1 "where" "{" LocDef "}"
+    | EEqs [Equation]
+    -- ^ Exp ::= "fn" "{" Equation "}"
+    | ELString LString
+    -- ^ Exp ::= LString
+    | ELin Ident
+    -- ^ Exp ::= "Lin" Ident
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Exps
-    = ConsExp Exp Exps
-    -- ^ Exps ::= Exp4 Exps
-    | NilExp
+    = NilExp
     -- ^ Exps ::=
+    | ConsExp Exp Exps
+    -- ^ Exps ::= Exp4 Exps
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Patt
-    = PC Ident [Patt]
-    -- ^ Patt ::= Ident Patt
-    | PCon Ident
-    -- ^ Patt ::= "{" Ident "}"
-    | PInt T.Integer
-    -- ^ Patt ::= Integer
-    | PQ Ident Ident
-    -- ^ Patt ::= Ident "." Ident
-    | PQC Ident Ident [Patt]
-    -- ^ Patt ::= Ident "." Ident Patt
-    | PR [PattAss]
-    -- ^ Patt ::= "{" PattAss "}"
-    | PStr T.String
-    -- ^ Patt ::= String
-    | PTup [PattTupleComp]
-    -- ^ Patt ::= "<" PattTupleComp ">"
+    = PW
+    -- ^ Patt ::= "_"
     | PV Ident
     -- ^ Patt ::= Ident
-    | PW
-    -- ^ Patt ::= "_"
+    | PCon Ident
+    -- ^ Patt ::= "{" Ident "}"
+    | PQ Ident Ident
+    -- ^ Patt ::= Ident "." Ident
+    | PInt T.Integer
+    -- ^ Patt ::= Integer
+    | PStr T.String
+    -- ^ Patt ::= String
+    | PR [PattAss]
+    -- ^ Patt ::= "{" PattAss "}"
+    | PTup [PattTupleComp]
+    -- ^ Patt ::= "<" PattTupleComp ">"
+    | PC Ident [Patt]
+    -- ^ Patt ::= Ident Patt
+    | PQC Ident Ident [Patt]
+    -- ^ Patt ::= Ident "." Ident Patt
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data PattAss
@@ -436,25 +436,25 @@ data OldGrammar
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data IncludeDecl
-    = Incl [FileName]
-    -- ^ IncludeDecl ::= "include" FileName
-    | NoIncl
+    = NoIncl
     -- ^ IncludeDecl ::=
+    | Incl [FileName]
+    -- ^ IncludeDecl ::= "include" FileName
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data FileName
-    = FAddId Ident FileName
-    -- ^ FileName ::= Ident FileName
-    | FDot FileName
-    -- ^ FileName ::= "." FileName
+    = FString T.String
+    -- ^ FileName ::= String
     | FIdent Ident
     -- ^ FileName ::= Ident
-    | FMinus FileName
-    -- ^ FileName ::= "-" FileName
     | FSlash FileName
     -- ^ FileName ::= "/" FileName
-    | FString T.String
-    -- ^ FileName ::= String
+    | FDot FileName
+    -- ^ FileName ::= "." FileName
+    | FMinus FileName
+    -- ^ FileName ::= "-" FileName
+    | FAddId Ident FileName
+    -- ^ FileName ::= Ident FileName
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 newtype Ident

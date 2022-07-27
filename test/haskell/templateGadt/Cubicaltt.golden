@@ -22,54 +22,54 @@ transTree :: AbsCubicaltt.Tree c -> Result
 transTree t = case t of
   AbsCubicaltt.Module aIdent imps decls -> failure t
   AbsCubicaltt.Import aIdent -> failure t
-  AbsCubicaltt.DeclData aIdent teles labels -> failure t
   AbsCubicaltt.DeclDef aIdent teles exp expWhere -> failure t
+  AbsCubicaltt.DeclData aIdent teles labels -> failure t
   AbsCubicaltt.DeclHData aIdent teles labels -> failure t
+  AbsCubicaltt.DeclSplit aIdent teles exp branchs -> failure t
+  AbsCubicaltt.DeclUndef aIdent teles exp -> failure t
   AbsCubicaltt.DeclMutual decls -> failure t
   AbsCubicaltt.DeclOpaque aIdent -> failure t
-  AbsCubicaltt.DeclSplit aIdent teles exp branchs -> failure t
   AbsCubicaltt.DeclTransparent aIdent -> failure t
   AbsCubicaltt.DeclTransparentAll  -> failure t
-  AbsCubicaltt.DeclUndef aIdent teles exp -> failure t
-  AbsCubicaltt.NoWhere exp -> failure t
   AbsCubicaltt.Where exp decls -> failure t
-  AbsCubicaltt.App exp1 exp2 -> failure t
-  AbsCubicaltt.AppFormula exp formula -> failure t
-  AbsCubicaltt.Comp exp1 exp2 system -> failure t
-  AbsCubicaltt.Fill exp1 exp2 system -> failure t
-  AbsCubicaltt.Fst exp -> failure t
-  AbsCubicaltt.Fun exp1 exp2 -> failure t
-  AbsCubicaltt.Glue exp system -> failure t
-  AbsCubicaltt.GlueElem exp system -> failure t
-  AbsCubicaltt.HComp exp1 exp2 system -> failure t
-  AbsCubicaltt.Hole holeIdent -> failure t
-  AbsCubicaltt.Id exp1 exp2 exp3 -> failure t
-  AbsCubicaltt.IdJ exp1 exp2 exp3 exp4 exp5 exp6 -> failure t
-  AbsCubicaltt.IdPair exp system -> failure t
-  AbsCubicaltt.Lam pTeles exp -> failure t
+  AbsCubicaltt.NoWhere exp -> failure t
   AbsCubicaltt.Let decls exp -> failure t
-  AbsCubicaltt.PCon aIdent exp -> failure t
+  AbsCubicaltt.Lam pTeles exp -> failure t
   AbsCubicaltt.PLam aIdents exp -> failure t
-  AbsCubicaltt.Pair exp exps -> failure t
-  AbsCubicaltt.PathP exp1 exp2 exp3 -> failure t
+  AbsCubicaltt.Split exp branchs -> failure t
+  AbsCubicaltt.Fun exp1 exp2 -> failure t
   AbsCubicaltt.Pi pTeles exp -> failure t
   AbsCubicaltt.Sigma pTeles exp -> failure t
-  AbsCubicaltt.Snd exp -> failure t
-  AbsCubicaltt.Split exp branchs -> failure t
+  AbsCubicaltt.AppFormula exp formula -> failure t
+  AbsCubicaltt.App exp1 exp2 -> failure t
+  AbsCubicaltt.PathP exp1 exp2 exp3 -> failure t
+  AbsCubicaltt.Comp exp1 exp2 system -> failure t
+  AbsCubicaltt.HComp exp1 exp2 system -> failure t
   AbsCubicaltt.Trans exp1 exp2 -> failure t
-  AbsCubicaltt.U  -> failure t
+  AbsCubicaltt.Fill exp1 exp2 system -> failure t
+  AbsCubicaltt.Glue exp system -> failure t
+  AbsCubicaltt.GlueElem exp system -> failure t
   AbsCubicaltt.UnGlueElem exp system -> failure t
+  AbsCubicaltt.Id exp1 exp2 exp3 -> failure t
+  AbsCubicaltt.IdPair exp system -> failure t
+  AbsCubicaltt.IdJ exp1 exp2 exp3 exp4 exp5 exp6 -> failure t
+  AbsCubicaltt.Fst exp -> failure t
+  AbsCubicaltt.Snd exp -> failure t
+  AbsCubicaltt.Pair exp exps -> failure t
   AbsCubicaltt.Var aIdent -> failure t
+  AbsCubicaltt.PCon aIdent exp -> failure t
+  AbsCubicaltt.U  -> failure t
+  AbsCubicaltt.Hole holeIdent -> failure t
   AbsCubicaltt.Dir0  -> failure t
   AbsCubicaltt.Dir1  -> failure t
   AbsCubicaltt.System sides -> failure t
   AbsCubicaltt.Face aIdent dir -> failure t
   AbsCubicaltt.Side faces exp -> failure t
-  AbsCubicaltt.Atom aIdent -> failure t
-  AbsCubicaltt.Conj formula1 cIdent formula2 -> failure t
-  AbsCubicaltt.Dir dir -> failure t
   AbsCubicaltt.Disj formula1 formula2 -> failure t
+  AbsCubicaltt.Conj formula1 cIdent formula2 -> failure t
   AbsCubicaltt.Neg formula -> failure t
+  AbsCubicaltt.Atom aIdent -> failure t
+  AbsCubicaltt.Dir dir -> failure t
   AbsCubicaltt.OBranch aIdent aIdents expWhere -> failure t
   AbsCubicaltt.PBranch aIdent aIdents1 aIdents2 expWhere -> failure t
   AbsCubicaltt.OLabel aIdent teles -> failure t
@@ -99,50 +99,50 @@ transImp x = case x of
 
 transDecl :: AbsCubicaltt.Decl -> Result
 transDecl x = case x of
-  AbsCubicaltt.DeclData aIdent teles labels -> failure x
   AbsCubicaltt.DeclDef aIdent teles exp expWhere -> failure x
+  AbsCubicaltt.DeclData aIdent teles labels -> failure x
   AbsCubicaltt.DeclHData aIdent teles labels -> failure x
+  AbsCubicaltt.DeclSplit aIdent teles exp branchs -> failure x
+  AbsCubicaltt.DeclUndef aIdent teles exp -> failure x
   AbsCubicaltt.DeclMutual decls -> failure x
   AbsCubicaltt.DeclOpaque aIdent -> failure x
-  AbsCubicaltt.DeclSplit aIdent teles exp branchs -> failure x
   AbsCubicaltt.DeclTransparent aIdent -> failure x
   AbsCubicaltt.DeclTransparentAll -> failure x
-  AbsCubicaltt.DeclUndef aIdent teles exp -> failure x
 
 transExpWhere :: AbsCubicaltt.ExpWhere -> Result
 transExpWhere x = case x of
-  AbsCubicaltt.NoWhere exp -> failure x
   AbsCubicaltt.Where exp decls -> failure x
+  AbsCubicaltt.NoWhere exp -> failure x
 
 transExp :: AbsCubicaltt.Exp -> Result
 transExp x = case x of
-  AbsCubicaltt.App exp1 exp2 -> failure x
-  AbsCubicaltt.AppFormula exp formula -> failure x
-  AbsCubicaltt.Comp exp1 exp2 system -> failure x
-  AbsCubicaltt.Fill exp1 exp2 system -> failure x
-  AbsCubicaltt.Fst exp -> failure x
-  AbsCubicaltt.Fun exp1 exp2 -> failure x
-  AbsCubicaltt.Glue exp system -> failure x
-  AbsCubicaltt.GlueElem exp system -> failure x
-  AbsCubicaltt.HComp exp1 exp2 system -> failure x
-  AbsCubicaltt.Hole holeIdent -> failure x
-  AbsCubicaltt.Id exp1 exp2 exp3 -> failure x
-  AbsCubicaltt.IdJ exp1 exp2 exp3 exp4 exp5 exp6 -> failure x
-  AbsCubicaltt.IdPair exp system -> failure x
-  AbsCubicaltt.Lam pTeles exp -> failure x
   AbsCubicaltt.Let decls exp -> failure x
-  AbsCubicaltt.PCon aIdent exp -> failure x
+  AbsCubicaltt.Lam pTeles exp -> failure x
   AbsCubicaltt.PLam aIdents exp -> failure x
-  AbsCubicaltt.Pair exp exps -> failure x
-  AbsCubicaltt.PathP exp1 exp2 exp3 -> failure x
+  AbsCubicaltt.Split exp branchs -> failure x
+  AbsCubicaltt.Fun exp1 exp2 -> failure x
   AbsCubicaltt.Pi pTeles exp -> failure x
   AbsCubicaltt.Sigma pTeles exp -> failure x
-  AbsCubicaltt.Snd exp -> failure x
-  AbsCubicaltt.Split exp branchs -> failure x
+  AbsCubicaltt.AppFormula exp formula -> failure x
+  AbsCubicaltt.App exp1 exp2 -> failure x
+  AbsCubicaltt.PathP exp1 exp2 exp3 -> failure x
+  AbsCubicaltt.Comp exp1 exp2 system -> failure x
+  AbsCubicaltt.HComp exp1 exp2 system -> failure x
   AbsCubicaltt.Trans exp1 exp2 -> failure x
-  AbsCubicaltt.U -> failure x
+  AbsCubicaltt.Fill exp1 exp2 system -> failure x
+  AbsCubicaltt.Glue exp system -> failure x
+  AbsCubicaltt.GlueElem exp system -> failure x
   AbsCubicaltt.UnGlueElem exp system -> failure x
+  AbsCubicaltt.Id exp1 exp2 exp3 -> failure x
+  AbsCubicaltt.IdPair exp system -> failure x
+  AbsCubicaltt.IdJ exp1 exp2 exp3 exp4 exp5 exp6 -> failure x
+  AbsCubicaltt.Fst exp -> failure x
+  AbsCubicaltt.Snd exp -> failure x
+  AbsCubicaltt.Pair exp exps -> failure x
   AbsCubicaltt.Var aIdent -> failure x
+  AbsCubicaltt.PCon aIdent exp -> failure x
+  AbsCubicaltt.U -> failure x
+  AbsCubicaltt.Hole holeIdent -> failure x
 
 transDir :: AbsCubicaltt.Dir -> Result
 transDir x = case x of
@@ -163,11 +163,11 @@ transSide x = case x of
 
 transFormula :: AbsCubicaltt.Formula -> Result
 transFormula x = case x of
-  AbsCubicaltt.Atom aIdent -> failure x
-  AbsCubicaltt.Conj formula1 cIdent formula2 -> failure x
-  AbsCubicaltt.Dir dir -> failure x
   AbsCubicaltt.Disj formula1 formula2 -> failure x
+  AbsCubicaltt.Conj formula1 cIdent formula2 -> failure x
   AbsCubicaltt.Neg formula -> failure x
+  AbsCubicaltt.Atom aIdent -> failure x
+  AbsCubicaltt.Dir dir -> failure x
 
 transBranch :: AbsCubicaltt.Branch -> Result
 transBranch x = case x of

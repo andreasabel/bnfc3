@@ -33,8 +33,9 @@ processRules :: ASTRulesAP -> AST
 processRules
   = map removePosition
   . sortOn minRhsPos
-      -- sort according to order categories are declaired in the .cf file
-  . map (second Map.toList)
+      -- sort categories according to order of appearance in the .cf file
+  . map (second $ sortOn (wpPos . snd . snd . snd) . Map.toList)
+      -- sort rules per category in order of appearance
   . Map.toList
   where
 

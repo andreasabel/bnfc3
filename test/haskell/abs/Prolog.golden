@@ -18,12 +18,12 @@ data Database
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Clause
-    = Directive [Predicate]
-    -- ^ Clause ::= ":-" Predicate
-    | Fact Predicate
+    = Fact Predicate
     -- ^ Clause ::= Predicate
     | Rule Predicate [Predicate]
     -- ^ Clause ::= Predicate ":-" Predicate
+    | Directive [Predicate]
+    -- ^ Clause ::= ":-" Predicate
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Predicate
@@ -34,14 +34,14 @@ data Predicate
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Term
-    = Complex Atom [Term]
-    -- ^ Term ::= Atom "(" Term ")"
-    | TAtom Atom
+    = TAtom Atom
     -- ^ Term ::= Atom
-    | TList List
-    -- ^ Term ::= List
     | VarT Var
     -- ^ Term ::= Var
+    | Complex Atom [Term]
+    -- ^ Term ::= Atom "(" Term ")"
+    | TList List
+    -- ^ Term ::= List
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Atom
@@ -52,21 +52,21 @@ data Atom
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Var
-    = A Wild
-    -- ^ Var ::= Wild
-    | V UIdent
+    = V UIdent
     -- ^ Var ::= UIdent
+    | A Wild
+    -- ^ Var ::= Wild
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data List
-    = Cons [Term] List
-    -- ^ List ::= "[" Term "|" List "]"
-    | ConsV [Term] Var
-    -- ^ List ::= "[" Term "|" Var "]"
-    | Empty
+    = Empty
     -- ^ List ::= "[" "]"
     | Enum [Term]
     -- ^ List ::= "[" Term "]"
+    | Cons [Term] List
+    -- ^ List ::= "[" Term "|" List "]"
+    | ConsV [Term] Var
+    -- ^ List ::= "[" Term "|" Var "]"
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 newtype Ident

@@ -86,13 +86,13 @@ transJChar x = case x of
 
 transProgramFile :: AbsJava.ProgramFile -> Result
 transProgramFile x = case x of
-  AbsJava.ProgF imports typeDeclarations -> failure x
   AbsJava.Prpkg idents semis imports typeDeclarations -> failure x
+  AbsJava.ProgF imports typeDeclarations -> failure x
 
 transImport :: AbsJava.Import -> Result
 transImport x = case x of
-  AbsJava.ImportA idents semis -> failure x
   AbsJava.ImportN idents semis -> failure x
+  AbsJava.ImportA idents semis -> failure x
 
 transTypeDeclaration :: AbsJava.TypeDeclaration -> Result
 transTypeDeclaration x = case x of
@@ -102,22 +102,22 @@ transClassHeader :: AbsJava.ClassHeader -> Result
 transClassHeader x = case x of
   AbsJava.ClassDec modifiers x -> failure x
   AbsJava.ClassDecE modifiers x typeNames -> failure x
-  AbsJava.ClassDecEI modifiers x typeNames1 typeNames2 -> failure x
   AbsJava.ClassDecI modifiers x typeNames -> failure x
+  AbsJava.ClassDecEI modifiers x typeNames1 typeNames2 -> failure x
   AbsJava.InterDec modifiers x -> failure x
   AbsJava.InterDecE modifiers x typeNames -> failure x
-  AbsJava.InterDecEI modifiers x typeNames1 typeNames2 -> failure x
   AbsJava.InterDecI modifiers x typeNames -> failure x
+  AbsJava.InterDecEI modifiers x typeNames1 typeNames2 -> failure x
 
 transFieldDeclaration :: AbsJava.FieldDeclaration -> Result
 transFieldDeclaration x = case x of
-  AbsJava.Dblk body -> failure x
-  AbsJava.Dconst modifiers x parameters body -> failure x
-  AbsJava.Dconstt modifiers x parameters typeNames body -> failure x
-  AbsJava.Dinnerclass typeDeclaration -> failure x
+  AbsJava.Dvar modifiers typeSpec varDecls -> failure x
   AbsJava.Dmth modifiers typeSpec methodDecl methodBody -> failure x
   AbsJava.Dmthth modifiers typeSpec methodDecl typeNames methodBody -> failure x
-  AbsJava.Dvar modifiers typeSpec varDecls -> failure x
+  AbsJava.Dconst modifiers x parameters body -> failure x
+  AbsJava.Dconstt modifiers x parameters typeNames body -> failure x
+  AbsJava.Dblk body -> failure x
+  AbsJava.Dinnerclass typeDeclaration -> failure x
 
 transMethodBody :: AbsJava.MethodBody -> Result
 transMethodBody x = case x of
@@ -136,37 +136,37 @@ transBody x = case x of
 
 transStm :: AbsJava.Stm -> Result
 transStm x = case x of
+  AbsJava.Sem -> failure x
+  AbsJava.Lbl x -> failure x
   AbsJava.Case exp -> failure x
   AbsJava.Dflt -> failure x
   AbsJava.Exps exp -> failure x
+  AbsJava.LV lVarStatements -> failure x
+  AbsJava.Jmp jumpStm -> failure x
   AbsJava.Grd guardStm -> failure x
   AbsJava.Iter iterStm -> failure x
-  AbsJava.Jmp jumpStm -> failure x
-  AbsJava.LV lVarStatements -> failure x
-  AbsJava.Lbl x -> failure x
   AbsJava.Sel selectionStm -> failure x
-  AbsJava.Sem -> failure x
 
 transDeclaratorName :: AbsJava.DeclaratorName -> Result
 transDeclaratorName x = case x of
-  AbsJava.DeclArray x bracketsOpts -> failure x
   AbsJava.DeclName x -> failure x
+  AbsJava.DeclArray x bracketsOpts -> failure x
 
 transVarDecl :: AbsJava.VarDecl -> Result
 transVarDecl x = case x of
-  AbsJava.VDecl x -> failure x
   AbsJava.VDeclAssign declaratorName variableInits -> failure x
+  AbsJava.VDecl x -> failure x
 
 transVariableInits :: AbsJava.VariableInits -> Result
 transVariableInits x = case x of
-  AbsJava.IArri arrayInits -> failure x
-  AbsJava.IEmpt -> failure x
   AbsJava.IExp exp -> failure x
+  AbsJava.IEmpt -> failure x
+  AbsJava.IArri arrayInits -> failure x
 
 transArrayInits :: AbsJava.ArrayInits -> Result
 transArrayInits x = case x of
-  AbsJava.Vai arrayInits variableInits -> failure x
   AbsJava.Vainit variableInits -> failure x
+  AbsJava.Vai arrayInits variableInits -> failure x
   AbsJava.Vais arrayInits -> failure x
 
 transMethodDecl :: AbsJava.MethodDecl -> Result
@@ -181,8 +181,8 @@ transParameter x = case x of
 
 transSelectionStm :: AbsJava.SelectionStm -> Result
 transSelectionStm x = case x of
-  AbsJava.If exp stm1 elseIfStms stm2 -> failure x
   AbsJava.Ifone exp stm elseIfStms -> failure x
+  AbsJava.If exp stm1 elseIfStms stm2 -> failure x
   AbsJava.Switch exp body -> failure x
 
 transElseIfStm :: AbsJava.ElseIfStm -> Result
@@ -212,39 +212,39 @@ transCatch x = case x of
 
 transIterStm :: AbsJava.IterStm -> Result
 transIterStm x = case x of
+  AbsJava.While exp stm -> failure x
   AbsJava.Do stm exp -> failure x
   AbsJava.For forInit exps1 exps2 stm -> failure x
-  AbsJava.While exp stm -> failure x
 
 transForInit :: AbsJava.ForInit -> Result
 transForInit x = case x of
+  AbsJava.Exprs1 exps -> failure x
   AbsJava.DeclVar typeSpec varDecls -> failure x
   AbsJava.DeclVarFinal typeSpec varDecls -> failure x
-  AbsJava.Exprs1 exps -> failure x
 
 transModifier :: AbsJava.Modifier -> Result
 transModifier x = case x of
   AbsJava.Mabstract -> failure x
   AbsJava.Mfinal -> failure x
-  AbsJava.Mnative -> failure x
-  AbsJava.Mprivate -> failure x
-  AbsJava.Mprotected -> failure x
   AbsJava.Mpublic -> failure x
-  AbsJava.Mstatic -> failure x
-  AbsJava.Msync -> failure x
+  AbsJava.Mprotected -> failure x
+  AbsJava.Mprivate -> failure x
   AbsJava.Mtransient -> failure x
   AbsJava.Mvolatile -> failure x
+  AbsJava.Mnative -> failure x
+  AbsJava.Msync -> failure x
+  AbsJava.Mstatic -> failure x
 
 transBasicType :: AbsJava.BasicType -> Result
 transBasicType x = case x of
-  AbsJava.Tboolean -> failure x
-  AbsJava.Tbyte -> failure x
   AbsJava.Tchar -> failure x
-  AbsJava.Tdouble -> failure x
-  AbsJava.Tfloat -> failure x
+  AbsJava.Tshort -> failure x
   AbsJava.Tint -> failure x
   AbsJava.Tlong -> failure x
-  AbsJava.Tshort -> failure x
+  AbsJava.Tfloat -> failure x
+  AbsJava.Tdouble -> failure x
+  AbsJava.Tbyte -> failure x
+  AbsJava.Tboolean -> failure x
 
 transTypeSpec :: AbsJava.TypeSpec -> Result
 transTypeSpec x = case x of
@@ -262,58 +262,58 @@ transBracketsOpt x = case x of
 
 transExp :: AbsJava.Exp -> Result
 transExp x = case x of
-  AbsJava.Earr arrAcc -> failure x
-  AbsJava.Earrcoercion idents bracketsOpts exp -> failure x
   AbsJava.Eassign exp1 assignment_op exp2 -> failure x
-  AbsJava.Ebcoercion basicType exp -> failure x
-  AbsJava.Ebitand exp1 exp2 -> failure x
-  AbsJava.Ebitexor exp1 exp2 -> failure x
-  AbsJava.Ebitor exp1 exp2 -> failure x
-  AbsJava.Econdition exp1 exp2 exp3 -> failure x
-  AbsJava.Econst constant -> failure x
-  AbsJava.Ediv exp1 exp2 -> failure x
-  AbsJava.Eeq exp1 exp2 -> failure x
-  AbsJava.Eexpcoercion exp1 exp2 -> failure x
-  AbsJava.Efld fieldAcc -> failure x
-  AbsJava.Ege exp1 exp2 -> failure x
-  AbsJava.Egrthen exp1 exp2 -> failure x
-  AbsJava.Eland exp1 exp2 -> failure x
-  AbsJava.Ele exp1 exp2 -> failure x
-  AbsJava.Eleft exp1 exp2 -> failure x
-  AbsJava.Elor exp1 exp2 -> failure x
-  AbsJava.Elthen exp1 exp2 -> failure x
-  AbsJava.Eminus exp1 exp2 -> failure x
-  AbsJava.Emod exp1 exp2 -> failure x
-  AbsJava.Emth mthCall -> failure x
-  AbsJava.Eneq exp1 exp2 -> failure x
-  AbsJava.Enewalloc newAlloc -> failure x
-  AbsJava.Eplus exp1 exp2 -> failure x
-  AbsJava.Epostdec exp -> failure x
-  AbsJava.Epostinc exp -> failure x
-  AbsJava.Epredec exp -> failure x
-  AbsJava.Epreinc exp -> failure x
-  AbsJava.Epreop unary_operator exp -> failure x
-  AbsJava.Eright exp1 exp2 -> failure x
-  AbsJava.Especname specName -> failure x
-  AbsJava.Estring str -> failure x
-  AbsJava.Etimes exp1 exp2 -> failure x
-  AbsJava.Etrip exp1 exp2 -> failure x
   AbsJava.Etype exp typeName -> failure x
+  AbsJava.Econdition exp1 exp2 exp3 -> failure x
+  AbsJava.Elor exp1 exp2 -> failure x
+  AbsJava.Eland exp1 exp2 -> failure x
+  AbsJava.Ebitor exp1 exp2 -> failure x
+  AbsJava.Ebitexor exp1 exp2 -> failure x
+  AbsJava.Ebitand exp1 exp2 -> failure x
+  AbsJava.Eeq exp1 exp2 -> failure x
+  AbsJava.Eneq exp1 exp2 -> failure x
+  AbsJava.Elthen exp1 exp2 -> failure x
+  AbsJava.Egrthen exp1 exp2 -> failure x
+  AbsJava.Ele exp1 exp2 -> failure x
+  AbsJava.Ege exp1 exp2 -> failure x
+  AbsJava.Eleft exp1 exp2 -> failure x
+  AbsJava.Eright exp1 exp2 -> failure x
+  AbsJava.Etrip exp1 exp2 -> failure x
+  AbsJava.Eplus exp1 exp2 -> failure x
+  AbsJava.Eminus exp1 exp2 -> failure x
+  AbsJava.Etimes exp1 exp2 -> failure x
+  AbsJava.Ediv exp1 exp2 -> failure x
+  AbsJava.Emod exp1 exp2 -> failure x
+  AbsJava.Ebcoercion basicType exp -> failure x
+  AbsJava.Eexpcoercion exp1 exp2 -> failure x
+  AbsJava.Earrcoercion idents bracketsOpts exp -> failure x
+  AbsJava.Epreop unary_operator exp -> failure x
+  AbsJava.Epreinc exp -> failure x
+  AbsJava.Epredec exp -> failure x
+  AbsJava.Epostinc exp -> failure x
+  AbsJava.Epostdec exp -> failure x
+  AbsJava.Especname specName -> failure x
+  AbsJava.Earr arrAcc -> failure x
+  AbsJava.Emth mthCall -> failure x
+  AbsJava.Efld fieldAcc -> failure x
+  AbsJava.Econst constant -> failure x
+  AbsJava.Estring str -> failure x
+  AbsJava.Enewalloc newAlloc -> failure x
   AbsJava.Evar idents -> failure x
 
 transSpecName :: AbsJava.SpecName -> Result
 transSpecName x = case x of
-  AbsJava.SSnull -> failure x
   AbsJava.SSsuper -> failure x
   AbsJava.SSthis -> failure x
+  AbsJava.SSnull -> failure x
 
 transNewAlloc :: AbsJava.NewAlloc -> Result
 transNewAlloc x = case x of
+  AbsJava.Anewclass typeName args -> failure x
+  AbsJava.Anewinnerclass typeName args fieldDeclarations -> failure x
   AbsJava.Anewarray typeName dimExprs -> failure x
   AbsJava.Anewarriempty typeName dimExprs -> failure x
   AbsJava.Anewarrinits typeName dimExprs arrayInits -> failure x
-  AbsJava.Anewclass typeName args -> failure x
-  AbsJava.Anewinnerclass typeName args fieldDeclarations -> failure x
 
 transArrAcc :: AbsJava.ArrAcc -> Result
 transArrAcc x = case x of
@@ -330,8 +330,8 @@ transSpecExpNP :: AbsJava.SpecExpNP -> Result
 transSpecExpNP x = case x of
   AbsJava.CNLit constant -> failure x
   AbsJava.CNParr arrAcc -> failure x
-  AbsJava.CNPfld fieldAcc -> failure x
   AbsJava.CNPmth mthCall -> failure x
+  AbsJava.CNPfld fieldAcc -> failure x
 
 transMthCall :: AbsJava.MthCall -> Result
 transMthCall x = case x of
@@ -341,11 +341,11 @@ transMthCall x = case x of
 
 transFieldAcc :: AbsJava.FieldAcc -> Result
 transFieldAcc x = case x of
-  AbsJava.Fclass idents -> failure x
-  AbsJava.Ffclass2 basicType -> failure x
-  AbsJava.Ffthis idents -> failure x
   AbsJava.Ffvar specExp x -> failure x
   AbsJava.Ffvar1 newAlloc x -> failure x
+  AbsJava.Ffthis idents -> failure x
+  AbsJava.Fclass idents -> failure x
+  AbsJava.Ffclass2 basicType -> failure x
 
 transArgs :: AbsJava.Args -> Result
 transArgs x = case x of
@@ -357,50 +357,50 @@ transDimExpr x = case x of
 
 transConstant :: AbsJava.Constant -> Result
 transConstant x = case x of
-  AbsJava.Ecdouble jDouble -> failure x
-  AbsJava.Ecfloat jFloat -> failure x
-  AbsJava.Echar jChar -> failure x
-  AbsJava.Eclongdouble jLongDouble -> failure x
-  AbsJava.Edouble d -> failure x
-  AbsJava.Efalse -> failure x
   AbsJava.Efloat d -> failure x
-  AbsJava.Ehexadec hexadecimal -> failure x
-  AbsJava.Ehexalong hexLong -> failure x
-  AbsJava.Ehexaunsign hexUnsigned -> failure x
-  AbsJava.Ehexaunslong hexUnsLong -> failure x
-  AbsJava.Eint n -> failure x
-  AbsJava.Elong long -> failure x
-  AbsJava.Elonger n -> failure x
-  AbsJava.Eoctal octal -> failure x
-  AbsJava.Eoctallong octalLong -> failure x
-  AbsJava.Eoctalunsign octalUnsigned -> failure x
-  AbsJava.Eoctalunslong octalUnsLong -> failure x
-  AbsJava.Etrue -> failure x
+  AbsJava.Echar jChar -> failure x
   AbsJava.Eunicode unicodeChar -> failure x
   AbsJava.Eunsigned unsigned -> failure x
+  AbsJava.Elong long -> failure x
   AbsJava.Eunsignlong unsignedLong -> failure x
+  AbsJava.Ehexadec hexadecimal -> failure x
+  AbsJava.Ehexaunsign hexUnsigned -> failure x
+  AbsJava.Ehexalong hexLong -> failure x
+  AbsJava.Ehexaunslong hexUnsLong -> failure x
+  AbsJava.Eoctal octal -> failure x
+  AbsJava.Eoctalunsign octalUnsigned -> failure x
+  AbsJava.Eoctallong octalLong -> failure x
+  AbsJava.Eoctalunslong octalUnsLong -> failure x
+  AbsJava.Ecdouble jDouble -> failure x
+  AbsJava.Ecfloat jFloat -> failure x
+  AbsJava.Eclongdouble jLongDouble -> failure x
+  AbsJava.Eint n -> failure x
+  AbsJava.Etrue -> failure x
+  AbsJava.Efalse -> failure x
+  AbsJava.Elonger n -> failure x
+  AbsJava.Edouble d -> failure x
 
 transUnary_operator :: AbsJava.Unary_operator -> Result
 transUnary_operator x = case x of
+  AbsJava.Plus -> failure x
+  AbsJava.Negative -> failure x
   AbsJava.Complement -> failure x
   AbsJava.Logicalneg -> failure x
-  AbsJava.Negative -> failure x
-  AbsJava.Plus -> failure x
 
 transAssignment_op :: AbsJava.Assignment_op -> Result
 transAssignment_op x = case x of
   AbsJava.Assign -> failure x
-  AbsJava.AssignAdd -> failure x
-  AbsJava.AssignAnd -> failure x
-  AbsJava.AssignDiv -> failure x
-  AbsJava.AssignLeft -> failure x
-  AbsJava.AssignMod -> failure x
   AbsJava.AssignMul -> failure x
-  AbsJava.AssignOr -> failure x
-  AbsJava.AssignRight -> failure x
+  AbsJava.AssignDiv -> failure x
+  AbsJava.AssignMod -> failure x
+  AbsJava.AssignAdd -> failure x
   AbsJava.AssignSub -> failure x
+  AbsJava.AssignLeft -> failure x
+  AbsJava.AssignRight -> failure x
   AbsJava.AssignTrip -> failure x
+  AbsJava.AssignAnd -> failure x
   AbsJava.AssignXor -> failure x
+  AbsJava.AssignOr -> failure x
 
 transSemi :: AbsJava.Semi -> Result
 transSemi x = case x of

@@ -23,38 +23,32 @@ data Dec
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Stm
-    = SAss Ident Exp
-    -- ^ Stm ::= Ident "=" Exp ";"
-    | SAssT Typ Ident Exp
-    -- ^ Stm ::= Typ Ident Exp
-    | SBlock [Dec] [Stm]
+    = SBlock [Dec] [Stm]
     -- ^ Stm ::= "{" Dec Stm "}"
-    | SDec Dec
-    -- ^ Stm ::= Dec
-    | SDecr Ident
-    -- ^ Stm ::= Ident "--" ";"
-    | SIf Exp Stm Stm
-    -- ^ Stm ::= "if" "(" Exp ")" Stm "else" Stm
+    | SAss Ident Exp
+    -- ^ Stm ::= Ident "=" Exp ";"
     | SIncr Ident
     -- ^ Stm ::= Ident "++" ";"
+    | SDecr Ident
+    -- ^ Stm ::= Ident "--" ";"
     | SPrint Exp
     -- ^ Stm ::= "printInt" "(" Exp ")" ";"
-    | SReturn Exp
-    -- ^ Stm ::= "return" Exp ";"
-    | SReturnT Typ Exp
-    -- ^ Stm ::= Typ Exp
+    | SIf Exp Stm Stm
+    -- ^ Stm ::= "if" "(" Exp ")" Stm "else" Stm
     | SWhile Exp Stm
     -- ^ Stm ::= "while" "(" Exp ")" Stm
+    | SReturn Exp
+    -- ^ Stm ::= "return" Exp ";"
+    | SDec Dec
+    -- ^ Stm ::= Dec
+    | SAssT Typ Ident Exp
+    -- ^ Stm ::= Typ Ident Exp
+    | SReturnT Typ Exp
+    -- ^ Stm ::= Typ Exp
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Exp
-    = EChar T.Char
-    -- ^ Exp ::= Char
-    | EDouble T.Double
-    -- ^ Exp ::= Double
-    | EInt T.Integer
-    -- ^ Exp ::= Integer
-    | EOpA Exp Op Exp
+    = EOpA Exp Op Exp
     -- ^ Exp ::= Exp0 Op Exp0
     | EOpB Exp Op Exp
     -- ^ Exp ::= Exp1 Op0 Exp1
@@ -64,36 +58,42 @@ data Exp
     -- ^ Exp ::= Exp2 Op2 Exp3
     | EOpE Exp Op Exp
     -- ^ Exp ::= Exp1 Op Exp1
-    | EString T.String
-    -- ^ Exp ::= String
     | EVar Ident
     -- ^ Exp ::= Ident
+    | EInt T.Integer
+    -- ^ Exp ::= Integer
+    | EString T.String
+    -- ^ Exp ::= String
+    | EChar T.Char
+    -- ^ Exp ::= Char
+    | EDouble T.Double
+    -- ^ Exp ::= Double
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Op
-    = OAnd
-    -- ^ Op ::= "&&"
-    | OEq
-    -- ^ Op ::= "=="
-    | OGt
-    -- ^ Op ::= ">"
-    | OLt
-    -- ^ Op ::= "<"
-    | OMinus
-    -- ^ Op ::= "-"
-    | OOr
-    -- ^ Op ::= "||"
-    | OPlus
+    = OPlus
     -- ^ Op ::= "+"
     | OTimes
     -- ^ Op ::= "*"
+    | OMinus
+    -- ^ Op ::= "-"
+    | OLt
+    -- ^ Op ::= "<"
+    | OGt
+    -- ^ Op ::= ">"
+    | OEq
+    -- ^ Op ::= "=="
+    | OAnd
+    -- ^ Op ::= "&&"
+    | OOr
+    -- ^ Op ::= "||"
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Typ
-    = TDouble
-    -- ^ Typ ::= "double"
-    | TInt
+    = TInt
     -- ^ Typ ::= "int"
+    | TDouble
+    -- ^ Typ ::= "double"
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 newtype Ident

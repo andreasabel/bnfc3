@@ -59,10 +59,10 @@ data Tyt' a
 
 type Vdefg = Vdefg' BNFC'Position
 data Vdefg' a
-    = Nonrec a (Vdef' a)
-    -- ^ Vdefg ::= Vdef
-    | Rec a [Vdef' a]
+    = Rec a [Vdef' a]
     -- ^ Vdefg ::= "%rec" "{" Vdef "}"
+    | Nonrec a (Vdef' a)
+    -- ^ Vdefg ::= Vdef
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Vdef = Vdef' BNFC'Position
@@ -75,46 +75,46 @@ data Vdef' a
 
 type Exp = Exp' BNFC'Position
 data Exp' a
-    = App a (Exp' a) (Exp' a)
+    = Var a Ident
+    -- ^ Exp ::= Ident
+    | Dcon a (QualIdent' a)
+    -- ^ Exp ::= QualIdent
+    | Litc a (Lit' a)
+    -- ^ Exp ::= Lit
+    | App a (Exp' a) (Exp' a)
     -- ^ Exp ::= Exp1 Exp2
     | Appt a (Exp' a) (Ty' a)
     -- ^ Exp ::= Exp1 "@" Ty2
-    | Case a (Exp' a) (Vbind' a) [Alt' a]
-    -- ^ Exp ::= "%case" Exp2 "%of" Vbind "{" Alt "}"
-    | Coerce a (Ty' a) (Exp' a)
-    -- ^ Exp ::= "%coerce" Ty2 Exp
-    | Dcon a (QualIdent' a)
-    -- ^ Exp ::= QualIdent
-    | External a T.String (Ty' a)
-    -- ^ Exp ::= "%external" String Ty
     | Lams a [Bind' a] (Exp' a)
     -- ^ Exp ::= "\\" Bind "->" Exp
     | Let a (Vdefg' a) (Exp' a)
     -- ^ Exp ::= "%let" Vdefg "%in" Exp
-    | Litc a (Lit' a)
-    -- ^ Exp ::= Lit
+    | Case a (Exp' a) (Vbind' a) [Alt' a]
+    -- ^ Exp ::= "%case" Exp2 "%of" Vbind "{" Alt "}"
+    | Coerce a (Ty' a) (Exp' a)
+    -- ^ Exp ::= "%coerce" Ty2 Exp
     | Note a T.String (Exp' a)
     -- ^ Exp ::= "%note" String Exp
-    | Var a Ident
-    -- ^ Exp ::= Ident
+    | External a T.String (Ty' a)
+    -- ^ Exp ::= "%external" String Ty
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Bind = Bind' BNFC'Position
 data Bind' a
-    = Tb a (Tbind' a)
-    -- ^ Bind ::= "@" Tbind
-    | Vb a (Vbind' a)
+    = Vb a (Vbind' a)
     -- ^ Bind ::= Vbind
+    | Tb a (Tbind' a)
+    -- ^ Bind ::= "@" Tbind
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Alt = Alt' BNFC'Position
 data Alt' a
     = Acon a (QualIdent' a) [ATbind' a] [Vbind' a] (Exp' a)
     -- ^ Alt ::= QualIdent ATbind Vbind "->" Exp
-    | Adefault a (Exp' a)
-    -- ^ Alt ::= "%_" "->" Exp
     | Alit a (Lit' a) (Exp' a)
     -- ^ Alt ::= Lit "->" Exp
+    | Adefault a (Exp' a)
+    -- ^ Alt ::= "%_" "->" Exp
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Vbind = Vbind' BNFC'Position
@@ -125,10 +125,10 @@ data Vbind' a
 
 type Tbind = Tbind' BNFC'Position
 data Tbind' a
-    = TbindLift a Ident
-    -- ^ Tbind ::= Ident
-    | TbindPair a Ident (Kind' a)
+    = TbindPair a Ident (Kind' a)
     -- ^ Tbind ::= "(" Ident "::" Kind1 ")"
+    | TbindLift a Ident
+    -- ^ Tbind ::= Ident
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type ATbind = ATbind' BNFC'Position
@@ -139,38 +139,38 @@ data ATbind' a
 
 type Ty = Ty' BNFC'Position
 data Ty' a
-    = TArrow a (Ty' a) (Ty' a)
-    -- ^ Ty ::= Ty1 "->" Ty
-    | Tapp a (Ty' a) (Ty' a)
-    -- ^ Ty ::= Ty1 Ty2
+    = Tvar a Ident
+    -- ^ Ty ::= Ident
     | Tcon a (QualIdent' a)
     -- ^ Ty ::= QualIdent
+    | Tapp a (Ty' a) (Ty' a)
+    -- ^ Ty ::= Ty1 Ty2
+    | TArrow a (Ty' a) (Ty' a)
+    -- ^ Ty ::= Ty1 "->" Ty
     | Tforalls a [Tbind' a] (Ty' a)
     -- ^ Ty ::= "%forall" Tbind "." Ty
-    | Tvar a Ident
-    -- ^ Ty ::= Ident
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Kind = Kind' BNFC'Position
 data Kind' a
-    = Karrow a (Kind' a) (Kind' a)
-    -- ^ Kind ::= Kind1 "->" Kind
-    | Klifted a
+    = Klifted a
     -- ^ Kind ::= "*"
-    | Kopen a
-    -- ^ Kind ::= "?"
     | Kunlifted a
     -- ^ Kind ::= "#"
+    | Kopen a
+    -- ^ Kind ::= "?"
+    | Karrow a (Kind' a) (Kind' a)
+    -- ^ Kind ::= Kind1 "->" Kind
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Lit = Lit' BNFC'Position
 data Lit' a
-    = Lchar a T.Char (Ty' a)
-    -- ^ Lit ::= "(" Char "::" Ty2 ")"
-    | Lint a T.Integer (Ty' a)
+    = Lint a T.Integer (Ty' a)
     -- ^ Lit ::= "(" Integer "::" Ty2 ")"
     | Lrational a T.Double (Ty' a)
     -- ^ Lit ::= "(" Double "::" Ty2 ")"
+    | Lchar a T.Char (Ty' a)
+    -- ^ Lit ::= "(" Char "::" Ty2 ")"
     | Lstring a T.String (Ty' a)
     -- ^ Lit ::= "(" String "::" Ty2 ")"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
@@ -224,8 +224,8 @@ instance HasPosition Tyt where
 
 instance HasPosition Vdefg where
   hasPosition = \case
-    Nonrec p _ -> p
     Rec p _ -> p
+    Nonrec p _ -> p
 
 instance HasPosition Vdef where
   hasPosition = \case
@@ -234,28 +234,28 @@ instance HasPosition Vdef where
 
 instance HasPosition Exp where
   hasPosition = \case
+    Var p _ -> p
+    Dcon p _ -> p
+    Litc p _ -> p
     App p _ _ -> p
     Appt p _ _ -> p
-    Case p _ _ _ -> p
-    Coerce p _ _ -> p
-    Dcon p _ -> p
-    External p _ _ -> p
     Lams p _ _ -> p
     Let p _ _ -> p
-    Litc p _ -> p
+    Case p _ _ _ -> p
+    Coerce p _ _ -> p
     Note p _ _ -> p
-    Var p _ -> p
+    External p _ _ -> p
 
 instance HasPosition Bind where
   hasPosition = \case
-    Tb p _ -> p
     Vb p _ -> p
+    Tb p _ -> p
 
 instance HasPosition Alt where
   hasPosition = \case
     Acon p _ _ _ _ -> p
-    Adefault p _ -> p
     Alit p _ _ -> p
+    Adefault p _ -> p
 
 instance HasPosition Vbind where
   hasPosition = \case
@@ -263,8 +263,8 @@ instance HasPosition Vbind where
 
 instance HasPosition Tbind where
   hasPosition = \case
-    TbindLift p _ -> p
     TbindPair p _ _ -> p
+    TbindLift p _ -> p
 
 instance HasPosition ATbind where
   hasPosition = \case
@@ -272,24 +272,24 @@ instance HasPosition ATbind where
 
 instance HasPosition Ty where
   hasPosition = \case
-    TArrow p _ _ -> p
-    Tapp p _ _ -> p
-    Tcon p _ -> p
-    Tforalls p _ _ -> p
     Tvar p _ -> p
+    Tcon p _ -> p
+    Tapp p _ _ -> p
+    TArrow p _ _ -> p
+    Tforalls p _ _ -> p
 
 instance HasPosition Kind where
   hasPosition = \case
-    Karrow p _ _ -> p
     Klifted p -> p
-    Kopen p -> p
     Kunlifted p -> p
+    Kopen p -> p
+    Karrow p _ _ -> p
 
 instance HasPosition Lit where
   hasPosition = \case
-    Lchar p _ _ -> p
     Lint p _ _ -> p
     Lrational p _ _ -> p
+    Lchar p _ _ -> p
     Lstring p _ _ -> p
 
 instance HasPosition QualIdent where

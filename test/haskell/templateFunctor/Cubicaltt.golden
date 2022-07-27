@@ -38,50 +38,50 @@ transImp x = case x of
 
 transDecl :: Show a => AbsCubicaltt.Decl' a -> Result
 transDecl x = case x of
-  AbsCubicaltt.DeclData _ aIdent teles labels -> failure x
   AbsCubicaltt.DeclDef _ aIdent teles exp expWhere -> failure x
+  AbsCubicaltt.DeclData _ aIdent teles labels -> failure x
   AbsCubicaltt.DeclHData _ aIdent teles labels -> failure x
+  AbsCubicaltt.DeclSplit _ aIdent teles exp branchs -> failure x
+  AbsCubicaltt.DeclUndef _ aIdent teles exp -> failure x
   AbsCubicaltt.DeclMutual _ decls -> failure x
   AbsCubicaltt.DeclOpaque _ aIdent -> failure x
-  AbsCubicaltt.DeclSplit _ aIdent teles exp branchs -> failure x
   AbsCubicaltt.DeclTransparent _ aIdent -> failure x
   AbsCubicaltt.DeclTransparentAll _ -> failure x
-  AbsCubicaltt.DeclUndef _ aIdent teles exp -> failure x
 
 transExpWhere :: Show a => AbsCubicaltt.ExpWhere' a -> Result
 transExpWhere x = case x of
-  AbsCubicaltt.NoWhere _ exp -> failure x
   AbsCubicaltt.Where _ exp decls -> failure x
+  AbsCubicaltt.NoWhere _ exp -> failure x
 
 transExp :: Show a => AbsCubicaltt.Exp' a -> Result
 transExp x = case x of
-  AbsCubicaltt.App _ exp1 exp2 -> failure x
-  AbsCubicaltt.AppFormula _ exp formula -> failure x
-  AbsCubicaltt.Comp _ exp1 exp2 system -> failure x
-  AbsCubicaltt.Fill _ exp1 exp2 system -> failure x
-  AbsCubicaltt.Fst _ exp -> failure x
-  AbsCubicaltt.Fun _ exp1 exp2 -> failure x
-  AbsCubicaltt.Glue _ exp system -> failure x
-  AbsCubicaltt.GlueElem _ exp system -> failure x
-  AbsCubicaltt.HComp _ exp1 exp2 system -> failure x
-  AbsCubicaltt.Hole _ holeIdent -> failure x
-  AbsCubicaltt.Id _ exp1 exp2 exp3 -> failure x
-  AbsCubicaltt.IdJ _ exp1 exp2 exp3 exp4 exp5 exp6 -> failure x
-  AbsCubicaltt.IdPair _ exp system -> failure x
-  AbsCubicaltt.Lam _ pTeles exp -> failure x
   AbsCubicaltt.Let _ decls exp -> failure x
-  AbsCubicaltt.PCon _ aIdent exp -> failure x
+  AbsCubicaltt.Lam _ pTeles exp -> failure x
   AbsCubicaltt.PLam _ aIdents exp -> failure x
-  AbsCubicaltt.Pair _ exp exps -> failure x
-  AbsCubicaltt.PathP _ exp1 exp2 exp3 -> failure x
+  AbsCubicaltt.Split _ exp branchs -> failure x
+  AbsCubicaltt.Fun _ exp1 exp2 -> failure x
   AbsCubicaltt.Pi _ pTeles exp -> failure x
   AbsCubicaltt.Sigma _ pTeles exp -> failure x
-  AbsCubicaltt.Snd _ exp -> failure x
-  AbsCubicaltt.Split _ exp branchs -> failure x
+  AbsCubicaltt.AppFormula _ exp formula -> failure x
+  AbsCubicaltt.App _ exp1 exp2 -> failure x
+  AbsCubicaltt.PathP _ exp1 exp2 exp3 -> failure x
+  AbsCubicaltt.Comp _ exp1 exp2 system -> failure x
+  AbsCubicaltt.HComp _ exp1 exp2 system -> failure x
   AbsCubicaltt.Trans _ exp1 exp2 -> failure x
-  AbsCubicaltt.U _ -> failure x
+  AbsCubicaltt.Fill _ exp1 exp2 system -> failure x
+  AbsCubicaltt.Glue _ exp system -> failure x
+  AbsCubicaltt.GlueElem _ exp system -> failure x
   AbsCubicaltt.UnGlueElem _ exp system -> failure x
+  AbsCubicaltt.Id _ exp1 exp2 exp3 -> failure x
+  AbsCubicaltt.IdPair _ exp system -> failure x
+  AbsCubicaltt.IdJ _ exp1 exp2 exp3 exp4 exp5 exp6 -> failure x
+  AbsCubicaltt.Fst _ exp -> failure x
+  AbsCubicaltt.Snd _ exp -> failure x
+  AbsCubicaltt.Pair _ exp exps -> failure x
   AbsCubicaltt.Var _ aIdent -> failure x
+  AbsCubicaltt.PCon _ aIdent exp -> failure x
+  AbsCubicaltt.U _ -> failure x
+  AbsCubicaltt.Hole _ holeIdent -> failure x
 
 transDir :: Show a => AbsCubicaltt.Dir' a -> Result
 transDir x = case x of
@@ -102,11 +102,11 @@ transSide x = case x of
 
 transFormula :: Show a => AbsCubicaltt.Formula' a -> Result
 transFormula x = case x of
-  AbsCubicaltt.Atom _ aIdent -> failure x
-  AbsCubicaltt.Conj _ formula1 cIdent formula2 -> failure x
-  AbsCubicaltt.Dir _ dir -> failure x
   AbsCubicaltt.Disj _ formula1 formula2 -> failure x
+  AbsCubicaltt.Conj _ formula1 cIdent formula2 -> failure x
   AbsCubicaltt.Neg _ formula -> failure x
+  AbsCubicaltt.Atom _ aIdent -> failure x
+  AbsCubicaltt.Dir _ dir -> failure x
 
 transBranch :: Show a => AbsCubicaltt.Branch' a -> Result
 transBranch x = case x of

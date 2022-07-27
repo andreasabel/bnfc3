@@ -42,20 +42,20 @@ transConstrnt x = case x of
 
 transConstrBody :: AbsOCL.ConstrBody -> Result
 transConstrBody x = case x of
-  AbsOCL.CB stereotype oCLExpression -> failure x
-  AbsOCL.CBDef letExpressions -> failure x
   AbsOCL.CBDefNamed x letExpressions -> failure x
+  AbsOCL.CBDef letExpressions -> failure x
   AbsOCL.CBNamed stereotype x oCLExpression -> failure x
+  AbsOCL.CB stereotype oCLExpression -> failure x
 
 transContextDeclaration :: AbsOCL.ContextDeclaration -> Result
 transContextDeclaration x = case x of
-  AbsOCL.CDClassif classifierContext -> failure x
   AbsOCL.CDOper operationContext -> failure x
+  AbsOCL.CDClassif classifierContext -> failure x
 
 transClassifierContext :: AbsOCL.ClassifierContext -> Result
 transClassifierContext x = case x of
-  AbsOCL.CC x -> failure x
   AbsOCL.CCType x1 x2 -> failure x
+  AbsOCL.CC x -> failure x
 
 transOperationContext :: AbsOCL.OperationContext -> Result
 transOperationContext x = case x of
@@ -64,28 +64,28 @@ transOperationContext x = case x of
 
 transStereotype :: AbsOCL.Stereotype -> Result
 transStereotype x = case x of
-  AbsOCL.Inv -> failure x
-  AbsOCL.Post -> failure x
   AbsOCL.Pre -> failure x
+  AbsOCL.Post -> failure x
+  AbsOCL.Inv -> failure x
 
 transOperationName :: AbsOCL.OperationName -> Result
 transOperationName x = case x of
-  AbsOCL.Add -> failure x
-  AbsOCL.And -> failure x
-  AbsOCL.Div -> failure x
+  AbsOCL.OpName x -> failure x
   AbsOCL.Eq -> failure x
-  AbsOCL.GRT -> failure x
-  AbsOCL.GRTE -> failure x
-  AbsOCL.Impl -> failure x
+  AbsOCL.Add -> failure x
+  AbsOCL.Sub -> failure x
   AbsOCL.LST -> failure x
   AbsOCL.LSTE -> failure x
+  AbsOCL.GRT -> failure x
+  AbsOCL.GRTE -> failure x
+  AbsOCL.Div -> failure x
   AbsOCL.Mult -> failure x
   AbsOCL.NEq -> failure x
+  AbsOCL.Impl -> failure x
   AbsOCL.Not -> failure x
-  AbsOCL.OpName x -> failure x
   AbsOCL.Or -> failure x
-  AbsOCL.Sub -> failure x
   AbsOCL.Xor -> failure x
+  AbsOCL.And -> failure x
 
 transFormalParameter :: AbsOCL.FormalParameter -> Result
 transFormalParameter x = case x of
@@ -93,8 +93,8 @@ transFormalParameter x = case x of
 
 transTypeSpecifier :: AbsOCL.TypeSpecifier -> Result
 transTypeSpecifier x = case x of
-  AbsOCL.TScoll collectionType -> failure x
   AbsOCL.TSsimple simpleTypeSpecifier -> failure x
+  AbsOCL.TScoll collectionType -> failure x
 
 transCollectionType :: AbsOCL.CollectionType -> Result
 transCollectionType x = case x of
@@ -111,9 +111,9 @@ transOCLExpression x = case x of
 
 transLetExpression :: AbsOCL.LetExpression -> Result
 transLetExpression x = case x of
-  AbsOCL.LE x formalParameters expression -> failure x
   AbsOCL.LENoParam x expression -> failure x
   AbsOCL.LENoParamType x typeSpecifier expression -> failure x
+  AbsOCL.LE x formalParameters expression -> failure x
   AbsOCL.LEType x formalParameters typeSpecifier expression -> failure x
 
 transIfExpression :: AbsOCL.IfExpression -> Result
@@ -122,20 +122,20 @@ transIfExpression x = case x of
 
 transExpression :: AbsOCL.Expression -> Result
 transExpression x = case x of
-  AbsOCL.EExplPropCall expression postfixOperator propertyCall -> failure x
-  AbsOCL.EIfExp ifExpression -> failure x
-  AbsOCL.EImplPropCall propertyCall -> failure x
-  AbsOCL.ELit oCLLiteral -> failure x
-  AbsOCL.ELitColl literalCollection -> failure x
-  AbsOCL.EMessage expression pathName messageArgs -> failure x
-  AbsOCL.ENull -> failure x
-  AbsOCL.EOpAdd expression1 addOperator expression2 -> failure x
-  AbsOCL.EOpEq expression1 equalityOperator expression2 -> failure x
   AbsOCL.EOpImpl expression1 expression2 -> failure x
   AbsOCL.EOpLog expression1 logicalOperator expression2 -> failure x
-  AbsOCL.EOpMul expression1 multiplyOperator expression2 -> failure x
+  AbsOCL.EOpEq expression1 equalityOperator expression2 -> failure x
   AbsOCL.EOpRel expression1 relationalOperator expression2 -> failure x
+  AbsOCL.EOpAdd expression1 addOperator expression2 -> failure x
+  AbsOCL.EOpMul expression1 multiplyOperator expression2 -> failure x
   AbsOCL.EOpUn unaryOperator expression -> failure x
+  AbsOCL.EExplPropCall expression postfixOperator propertyCall -> failure x
+  AbsOCL.EMessage expression pathName messageArgs -> failure x
+  AbsOCL.EImplPropCall propertyCall -> failure x
+  AbsOCL.ELitColl literalCollection -> failure x
+  AbsOCL.ELit oCLLiteral -> failure x
+  AbsOCL.EIfExp ifExpression -> failure x
+  AbsOCL.ENull -> failure x
 
 transMessageArg :: AbsOCL.MessageArg -> Result
 transMessageArg x = case x of
@@ -166,8 +166,8 @@ transQualifiers x = case x of
 
 transPossTimeExpression :: AbsOCL.PossTimeExpression -> Result
 transPossTimeExpression x = case x of
-  AbsOCL.AtPre -> failure x
   AbsOCL.NoTE -> failure x
+  AbsOCL.AtPre -> failure x
 
 transPossPropCallParam :: AbsOCL.PossPropCallParam -> Result
 transPossPropCallParam x = case x of
@@ -186,24 +186,24 @@ transDeclaratorVarList x = case x of
 
 transPropertyCallParameters :: AbsOCL.PropertyCallParameters -> Result
 transPropertyCallParameters x = case x of
-  AbsOCL.PCP expressions -> failure x
-  AbsOCL.PCPConcrete expression pCPHelpers -> failure x
   AbsOCL.PCPDecl declarator expressions -> failure x
+  AbsOCL.PCP expressions -> failure x
   AbsOCL.PCPNoDeclNoParam -> failure x
+  AbsOCL.PCPConcrete expression pCPHelpers -> failure x
 
 transPCPHelper :: AbsOCL.PCPHelper -> Result
 transPCPHelper x = case x of
-  AbsOCL.PCPBar expression -> failure x
-  AbsOCL.PCPColon simpleTypeSpecifier -> failure x
   AbsOCL.PCPComma expression -> failure x
+  AbsOCL.PCPColon simpleTypeSpecifier -> failure x
   AbsOCL.PCPIterate x typeSpecifier expression -> failure x
+  AbsOCL.PCPBar expression -> failure x
 
 transOCLLiteral :: AbsOCL.OCLLiteral -> Result
 transOCLLiteral x = case x of
-  AbsOCL.LitBoolFalse -> failure x
-  AbsOCL.LitBoolTrue -> failure x
-  AbsOCL.LitNum oCLNumber -> failure x
   AbsOCL.LitStr str -> failure x
+  AbsOCL.LitNum oCLNumber -> failure x
+  AbsOCL.LitBoolTrue -> failure x
+  AbsOCL.LitBoolFalse -> failure x
 
 transSimpleTypeSpecifier :: AbsOCL.SimpleTypeSpecifier -> Result
 transSimpleTypeSpecifier x = case x of
@@ -221,8 +221,8 @@ transCollectionItem x = case x of
 
 transOCLNumber :: AbsOCL.OCLNumber -> Result
 transOCLNumber x = case x of
-  AbsOCL.NumDouble d -> failure x
   AbsOCL.NumInt n -> failure x
+  AbsOCL.NumDouble d -> failure x
 
 transLogicalOperator :: AbsOCL.LogicalOperator -> Result
 transLogicalOperator x = case x of
@@ -232,10 +232,10 @@ transLogicalOperator x = case x of
 
 transCollectionKind :: AbsOCL.CollectionKind -> Result
 transCollectionKind x = case x of
-  AbsOCL.Bag -> failure x
-  AbsOCL.Collection -> failure x
-  AbsOCL.Sequence -> failure x
   AbsOCL.Set -> failure x
+  AbsOCL.Bag -> failure x
+  AbsOCL.Sequence -> failure x
+  AbsOCL.Collection -> failure x
 
 transEqualityOperator :: AbsOCL.EqualityOperator -> Result
 transEqualityOperator x = case x of
@@ -256,8 +256,8 @@ transAddOperator x = case x of
 
 transMultiplyOperator :: AbsOCL.MultiplyOperator -> Result
 transMultiplyOperator x = case x of
-  AbsOCL.MDiv -> failure x
   AbsOCL.MMult -> failure x
+  AbsOCL.MDiv -> failure x
 
 transUnaryOperator :: AbsOCL.UnaryOperator -> Result
 transUnaryOperator x = case x of
@@ -266,5 +266,5 @@ transUnaryOperator x = case x of
 
 transPostfixOperator :: AbsOCL.PostfixOperator -> Result
 transPostfixOperator x = case x of
-  AbsOCL.PArrow -> failure x
   AbsOCL.PDot -> failure x
+  AbsOCL.PArrow -> failure x

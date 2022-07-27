@@ -87,49 +87,49 @@ transExternal_declaration x = case x of
 
 transFunction_def :: AbsC.Function_def -> Result
 transFunction_def x = case x of
-  AbsC.NewFunc declaration_specifiers declarator compound_stm -> failure x
-  AbsC.NewFuncInt declarator compound_stm -> failure x
   AbsC.OldFunc declaration_specifiers declarator decs compound_stm -> failure x
+  AbsC.NewFunc declaration_specifiers declarator compound_stm -> failure x
   AbsC.OldFuncInt declarator decs compound_stm -> failure x
+  AbsC.NewFuncInt declarator compound_stm -> failure x
 
 transDec :: AbsC.Dec -> Result
 transDec x = case x of
-  AbsC.Declarators declaration_specifiers init_declarators -> failure x
   AbsC.NoDeclarator declaration_specifiers -> failure x
+  AbsC.Declarators declaration_specifiers init_declarators -> failure x
 
 transDeclaration_specifier :: AbsC.Declaration_specifier -> Result
 transDeclaration_specifier x = case x of
-  AbsC.SpecProp type_qualifier -> failure x
-  AbsC.Storage storage_class_specifier -> failure x
   AbsC.Type type_specifier -> failure x
+  AbsC.Storage storage_class_specifier -> failure x
+  AbsC.SpecProp type_qualifier -> failure x
 
 transInit_declarator :: AbsC.Init_declarator -> Result
 transInit_declarator x = case x of
-  AbsC.InitDecl declarator initializer -> failure x
   AbsC.OnlyDecl declarator -> failure x
+  AbsC.InitDecl declarator initializer -> failure x
 
 transType_specifier :: AbsC.Type_specifier -> Result
 transType_specifier x = case x of
+  AbsC.Tvoid -> failure x
   AbsC.Tchar -> failure x
-  AbsC.Tdouble -> failure x
-  AbsC.Tenum enum_specifier -> failure x
-  AbsC.Tfloat -> failure x
+  AbsC.Tshort -> failure x
   AbsC.Tint -> failure x
   AbsC.Tlong -> failure x
-  AbsC.Tname -> failure x
-  AbsC.Tshort -> failure x
+  AbsC.Tfloat -> failure x
+  AbsC.Tdouble -> failure x
   AbsC.Tsigned -> failure x
-  AbsC.Tstruct struct_or_union_spec -> failure x
   AbsC.Tunsigned -> failure x
-  AbsC.Tvoid -> failure x
+  AbsC.Tstruct struct_or_union_spec -> failure x
+  AbsC.Tenum enum_specifier -> failure x
+  AbsC.Tname -> failure x
 
 transStorage_class_specifier :: AbsC.Storage_class_specifier -> Result
 transStorage_class_specifier x = case x of
-  AbsC.GlobalPrograms -> failure x
-  AbsC.LocalBlock -> failure x
-  AbsC.LocalProgram -> failure x
-  AbsC.LocalReg -> failure x
   AbsC.MyType -> failure x
+  AbsC.GlobalPrograms -> failure x
+  AbsC.LocalProgram -> failure x
+  AbsC.LocalBlock -> failure x
+  AbsC.LocalReg -> failure x
 
 transType_qualifier :: AbsC.Type_qualifier -> Result
 transType_qualifier x = case x of
@@ -139,8 +139,8 @@ transType_qualifier x = case x of
 transStruct_or_union_spec :: AbsC.Struct_or_union_spec -> Result
 transStruct_or_union_spec x = case x of
   AbsC.Tag struct_or_union x struct_decs -> failure x
-  AbsC.TagType struct_or_union x -> failure x
   AbsC.Unique struct_or_union struct_decs -> failure x
+  AbsC.TagType struct_or_union x -> failure x
 
 transStruct_or_union :: AbsC.Struct_or_union -> Result
 transStruct_or_union x = case x of
@@ -153,14 +153,14 @@ transStruct_dec x = case x of
 
 transSpec_qual :: AbsC.Spec_qual -> Result
 transSpec_qual x = case x of
-  AbsC.QualSpec type_qualifier -> failure x
   AbsC.TypeSpec type_specifier -> failure x
+  AbsC.QualSpec type_qualifier -> failure x
 
 transStruct_declarator :: AbsC.Struct_declarator -> Result
 transStruct_declarator x = case x of
-  AbsC.DecField declarator constant_expression -> failure x
   AbsC.Decl declarator -> failure x
   AbsC.Field constant_expression -> failure x
+  AbsC.DecField declarator constant_expression -> failure x
 
 transEnum_specifier :: AbsC.Enum_specifier -> Result
 transEnum_specifier x = case x of
@@ -170,8 +170,8 @@ transEnum_specifier x = case x of
 
 transEnumerator :: AbsC.Enumerator -> Result
 transEnumerator x = case x of
-  AbsC.EnumInit x constant_expression -> failure x
   AbsC.Plain x -> failure x
+  AbsC.EnumInit x constant_expression -> failure x
 
 transDeclarator :: AbsC.Declarator -> Result
 transDeclarator x = case x of
@@ -180,19 +180,19 @@ transDeclarator x = case x of
 
 transDirect_declarator :: AbsC.Direct_declarator -> Result
 transDirect_declarator x = case x of
-  AbsC.Incomplete direct_declarator -> failure x
-  AbsC.InnitArray direct_declarator constant_expression -> failure x
   AbsC.Name x -> failure x
-  AbsC.NewFuncDec direct_declarator parameter_type -> failure x
-  AbsC.OldFuncDec direct_declarator -> failure x
-  AbsC.OldFuncDef direct_declarator idents -> failure x
   AbsC.ParenDecl declarator -> failure x
+  AbsC.InnitArray direct_declarator constant_expression -> failure x
+  AbsC.Incomplete direct_declarator -> failure x
+  AbsC.NewFuncDec direct_declarator parameter_type -> failure x
+  AbsC.OldFuncDef direct_declarator idents -> failure x
+  AbsC.OldFuncDec direct_declarator -> failure x
 
 transPointer :: AbsC.Pointer -> Result
 transPointer x = case x of
   AbsC.Point -> failure x
-  AbsC.PointPoint pointer -> failure x
   AbsC.PointQual type_qualifiers -> failure x
+  AbsC.PointPoint pointer -> failure x
   AbsC.PointQualPoint type_qualifiers pointer -> failure x
 
 transParameter_type :: AbsC.Parameter_type -> Result
@@ -202,14 +202,14 @@ transParameter_type x = case x of
 
 transParameter_declarations :: AbsC.Parameter_declarations -> Result
 transParameter_declarations x = case x of
-  AbsC.MoreParamDec parameter_declarations parameter_declaration -> failure x
   AbsC.ParamDec parameter_declaration -> failure x
+  AbsC.MoreParamDec parameter_declarations parameter_declaration -> failure x
 
 transParameter_declaration :: AbsC.Parameter_declaration -> Result
 transParameter_declaration x = case x of
-  AbsC.Abstract declaration_specifiers abstract_declarator -> failure x
   AbsC.OnlyType declaration_specifiers -> failure x
   AbsC.TypeAndParam declaration_specifiers declarator -> failure x
+  AbsC.Abstract declaration_specifiers abstract_declarator -> failure x
 
 transInitializer :: AbsC.Initializer -> Result
 transInitializer x = case x of
@@ -224,48 +224,48 @@ transInitializers x = case x of
 
 transType_name :: AbsC.Type_name -> Result
 transType_name x = case x of
-  AbsC.ExtendedType spec_quals abstract_declarator -> failure x
   AbsC.PlainType spec_quals -> failure x
+  AbsC.ExtendedType spec_quals abstract_declarator -> failure x
 
 transAbstract_declarator :: AbsC.Abstract_declarator -> Result
 transAbstract_declarator x = case x of
+  AbsC.PointerStart pointer -> failure x
   AbsC.Advanced dir_abs_dec -> failure x
   AbsC.PointAdvanced pointer dir_abs_dec -> failure x
-  AbsC.PointerStart pointer -> failure x
 
 transDir_abs_dec :: AbsC.Dir_abs_dec -> Result
 transDir_abs_dec x = case x of
+  AbsC.WithinParentes abstract_declarator -> failure x
   AbsC.Array -> failure x
-  AbsC.Initiated dir_abs_dec constant_expression -> failure x
   AbsC.InitiatedArray constant_expression -> failure x
-  AbsC.NewFuncExpr dir_abs_dec parameter_type -> failure x
+  AbsC.UnInitiated dir_abs_dec -> failure x
+  AbsC.Initiated dir_abs_dec constant_expression -> failure x
+  AbsC.OldFunction -> failure x
   AbsC.NewFunction parameter_type -> failure x
   AbsC.OldFuncExpr dir_abs_dec -> failure x
-  AbsC.OldFunction -> failure x
-  AbsC.UnInitiated dir_abs_dec -> failure x
-  AbsC.WithinParentes abstract_declarator -> failure x
+  AbsC.NewFuncExpr dir_abs_dec parameter_type -> failure x
 
 transStm :: AbsC.Stm -> Result
 transStm x = case x of
+  AbsC.LabelS labeled_stm -> failure x
   AbsC.CompS compound_stm -> failure x
   AbsC.ExprS expression_stm -> failure x
+  AbsC.SelS selection_stm -> failure x
   AbsC.IterS iter_stm -> failure x
   AbsC.JumpS jump_stm -> failure x
-  AbsC.LabelS labeled_stm -> failure x
-  AbsC.SelS selection_stm -> failure x
 
 transLabeled_stm :: AbsC.Labeled_stm -> Result
 transLabeled_stm x = case x of
   AbsC.SlabelOne x stm -> failure x
-  AbsC.SlabelThree stm -> failure x
   AbsC.SlabelTwo constant_expression stm -> failure x
+  AbsC.SlabelThree stm -> failure x
 
 transCompound_stm :: AbsC.Compound_stm -> Result
 transCompound_stm x = case x of
-  AbsC.ScompFour decs stms -> failure x
   AbsC.ScompOne -> failure x
-  AbsC.ScompThree decs -> failure x
   AbsC.ScompTwo stms -> failure x
+  AbsC.ScompThree decs -> failure x
+  AbsC.ScompFour decs stms -> failure x
 
 transExpression_stm :: AbsC.Expression_stm -> Result
 transExpression_stm x = case x of
@@ -275,85 +275,85 @@ transExpression_stm x = case x of
 transSelection_stm :: AbsC.Selection_stm -> Result
 transSelection_stm x = case x of
   AbsC.SselOne exp stm -> failure x
-  AbsC.SselThree exp stm -> failure x
   AbsC.SselTwo exp stm1 stm2 -> failure x
+  AbsC.SselThree exp stm -> failure x
 
 transIter_stm :: AbsC.Iter_stm -> Result
 transIter_stm x = case x of
-  AbsC.SiterFour expression_stm1 expression_stm2 exp stm -> failure x
   AbsC.SiterOne exp stm -> failure x
-  AbsC.SiterThree expression_stm1 expression_stm2 stm -> failure x
   AbsC.SiterTwo stm exp -> failure x
+  AbsC.SiterThree expression_stm1 expression_stm2 stm -> failure x
+  AbsC.SiterFour expression_stm1 expression_stm2 exp stm -> failure x
 
 transJump_stm :: AbsC.Jump_stm -> Result
 transJump_stm x = case x of
-  AbsC.SjumpFive exp -> failure x
-  AbsC.SjumpFour -> failure x
   AbsC.SjumpOne x -> failure x
-  AbsC.SjumpThree -> failure x
   AbsC.SjumpTwo -> failure x
+  AbsC.SjumpThree -> failure x
+  AbsC.SjumpFour -> failure x
+  AbsC.SjumpFive exp -> failure x
 
 transExp :: AbsC.Exp -> Result
 transExp x = case x of
-  AbsC.Earray exp1 exp2 -> failure x
+  AbsC.Ecomma exp1 exp2 -> failure x
   AbsC.Eassign exp1 assignment_op exp2 -> failure x
-  AbsC.Ebitand exp1 exp2 -> failure x
-  AbsC.Ebitexor exp1 exp2 -> failure x
+  AbsC.Econdition exp1 exp2 exp3 -> failure x
+  AbsC.Elor exp1 exp2 -> failure x
+  AbsC.Eland exp1 exp2 -> failure x
   AbsC.Ebitor exp1 exp2 -> failure x
+  AbsC.Ebitexor exp1 exp2 -> failure x
+  AbsC.Ebitand exp1 exp2 -> failure x
+  AbsC.Eeq exp1 exp2 -> failure x
+  AbsC.Eneq exp1 exp2 -> failure x
+  AbsC.Elthen exp1 exp2 -> failure x
+  AbsC.Egrthen exp1 exp2 -> failure x
+  AbsC.Ele exp1 exp2 -> failure x
+  AbsC.Ege exp1 exp2 -> failure x
+  AbsC.Eleft exp1 exp2 -> failure x
+  AbsC.Eright exp1 exp2 -> failure x
+  AbsC.Eplus exp1 exp2 -> failure x
+  AbsC.Eminus exp1 exp2 -> failure x
+  AbsC.Etimes exp1 exp2 -> failure x
+  AbsC.Ediv exp1 exp2 -> failure x
+  AbsC.Emod exp1 exp2 -> failure x
+  AbsC.Etypeconv type_name exp -> failure x
+  AbsC.Epreinc exp -> failure x
+  AbsC.Epredec exp -> failure x
+  AbsC.Epreop unary_operator exp -> failure x
   AbsC.Ebytesexpr exp -> failure x
   AbsC.Ebytestype type_name -> failure x
-  AbsC.Ecomma exp1 exp2 -> failure x
-  AbsC.Econdition exp1 exp2 exp3 -> failure x
-  AbsC.Econst constant -> failure x
-  AbsC.Ediv exp1 exp2 -> failure x
-  AbsC.Eeq exp1 exp2 -> failure x
+  AbsC.Earray exp1 exp2 -> failure x
   AbsC.Efunk exp -> failure x
   AbsC.Efunkpar exp exps -> failure x
-  AbsC.Ege exp1 exp2 -> failure x
-  AbsC.Egrthen exp1 exp2 -> failure x
-  AbsC.Eland exp1 exp2 -> failure x
-  AbsC.Ele exp1 exp2 -> failure x
-  AbsC.Eleft exp1 exp2 -> failure x
-  AbsC.Elor exp1 exp2 -> failure x
-  AbsC.Elthen exp1 exp2 -> failure x
-  AbsC.Eminus exp1 exp2 -> failure x
-  AbsC.Emod exp1 exp2 -> failure x
-  AbsC.Eneq exp1 exp2 -> failure x
-  AbsC.Eplus exp1 exp2 -> failure x
-  AbsC.Epoint exp x -> failure x
-  AbsC.Epostdec exp -> failure x
-  AbsC.Epostinc exp -> failure x
-  AbsC.Epredec exp -> failure x
-  AbsC.Epreinc exp -> failure x
-  AbsC.Epreop unary_operator exp -> failure x
-  AbsC.Eright exp1 exp2 -> failure x
   AbsC.Eselect exp x -> failure x
-  AbsC.Estring str -> failure x
-  AbsC.Etimes exp1 exp2 -> failure x
-  AbsC.Etypeconv type_name exp -> failure x
+  AbsC.Epoint exp x -> failure x
+  AbsC.Epostinc exp -> failure x
+  AbsC.Epostdec exp -> failure x
   AbsC.Evar x -> failure x
+  AbsC.Econst constant -> failure x
+  AbsC.Estring str -> failure x
 
 transConstant :: AbsC.Constant -> Result
 transConstant x = case x of
+  AbsC.Efloat d -> failure x
+  AbsC.Echar c -> failure x
+  AbsC.Eunsigned unsigned -> failure x
+  AbsC.Elong long -> failure x
+  AbsC.Eunsignlong unsignedLong -> failure x
+  AbsC.Ehexadec hexadecimal -> failure x
+  AbsC.Ehexaunsign hexUnsigned -> failure x
+  AbsC.Ehexalong hexLong -> failure x
+  AbsC.Ehexaunslong hexUnsLong -> failure x
+  AbsC.Eoctal octal -> failure x
+  AbsC.Eoctalunsign octalUnsigned -> failure x
+  AbsC.Eoctallong octalLong -> failure x
+  AbsC.Eoctalunslong octalUnsLong -> failure x
   AbsC.Ecdouble cDouble -> failure x
   AbsC.Ecfloat cFloat -> failure x
-  AbsC.Echar c -> failure x
   AbsC.Eclongdouble cLongDouble -> failure x
-  AbsC.Edouble d -> failure x
-  AbsC.Efloat d -> failure x
-  AbsC.Ehexadec hexadecimal -> failure x
-  AbsC.Ehexalong hexLong -> failure x
-  AbsC.Ehexaunsign hexUnsigned -> failure x
-  AbsC.Ehexaunslong hexUnsLong -> failure x
   AbsC.Eint n -> failure x
-  AbsC.Elong long -> failure x
   AbsC.Elonger n -> failure x
-  AbsC.Eoctal octal -> failure x
-  AbsC.Eoctallong octalLong -> failure x
-  AbsC.Eoctalunsign octalUnsigned -> failure x
-  AbsC.Eoctalunslong octalUnsLong -> failure x
-  AbsC.Eunsigned unsigned -> failure x
-  AbsC.Eunsignlong unsignedLong -> failure x
+  AbsC.Edouble d -> failure x
 
 transConstant_expression :: AbsC.Constant_expression -> Result
 transConstant_expression x = case x of
@@ -362,22 +362,22 @@ transConstant_expression x = case x of
 transUnary_operator :: AbsC.Unary_operator -> Result
 transUnary_operator x = case x of
   AbsC.Address -> failure x
-  AbsC.Complement -> failure x
   AbsC.Indirection -> failure x
-  AbsC.Logicalneg -> failure x
-  AbsC.Negative -> failure x
   AbsC.Plus -> failure x
+  AbsC.Negative -> failure x
+  AbsC.Complement -> failure x
+  AbsC.Logicalneg -> failure x
 
 transAssignment_op :: AbsC.Assignment_op -> Result
 transAssignment_op x = case x of
   AbsC.Assign -> failure x
-  AbsC.AssignAdd -> failure x
-  AbsC.AssignAnd -> failure x
-  AbsC.AssignDiv -> failure x
-  AbsC.AssignLeft -> failure x
-  AbsC.AssignMod -> failure x
   AbsC.AssignMul -> failure x
-  AbsC.AssignOr -> failure x
-  AbsC.AssignRight -> failure x
+  AbsC.AssignDiv -> failure x
+  AbsC.AssignMod -> failure x
+  AbsC.AssignAdd -> failure x
   AbsC.AssignSub -> failure x
+  AbsC.AssignLeft -> failure x
+  AbsC.AssignRight -> failure x
+  AbsC.AssignAnd -> failure x
   AbsC.AssignXor -> failure x
+  AbsC.AssignOr -> failure x

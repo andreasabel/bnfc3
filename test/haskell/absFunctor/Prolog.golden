@@ -31,12 +31,12 @@ data Database' a
 
 type Clause = Clause' BNFC'Position
 data Clause' a
-    = Directive a [Predicate' a]
-    -- ^ Clause ::= ":-" Predicate
-    | Fact a (Predicate' a)
+    = Fact a (Predicate' a)
     -- ^ Clause ::= Predicate
     | Rule a (Predicate' a) [Predicate' a]
     -- ^ Clause ::= Predicate ":-" Predicate
+    | Directive a [Predicate' a]
+    -- ^ Clause ::= ":-" Predicate
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Predicate = Predicate' BNFC'Position
@@ -49,14 +49,14 @@ data Predicate' a
 
 type Term = Term' BNFC'Position
 data Term' a
-    = Complex a (Atom' a) [Term' a]
-    -- ^ Term ::= Atom "(" Term ")"
-    | TAtom a (Atom' a)
+    = TAtom a (Atom' a)
     -- ^ Term ::= Atom
-    | TList a (List' a)
-    -- ^ Term ::= List
     | VarT a (Var' a)
     -- ^ Term ::= Var
+    | Complex a (Atom' a) [Term' a]
+    -- ^ Term ::= Atom "(" Term ")"
+    | TList a (List' a)
+    -- ^ Term ::= List
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Atom = Atom' BNFC'Position
@@ -69,22 +69,22 @@ data Atom' a
 
 type Var = Var' BNFC'Position
 data Var' a
-    = A a Wild
-    -- ^ Var ::= Wild
-    | V a UIdent
+    = V a UIdent
     -- ^ Var ::= UIdent
+    | A a Wild
+    -- ^ Var ::= Wild
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type List = List' BNFC'Position
 data List' a
-    = Cons a [Term' a] (List' a)
-    -- ^ List ::= "[" Term "|" List "]"
-    | ConsV a [Term' a] (Var' a)
-    -- ^ List ::= "[" Term "|" Var "]"
-    | Empty a
+    = Empty a
     -- ^ List ::= "[" "]"
     | Enum a [Term' a]
     -- ^ List ::= "[" Term "]"
+    | Cons a [Term' a] (List' a)
+    -- ^ List ::= "[" Term "|" List "]"
+    | ConsV a [Term' a] (Var' a)
+    -- ^ List ::= "[" Term "|" Var "]"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 newtype Ident
@@ -124,9 +124,9 @@ instance HasPosition Database where
 
 instance HasPosition Clause where
   hasPosition = \case
-    Directive p _ -> p
     Fact p _ -> p
     Rule p _ _ -> p
+    Directive p _ -> p
 
 instance HasPosition Predicate where
   hasPosition = \case
@@ -135,10 +135,10 @@ instance HasPosition Predicate where
 
 instance HasPosition Term where
   hasPosition = \case
-    Complex p _ _ -> p
     TAtom p _ -> p
-    TList p _ -> p
     VarT p _ -> p
+    Complex p _ _ -> p
+    TList p _ -> p
 
 instance HasPosition Atom where
   hasPosition = \case
@@ -147,12 +147,12 @@ instance HasPosition Atom where
 
 instance HasPosition Var where
   hasPosition = \case
-    A p _ -> p
     V p _ -> p
+    A p _ -> p
 
 instance HasPosition List where
   hasPosition = \case
-    Cons p _ _ -> p
-    ConsV p _ _ -> p
     Empty p -> p
     Enum p _ -> p
+    Cons p _ _ -> p
+    ConsV p _ _ -> p

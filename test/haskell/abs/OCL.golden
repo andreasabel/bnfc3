@@ -38,28 +38,28 @@ data Constrnt
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data ConstrBody
-    = CB Stereotype OCLExpression
-    -- ^ ConstrBody ::= Stereotype ":" OCLExpression
+    = CBDefNamed Ident [LetExpression]
+    -- ^ ConstrBody ::= "def" Ident ":" LetExpression
     | CBDef [LetExpression]
     -- ^ ConstrBody ::= "def" ":" LetExpression
-    | CBDefNamed Ident [LetExpression]
-    -- ^ ConstrBody ::= "def" Ident ":" LetExpression
     | CBNamed Stereotype Ident OCLExpression
     -- ^ ConstrBody ::= Stereotype Ident ":" OCLExpression
+    | CB Stereotype OCLExpression
+    -- ^ ConstrBody ::= Stereotype ":" OCLExpression
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data ContextDeclaration
-    = CDClassif ClassifierContext
-    -- ^ ContextDeclaration ::= "context" ClassifierContext
-    | CDOper OperationContext
+    = CDOper OperationContext
     -- ^ ContextDeclaration ::= "context" OperationContext
+    | CDClassif ClassifierContext
+    -- ^ ContextDeclaration ::= "context" ClassifierContext
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data ClassifierContext
-    = CC Ident
-    -- ^ ClassifierContext ::= Ident
-    | CCType Ident Ident
+    = CCType Ident Ident
     -- ^ ClassifierContext ::= Ident ":" Ident
+    | CC Ident
+    -- ^ ClassifierContext ::= Ident
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data OperationContext
@@ -70,47 +70,47 @@ data OperationContext
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Stereotype
-    = Inv
-    -- ^ Stereotype ::= "inv"
+    = Pre
+    -- ^ Stereotype ::= "pre"
     | Post
     -- ^ Stereotype ::= "post"
-    | Pre
-    -- ^ Stereotype ::= "pre"
+    | Inv
+    -- ^ Stereotype ::= "inv"
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data OperationName
-    = Add
-    -- ^ OperationName ::= "+"
-    | And
-    -- ^ OperationName ::= "and"
-    | Div
-    -- ^ OperationName ::= "/"
+    = OpName Ident
+    -- ^ OperationName ::= Ident
     | Eq
     -- ^ OperationName ::= "="
-    | GRT
-    -- ^ OperationName ::= ">"
-    | GRTE
-    -- ^ OperationName ::= ">="
-    | Impl
-    -- ^ OperationName ::= "implies"
+    | Add
+    -- ^ OperationName ::= "+"
+    | Sub
+    -- ^ OperationName ::= "-"
     | LST
     -- ^ OperationName ::= "<"
     | LSTE
     -- ^ OperationName ::= "<="
+    | GRT
+    -- ^ OperationName ::= ">"
+    | GRTE
+    -- ^ OperationName ::= ">="
+    | Div
+    -- ^ OperationName ::= "/"
     | Mult
     -- ^ OperationName ::= "*"
     | NEq
     -- ^ OperationName ::= "<>"
+    | Impl
+    -- ^ OperationName ::= "implies"
     | Not
     -- ^ OperationName ::= "not"
-    | OpName Ident
-    -- ^ OperationName ::= Ident
     | Or
     -- ^ OperationName ::= "or"
-    | Sub
-    -- ^ OperationName ::= "-"
     | Xor
     -- ^ OperationName ::= "xor"
+    | And
+    -- ^ OperationName ::= "and"
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data FormalParameter
@@ -119,10 +119,10 @@ data FormalParameter
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data TypeSpecifier
-    = TScoll CollectionType
-    -- ^ TypeSpecifier ::= CollectionType
-    | TSsimple SimpleTypeSpecifier
+    = TSsimple SimpleTypeSpecifier
     -- ^ TypeSpecifier ::= SimpleTypeSpecifier
+    | TScoll CollectionType
+    -- ^ TypeSpecifier ::= CollectionType
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data CollectionType
@@ -143,12 +143,12 @@ data OCLExpression
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data LetExpression
-    = LE Ident [FormalParameter] Expression
-    -- ^ LetExpression ::= "let" Ident "(" FormalParameter ")" "=" Expression
-    | LENoParam Ident Expression
+    = LENoParam Ident Expression
     -- ^ LetExpression ::= "let" Ident "=" Expression
     | LENoParamType Ident TypeSpecifier Expression
     -- ^ LetExpression ::= "let" Ident ":" TypeSpecifier "=" Expression
+    | LE Ident [FormalParameter] Expression
+    -- ^ LetExpression ::= "let" Ident "(" FormalParameter ")" "=" Expression
     | LEType Ident [FormalParameter] TypeSpecifier Expression
     -- ^ LetExpression ::= "let" Ident "(" FormalParameter ")" ":" TypeSpecifier "=" Expression
   deriving (C.Eq, C.Ord, C.Show, C.Read)
@@ -159,34 +159,34 @@ data IfExpression
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Expression
-    = EExplPropCall Expression PostfixOperator PropertyCall
-    -- ^ Expression ::= Expression7 PostfixOperator PropertyCall
-    | EIfExp IfExpression
-    -- ^ Expression ::= IfExpression
-    | EImplPropCall PropertyCall
-    -- ^ Expression ::= PropertyCall
-    | ELit OCLLiteral
-    -- ^ Expression ::= OCLLiteral
-    | ELitColl LiteralCollection
-    -- ^ Expression ::= LiteralCollection
-    | EMessage Expression PathName [MessageArg]
-    -- ^ Expression ::= Expression7 "^" PathName "(" MessageArg ")"
-    | ENull
-    -- ^ Expression ::= "null"
-    | EOpAdd Expression AddOperator Expression
-    -- ^ Expression ::= Expression4 AddOperator Expression5
-    | EOpEq Expression EqualityOperator Expression
-    -- ^ Expression ::= Expression2 EqualityOperator Expression3
-    | EOpImpl Expression Expression
+    = EOpImpl Expression Expression
     -- ^ Expression ::= Expression "implies" Expression1
     | EOpLog Expression LogicalOperator Expression
     -- ^ Expression ::= Expression1 LogicalOperator Expression2
-    | EOpMul Expression MultiplyOperator Expression
-    -- ^ Expression ::= Expression5 MultiplyOperator Expression6
+    | EOpEq Expression EqualityOperator Expression
+    -- ^ Expression ::= Expression2 EqualityOperator Expression3
     | EOpRel Expression RelationalOperator Expression
     -- ^ Expression ::= Expression3 RelationalOperator Expression4
+    | EOpAdd Expression AddOperator Expression
+    -- ^ Expression ::= Expression4 AddOperator Expression5
+    | EOpMul Expression MultiplyOperator Expression
+    -- ^ Expression ::= Expression5 MultiplyOperator Expression6
     | EOpUn UnaryOperator Expression
     -- ^ Expression ::= UnaryOperator Expression7
+    | EExplPropCall Expression PostfixOperator PropertyCall
+    -- ^ Expression ::= Expression7 PostfixOperator PropertyCall
+    | EMessage Expression PathName [MessageArg]
+    -- ^ Expression ::= Expression7 "^" PathName "(" MessageArg ")"
+    | EImplPropCall PropertyCall
+    -- ^ Expression ::= PropertyCall
+    | ELitColl LiteralCollection
+    -- ^ Expression ::= LiteralCollection
+    | ELit OCLLiteral
+    -- ^ Expression ::= OCLLiteral
+    | EIfExp IfExpression
+    -- ^ Expression ::= IfExpression
+    | ENull
+    -- ^ Expression ::= "null"
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data MessageArg
@@ -226,10 +226,10 @@ data Qualifiers
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data PossTimeExpression
-    = AtPre
-    -- ^ PossTimeExpression ::= "@" "pre"
-    | NoTE
+    = NoTE
     -- ^ PossTimeExpression ::=
+    | AtPre
+    -- ^ PossTimeExpression ::= "@" "pre"
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data PossPropCallParam
@@ -254,36 +254,36 @@ data DeclaratorVarList
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data PropertyCallParameters
-    = PCP [Expression]
-    -- ^ PropertyCallParameters ::= "(" Expression ")"
-    | PCPConcrete Expression [PCPHelper]
-    -- ^ PropertyCallParameters ::= "(" Expression PCPHelper ")"
-    | PCPDecl Declarator [Expression]
+    = PCPDecl Declarator [Expression]
     -- ^ PropertyCallParameters ::= "(" Declarator Expression ")"
+    | PCP [Expression]
+    -- ^ PropertyCallParameters ::= "(" Expression ")"
     | PCPNoDeclNoParam
     -- ^ PropertyCallParameters ::= "(" ")"
+    | PCPConcrete Expression [PCPHelper]
+    -- ^ PropertyCallParameters ::= "(" Expression PCPHelper ")"
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data PCPHelper
-    = PCPBar Expression
-    -- ^ PCPHelper ::= "|" Expression
+    = PCPComma Expression
+    -- ^ PCPHelper ::= "," Expression
     | PCPColon SimpleTypeSpecifier
     -- ^ PCPHelper ::= ":" SimpleTypeSpecifier
-    | PCPComma Expression
-    -- ^ PCPHelper ::= "," Expression
     | PCPIterate Ident TypeSpecifier Expression
     -- ^ PCPHelper ::= ";" Ident ":" TypeSpecifier "=" Expression
+    | PCPBar Expression
+    -- ^ PCPHelper ::= "|" Expression
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data OCLLiteral
-    = LitBoolFalse
-    -- ^ OCLLiteral ::= "false"
-    | LitBoolTrue
-    -- ^ OCLLiteral ::= "true"
+    = LitStr T.String
+    -- ^ OCLLiteral ::= String
     | LitNum OCLNumber
     -- ^ OCLLiteral ::= OCLNumber
-    | LitStr T.String
-    -- ^ OCLLiteral ::= String
+    | LitBoolTrue
+    -- ^ OCLLiteral ::= "true"
+    | LitBoolFalse
+    -- ^ OCLLiteral ::= "false"
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data SimpleTypeSpecifier
@@ -306,10 +306,10 @@ data CollectionItem
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data OCLNumber
-    = NumDouble T.Double
-    -- ^ OCLNumber ::= Double
-    | NumInt T.Integer
+    = NumInt T.Integer
     -- ^ OCLNumber ::= Integer
+    | NumDouble T.Double
+    -- ^ OCLNumber ::= Double
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data LogicalOperator
@@ -322,14 +322,14 @@ data LogicalOperator
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data CollectionKind
-    = Bag
+    = Set
+    -- ^ CollectionKind ::= "Set"
+    | Bag
     -- ^ CollectionKind ::= "Bag"
-    | Collection
-    -- ^ CollectionKind ::= "Collection"
     | Sequence
     -- ^ CollectionKind ::= "Sequence"
-    | Set
-    -- ^ CollectionKind ::= "Set"
+    | Collection
+    -- ^ CollectionKind ::= "Collection"
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data EqualityOperator
@@ -358,10 +358,10 @@ data AddOperator
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data MultiplyOperator
-    = MDiv
-    -- ^ MultiplyOperator ::= "/"
-    | MMult
+    = MMult
     -- ^ MultiplyOperator ::= "*"
+    | MDiv
+    -- ^ MultiplyOperator ::= "/"
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data UnaryOperator
@@ -372,10 +372,10 @@ data UnaryOperator
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data PostfixOperator
-    = PArrow
-    -- ^ PostfixOperator ::= "->"
-    | PDot
+    = PDot
     -- ^ PostfixOperator ::= "."
+    | PArrow
+    -- ^ PostfixOperator ::= "->"
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 newtype Ident

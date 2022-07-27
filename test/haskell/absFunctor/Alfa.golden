@@ -33,94 +33,94 @@ data Decl' a
 
 type Def = Def' BNFC'Position
 data Def' a
-    = Axiom a (AIdent' a) [Typing' a] (Exp' a)
-    -- ^ Def ::= "postulate" AIdent Typing "::" Exp
+    = Value a (AIdent' a) [VarDecl' a] (Exp' a) (Exp' a)
+    -- ^ Def ::= AIdent VarDecl "::" Exp "=" Exp
     | Binding a (AIdent' a) (Exp' a)
     -- ^ Def ::= AIdent "=" Exp
-    | Commt a Comment
-    -- ^ Def ::= Comment
-    | Data a (AIdent' a) [Typing' a] [Constructor' a]
-    -- ^ Def ::= "data" AIdent Typing "=" Constructor
-    | Mutual a [Def' a]
-    -- ^ Def ::= "mutual" "{" Def "}"
-    | Open a (Exp' a) [OpenArg' a]
-    -- ^ Def ::= "open" Exp "use" OpenArg
     | Package a (AIdent' a) [Typing' a] (PackageBody' a)
     -- ^ Def ::= "package" AIdent Typing "where" PackageBody
+    | Open a (Exp' a) [OpenArg' a]
+    -- ^ Def ::= "open" Exp "use" OpenArg
+    | Data a (AIdent' a) [Typing' a] [Constructor' a]
+    -- ^ Def ::= "data" AIdent Typing "=" Constructor
     | Type a (AIdent' a) [Typing' a] (Exp' a)
     -- ^ Def ::= "type" AIdent Typing "=" Exp
-    | Value a (AIdent' a) [VarDecl' a] (Exp' a) (Exp' a)
-    -- ^ Def ::= AIdent VarDecl "::" Exp "=" Exp
+    | Axiom a (AIdent' a) [Typing' a] (Exp' a)
+    -- ^ Def ::= "postulate" AIdent Typing "::" Exp
+    | Mutual a [Def' a]
+    -- ^ Def ::= "mutual" "{" Def "}"
+    | Commt a Comment
+    -- ^ Def ::= Comment
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Exp = Exp' BNFC'Position
 data Exp' a
-    = EAbs a (VarDecl' a) (Arrow' a) (Exp' a)
+    = EVar a (AIdent' a)
+    -- ^ Exp ::= AIdent
+    | ECon a (AIdent' a)
+    -- ^ Exp ::= AIdent "@_"
+    | ESet a
+    -- ^ Exp ::= "Set"
+    | EType a
+    -- ^ Exp ::= "Type"
+    | EMeta a
+    -- ^ Exp ::= "?"
+    | EStar a T.Integer
+    -- ^ Exp ::= "#" Integer
+    | EMetaU a
+    -- ^ Exp ::= "_"
+    | EString a T.String
+    -- ^ Exp ::= String
+    | EChar a T.Char
+    -- ^ Exp ::= Char
+    | EInt a T.Integer
+    -- ^ Exp ::= Integer
+    | EDouble a T.Double
+    -- ^ Exp ::= Double
+    | EProj a (Exp' a) (AIdent' a)
+    -- ^ Exp ::= Exp3 "." AIdent
+    | EApp a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp1 Exp2
+    | EInfix a (Exp' a) Infix (Exp' a)
+    -- ^ Exp ::= Exp1 Infix Exp1
+    | ESig a [FieldDecl' a]
+    -- ^ Exp ::= "sig" "{" FieldDecl "}"
+    | EStr a [Binding' a]
+    -- ^ Exp ::= "struct" "{" Binding "}"
+    | ESum a [Constructor' a]
+    -- ^ Exp ::= "data" Constructor
+    | EPi a (VarDecl' a) (Arrow' a) (Exp' a)
+    -- ^ Exp ::= VarDecl Arrow Exp
+    | EFun a (Exp' a) (Arrow' a) (Exp' a)
+    -- ^ Exp ::= Exp1 Arrow Exp
+    | EAbs a (VarDecl' a) (Arrow' a) (Exp' a)
     -- ^ Exp ::= "\\" VarDecl Arrow Exp
     | EAbsUnt a [AIdent' a] (Arrow' a) (Exp' a)
     -- ^ Exp ::= "\\" AIdent Arrow Exp
-    | EApp a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp1 Exp2
+    | ELet a [Decl' a] (Exp' a)
+    -- ^ Exp ::= "let" "{" Decl "}" "in" Exp
+    | EOpen a (Exp' a) [OpenArg' a] (Exp' a)
+    -- ^ Exp ::= "open" Exp "use" OpenArg "in" Exp
     | ECase a (Exp' a) [Branch' a]
     -- ^ Exp ::= "case" Exp "of" "{" Branch "}"
-    | EChar a T.Char
-    -- ^ Exp ::= Char
+    | EIData a [VarDecl' a] [IndConstructor' a]
+    -- ^ Exp ::= "idata" VarDecl IndConstructor
     | ECommL a Comment (Exp' a)
     -- ^ Exp ::= Comment Exp1
     | ECommR a (Exp' a) Comment
     -- ^ Exp ::= Exp1 Comment
-    | ECon a (AIdent' a)
-    -- ^ Exp ::= AIdent "@_"
     | EConst a (AIdent' a)
     -- ^ Exp ::= AIdent
-    | EDouble a T.Double
-    -- ^ Exp ::= Double
-    | EFun a (Exp' a) (Arrow' a) (Exp' a)
-    -- ^ Exp ::= Exp1 Arrow Exp
-    | EIData a [VarDecl' a] [IndConstructor' a]
-    -- ^ Exp ::= "idata" VarDecl IndConstructor
-    | EInfix a (Exp' a) Infix (Exp' a)
-    -- ^ Exp ::= Exp1 Infix Exp1
-    | EInt a T.Integer
-    -- ^ Exp ::= Integer
-    | ELet a [Decl' a] (Exp' a)
-    -- ^ Exp ::= "let" "{" Decl "}" "in" Exp
-    | EMeta a
-    -- ^ Exp ::= "?"
     | EMetaN a T.Integer
     -- ^ Exp ::= "?" Integer
-    | EMetaU a
-    -- ^ Exp ::= "_"
-    | EOpen a (Exp' a) [OpenArg' a] (Exp' a)
-    -- ^ Exp ::= "open" Exp "use" OpenArg "in" Exp
-    | EPi a (VarDecl' a) (Arrow' a) (Exp' a)
-    -- ^ Exp ::= VarDecl Arrow Exp
-    | EProj a (Exp' a) (AIdent' a)
-    -- ^ Exp ::= Exp3 "." AIdent
-    | ESet a
-    -- ^ Exp ::= "Set"
-    | ESig a [FieldDecl' a]
-    -- ^ Exp ::= "sig" "{" FieldDecl "}"
-    | EStar a T.Integer
-    -- ^ Exp ::= "#" Integer
-    | EStr a [Binding' a]
-    -- ^ Exp ::= "struct" "{" Binding "}"
-    | EString a T.String
-    -- ^ Exp ::= String
-    | ESum a [Constructor' a]
-    -- ^ Exp ::= "data" Constructor
-    | EType a
-    -- ^ Exp ::= "Type"
-    | EVar a (AIdent' a)
-    -- ^ Exp ::= AIdent
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Arrow = Arrow' BNFC'Position
 data Arrow' a
-    = AHide a
-    -- ^ Arrow ::= "|->"
-    | AShow a
+    = AShow a
     -- ^ Arrow ::= "->"
+    | AHide a
+    -- ^ Arrow ::= "|->"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Typing = Typing' BNFC'Position
@@ -139,10 +139,10 @@ data VarDecl' a
 
 type Bound = Bound' BNFC'Position
 data Bound' a
-    = BHide a (AIdent' a)
-    -- ^ Bound ::= "|" AIdent
-    | BVar a (AIdent' a)
+    = BVar a (AIdent' a)
     -- ^ Bound ::= AIdent
+    | BHide a (AIdent' a)
+    -- ^ Bound ::= "|" AIdent
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type FieldDecl = FieldDecl' BNFC'Position
@@ -191,24 +191,24 @@ type OpenArg = OpenArg' BNFC'Position
 data OpenArg' a
     = OArg a [DefAttr' a] (AIdent' a)
     -- ^ OpenArg ::= DefAttr AIdent
-    | OArgD a [DefAttr' a] (AIdent' a) (Exp' a)
-    -- ^ OpenArg ::= DefAttr AIdent "=" Exp
     | OArgT a [DefAttr' a] (AIdent' a) (Exp' a)
     -- ^ OpenArg ::= DefAttr AIdent "::" Exp
+    | OArgD a [DefAttr' a] (AIdent' a) (Exp' a)
+    -- ^ OpenArg ::= DefAttr AIdent "=" Exp
     | OArgTD a [DefAttr' a] (AIdent' a) (Exp' a) (Exp' a)
     -- ^ OpenArg ::= DefAttr AIdent "::" Exp "=" Exp
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type DefAttr = DefAttr' BNFC'Position
 data DefAttr' a
-    = Abstract a
-    -- ^ DefAttr ::= "abstract"
-    | Concrete a
-    -- ^ DefAttr ::= "concrete"
-    | Private a
+    = Private a
     -- ^ DefAttr ::= "private"
     | Public a
     -- ^ DefAttr ::= "public"
+    | Abstract a
+    -- ^ DefAttr ::= "abstract"
+    | Concrete a
+    -- ^ DefAttr ::= "concrete"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Import = Import' BNFC'Position
@@ -219,10 +219,10 @@ data Import' a
 
 type AIdent = AIdent' BNFC'Position
 data AIdent' a
-    = F a PIdent
-    -- ^ AIdent ::= PIdent
-    | I a Infix
+    = I a Infix
     -- ^ AIdent ::= "(" Infix ")"
+    | F a PIdent
+    -- ^ AIdent ::= PIdent
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 newtype Comment
@@ -259,52 +259,52 @@ instance HasPosition Decl where
 
 instance HasPosition Def where
   hasPosition = \case
-    Axiom p _ _ _ -> p
-    Binding p _ _ -> p
-    Commt p _ -> p
-    Data p _ _ _ -> p
-    Mutual p _ -> p
-    Open p _ _ -> p
-    Package p _ _ _ -> p
-    Type p _ _ _ -> p
     Value p _ _ _ _ -> p
+    Binding p _ _ -> p
+    Package p _ _ _ -> p
+    Open p _ _ -> p
+    Data p _ _ _ -> p
+    Type p _ _ _ -> p
+    Axiom p _ _ _ -> p
+    Mutual p _ -> p
+    Commt p _ -> p
 
 instance HasPosition Exp where
   hasPosition = \case
+    EVar p _ -> p
+    ECon p _ -> p
+    ESet p -> p
+    EType p -> p
+    EMeta p -> p
+    EStar p _ -> p
+    EMetaU p -> p
+    EString p _ -> p
+    EChar p _ -> p
+    EInt p _ -> p
+    EDouble p _ -> p
+    EProj p _ _ -> p
+    EApp p _ _ -> p
+    EInfix p _ _ _ -> p
+    ESig p _ -> p
+    EStr p _ -> p
+    ESum p _ -> p
+    EPi p _ _ _ -> p
+    EFun p _ _ _ -> p
     EAbs p _ _ _ -> p
     EAbsUnt p _ _ _ -> p
-    EApp p _ _ -> p
+    ELet p _ _ -> p
+    EOpen p _ _ _ -> p
     ECase p _ _ -> p
-    EChar p _ -> p
+    EIData p _ _ -> p
     ECommL p _ _ -> p
     ECommR p _ _ -> p
-    ECon p _ -> p
     EConst p _ -> p
-    EDouble p _ -> p
-    EFun p _ _ _ -> p
-    EIData p _ _ -> p
-    EInfix p _ _ _ -> p
-    EInt p _ -> p
-    ELet p _ _ -> p
-    EMeta p -> p
     EMetaN p _ -> p
-    EMetaU p -> p
-    EOpen p _ _ _ -> p
-    EPi p _ _ _ -> p
-    EProj p _ _ -> p
-    ESet p -> p
-    ESig p _ -> p
-    EStar p _ -> p
-    EStr p _ -> p
-    EString p _ -> p
-    ESum p _ -> p
-    EType p -> p
-    EVar p _ -> p
 
 instance HasPosition Arrow where
   hasPosition = \case
-    AHide p -> p
     AShow p -> p
+    AHide p -> p
 
 instance HasPosition Typing where
   hasPosition = \case
@@ -317,8 +317,8 @@ instance HasPosition VarDecl where
 
 instance HasPosition Bound where
   hasPosition = \case
-    BHide p _ -> p
     BVar p _ -> p
+    BHide p _ -> p
 
 instance HasPosition FieldDecl where
   hasPosition = \case
@@ -350,16 +350,16 @@ instance HasPosition PackageBody where
 instance HasPosition OpenArg where
   hasPosition = \case
     OArg p _ _ -> p
-    OArgD p _ _ _ -> p
     OArgT p _ _ _ -> p
+    OArgD p _ _ _ -> p
     OArgTD p _ _ _ _ -> p
 
 instance HasPosition DefAttr where
   hasPosition = \case
-    Abstract p -> p
-    Concrete p -> p
     Private p -> p
     Public p -> p
+    Abstract p -> p
+    Concrete p -> p
 
 instance HasPosition Import where
   hasPosition = \case
@@ -367,8 +367,8 @@ instance HasPosition Import where
 
 instance HasPosition AIdent where
   hasPosition = \case
-    F p _ -> p
     I p _ -> p
+    F p _ -> p
 
 instance HasPosition PIdent where
   hasPosition (PIdent (p, _)) = C.Just p

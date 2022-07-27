@@ -27,42 +27,42 @@ transTree t = case t of
   AbsCore.NoTy  -> failure t
   AbsCore.Constr qualIdent aTbinds tyts -> failure t
   AbsCore.TT ty -> failure t
-  AbsCore.Nonrec vdef -> failure t
   AbsCore.Rec vdefs -> failure t
+  AbsCore.Nonrec vdef -> failure t
   AbsCore.VdefQ qualIdent ty exp -> failure t
   AbsCore.VdefU x ty exp -> failure t
+  AbsCore.Var x -> failure t
+  AbsCore.Dcon qualIdent -> failure t
+  AbsCore.Litc lit -> failure t
   AbsCore.App exp1 exp2 -> failure t
   AbsCore.Appt exp ty -> failure t
-  AbsCore.Case exp vbind alts -> failure t
-  AbsCore.Coerce ty exp -> failure t
-  AbsCore.Dcon qualIdent -> failure t
-  AbsCore.External str ty -> failure t
   AbsCore.Lams binds exp -> failure t
   AbsCore.Let vdefg exp -> failure t
-  AbsCore.Litc lit -> failure t
+  AbsCore.Case exp vbind alts -> failure t
+  AbsCore.Coerce ty exp -> failure t
   AbsCore.Note str exp -> failure t
-  AbsCore.Var x -> failure t
-  AbsCore.Tb tbind -> failure t
+  AbsCore.External str ty -> failure t
   AbsCore.Vb vbind -> failure t
+  AbsCore.Tb tbind -> failure t
   AbsCore.Acon qualIdent aTbinds vbinds exp -> failure t
-  AbsCore.Adefault exp -> failure t
   AbsCore.Alit lit exp -> failure t
+  AbsCore.Adefault exp -> failure t
   AbsCore.Vbind x ty -> failure t
-  AbsCore.TbindLift x -> failure t
   AbsCore.TbindPair x kind -> failure t
+  AbsCore.TbindLift x -> failure t
   AbsCore.ATbind tbind -> failure t
-  AbsCore.TArrow ty1 ty2 -> failure t
-  AbsCore.Tapp ty1 ty2 -> failure t
-  AbsCore.Tcon qualIdent -> failure t
-  AbsCore.Tforalls tbinds ty -> failure t
   AbsCore.Tvar x -> failure t
-  AbsCore.Karrow kind1 kind2 -> failure t
+  AbsCore.Tcon qualIdent -> failure t
+  AbsCore.Tapp ty1 ty2 -> failure t
+  AbsCore.TArrow ty1 ty2 -> failure t
+  AbsCore.Tforalls tbinds ty -> failure t
   AbsCore.Klifted  -> failure t
-  AbsCore.Kopen  -> failure t
   AbsCore.Kunlifted  -> failure t
-  AbsCore.Lchar c ty -> failure t
+  AbsCore.Kopen  -> failure t
+  AbsCore.Karrow kind1 kind2 -> failure t
   AbsCore.Lint n ty -> failure t
   AbsCore.Lrational d ty -> failure t
+  AbsCore.Lchar c ty -> failure t
   AbsCore.Lstring str ty -> failure t
   AbsCore.Qual x1 x2 -> failure t
 
@@ -94,8 +94,8 @@ transTyt x = case x of
 
 transVdefg :: AbsCore.Vdefg -> Result
 transVdefg x = case x of
-  AbsCore.Nonrec vdef -> failure x
   AbsCore.Rec vdefs -> failure x
+  AbsCore.Nonrec vdef -> failure x
 
 transVdef :: AbsCore.Vdef -> Result
 transVdef x = case x of
@@ -104,28 +104,28 @@ transVdef x = case x of
 
 transExp :: AbsCore.Exp -> Result
 transExp x = case x of
+  AbsCore.Var x -> failure x
+  AbsCore.Dcon qualIdent -> failure x
+  AbsCore.Litc lit -> failure x
   AbsCore.App exp1 exp2 -> failure x
   AbsCore.Appt exp ty -> failure x
-  AbsCore.Case exp vbind alts -> failure x
-  AbsCore.Coerce ty exp -> failure x
-  AbsCore.Dcon qualIdent -> failure x
-  AbsCore.External str ty -> failure x
   AbsCore.Lams binds exp -> failure x
   AbsCore.Let vdefg exp -> failure x
-  AbsCore.Litc lit -> failure x
+  AbsCore.Case exp vbind alts -> failure x
+  AbsCore.Coerce ty exp -> failure x
   AbsCore.Note str exp -> failure x
-  AbsCore.Var x -> failure x
+  AbsCore.External str ty -> failure x
 
 transBind :: AbsCore.Bind -> Result
 transBind x = case x of
-  AbsCore.Tb tbind -> failure x
   AbsCore.Vb vbind -> failure x
+  AbsCore.Tb tbind -> failure x
 
 transAlt :: AbsCore.Alt -> Result
 transAlt x = case x of
   AbsCore.Acon qualIdent aTbinds vbinds exp -> failure x
-  AbsCore.Adefault exp -> failure x
   AbsCore.Alit lit exp -> failure x
+  AbsCore.Adefault exp -> failure x
 
 transVbind :: AbsCore.Vbind -> Result
 transVbind x = case x of
@@ -133,8 +133,8 @@ transVbind x = case x of
 
 transTbind :: AbsCore.Tbind -> Result
 transTbind x = case x of
-  AbsCore.TbindLift x -> failure x
   AbsCore.TbindPair x kind -> failure x
+  AbsCore.TbindLift x -> failure x
 
 transATbind :: AbsCore.ATbind -> Result
 transATbind x = case x of
@@ -142,24 +142,24 @@ transATbind x = case x of
 
 transTy :: AbsCore.Ty -> Result
 transTy x = case x of
-  AbsCore.TArrow ty1 ty2 -> failure x
-  AbsCore.Tapp ty1 ty2 -> failure x
-  AbsCore.Tcon qualIdent -> failure x
-  AbsCore.Tforalls tbinds ty -> failure x
   AbsCore.Tvar x -> failure x
+  AbsCore.Tcon qualIdent -> failure x
+  AbsCore.Tapp ty1 ty2 -> failure x
+  AbsCore.TArrow ty1 ty2 -> failure x
+  AbsCore.Tforalls tbinds ty -> failure x
 
 transKind :: AbsCore.Kind -> Result
 transKind x = case x of
-  AbsCore.Karrow kind1 kind2 -> failure x
   AbsCore.Klifted -> failure x
-  AbsCore.Kopen -> failure x
   AbsCore.Kunlifted -> failure x
+  AbsCore.Kopen -> failure x
+  AbsCore.Karrow kind1 kind2 -> failure x
 
 transLit :: AbsCore.Lit -> Result
 transLit x = case x of
-  AbsCore.Lchar c ty -> failure x
   AbsCore.Lint n ty -> failure x
   AbsCore.Lrational d ty -> failure x
+  AbsCore.Lchar c ty -> failure x
   AbsCore.Lstring str ty -> failure x
 
 transQualIdent :: AbsCore.QualIdent -> Result

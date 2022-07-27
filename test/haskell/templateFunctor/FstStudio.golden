@@ -27,34 +27,34 @@ transProgram x = case x of
 transDef :: Show a => AbsFstStudio.Def' a -> Result
 transDef x = case x of
   AbsFstStudio.Declaration _ x idents exp -> failure x
-  AbsFstStudio.Import _ idents -> failure x
   AbsFstStudio.Main _ exp -> failure x
+  AbsFstStudio.Import _ idents -> failure x
 
 transExp :: Show a => AbsFstStudio.Exp' a -> Result
 transExp x = case x of
-  AbsFstStudio.Any _ -> failure x
-  AbsFstStudio.AppDecl _ x exps -> failure x
-  AbsFstStudio.Boundary _ -> failure x
+  AbsFstStudio.LongReplace _ exp1 exp2 -> failure x
+  AbsFstStudio.Restriction _ exp1 exp2 exp3 -> failure x
+  AbsFstStudio.Replacement _ exp1 exp2 -> failure x
   AbsFstStudio.CReplacement _ exp1 exp2 exp3 exp4 -> failure x
   AbsFstStudio.CSReplacement _ exp1 exp2 exp3 exp4 -> failure x
-  AbsFstStudio.Complement _ exp -> failure x
   AbsFstStudio.Composition _ exp1 exp2 -> failure x
-  AbsFstStudio.Concat _ exp1 exp2 -> failure x
-  AbsFstStudio.Concats _ str -> failure x
-  AbsFstStudio.Containment _ exp -> failure x
   AbsFstStudio.CrossProduct _ exp1 exp2 -> failure x
-  AbsFstStudio.Epsilon _ -> failure x
-  AbsFstStudio.Intersect _ exp1 exp2 -> failure x
-  AbsFstStudio.LongReplace _ exp1 exp2 -> failure x
   AbsFstStudio.Markup _ exp1 exp2 -> failure x
   AbsFstStudio.Minus _ exp1 exp2 -> failure x
-  AbsFstStudio.NConcat _ exp n -> failure x
-  AbsFstStudio.Plus _ exp -> failure x
-  AbsFstStudio.Relation _ str1 str2 -> failure x
-  AbsFstStudio.Replacement _ exp1 exp2 -> failure x
-  AbsFstStudio.Restriction _ exp1 exp2 exp3 -> failure x
-  AbsFstStudio.Star _ exp -> failure x
-  AbsFstStudio.Symbol _ str -> failure x
-  AbsFstStudio.TComplement _ exp -> failure x
+  AbsFstStudio.Intersect _ exp1 exp2 -> failure x
   AbsFstStudio.Union _ exp1 exp2 -> failure x
+  AbsFstStudio.Concat _ exp1 exp2 -> failure x
+  AbsFstStudio.Containment _ exp -> failure x
+  AbsFstStudio.TComplement _ exp -> failure x
+  AbsFstStudio.Complement _ exp -> failure x
+  AbsFstStudio.NConcat _ exp n -> failure x
+  AbsFstStudio.AppDecl _ x exps -> failure x
+  AbsFstStudio.Star _ exp -> failure x
+  AbsFstStudio.Plus _ exp -> failure x
+  AbsFstStudio.Symbol _ str -> failure x
   AbsFstStudio.Variable _ x -> failure x
+  AbsFstStudio.Concats _ str -> failure x
+  AbsFstStudio.Any _ -> failure x
+  AbsFstStudio.Epsilon _ -> failure x
+  AbsFstStudio.Relation _ str1 str2 -> failure x
+  AbsFstStudio.Boundary _ -> failure x

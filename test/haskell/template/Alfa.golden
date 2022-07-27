@@ -35,52 +35,52 @@ transDecl x = case x of
 
 transDef :: AbsAlfa.Def -> Result
 transDef x = case x of
-  AbsAlfa.Axiom aIdent typings exp -> failure x
-  AbsAlfa.Binding aIdent exp -> failure x
-  AbsAlfa.Commt comment -> failure x
-  AbsAlfa.Data aIdent typings constructors -> failure x
-  AbsAlfa.Mutual defs -> failure x
-  AbsAlfa.Open exp openArgs -> failure x
-  AbsAlfa.Package aIdent typings packageBody -> failure x
-  AbsAlfa.Type aIdent typings exp -> failure x
   AbsAlfa.Value aIdent varDecls exp1 exp2 -> failure x
+  AbsAlfa.Binding aIdent exp -> failure x
+  AbsAlfa.Package aIdent typings packageBody -> failure x
+  AbsAlfa.Open exp openArgs -> failure x
+  AbsAlfa.Data aIdent typings constructors -> failure x
+  AbsAlfa.Type aIdent typings exp -> failure x
+  AbsAlfa.Axiom aIdent typings exp -> failure x
+  AbsAlfa.Mutual defs -> failure x
+  AbsAlfa.Commt comment -> failure x
 
 transExp :: AbsAlfa.Exp -> Result
 transExp x = case x of
+  AbsAlfa.EVar aIdent -> failure x
+  AbsAlfa.ECon aIdent -> failure x
+  AbsAlfa.ESet -> failure x
+  AbsAlfa.EType -> failure x
+  AbsAlfa.EMeta -> failure x
+  AbsAlfa.EStar n -> failure x
+  AbsAlfa.EMetaU -> failure x
+  AbsAlfa.EString str -> failure x
+  AbsAlfa.EChar c -> failure x
+  AbsAlfa.EInt n -> failure x
+  AbsAlfa.EDouble d -> failure x
+  AbsAlfa.EProj exp aIdent -> failure x
+  AbsAlfa.EApp exp1 exp2 -> failure x
+  AbsAlfa.EInfix exp1 infix_ exp2 -> failure x
+  AbsAlfa.ESig fieldDecls -> failure x
+  AbsAlfa.EStr bindings -> failure x
+  AbsAlfa.ESum constructors -> failure x
+  AbsAlfa.EPi varDecl arrow exp -> failure x
+  AbsAlfa.EFun exp1 arrow exp2 -> failure x
   AbsAlfa.EAbs varDecl arrow exp -> failure x
   AbsAlfa.EAbsUnt aIdents arrow exp -> failure x
-  AbsAlfa.EApp exp1 exp2 -> failure x
+  AbsAlfa.ELet decls exp -> failure x
+  AbsAlfa.EOpen exp1 openArgs exp2 -> failure x
   AbsAlfa.ECase exp branchs -> failure x
-  AbsAlfa.EChar c -> failure x
+  AbsAlfa.EIData varDecls indConstructors -> failure x
   AbsAlfa.ECommL comment exp -> failure x
   AbsAlfa.ECommR exp comment -> failure x
-  AbsAlfa.ECon aIdent -> failure x
   AbsAlfa.EConst aIdent -> failure x
-  AbsAlfa.EDouble d -> failure x
-  AbsAlfa.EFun exp1 arrow exp2 -> failure x
-  AbsAlfa.EIData varDecls indConstructors -> failure x
-  AbsAlfa.EInfix exp1 infix_ exp2 -> failure x
-  AbsAlfa.EInt n -> failure x
-  AbsAlfa.ELet decls exp -> failure x
-  AbsAlfa.EMeta -> failure x
   AbsAlfa.EMetaN n -> failure x
-  AbsAlfa.EMetaU -> failure x
-  AbsAlfa.EOpen exp1 openArgs exp2 -> failure x
-  AbsAlfa.EPi varDecl arrow exp -> failure x
-  AbsAlfa.EProj exp aIdent -> failure x
-  AbsAlfa.ESet -> failure x
-  AbsAlfa.ESig fieldDecls -> failure x
-  AbsAlfa.EStar n -> failure x
-  AbsAlfa.EStr bindings -> failure x
-  AbsAlfa.EString str -> failure x
-  AbsAlfa.ESum constructors -> failure x
-  AbsAlfa.EType -> failure x
-  AbsAlfa.EVar aIdent -> failure x
 
 transArrow :: AbsAlfa.Arrow -> Result
 transArrow x = case x of
-  AbsAlfa.AHide -> failure x
   AbsAlfa.AShow -> failure x
+  AbsAlfa.AHide -> failure x
 
 transTyping :: AbsAlfa.Typing -> Result
 transTyping x = case x of
@@ -93,8 +93,8 @@ transVarDecl x = case x of
 
 transBound :: AbsAlfa.Bound -> Result
 transBound x = case x of
-  AbsAlfa.BHide aIdent -> failure x
   AbsAlfa.BVar aIdent -> failure x
+  AbsAlfa.BHide aIdent -> failure x
 
 transFieldDecl :: AbsAlfa.FieldDecl -> Result
 transFieldDecl x = case x of
@@ -126,16 +126,16 @@ transPackageBody x = case x of
 transOpenArg :: AbsAlfa.OpenArg -> Result
 transOpenArg x = case x of
   AbsAlfa.OArg defAttrs aIdent -> failure x
-  AbsAlfa.OArgD defAttrs aIdent exp -> failure x
   AbsAlfa.OArgT defAttrs aIdent exp -> failure x
+  AbsAlfa.OArgD defAttrs aIdent exp -> failure x
   AbsAlfa.OArgTD defAttrs aIdent exp1 exp2 -> failure x
 
 transDefAttr :: AbsAlfa.DefAttr -> Result
 transDefAttr x = case x of
-  AbsAlfa.Abstract -> failure x
-  AbsAlfa.Concrete -> failure x
   AbsAlfa.Private -> failure x
   AbsAlfa.Public -> failure x
+  AbsAlfa.Abstract -> failure x
+  AbsAlfa.Concrete -> failure x
 
 transImport :: AbsAlfa.Import -> Result
 transImport x = case x of
@@ -143,5 +143,5 @@ transImport x = case x of
 
 transAIdent :: AbsAlfa.AIdent -> Result
 transAIdent x = case x of
-  AbsAlfa.F pIdent -> failure x
   AbsAlfa.I infix_ -> failure x
+  AbsAlfa.F pIdent -> failure x

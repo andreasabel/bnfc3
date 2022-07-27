@@ -30,43 +30,43 @@ transDec x = case x of
 
 transStm :: AbsC4.Stm -> Result
 transStm x = case x of
-  AbsC4.SAss x exp -> failure x
-  AbsC4.SAssT typ x exp -> failure x
   AbsC4.SBlock decs stms -> failure x
-  AbsC4.SDec dec -> failure x
-  AbsC4.SDecr x -> failure x
-  AbsC4.SIf exp stm1 stm2 -> failure x
+  AbsC4.SAss x exp -> failure x
   AbsC4.SIncr x -> failure x
+  AbsC4.SDecr x -> failure x
   AbsC4.SPrint exp -> failure x
-  AbsC4.SReturn exp -> failure x
-  AbsC4.SReturnT typ exp -> failure x
+  AbsC4.SIf exp stm1 stm2 -> failure x
   AbsC4.SWhile exp stm -> failure x
+  AbsC4.SReturn exp -> failure x
+  AbsC4.SDec dec -> failure x
+  AbsC4.SAssT typ x exp -> failure x
+  AbsC4.SReturnT typ exp -> failure x
 
 transExp :: AbsC4.Exp -> Result
 transExp x = case x of
-  AbsC4.EChar c -> failure x
-  AbsC4.EDouble d -> failure x
-  AbsC4.EInt n -> failure x
   AbsC4.EOpA exp1 op exp2 -> failure x
   AbsC4.EOpB exp1 op exp2 -> failure x
   AbsC4.EOpC exp1 op exp2 -> failure x
   AbsC4.EOpD exp1 op exp2 -> failure x
   AbsC4.EOpE exp1 op exp2 -> failure x
-  AbsC4.EString str -> failure x
   AbsC4.EVar x -> failure x
+  AbsC4.EInt n -> failure x
+  AbsC4.EString str -> failure x
+  AbsC4.EChar c -> failure x
+  AbsC4.EDouble d -> failure x
 
 transOp :: AbsC4.Op -> Result
 transOp x = case x of
-  AbsC4.OAnd -> failure x
-  AbsC4.OEq -> failure x
-  AbsC4.OGt -> failure x
-  AbsC4.OLt -> failure x
-  AbsC4.OMinus -> failure x
-  AbsC4.OOr -> failure x
   AbsC4.OPlus -> failure x
   AbsC4.OTimes -> failure x
+  AbsC4.OMinus -> failure x
+  AbsC4.OLt -> failure x
+  AbsC4.OGt -> failure x
+  AbsC4.OEq -> failure x
+  AbsC4.OAnd -> failure x
+  AbsC4.OOr -> failure x
 
 transTyp :: AbsC4.Typ -> Result
 transTyp x = case x of
-  AbsC4.TDouble -> failure x
   AbsC4.TInt -> failure x
+  AbsC4.TDouble -> failure x

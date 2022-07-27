@@ -28,14 +28,10 @@ data Arg
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Stm
-    = SBlock [Stm]
-    -- ^ Stm ::= "{" Stm "}"
+    = SExp Exp
+    -- ^ Stm ::= Exp ";"
     | SDecls Type [Id]
     -- ^ Stm ::= Type Id ";"
-    | SExp Exp
-    -- ^ Stm ::= Exp ";"
-    | SIfElse Exp Stm Stm
-    -- ^ Stm ::= "if" "(" Exp ")" Stm "else" Stm
     | SInit Type Id Exp
     -- ^ Stm ::= Type Id "=" Exp ";"
     | SReturn Exp
@@ -44,57 +40,61 @@ data Stm
     -- ^ Stm ::= "return" ";"
     | SWhile Exp Stm
     -- ^ Stm ::= "while" "(" Exp ")" Stm
+    | SBlock [Stm]
+    -- ^ Stm ::= "{" Stm "}"
+    | SIfElse Exp Stm Stm
+    -- ^ Stm ::= "if" "(" Exp ")" Stm "else" Stm
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Exp
-    = EAnd Exp Exp
-    -- ^ Exp ::= Exp4 "&&" Exp5
-    | EApp Id [Exp]
-    -- ^ Exp ::= Id "(" Exp ")"
-    | EAss Exp Exp
-    -- ^ Exp ::= Exp3 "=" Exp2
-    | EDecr Exp
-    -- ^ Exp ::= "--" Exp14
-    | EDiv Exp Exp
-    -- ^ Exp ::= Exp12 "/" Exp13
-    | EDouble T.Double
-    -- ^ Exp ::= Double
-    | EEq Exp Exp
-    -- ^ Exp ::= Exp8 "==" Exp9
+    = ETrue
+    -- ^ Exp ::= "true"
     | EFalse
     -- ^ Exp ::= "false"
-    | EGt Exp Exp
-    -- ^ Exp ::= Exp9 ">" Exp10
-    | EGtEq Exp Exp
-    -- ^ Exp ::= Exp9 ">=" Exp10
-    | EId Id
-    -- ^ Exp ::= Id
-    | EIncr Exp
-    -- ^ Exp ::= "++" Exp14
     | EInt T.Integer
     -- ^ Exp ::= Integer
-    | ELt Exp Exp
-    -- ^ Exp ::= Exp9 "<" Exp10
-    | ELtEq Exp Exp
-    -- ^ Exp ::= Exp9 "<=" Exp10
-    | EMinus Exp Exp
-    -- ^ Exp ::= Exp11 "-" Exp12
-    | ENEq Exp Exp
-    -- ^ Exp ::= Exp8 "!=" Exp9
-    | EOr Exp Exp
-    -- ^ Exp ::= Exp3 "||" Exp4
-    | EPDecr Exp
-    -- ^ Exp ::= Exp15 "--"
-    | EPIncr Exp
-    -- ^ Exp ::= Exp15 "++"
-    | EPlus Exp Exp
-    -- ^ Exp ::= Exp11 "+" Exp12
+    | EDouble T.Double
+    -- ^ Exp ::= Double
     | EString T.String
     -- ^ Exp ::= String
+    | EId Id
+    -- ^ Exp ::= Id
+    | EApp Id [Exp]
+    -- ^ Exp ::= Id "(" Exp ")"
+    | EPIncr Exp
+    -- ^ Exp ::= Exp15 "++"
+    | EPDecr Exp
+    -- ^ Exp ::= Exp15 "--"
+    | EIncr Exp
+    -- ^ Exp ::= "++" Exp14
+    | EDecr Exp
+    -- ^ Exp ::= "--" Exp14
     | ETimes Exp Exp
     -- ^ Exp ::= Exp12 "*" Exp13
-    | ETrue
-    -- ^ Exp ::= "true"
+    | EDiv Exp Exp
+    -- ^ Exp ::= Exp12 "/" Exp13
+    | EPlus Exp Exp
+    -- ^ Exp ::= Exp11 "+" Exp12
+    | EMinus Exp Exp
+    -- ^ Exp ::= Exp11 "-" Exp12
+    | ELt Exp Exp
+    -- ^ Exp ::= Exp9 "<" Exp10
+    | EGt Exp Exp
+    -- ^ Exp ::= Exp9 ">" Exp10
+    | ELtEq Exp Exp
+    -- ^ Exp ::= Exp9 "<=" Exp10
+    | EGtEq Exp Exp
+    -- ^ Exp ::= Exp9 ">=" Exp10
+    | EEq Exp Exp
+    -- ^ Exp ::= Exp8 "==" Exp9
+    | ENEq Exp Exp
+    -- ^ Exp ::= Exp8 "!=" Exp9
+    | EAnd Exp Exp
+    -- ^ Exp ::= Exp4 "&&" Exp5
+    | EOr Exp Exp
+    -- ^ Exp ::= Exp3 "||" Exp4
+    | EAss Exp Exp
+    -- ^ Exp ::= Exp3 "=" Exp2
     | ETyped Exp Type
     -- ^ Exp ::= "(" Exp ":" Type ")"
   deriving (C.Eq, C.Ord, C.Show, C.Read)

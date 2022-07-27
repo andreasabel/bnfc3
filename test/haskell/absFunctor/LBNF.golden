@@ -31,76 +31,76 @@ data Grammar' a
 
 type Def = Def' BNFC'Position
 data Def' a
-    = Coercions a Ident T.Integer
-    -- ^ Def ::= "coercions" Ident Integer
+    = Rule a (Label' a) (Cat' a) [Item' a]
+    -- ^ Def ::= Label "." Cat "::=" Item
     | Comment a T.String
     -- ^ Def ::= "comment" String
     | Comments a T.String T.String
     -- ^ Def ::= "comment" String String
-    | Entryp a [Ident]
-    -- ^ Def ::= "entrypoints" Ident
     | Internal a (Label' a) (Cat' a) [Item' a]
     -- ^ Def ::= "internal" Label "." Cat "::=" Item
+    | Token a Ident (Reg' a)
+    -- ^ Def ::= "token" Ident Reg
+    | PosToken a Ident (Reg' a)
+    -- ^ Def ::= "position" "token" Ident Reg
+    | Entryp a [Ident]
+    -- ^ Def ::= "entrypoints" Ident
+    | Separator a (MinimumSize' a) (Cat' a) T.String
+    -- ^ Def ::= "separator" MinimumSize Cat String
+    | Terminator a (MinimumSize' a) (Cat' a) T.String
+    -- ^ Def ::= "terminator" MinimumSize Cat String
+    | Coercions a Ident T.Integer
+    -- ^ Def ::= "coercions" Ident Integer
+    | Rules a Ident [RHS' a]
+    -- ^ Def ::= "rules" Ident "::=" RHS
     | Layout a [T.String]
     -- ^ Def ::= "layout" String
     | LayoutStop a [T.String]
     -- ^ Def ::= "layout" "stop" String
     | LayoutTop a
     -- ^ Def ::= "layout" "toplevel"
-    | PosToken a Ident (Reg' a)
-    -- ^ Def ::= "position" "token" Ident Reg
-    | Rule a (Label' a) (Cat' a) [Item' a]
-    -- ^ Def ::= Label "." Cat "::=" Item
-    | Rules a Ident [RHS' a]
-    -- ^ Def ::= "rules" Ident "::=" RHS
-    | Separator a (MinimumSize' a) (Cat' a) T.String
-    -- ^ Def ::= "separator" MinimumSize Cat String
-    | Terminator a (MinimumSize' a) (Cat' a) T.String
-    -- ^ Def ::= "terminator" MinimumSize Cat String
-    | Token a Ident (Reg' a)
-    -- ^ Def ::= "token" Ident Reg
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Item = Item' BNFC'Position
 data Item' a
-    = NTerminal a (Cat' a)
-    -- ^ Item ::= Cat
-    | Terminal a T.String
+    = Terminal a T.String
     -- ^ Item ::= String
+    | NTerminal a (Cat' a)
+    -- ^ Item ::= Cat
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Cat = Cat' BNFC'Position
 data Cat' a
-    = IdCat a Ident
-    -- ^ Cat ::= Ident
-    | ListCat a (Cat' a)
+    = ListCat a (Cat' a)
     -- ^ Cat ::= "[" Cat "]"
+    | IdCat a Ident
+    -- ^ Cat ::= Ident
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Label = Label' BNFC'Position
 data Label' a
-    = LabF a (LabelId' a) (LabelId' a)
-    -- ^ Label ::= LabelId LabelId
-    | LabNoP a (LabelId' a)
+    = LabNoP a (LabelId' a)
     -- ^ Label ::= LabelId
     | LabP a (LabelId' a) [ProfItem' a]
     -- ^ Label ::= LabelId ProfItem
     | LabPF a (LabelId' a) (LabelId' a) [ProfItem' a]
     -- ^ Label ::= LabelId LabelId ProfItem
+    | LabF a (LabelId' a) (LabelId' a)
+    -- ^ Label ::= LabelId LabelId
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type LabelId = LabelId' BNFC'Position
 data LabelId' a
     = Id a Ident
     -- ^ LabelId ::= Ident
-    | ListCons a
-    -- ^ LabelId ::= "(" ":" ")"
-    | ListE a
-    -- ^ LabelId ::= "[" "]"
-    | ListOne a
-    -- ^ LabelId ::= "(" ":" "[" "]" ")"
     | Wild a
     -- ^ LabelId ::= "_"
+    | ListE a
+    -- ^ LabelId ::= "[" "]"
+    | ListCons a
+    -- ^ LabelId ::= "(" ":" ")"
+    | ListOne a
+    -- ^ LabelId ::= "(" ":" "[" "]" ")"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type ProfItem = ProfItem' BNFC'Position
@@ -123,44 +123,44 @@ data RHS' a
 
 type MinimumSize = MinimumSize' BNFC'Position
 data MinimumSize' a
-    = MEmpty a
-    -- ^ MinimumSize ::=
-    | MNonempty a
+    = MNonempty a
     -- ^ MinimumSize ::= "nonempty"
+    | MEmpty a
+    -- ^ MinimumSize ::=
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Reg = Reg' BNFC'Position
 data Reg' a
-    = RAlt a (Reg' a) (Reg' a)
+    = RSeq a (Reg' a) (Reg' a)
+    -- ^ Reg ::= Reg2 Reg3
+    | RAlt a (Reg' a) (Reg' a)
     -- ^ Reg ::= Reg1 "|" Reg2
-    | RAlts a T.String
-    -- ^ Reg ::= "[" String "]"
-    | RAny a
-    -- ^ Reg ::= "char"
-    | RChar a T.Char
-    -- ^ Reg ::= Char
-    | RDigit a
-    -- ^ Reg ::= "digit"
-    | REps a
-    -- ^ Reg ::= "eps"
-    | RLetter a
-    -- ^ Reg ::= "letter"
-    | RLower a
-    -- ^ Reg ::= "lower"
     | RMinus a (Reg' a) (Reg' a)
     -- ^ Reg ::= Reg2 "-" Reg2
-    | ROpt a (Reg' a)
-    -- ^ Reg ::= Reg3 "?"
-    | RPlus a (Reg' a)
-    -- ^ Reg ::= Reg3 "+"
-    | RSeq a (Reg' a) (Reg' a)
-    -- ^ Reg ::= Reg2 Reg3
-    | RSeqs a T.String
-    -- ^ Reg ::= "{" String "}"
     | RStar a (Reg' a)
     -- ^ Reg ::= Reg3 "*"
+    | RPlus a (Reg' a)
+    -- ^ Reg ::= Reg3 "+"
+    | ROpt a (Reg' a)
+    -- ^ Reg ::= Reg3 "?"
+    | REps a
+    -- ^ Reg ::= "eps"
+    | RChar a T.Char
+    -- ^ Reg ::= Char
+    | RAlts a T.String
+    -- ^ Reg ::= "[" String "]"
+    | RSeqs a T.String
+    -- ^ Reg ::= "{" String "}"
+    | RDigit a
+    -- ^ Reg ::= "digit"
+    | RLetter a
+    -- ^ Reg ::= "letter"
     | RUpper a
     -- ^ Reg ::= "upper"
+    | RLower a
+    -- ^ Reg ::= "lower"
+    | RAny a
+    -- ^ Reg ::= "char"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 newtype Ident
@@ -188,45 +188,45 @@ instance HasPosition Grammar where
 
 instance HasPosition Def where
   hasPosition = \case
-    Coercions p _ _ -> p
+    Rule p _ _ _ -> p
     Comment p _ -> p
     Comments p _ _ -> p
-    Entryp p _ -> p
     Internal p _ _ _ -> p
+    Token p _ _ -> p
+    PosToken p _ _ -> p
+    Entryp p _ -> p
+    Separator p _ _ _ -> p
+    Terminator p _ _ _ -> p
+    Coercions p _ _ -> p
+    Rules p _ _ -> p
     Layout p _ -> p
     LayoutStop p _ -> p
     LayoutTop p -> p
-    PosToken p _ _ -> p
-    Rule p _ _ _ -> p
-    Rules p _ _ -> p
-    Separator p _ _ _ -> p
-    Terminator p _ _ _ -> p
-    Token p _ _ -> p
 
 instance HasPosition Item where
   hasPosition = \case
-    NTerminal p _ -> p
     Terminal p _ -> p
+    NTerminal p _ -> p
 
 instance HasPosition Cat where
   hasPosition = \case
-    IdCat p _ -> p
     ListCat p _ -> p
+    IdCat p _ -> p
 
 instance HasPosition Label where
   hasPosition = \case
-    LabF p _ _ -> p
     LabNoP p _ -> p
     LabP p _ _ -> p
     LabPF p _ _ _ -> p
+    LabF p _ _ -> p
 
 instance HasPosition LabelId where
   hasPosition = \case
     Id p _ -> p
-    ListCons p -> p
-    ListE p -> p
-    ListOne p -> p
     Wild p -> p
+    ListE p -> p
+    ListCons p -> p
+    ListOne p -> p
 
 instance HasPosition ProfItem where
   hasPosition = \case
@@ -242,23 +242,23 @@ instance HasPosition RHS where
 
 instance HasPosition MinimumSize where
   hasPosition = \case
-    MEmpty p -> p
     MNonempty p -> p
+    MEmpty p -> p
 
 instance HasPosition Reg where
   hasPosition = \case
-    RAlt p _ _ -> p
-    RAlts p _ -> p
-    RAny p -> p
-    RChar p _ -> p
-    RDigit p -> p
-    REps p -> p
-    RLetter p -> p
-    RLower p -> p
-    RMinus p _ _ -> p
-    ROpt p _ -> p
-    RPlus p _ -> p
     RSeq p _ _ -> p
-    RSeqs p _ -> p
+    RAlt p _ _ -> p
+    RMinus p _ _ -> p
     RStar p _ -> p
+    RPlus p _ -> p
+    ROpt p _ -> p
+    REps p -> p
+    RChar p _ -> p
+    RAlts p _ -> p
+    RSeqs p _ -> p
+    RDigit p -> p
+    RLetter p -> p
     RUpper p -> p
+    RLower p -> p
+    RAny p -> p

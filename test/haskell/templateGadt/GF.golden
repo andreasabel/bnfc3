@@ -28,65 +28,65 @@ transTree t = case t of
   AbsGF.TransferIn openDecl -> failure t
   AbsGF.TransferOut openDecl -> failure t
   AbsGF.MTAbstract x -> failure t
+  AbsGF.MTResource x -> failure t
+  AbsGF.MTInterface x -> failure t
   AbsGF.MTConcrete x1 x2 -> failure t
   AbsGF.MTInstance x1 x2 -> failure t
-  AbsGF.MTInterface x -> failure t
-  AbsGF.MTResource x -> failure t
   AbsGF.MTTransfer x openDecl1 openDecl2 -> failure t
   AbsGF.MBody extend opens topDefs -> failure t
-  AbsGF.MReuse x -> failure t
-  AbsGF.MUnion includeds -> failure t
   AbsGF.MWith x openDecls -> failure t
   AbsGF.MWithE includeds x openDecls -> failure t
+  AbsGF.MReuse x -> failure t
+  AbsGF.MUnion includeds -> failure t
   AbsGF.Ext includeds -> failure t
   AbsGF.NoExt  -> failure t
   AbsGF.NoOpens  -> failure t
   AbsGF.OpenIn openDecls -> failure t
   AbsGF.OName x -> failure t
-  AbsGF.OQual qualOpen x1 x2 -> failure t
   AbsGF.OQualQO qualOpen x -> failure t
+  AbsGF.OQual qualOpen x1 x2 -> failure t
   AbsGF.CMCompl  -> failure t
   AbsGF.CMIncompl  -> failure t
   AbsGF.QOCompl  -> failure t
   AbsGF.QOIncompl  -> failure t
   AbsGF.QOInterface  -> failure t
   AbsGF.IAll x -> failure t
-  AbsGF.IMinus x idents -> failure t
   AbsGF.ISome x idents -> failure t
+  AbsGF.IMinus x idents -> failure t
   AbsGF.DDeclC names exp -> failure t
   AbsGF.DDef names exp -> failure t
-  AbsGF.DFull names exp1 exp2 -> failure t
   AbsGF.DPatt name patts exp -> failure t
+  AbsGF.DFull names exp1 exp2 -> failure t
   AbsGF.DefCat catDefs -> failure t
-  AbsGF.DefData dataDefs -> failure t
-  AbsGF.DefDef defs -> failure t
-  AbsGF.DefFlag flagDefs -> failure t
   AbsGF.DefFun funDefs -> failure t
   AbsGF.DefFunData funDefs -> failure t
-  AbsGF.DefLin defs -> failure t
+  AbsGF.DefDef defs -> failure t
+  AbsGF.DefData dataDefs -> failure t
+  AbsGF.DefTrans defs -> failure t
+  AbsGF.DefPar parDefs -> failure t
+  AbsGF.DefOper defs -> failure t
   AbsGF.DefLincat printDefs -> failure t
   AbsGF.DefLindef defs -> failure t
-  AbsGF.DefLintype defs -> failure t
-  AbsGF.DefOper defs -> failure t
-  AbsGF.DefPackage x topDefs -> failure t
-  AbsGF.DefPar parDefs -> failure t
-  AbsGF.DefPattern defs -> failure t
+  AbsGF.DefLin defs -> failure t
   AbsGF.DefPrintCat printDefs -> failure t
   AbsGF.DefPrintFun printDefs -> failure t
+  AbsGF.DefFlag flagDefs -> failure t
   AbsGF.DefPrintOld printDefs -> failure t
-  AbsGF.DefTokenizer x -> failure t
-  AbsGF.DefTrans defs -> failure t
+  AbsGF.DefLintype defs -> failure t
+  AbsGF.DefPattern defs -> failure t
+  AbsGF.DefPackage x topDefs -> failure t
   AbsGF.DefVars defs -> failure t
+  AbsGF.DefTokenizer x -> failure t
+  AbsGF.SimpleCatDef x dDecls -> failure t
   AbsGF.ListCatDefC x dDecls -> failure t
   AbsGF.ListSizeCatDef x dDecls n -> failure t
-  AbsGF.SimpleCatDef x dDecls -> failure t
   AbsGF.FunDefC idents exp -> failure t
   AbsGF.DataDefC x dataConstrs -> failure t
   AbsGF.DataId x -> failure t
   AbsGF.DataQId x1 x2 -> failure t
-  AbsGF.ParDefAbs x -> failure t
   AbsGF.ParDefDir x parConstrs -> failure t
   AbsGF.ParDefIndir x1 x2 -> failure t
+  AbsGF.ParDefAbs x -> failure t
   AbsGF.ParConstrC x dDecls -> failure t
   AbsGF.PrintDefC names exp -> failure t
   AbsGF.FlagDefC x1 x2 -> failure t
@@ -95,60 +95,60 @@ transTree t = case t of
   AbsGF.LDDecl idents exp -> failure t
   AbsGF.LDDef idents exp -> failure t
   AbsGF.LDFull idents exp1 exp2 -> failure t
-  AbsGF.EAbstr binds exp -> failure t
-  AbsGF.EApp exp1 exp2 -> failure t
-  AbsGF.ECTable binds exp -> failure t
-  AbsGF.ECase exp cases -> failure t
-  AbsGF.EConAt x exp -> failure t
-  AbsGF.EConcat exp1 exp2 -> failure t
-  AbsGF.ECons x -> failure t
-  AbsGF.EConstr x -> failure t
-  AbsGF.EData  -> failure t
-  AbsGF.EEmpty  -> failure t
-  AbsGF.EEqs equations -> failure t
-  AbsGF.EExtend exp1 exp2 -> failure t
-  AbsGF.EGlue exp1 exp2 -> failure t
   AbsGF.EIdent x -> failure t
-  AbsGF.EIndir x -> failure t
-  AbsGF.EInt n -> failure t
-  AbsGF.ELString lString -> failure t
-  AbsGF.ELet locDefs exp -> failure t
-  AbsGF.ELetb locDefs exp -> failure t
-  AbsGF.ELin x -> failure t
-  AbsGF.EList x exps -> failure t
-  AbsGF.EMeta  -> failure t
-  AbsGF.EPre exp alterns -> failure t
-  AbsGF.EProd decl exp -> failure t
-  AbsGF.EProj exp label -> failure t
-  AbsGF.EQCons x1 x2 -> failure t
-  AbsGF.EQConstr x1 x2 -> failure t
-  AbsGF.ERecord locDefs -> failure t
-  AbsGF.ESelect exp1 exp2 -> failure t
+  AbsGF.EConstr x -> failure t
+  AbsGF.ECons x -> failure t
   AbsGF.ESort sort -> failure t
   AbsGF.EString str -> failure t
+  AbsGF.EInt n -> failure t
+  AbsGF.EMeta  -> failure t
+  AbsGF.EEmpty  -> failure t
+  AbsGF.EData  -> failure t
+  AbsGF.EList x exps -> failure t
   AbsGF.EStrings str -> failure t
-  AbsGF.EStrs exps -> failure t
-  AbsGF.ETTable exp cases -> failure t
-  AbsGF.ETType exp1 exp2 -> failure t
-  AbsGF.ETable cases -> failure t
-  AbsGF.ETupTyp exp1 exp2 -> failure t
+  AbsGF.ERecord locDefs -> failure t
   AbsGF.ETuple tupleComps -> failure t
+  AbsGF.EIndir x -> failure t
   AbsGF.ETyped exp1 exp2 -> failure t
+  AbsGF.EProj exp label -> failure t
+  AbsGF.EQConstr x1 x2 -> failure t
+  AbsGF.EQCons x1 x2 -> failure t
+  AbsGF.EApp exp1 exp2 -> failure t
+  AbsGF.ETable cases -> failure t
+  AbsGF.ETTable exp cases -> failure t
   AbsGF.EVTable exp exps -> failure t
+  AbsGF.ECase exp cases -> failure t
   AbsGF.EVariants exps -> failure t
+  AbsGF.EPre exp alterns -> failure t
+  AbsGF.EStrs exps -> failure t
+  AbsGF.EConAt x exp -> failure t
+  AbsGF.ESelect exp1 exp2 -> failure t
+  AbsGF.ETupTyp exp1 exp2 -> failure t
+  AbsGF.EExtend exp1 exp2 -> failure t
+  AbsGF.EAbstr binds exp -> failure t
+  AbsGF.ECTable binds exp -> failure t
+  AbsGF.EProd decl exp -> failure t
+  AbsGF.ETType exp1 exp2 -> failure t
+  AbsGF.EConcat exp1 exp2 -> failure t
+  AbsGF.EGlue exp1 exp2 -> failure t
+  AbsGF.ELet locDefs exp -> failure t
+  AbsGF.ELetb locDefs exp -> failure t
   AbsGF.EWhere exp locDefs -> failure t
-  AbsGF.ConsExp exp exps -> failure t
+  AbsGF.EEqs equations -> failure t
+  AbsGF.ELString lString -> failure t
+  AbsGF.ELin x -> failure t
   AbsGF.NilExp  -> failure t
-  AbsGF.PC x patts -> failure t
-  AbsGF.PCon x -> failure t
-  AbsGF.PInt n -> failure t
-  AbsGF.PQ x1 x2 -> failure t
-  AbsGF.PQC x1 x2 patts -> failure t
-  AbsGF.PR pattAsss -> failure t
-  AbsGF.PStr str -> failure t
-  AbsGF.PTup pattTupleComps -> failure t
-  AbsGF.PV x -> failure t
+  AbsGF.ConsExp exp exps -> failure t
   AbsGF.PW  -> failure t
+  AbsGF.PV x -> failure t
+  AbsGF.PCon x -> failure t
+  AbsGF.PQ x1 x2 -> failure t
+  AbsGF.PInt n -> failure t
+  AbsGF.PStr str -> failure t
+  AbsGF.PR pattAsss -> failure t
+  AbsGF.PTup pattTupleComps -> failure t
+  AbsGF.PC x patts -> failure t
+  AbsGF.PQC x1 x2 patts -> failure t
   AbsGF.PA idents patt -> failure t
   AbsGF.LIdent x -> failure t
   AbsGF.LVar n -> failure t
@@ -170,14 +170,14 @@ transTree t = case t of
   AbsGF.DDDec binds exp -> failure t
   AbsGF.DDExp exp -> failure t
   AbsGF.OldGr includeDecl topDefs -> failure t
-  AbsGF.Incl fileNames -> failure t
   AbsGF.NoIncl  -> failure t
-  AbsGF.FAddId x fileName -> failure t
-  AbsGF.FDot fileName -> failure t
-  AbsGF.FIdent x -> failure t
-  AbsGF.FMinus fileName -> failure t
-  AbsGF.FSlash fileName -> failure t
+  AbsGF.Incl fileNames -> failure t
   AbsGF.FString str -> failure t
+  AbsGF.FIdent x -> failure t
+  AbsGF.FSlash fileName -> failure t
+  AbsGF.FDot fileName -> failure t
+  AbsGF.FMinus fileName -> failure t
+  AbsGF.FAddId x fileName -> failure t
 
 transIdent :: AbsGF.Ident -> Result
 transIdent x = case x of
@@ -212,19 +212,19 @@ transTransfer x = case x of
 transModType :: AbsGF.ModType -> Result
 transModType x = case x of
   AbsGF.MTAbstract x -> failure x
+  AbsGF.MTResource x -> failure x
+  AbsGF.MTInterface x -> failure x
   AbsGF.MTConcrete x1 x2 -> failure x
   AbsGF.MTInstance x1 x2 -> failure x
-  AbsGF.MTInterface x -> failure x
-  AbsGF.MTResource x -> failure x
   AbsGF.MTTransfer x openDecl1 openDecl2 -> failure x
 
 transModBody :: AbsGF.ModBody -> Result
 transModBody x = case x of
   AbsGF.MBody extend opens topDefs -> failure x
-  AbsGF.MReuse x -> failure x
-  AbsGF.MUnion includeds -> failure x
   AbsGF.MWith x openDecls -> failure x
   AbsGF.MWithE includeds x openDecls -> failure x
+  AbsGF.MReuse x -> failure x
+  AbsGF.MUnion includeds -> failure x
 
 transExtend :: AbsGF.Extend -> Result
 transExtend x = case x of
@@ -239,8 +239,8 @@ transOpens x = case x of
 transOpenDecl :: AbsGF.OpenDecl -> Result
 transOpenDecl x = case x of
   AbsGF.OName x -> failure x
-  AbsGF.OQual qualOpen x1 x2 -> failure x
   AbsGF.OQualQO qualOpen x -> failure x
+  AbsGF.OQual qualOpen x1 x2 -> failure x
 
 transComplMod :: AbsGF.ComplMod -> Result
 transComplMod x = case x of
@@ -256,44 +256,44 @@ transQualOpen x = case x of
 transIncluded :: AbsGF.Included -> Result
 transIncluded x = case x of
   AbsGF.IAll x -> failure x
-  AbsGF.IMinus x idents -> failure x
   AbsGF.ISome x idents -> failure x
+  AbsGF.IMinus x idents -> failure x
 
 transDef :: AbsGF.Def -> Result
 transDef x = case x of
   AbsGF.DDeclC names exp -> failure x
   AbsGF.DDef names exp -> failure x
-  AbsGF.DFull names exp1 exp2 -> failure x
   AbsGF.DPatt name patts exp -> failure x
+  AbsGF.DFull names exp1 exp2 -> failure x
 
 transTopDef :: AbsGF.TopDef -> Result
 transTopDef x = case x of
   AbsGF.DefCat catDefs -> failure x
-  AbsGF.DefData dataDefs -> failure x
-  AbsGF.DefDef defs -> failure x
-  AbsGF.DefFlag flagDefs -> failure x
   AbsGF.DefFun funDefs -> failure x
   AbsGF.DefFunData funDefs -> failure x
-  AbsGF.DefLin defs -> failure x
+  AbsGF.DefDef defs -> failure x
+  AbsGF.DefData dataDefs -> failure x
+  AbsGF.DefTrans defs -> failure x
+  AbsGF.DefPar parDefs -> failure x
+  AbsGF.DefOper defs -> failure x
   AbsGF.DefLincat printDefs -> failure x
   AbsGF.DefLindef defs -> failure x
-  AbsGF.DefLintype defs -> failure x
-  AbsGF.DefOper defs -> failure x
-  AbsGF.DefPackage x topDefs -> failure x
-  AbsGF.DefPar parDefs -> failure x
-  AbsGF.DefPattern defs -> failure x
+  AbsGF.DefLin defs -> failure x
   AbsGF.DefPrintCat printDefs -> failure x
   AbsGF.DefPrintFun printDefs -> failure x
+  AbsGF.DefFlag flagDefs -> failure x
   AbsGF.DefPrintOld printDefs -> failure x
-  AbsGF.DefTokenizer x -> failure x
-  AbsGF.DefTrans defs -> failure x
+  AbsGF.DefLintype defs -> failure x
+  AbsGF.DefPattern defs -> failure x
+  AbsGF.DefPackage x topDefs -> failure x
   AbsGF.DefVars defs -> failure x
+  AbsGF.DefTokenizer x -> failure x
 
 transCatDef :: AbsGF.CatDef -> Result
 transCatDef x = case x of
+  AbsGF.SimpleCatDef x dDecls -> failure x
   AbsGF.ListCatDefC x dDecls -> failure x
   AbsGF.ListSizeCatDef x dDecls n -> failure x
-  AbsGF.SimpleCatDef x dDecls -> failure x
 
 transFunDef :: AbsGF.FunDef -> Result
 transFunDef x = case x of
@@ -310,9 +310,9 @@ transDataConstr x = case x of
 
 transParDef :: AbsGF.ParDef -> Result
 transParDef x = case x of
-  AbsGF.ParDefAbs x -> failure x
   AbsGF.ParDefDir x parConstrs -> failure x
   AbsGF.ParDefIndir x1 x2 -> failure x
+  AbsGF.ParDefAbs x -> failure x
 
 transParConstr :: AbsGF.ParConstr -> Result
 transParConstr x = case x of
@@ -339,66 +339,66 @@ transLocDef x = case x of
 
 transExp :: AbsGF.Exp -> Result
 transExp x = case x of
-  AbsGF.EAbstr binds exp -> failure x
-  AbsGF.EApp exp1 exp2 -> failure x
-  AbsGF.ECTable binds exp -> failure x
-  AbsGF.ECase exp cases -> failure x
-  AbsGF.EConAt x exp -> failure x
-  AbsGF.EConcat exp1 exp2 -> failure x
-  AbsGF.ECons x -> failure x
-  AbsGF.EConstr x -> failure x
-  AbsGF.EData -> failure x
-  AbsGF.EEmpty -> failure x
-  AbsGF.EEqs equations -> failure x
-  AbsGF.EExtend exp1 exp2 -> failure x
-  AbsGF.EGlue exp1 exp2 -> failure x
   AbsGF.EIdent x -> failure x
-  AbsGF.EIndir x -> failure x
-  AbsGF.EInt n -> failure x
-  AbsGF.ELString lString -> failure x
-  AbsGF.ELet locDefs exp -> failure x
-  AbsGF.ELetb locDefs exp -> failure x
-  AbsGF.ELin x -> failure x
-  AbsGF.EList x exps -> failure x
-  AbsGF.EMeta -> failure x
-  AbsGF.EPre exp alterns -> failure x
-  AbsGF.EProd decl exp -> failure x
-  AbsGF.EProj exp label -> failure x
-  AbsGF.EQCons x1 x2 -> failure x
-  AbsGF.EQConstr x1 x2 -> failure x
-  AbsGF.ERecord locDefs -> failure x
-  AbsGF.ESelect exp1 exp2 -> failure x
+  AbsGF.EConstr x -> failure x
+  AbsGF.ECons x -> failure x
   AbsGF.ESort sort -> failure x
   AbsGF.EString str -> failure x
+  AbsGF.EInt n -> failure x
+  AbsGF.EMeta -> failure x
+  AbsGF.EEmpty -> failure x
+  AbsGF.EData -> failure x
+  AbsGF.EList x exps -> failure x
   AbsGF.EStrings str -> failure x
-  AbsGF.EStrs exps -> failure x
-  AbsGF.ETTable exp cases -> failure x
-  AbsGF.ETType exp1 exp2 -> failure x
-  AbsGF.ETable cases -> failure x
-  AbsGF.ETupTyp exp1 exp2 -> failure x
+  AbsGF.ERecord locDefs -> failure x
   AbsGF.ETuple tupleComps -> failure x
+  AbsGF.EIndir x -> failure x
   AbsGF.ETyped exp1 exp2 -> failure x
+  AbsGF.EProj exp label -> failure x
+  AbsGF.EQConstr x1 x2 -> failure x
+  AbsGF.EQCons x1 x2 -> failure x
+  AbsGF.EApp exp1 exp2 -> failure x
+  AbsGF.ETable cases -> failure x
+  AbsGF.ETTable exp cases -> failure x
   AbsGF.EVTable exp exps -> failure x
+  AbsGF.ECase exp cases -> failure x
   AbsGF.EVariants exps -> failure x
+  AbsGF.EPre exp alterns -> failure x
+  AbsGF.EStrs exps -> failure x
+  AbsGF.EConAt x exp -> failure x
+  AbsGF.ESelect exp1 exp2 -> failure x
+  AbsGF.ETupTyp exp1 exp2 -> failure x
+  AbsGF.EExtend exp1 exp2 -> failure x
+  AbsGF.EAbstr binds exp -> failure x
+  AbsGF.ECTable binds exp -> failure x
+  AbsGF.EProd decl exp -> failure x
+  AbsGF.ETType exp1 exp2 -> failure x
+  AbsGF.EConcat exp1 exp2 -> failure x
+  AbsGF.EGlue exp1 exp2 -> failure x
+  AbsGF.ELet locDefs exp -> failure x
+  AbsGF.ELetb locDefs exp -> failure x
   AbsGF.EWhere exp locDefs -> failure x
+  AbsGF.EEqs equations -> failure x
+  AbsGF.ELString lString -> failure x
+  AbsGF.ELin x -> failure x
 
 transExps :: AbsGF.Exps -> Result
 transExps x = case x of
-  AbsGF.ConsExp exp exps -> failure x
   AbsGF.NilExp -> failure x
+  AbsGF.ConsExp exp exps -> failure x
 
 transPatt :: AbsGF.Patt -> Result
 transPatt x = case x of
-  AbsGF.PC x patts -> failure x
-  AbsGF.PCon x -> failure x
-  AbsGF.PInt n -> failure x
-  AbsGF.PQ x1 x2 -> failure x
-  AbsGF.PQC x1 x2 patts -> failure x
-  AbsGF.PR pattAsss -> failure x
-  AbsGF.PStr str -> failure x
-  AbsGF.PTup pattTupleComps -> failure x
-  AbsGF.PV x -> failure x
   AbsGF.PW -> failure x
+  AbsGF.PV x -> failure x
+  AbsGF.PCon x -> failure x
+  AbsGF.PQ x1 x2 -> failure x
+  AbsGF.PInt n -> failure x
+  AbsGF.PStr str -> failure x
+  AbsGF.PR pattAsss -> failure x
+  AbsGF.PTup pattTupleComps -> failure x
+  AbsGF.PC x patts -> failure x
+  AbsGF.PQC x1 x2 patts -> failure x
 
 transPattAss :: AbsGF.PattAss -> Result
 transPattAss x = case x of
@@ -462,14 +462,14 @@ transOldGrammar x = case x of
 
 transIncludeDecl :: AbsGF.IncludeDecl -> Result
 transIncludeDecl x = case x of
-  AbsGF.Incl fileNames -> failure x
   AbsGF.NoIncl -> failure x
+  AbsGF.Incl fileNames -> failure x
 
 transFileName :: AbsGF.FileName -> Result
 transFileName x = case x of
-  AbsGF.FAddId x fileName -> failure x
-  AbsGF.FDot fileName -> failure x
-  AbsGF.FIdent x -> failure x
-  AbsGF.FMinus fileName -> failure x
-  AbsGF.FSlash fileName -> failure x
   AbsGF.FString str -> failure x
+  AbsGF.FIdent x -> failure x
+  AbsGF.FSlash fileName -> failure x
+  AbsGF.FDot fileName -> failure x
+  AbsGF.FMinus fileName -> failure x
+  AbsGF.FAddId x fileName -> failure x

@@ -24,88 +24,88 @@ data Imp
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Decl
-    = DeclData AIdent [Tele] [Label]
-    -- ^ Decl ::= "data" AIdent Tele "=" Label
-    | DeclDef AIdent [Tele] Exp ExpWhere
+    = DeclDef AIdent [Tele] Exp ExpWhere
     -- ^ Decl ::= AIdent Tele ":" Exp "=" ExpWhere
+    | DeclData AIdent [Tele] [Label]
+    -- ^ Decl ::= "data" AIdent Tele "=" Label
     | DeclHData AIdent [Tele] [Label]
     -- ^ Decl ::= "hdata" AIdent Tele "=" Label
+    | DeclSplit AIdent [Tele] Exp [Branch]
+    -- ^ Decl ::= AIdent Tele ":" Exp "=" "split" "{" Branch "}"
+    | DeclUndef AIdent [Tele] Exp
+    -- ^ Decl ::= AIdent Tele ":" Exp "=" "undefined"
     | DeclMutual [Decl]
     -- ^ Decl ::= "mutual" "{" Decl "}"
     | DeclOpaque AIdent
     -- ^ Decl ::= "opaque" AIdent
-    | DeclSplit AIdent [Tele] Exp [Branch]
-    -- ^ Decl ::= AIdent Tele ":" Exp "=" "split" "{" Branch "}"
     | DeclTransparent AIdent
     -- ^ Decl ::= "transparent" AIdent
     | DeclTransparentAll
     -- ^ Decl ::= "transparent_all"
-    | DeclUndef AIdent [Tele] Exp
-    -- ^ Decl ::= AIdent Tele ":" Exp "=" "undefined"
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data ExpWhere
-    = NoWhere Exp
-    -- ^ ExpWhere ::= Exp
-    | Where Exp [Decl]
+    = Where Exp [Decl]
     -- ^ ExpWhere ::= Exp "where" "{" Decl "}"
+    | NoWhere Exp
+    -- ^ ExpWhere ::= Exp
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Exp
-    = App Exp Exp
-    -- ^ Exp ::= Exp2 Exp3
-    | AppFormula Exp Formula
-    -- ^ Exp ::= Exp2 "@" Formula
-    | Comp Exp Exp System
-    -- ^ Exp ::= "comp" Exp4 Exp4 System
-    | Fill Exp Exp System
-    -- ^ Exp ::= "fill" Exp4 Exp4 System
-    | Fst Exp
-    -- ^ Exp ::= Exp4 ".1"
-    | Fun Exp Exp
-    -- ^ Exp ::= Exp2 "->" Exp1
-    | Glue Exp System
-    -- ^ Exp ::= "Glue" Exp4 System
-    | GlueElem Exp System
-    -- ^ Exp ::= "glue" Exp4 System
-    | HComp Exp Exp System
-    -- ^ Exp ::= "hComp" Exp4 Exp4 System
-    | Hole HoleIdent
-    -- ^ Exp ::= HoleIdent
-    | Id Exp Exp Exp
-    -- ^ Exp ::= "Id" Exp4 Exp4 Exp3
-    | IdJ Exp Exp Exp Exp Exp Exp
-    -- ^ Exp ::= "idJ" Exp4 Exp4 Exp4 Exp4 Exp4 Exp4
-    | IdPair Exp System
-    -- ^ Exp ::= "idC" Exp4 System
+    = Let [Decl] Exp
+    -- ^ Exp ::= "let" "{" Decl "}" "in" Exp
     | Lam [PTele] Exp
     -- ^ Exp ::= "\\" PTele "->" Exp
-    | Let [Decl] Exp
-    -- ^ Exp ::= "let" "{" Decl "}" "in" Exp
-    | PCon AIdent Exp
-    -- ^ Exp ::= AIdent "{" Exp "}"
     | PLam [AIdent] Exp
     -- ^ Exp ::= "<" AIdent ">" Exp
-    | Pair Exp [Exp]
-    -- ^ Exp ::= "(" Exp "," Exp ")"
-    | PathP Exp Exp Exp
-    -- ^ Exp ::= "PathP" Exp4 Exp4 Exp4
+    | Split Exp [Branch]
+    -- ^ Exp ::= "split@" Exp "with" "{" Branch "}"
+    | Fun Exp Exp
+    -- ^ Exp ::= Exp2 "->" Exp1
     | Pi [PTele] Exp
     -- ^ Exp ::= PTele "->" Exp1
     | Sigma [PTele] Exp
     -- ^ Exp ::= PTele "*" Exp1
-    | Snd Exp
-    -- ^ Exp ::= Exp4 ".2"
-    | Split Exp [Branch]
-    -- ^ Exp ::= "split@" Exp "with" "{" Branch "}"
+    | AppFormula Exp Formula
+    -- ^ Exp ::= Exp2 "@" Formula
+    | App Exp Exp
+    -- ^ Exp ::= Exp2 Exp3
+    | PathP Exp Exp Exp
+    -- ^ Exp ::= "PathP" Exp4 Exp4 Exp4
+    | Comp Exp Exp System
+    -- ^ Exp ::= "comp" Exp4 Exp4 System
+    | HComp Exp Exp System
+    -- ^ Exp ::= "hComp" Exp4 Exp4 System
     | Trans Exp Exp
     -- ^ Exp ::= "transport" Exp4 Exp4
-    | U
-    -- ^ Exp ::= "U"
+    | Fill Exp Exp System
+    -- ^ Exp ::= "fill" Exp4 Exp4 System
+    | Glue Exp System
+    -- ^ Exp ::= "Glue" Exp4 System
+    | GlueElem Exp System
+    -- ^ Exp ::= "glue" Exp4 System
     | UnGlueElem Exp System
     -- ^ Exp ::= "unglue" Exp4 System
+    | Id Exp Exp Exp
+    -- ^ Exp ::= "Id" Exp4 Exp4 Exp3
+    | IdPair Exp System
+    -- ^ Exp ::= "idC" Exp4 System
+    | IdJ Exp Exp Exp Exp Exp Exp
+    -- ^ Exp ::= "idJ" Exp4 Exp4 Exp4 Exp4 Exp4 Exp4
+    | Fst Exp
+    -- ^ Exp ::= Exp4 ".1"
+    | Snd Exp
+    -- ^ Exp ::= Exp4 ".2"
+    | Pair Exp [Exp]
+    -- ^ Exp ::= "(" Exp "," Exp ")"
     | Var AIdent
     -- ^ Exp ::= AIdent
+    | PCon AIdent Exp
+    -- ^ Exp ::= AIdent "{" Exp "}"
+    | U
+    -- ^ Exp ::= "U"
+    | Hole HoleIdent
+    -- ^ Exp ::= HoleIdent
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Dir
@@ -131,16 +131,16 @@ data Side
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Formula
-    = Atom AIdent
-    -- ^ Formula ::= AIdent
+    = Disj Formula Formula
+    -- ^ Formula ::= Formula "\\/" Formula1
     | Conj Formula CIdent Formula
     -- ^ Formula ::= Formula1 CIdent Formula2
-    | Dir Dir
-    -- ^ Formula ::= Dir
-    | Disj Formula Formula
-    -- ^ Formula ::= Formula "\\/" Formula1
     | Neg Formula
     -- ^ Formula ::= "-" Formula2
+    | Atom AIdent
+    -- ^ Formula ::= AIdent
+    | Dir Dir
+    -- ^ Formula ::= Dir
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Branch

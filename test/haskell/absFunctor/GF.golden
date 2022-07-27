@@ -61,14 +61,14 @@ type ModType = ModType' BNFC'Position
 data ModType' a
     = MTAbstract a Ident
     -- ^ ModType ::= "abstract" Ident
+    | MTResource a Ident
+    -- ^ ModType ::= "resource" Ident
+    | MTInterface a Ident
+    -- ^ ModType ::= "interface" Ident
     | MTConcrete a Ident Ident
     -- ^ ModType ::= "concrete" Ident "of" Ident
     | MTInstance a Ident Ident
     -- ^ ModType ::= "instance" Ident "of" Ident
-    | MTInterface a Ident
-    -- ^ ModType ::= "interface" Ident
-    | MTResource a Ident
-    -- ^ ModType ::= "resource" Ident
     | MTTransfer a Ident (OpenDecl' a) (OpenDecl' a)
     -- ^ ModType ::= "transfer" Ident ":" OpenDecl "->" OpenDecl
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
@@ -77,14 +77,14 @@ type ModBody = ModBody' BNFC'Position
 data ModBody' a
     = MBody a (Extend' a) (Opens' a) [TopDef' a]
     -- ^ ModBody ::= Extend Opens "{" TopDef "}"
-    | MReuse a Ident
-    -- ^ ModBody ::= "reuse" Ident
-    | MUnion a [Included' a]
-    -- ^ ModBody ::= "union" Included
     | MWith a Ident [OpenDecl' a]
     -- ^ ModBody ::= Ident "with" OpenDecl
     | MWithE a [Included' a] Ident [OpenDecl' a]
     -- ^ ModBody ::= Included "**" Ident "with" OpenDecl
+    | MReuse a Ident
+    -- ^ ModBody ::= "reuse" Ident
+    | MUnion a [Included' a]
+    -- ^ ModBody ::= "union" Included
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Extend = Extend' BNFC'Position
@@ -107,10 +107,10 @@ type OpenDecl = OpenDecl' BNFC'Position
 data OpenDecl' a
     = OName a Ident
     -- ^ OpenDecl ::= Ident
-    | OQual a (QualOpen' a) Ident Ident
-    -- ^ OpenDecl ::= "(" QualOpen Ident "=" Ident ")"
     | OQualQO a (QualOpen' a) Ident
     -- ^ OpenDecl ::= "(" QualOpen Ident ")"
+    | OQual a (QualOpen' a) Ident Ident
+    -- ^ OpenDecl ::= "(" QualOpen Ident "=" Ident ")"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type ComplMod = ComplMod' BNFC'Position
@@ -135,10 +135,10 @@ type Included = Included' BNFC'Position
 data Included' a
     = IAll a Ident
     -- ^ Included ::= Ident
-    | IMinus a Ident [Ident]
-    -- ^ Included ::= Ident "-" "[" Ident "]"
     | ISome a Ident [Ident]
     -- ^ Included ::= Ident "[" Ident "]"
+    | IMinus a Ident [Ident]
+    -- ^ Included ::= Ident "-" "[" Ident "]"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Def = Def' BNFC'Position
@@ -147,64 +147,64 @@ data Def' a
     -- ^ Def ::= Name ":" Exp
     | DDef a [Name' a] (Exp' a)
     -- ^ Def ::= Name "=" Exp
-    | DFull a [Name' a] (Exp' a) (Exp' a)
-    -- ^ Def ::= Name ":" Exp "=" Exp
     | DPatt a (Name' a) [Patt' a] (Exp' a)
     -- ^ Def ::= Name Patt "=" Exp
+    | DFull a [Name' a] (Exp' a) (Exp' a)
+    -- ^ Def ::= Name ":" Exp "=" Exp
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type TopDef = TopDef' BNFC'Position
 data TopDef' a
     = DefCat a [CatDef' a]
     -- ^ TopDef ::= "cat" CatDef
-    | DefData a [DataDef' a]
-    -- ^ TopDef ::= "data" DataDef
-    | DefDef a [Def' a]
-    -- ^ TopDef ::= "def" Def
-    | DefFlag a [FlagDef' a]
-    -- ^ TopDef ::= "flags" FlagDef
     | DefFun a [FunDef' a]
     -- ^ TopDef ::= "fun" FunDef
     | DefFunData a [FunDef' a]
     -- ^ TopDef ::= "data" FunDef
-    | DefLin a [Def' a]
-    -- ^ TopDef ::= "lin" Def
+    | DefDef a [Def' a]
+    -- ^ TopDef ::= "def" Def
+    | DefData a [DataDef' a]
+    -- ^ TopDef ::= "data" DataDef
+    | DefTrans a [Def' a]
+    -- ^ TopDef ::= "transfer" Def
+    | DefPar a [ParDef' a]
+    -- ^ TopDef ::= "param" ParDef
+    | DefOper a [Def' a]
+    -- ^ TopDef ::= "oper" Def
     | DefLincat a [PrintDef' a]
     -- ^ TopDef ::= "lincat" PrintDef
     | DefLindef a [Def' a]
     -- ^ TopDef ::= "lindef" Def
-    | DefLintype a [Def' a]
-    -- ^ TopDef ::= "lintype" Def
-    | DefOper a [Def' a]
-    -- ^ TopDef ::= "oper" Def
-    | DefPackage a Ident [TopDef' a]
-    -- ^ TopDef ::= "package" Ident "=" "{" TopDef "}" ";"
-    | DefPar a [ParDef' a]
-    -- ^ TopDef ::= "param" ParDef
-    | DefPattern a [Def' a]
-    -- ^ TopDef ::= "pattern" Def
+    | DefLin a [Def' a]
+    -- ^ TopDef ::= "lin" Def
     | DefPrintCat a [PrintDef' a]
     -- ^ TopDef ::= "printname" "cat" PrintDef
     | DefPrintFun a [PrintDef' a]
     -- ^ TopDef ::= "printname" "fun" PrintDef
+    | DefFlag a [FlagDef' a]
+    -- ^ TopDef ::= "flags" FlagDef
     | DefPrintOld a [PrintDef' a]
     -- ^ TopDef ::= "printname" PrintDef
-    | DefTokenizer a Ident
-    -- ^ TopDef ::= "tokenizer" Ident ";"
-    | DefTrans a [Def' a]
-    -- ^ TopDef ::= "transfer" Def
+    | DefLintype a [Def' a]
+    -- ^ TopDef ::= "lintype" Def
+    | DefPattern a [Def' a]
+    -- ^ TopDef ::= "pattern" Def
+    | DefPackage a Ident [TopDef' a]
+    -- ^ TopDef ::= "package" Ident "=" "{" TopDef "}" ";"
     | DefVars a [Def' a]
     -- ^ TopDef ::= "var" Def
+    | DefTokenizer a Ident
+    -- ^ TopDef ::= "tokenizer" Ident ";"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type CatDef = CatDef' BNFC'Position
 data CatDef' a
-    = ListCatDefC a Ident [DDecl' a]
+    = SimpleCatDef a Ident [DDecl' a]
+    -- ^ CatDef ::= Ident DDecl
+    | ListCatDefC a Ident [DDecl' a]
     -- ^ CatDef ::= "[" Ident DDecl "]"
     | ListSizeCatDef a Ident [DDecl' a] T.Integer
     -- ^ CatDef ::= "[" Ident DDecl "]" "{" Integer "}"
-    | SimpleCatDef a Ident [DDecl' a]
-    -- ^ CatDef ::= Ident DDecl
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type FunDef = FunDef' BNFC'Position
@@ -229,12 +229,12 @@ data DataConstr' a
 
 type ParDef = ParDef' BNFC'Position
 data ParDef' a
-    = ParDefAbs a Ident
-    -- ^ ParDef ::= Ident
-    | ParDefDir a Ident [ParConstr' a]
+    = ParDefDir a Ident [ParConstr' a]
     -- ^ ParDef ::= Ident "=" ParConstr
     | ParDefIndir a Ident Ident
     -- ^ ParDef ::= Ident "=" "(" "in" Ident ")"
+    | ParDefAbs a Ident
+    -- ^ ParDef ::= Ident
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type ParConstr = ParConstr' BNFC'Position
@@ -275,122 +275,122 @@ data LocDef' a
 
 type Exp = Exp' BNFC'Position
 data Exp' a
-    = EAbstr a [Bind' a] (Exp' a)
-    -- ^ Exp ::= "\\" Bind "->" Exp
-    | EApp a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp2 Exp3
-    | ECTable a [Bind' a] (Exp' a)
-    -- ^ Exp ::= "\\" "\\" Bind "=>" Exp
-    | ECase a (Exp' a) [Case' a]
-    -- ^ Exp ::= "case" Exp "of" "{" Case "}"
-    | EConAt a Ident (Exp' a)
-    -- ^ Exp ::= Ident "@" Exp4
-    | EConcat a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp1 "++" Exp
-    | ECons a Ident
-    -- ^ Exp ::= "%" Ident "%"
+    = EIdent a Ident
+    -- ^ Exp ::= Ident
     | EConstr a Ident
     -- ^ Exp ::= "{" Ident "}"
-    | EData a
-    -- ^ Exp ::= "data"
-    | EEmpty a
-    -- ^ Exp ::= "[" "]"
-    | EEqs a [Equation' a]
-    -- ^ Exp ::= "fn" "{" Equation "}"
-    | EExtend a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp1 "**" Exp2
-    | EGlue a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp1 "+" Exp
-    | EIdent a Ident
-    -- ^ Exp ::= Ident
-    | EIndir a Ident
-    -- ^ Exp ::= "(" "in" Ident ")"
-    | EInt a T.Integer
-    -- ^ Exp ::= Integer
-    | ELString a LString
-    -- ^ Exp ::= LString
-    | ELet a [LocDef' a] (Exp' a)
-    -- ^ Exp ::= "let" "{" LocDef "}" "in" Exp
-    | ELetb a [LocDef' a] (Exp' a)
-    -- ^ Exp ::= "let" LocDef "in" Exp
-    | ELin a Ident
-    -- ^ Exp ::= "Lin" Ident
-    | EList a Ident (Exps' a)
-    -- ^ Exp ::= "[" Ident Exps "]"
-    | EMeta a
-    -- ^ Exp ::= "?"
-    | EPre a (Exp' a) [Altern' a]
-    -- ^ Exp ::= "pre" "{" Exp ";" Altern "}"
-    | EProd a (Decl' a) (Exp' a)
-    -- ^ Exp ::= Decl "->" Exp
-    | EProj a (Exp' a) (Label' a)
-    -- ^ Exp ::= Exp3 "." Label
-    | EQCons a Ident Ident
-    -- ^ Exp ::= "%" Ident "." Ident
-    | EQConstr a Ident Ident
-    -- ^ Exp ::= "{" Ident "." Ident "}"
-    | ERecord a [LocDef' a]
-    -- ^ Exp ::= "{" LocDef "}"
-    | ESelect a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp1 "!" Exp2
+    | ECons a Ident
+    -- ^ Exp ::= "%" Ident "%"
     | ESort a (Sort' a)
     -- ^ Exp ::= Sort
     | EString a T.String
     -- ^ Exp ::= String
+    | EInt a T.Integer
+    -- ^ Exp ::= Integer
+    | EMeta a
+    -- ^ Exp ::= "?"
+    | EEmpty a
+    -- ^ Exp ::= "[" "]"
+    | EData a
+    -- ^ Exp ::= "data"
+    | EList a Ident (Exps' a)
+    -- ^ Exp ::= "[" Ident Exps "]"
     | EStrings a T.String
     -- ^ Exp ::= "[" String "]"
-    | EStrs a [Exp' a]
-    -- ^ Exp ::= "strs" "{" Exp "}"
-    | ETTable a (Exp' a) [Case' a]
-    -- ^ Exp ::= "table" Exp4 "{" Case "}"
-    | ETType a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp1 "=>" Exp
-    | ETable a [Case' a]
-    -- ^ Exp ::= "table" "{" Case "}"
-    | ETupTyp a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp1 "*" Exp2
+    | ERecord a [LocDef' a]
+    -- ^ Exp ::= "{" LocDef "}"
     | ETuple a [TupleComp' a]
     -- ^ Exp ::= "<" TupleComp ">"
+    | EIndir a Ident
+    -- ^ Exp ::= "(" "in" Ident ")"
     | ETyped a (Exp' a) (Exp' a)
     -- ^ Exp ::= "<" Exp ":" Exp ">"
+    | EProj a (Exp' a) (Label' a)
+    -- ^ Exp ::= Exp3 "." Label
+    | EQConstr a Ident Ident
+    -- ^ Exp ::= "{" Ident "." Ident "}"
+    | EQCons a Ident Ident
+    -- ^ Exp ::= "%" Ident "." Ident
+    | EApp a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp2 Exp3
+    | ETable a [Case' a]
+    -- ^ Exp ::= "table" "{" Case "}"
+    | ETTable a (Exp' a) [Case' a]
+    -- ^ Exp ::= "table" Exp4 "{" Case "}"
     | EVTable a (Exp' a) [Exp' a]
     -- ^ Exp ::= "table" Exp4 "[" Exp "]"
+    | ECase a (Exp' a) [Case' a]
+    -- ^ Exp ::= "case" Exp "of" "{" Case "}"
     | EVariants a [Exp' a]
     -- ^ Exp ::= "variants" "{" Exp "}"
+    | EPre a (Exp' a) [Altern' a]
+    -- ^ Exp ::= "pre" "{" Exp ";" Altern "}"
+    | EStrs a [Exp' a]
+    -- ^ Exp ::= "strs" "{" Exp "}"
+    | EConAt a Ident (Exp' a)
+    -- ^ Exp ::= Ident "@" Exp4
+    | ESelect a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp1 "!" Exp2
+    | ETupTyp a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp1 "*" Exp2
+    | EExtend a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp1 "**" Exp2
+    | EAbstr a [Bind' a] (Exp' a)
+    -- ^ Exp ::= "\\" Bind "->" Exp
+    | ECTable a [Bind' a] (Exp' a)
+    -- ^ Exp ::= "\\" "\\" Bind "=>" Exp
+    | EProd a (Decl' a) (Exp' a)
+    -- ^ Exp ::= Decl "->" Exp
+    | ETType a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp1 "=>" Exp
+    | EConcat a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp1 "++" Exp
+    | EGlue a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp1 "+" Exp
+    | ELet a [LocDef' a] (Exp' a)
+    -- ^ Exp ::= "let" "{" LocDef "}" "in" Exp
+    | ELetb a [LocDef' a] (Exp' a)
+    -- ^ Exp ::= "let" LocDef "in" Exp
     | EWhere a (Exp' a) [LocDef' a]
     -- ^ Exp ::= Exp1 "where" "{" LocDef "}"
+    | EEqs a [Equation' a]
+    -- ^ Exp ::= "fn" "{" Equation "}"
+    | ELString a LString
+    -- ^ Exp ::= LString
+    | ELin a Ident
+    -- ^ Exp ::= "Lin" Ident
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Exps = Exps' BNFC'Position
 data Exps' a
-    = ConsExp a (Exp' a) (Exps' a)
-    -- ^ Exps ::= Exp4 Exps
-    | NilExp a
+    = NilExp a
     -- ^ Exps ::=
+    | ConsExp a (Exp' a) (Exps' a)
+    -- ^ Exps ::= Exp4 Exps
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Patt = Patt' BNFC'Position
 data Patt' a
-    = PC a Ident [Patt' a]
-    -- ^ Patt ::= Ident Patt
-    | PCon a Ident
-    -- ^ Patt ::= "{" Ident "}"
-    | PInt a T.Integer
-    -- ^ Patt ::= Integer
-    | PQ a Ident Ident
-    -- ^ Patt ::= Ident "." Ident
-    | PQC a Ident Ident [Patt' a]
-    -- ^ Patt ::= Ident "." Ident Patt
-    | PR a [PattAss' a]
-    -- ^ Patt ::= "{" PattAss "}"
-    | PStr a T.String
-    -- ^ Patt ::= String
-    | PTup a [PattTupleComp' a]
-    -- ^ Patt ::= "<" PattTupleComp ">"
+    = PW a
+    -- ^ Patt ::= "_"
     | PV a Ident
     -- ^ Patt ::= Ident
-    | PW a
-    -- ^ Patt ::= "_"
+    | PCon a Ident
+    -- ^ Patt ::= "{" Ident "}"
+    | PQ a Ident Ident
+    -- ^ Patt ::= Ident "." Ident
+    | PInt a T.Integer
+    -- ^ Patt ::= Integer
+    | PStr a T.String
+    -- ^ Patt ::= String
+    | PR a [PattAss' a]
+    -- ^ Patt ::= "{" PattAss "}"
+    | PTup a [PattTupleComp' a]
+    -- ^ Patt ::= "<" PattTupleComp ">"
+    | PC a Ident [Patt' a]
+    -- ^ Patt ::= Ident Patt
+    | PQC a Ident Ident [Patt' a]
+    -- ^ Patt ::= Ident "." Ident Patt
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type PattAss = PattAss' BNFC'Position
@@ -489,26 +489,26 @@ data OldGrammar' a
 
 type IncludeDecl = IncludeDecl' BNFC'Position
 data IncludeDecl' a
-    = Incl a [FileName' a]
-    -- ^ IncludeDecl ::= "include" FileName
-    | NoIncl a
+    = NoIncl a
     -- ^ IncludeDecl ::=
+    | Incl a [FileName' a]
+    -- ^ IncludeDecl ::= "include" FileName
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type FileName = FileName' BNFC'Position
 data FileName' a
-    = FAddId a Ident (FileName' a)
-    -- ^ FileName ::= Ident FileName
-    | FDot a (FileName' a)
-    -- ^ FileName ::= "." FileName
+    = FString a T.String
+    -- ^ FileName ::= String
     | FIdent a Ident
     -- ^ FileName ::= Ident
-    | FMinus a (FileName' a)
-    -- ^ FileName ::= "-" FileName
     | FSlash a (FileName' a)
     -- ^ FileName ::= "/" FileName
-    | FString a T.String
-    -- ^ FileName ::= String
+    | FDot a (FileName' a)
+    -- ^ FileName ::= "." FileName
+    | FMinus a (FileName' a)
+    -- ^ FileName ::= "-" FileName
+    | FAddId a Ident (FileName' a)
+    -- ^ FileName ::= Ident FileName
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 newtype Ident
@@ -559,19 +559,19 @@ instance HasPosition Transfer where
 instance HasPosition ModType where
   hasPosition = \case
     MTAbstract p _ -> p
+    MTResource p _ -> p
+    MTInterface p _ -> p
     MTConcrete p _ _ -> p
     MTInstance p _ _ -> p
-    MTInterface p _ -> p
-    MTResource p _ -> p
     MTTransfer p _ _ _ -> p
 
 instance HasPosition ModBody where
   hasPosition = \case
     MBody p _ _ _ -> p
-    MReuse p _ -> p
-    MUnion p _ -> p
     MWith p _ _ -> p
     MWithE p _ _ _ -> p
+    MReuse p _ -> p
+    MUnion p _ -> p
 
 instance HasPosition Extend where
   hasPosition = \case
@@ -586,8 +586,8 @@ instance HasPosition Opens where
 instance HasPosition OpenDecl where
   hasPosition = \case
     OName p _ -> p
-    OQual p _ _ _ -> p
     OQualQO p _ _ -> p
+    OQual p _ _ _ -> p
 
 instance HasPosition ComplMod where
   hasPosition = \case
@@ -603,44 +603,44 @@ instance HasPosition QualOpen where
 instance HasPosition Included where
   hasPosition = \case
     IAll p _ -> p
-    IMinus p _ _ -> p
     ISome p _ _ -> p
+    IMinus p _ _ -> p
 
 instance HasPosition Def where
   hasPosition = \case
     DDeclC p _ _ -> p
     DDef p _ _ -> p
-    DFull p _ _ _ -> p
     DPatt p _ _ _ -> p
+    DFull p _ _ _ -> p
 
 instance HasPosition TopDef where
   hasPosition = \case
     DefCat p _ -> p
-    DefData p _ -> p
-    DefDef p _ -> p
-    DefFlag p _ -> p
     DefFun p _ -> p
     DefFunData p _ -> p
-    DefLin p _ -> p
+    DefDef p _ -> p
+    DefData p _ -> p
+    DefTrans p _ -> p
+    DefPar p _ -> p
+    DefOper p _ -> p
     DefLincat p _ -> p
     DefLindef p _ -> p
-    DefLintype p _ -> p
-    DefOper p _ -> p
-    DefPackage p _ _ -> p
-    DefPar p _ -> p
-    DefPattern p _ -> p
+    DefLin p _ -> p
     DefPrintCat p _ -> p
     DefPrintFun p _ -> p
+    DefFlag p _ -> p
     DefPrintOld p _ -> p
-    DefTokenizer p _ -> p
-    DefTrans p _ -> p
+    DefLintype p _ -> p
+    DefPattern p _ -> p
+    DefPackage p _ _ -> p
     DefVars p _ -> p
+    DefTokenizer p _ -> p
 
 instance HasPosition CatDef where
   hasPosition = \case
+    SimpleCatDef p _ _ -> p
     ListCatDefC p _ _ -> p
     ListSizeCatDef p _ _ _ -> p
-    SimpleCatDef p _ _ -> p
 
 instance HasPosition FunDef where
   hasPosition = \case
@@ -657,9 +657,9 @@ instance HasPosition DataConstr where
 
 instance HasPosition ParDef where
   hasPosition = \case
-    ParDefAbs p _ -> p
     ParDefDir p _ _ -> p
     ParDefIndir p _ _ -> p
+    ParDefAbs p _ -> p
 
 instance HasPosition ParConstr where
   hasPosition = \case
@@ -686,66 +686,66 @@ instance HasPosition LocDef where
 
 instance HasPosition Exp where
   hasPosition = \case
-    EAbstr p _ _ -> p
-    EApp p _ _ -> p
-    ECTable p _ _ -> p
-    ECase p _ _ -> p
-    EConAt p _ _ -> p
-    EConcat p _ _ -> p
-    ECons p _ -> p
-    EConstr p _ -> p
-    EData p -> p
-    EEmpty p -> p
-    EEqs p _ -> p
-    EExtend p _ _ -> p
-    EGlue p _ _ -> p
     EIdent p _ -> p
-    EIndir p _ -> p
-    EInt p _ -> p
-    ELString p _ -> p
-    ELet p _ _ -> p
-    ELetb p _ _ -> p
-    ELin p _ -> p
-    EList p _ _ -> p
-    EMeta p -> p
-    EPre p _ _ -> p
-    EProd p _ _ -> p
-    EProj p _ _ -> p
-    EQCons p _ _ -> p
-    EQConstr p _ _ -> p
-    ERecord p _ -> p
-    ESelect p _ _ -> p
+    EConstr p _ -> p
+    ECons p _ -> p
     ESort p _ -> p
     EString p _ -> p
+    EInt p _ -> p
+    EMeta p -> p
+    EEmpty p -> p
+    EData p -> p
+    EList p _ _ -> p
     EStrings p _ -> p
-    EStrs p _ -> p
-    ETTable p _ _ -> p
-    ETType p _ _ -> p
-    ETable p _ -> p
-    ETupTyp p _ _ -> p
+    ERecord p _ -> p
     ETuple p _ -> p
+    EIndir p _ -> p
     ETyped p _ _ -> p
+    EProj p _ _ -> p
+    EQConstr p _ _ -> p
+    EQCons p _ _ -> p
+    EApp p _ _ -> p
+    ETable p _ -> p
+    ETTable p _ _ -> p
     EVTable p _ _ -> p
+    ECase p _ _ -> p
     EVariants p _ -> p
+    EPre p _ _ -> p
+    EStrs p _ -> p
+    EConAt p _ _ -> p
+    ESelect p _ _ -> p
+    ETupTyp p _ _ -> p
+    EExtend p _ _ -> p
+    EAbstr p _ _ -> p
+    ECTable p _ _ -> p
+    EProd p _ _ -> p
+    ETType p _ _ -> p
+    EConcat p _ _ -> p
+    EGlue p _ _ -> p
+    ELet p _ _ -> p
+    ELetb p _ _ -> p
     EWhere p _ _ -> p
+    EEqs p _ -> p
+    ELString p _ -> p
+    ELin p _ -> p
 
 instance HasPosition Exps where
   hasPosition = \case
-    ConsExp p _ _ -> p
     NilExp p -> p
+    ConsExp p _ _ -> p
 
 instance HasPosition Patt where
   hasPosition = \case
-    PC p _ _ -> p
-    PCon p _ -> p
-    PInt p _ -> p
-    PQ p _ _ -> p
-    PQC p _ _ _ -> p
-    PR p _ -> p
-    PStr p _ -> p
-    PTup p _ -> p
-    PV p _ -> p
     PW p -> p
+    PV p _ -> p
+    PCon p _ -> p
+    PQ p _ _ -> p
+    PInt p _ -> p
+    PStr p _ -> p
+    PR p _ -> p
+    PTup p _ -> p
+    PC p _ _ -> p
+    PQC p _ _ _ -> p
 
 instance HasPosition PattAss where
   hasPosition = \case
@@ -809,14 +809,14 @@ instance HasPosition OldGrammar where
 
 instance HasPosition IncludeDecl where
   hasPosition = \case
-    Incl p _ -> p
     NoIncl p -> p
+    Incl p _ -> p
 
 instance HasPosition FileName where
   hasPosition = \case
-    FAddId p _ _ -> p
-    FDot p _ -> p
-    FIdent p _ -> p
-    FMinus p _ -> p
-    FSlash p _ -> p
     FString p _ -> p
+    FIdent p _ -> p
+    FSlash p _ -> p
+    FDot p _ -> p
+    FMinus p _ -> p
+    FAddId p _ _ -> p

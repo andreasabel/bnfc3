@@ -34,41 +34,41 @@ transArg x = case x of
 
 transStm :: AbsCpp.Stm -> Result
 transStm x = case x of
-  AbsCpp.SBlock stms -> failure x
-  AbsCpp.SDecls type_ ids -> failure x
   AbsCpp.SExp exp -> failure x
-  AbsCpp.SIfElse exp stm1 stm2 -> failure x
+  AbsCpp.SDecls type_ ids -> failure x
   AbsCpp.SInit type_ id exp -> failure x
   AbsCpp.SReturn exp -> failure x
   AbsCpp.SReturnVoid -> failure x
   AbsCpp.SWhile exp stm -> failure x
+  AbsCpp.SBlock stms -> failure x
+  AbsCpp.SIfElse exp stm1 stm2 -> failure x
 
 transExp :: AbsCpp.Exp -> Result
 transExp x = case x of
-  AbsCpp.EAnd exp1 exp2 -> failure x
-  AbsCpp.EApp id exps -> failure x
-  AbsCpp.EAss exp1 exp2 -> failure x
-  AbsCpp.EDecr exp -> failure x
-  AbsCpp.EDiv exp1 exp2 -> failure x
-  AbsCpp.EDouble d -> failure x
-  AbsCpp.EEq exp1 exp2 -> failure x
-  AbsCpp.EFalse -> failure x
-  AbsCpp.EGt exp1 exp2 -> failure x
-  AbsCpp.EGtEq exp1 exp2 -> failure x
-  AbsCpp.EId id -> failure x
-  AbsCpp.EIncr exp -> failure x
-  AbsCpp.EInt n -> failure x
-  AbsCpp.ELt exp1 exp2 -> failure x
-  AbsCpp.ELtEq exp1 exp2 -> failure x
-  AbsCpp.EMinus exp1 exp2 -> failure x
-  AbsCpp.ENEq exp1 exp2 -> failure x
-  AbsCpp.EOr exp1 exp2 -> failure x
-  AbsCpp.EPDecr exp -> failure x
-  AbsCpp.EPIncr exp -> failure x
-  AbsCpp.EPlus exp1 exp2 -> failure x
-  AbsCpp.EString str -> failure x
-  AbsCpp.ETimes exp1 exp2 -> failure x
   AbsCpp.ETrue -> failure x
+  AbsCpp.EFalse -> failure x
+  AbsCpp.EInt n -> failure x
+  AbsCpp.EDouble d -> failure x
+  AbsCpp.EString str -> failure x
+  AbsCpp.EId id -> failure x
+  AbsCpp.EApp id exps -> failure x
+  AbsCpp.EPIncr exp -> failure x
+  AbsCpp.EPDecr exp -> failure x
+  AbsCpp.EIncr exp -> failure x
+  AbsCpp.EDecr exp -> failure x
+  AbsCpp.ETimes exp1 exp2 -> failure x
+  AbsCpp.EDiv exp1 exp2 -> failure x
+  AbsCpp.EPlus exp1 exp2 -> failure x
+  AbsCpp.EMinus exp1 exp2 -> failure x
+  AbsCpp.ELt exp1 exp2 -> failure x
+  AbsCpp.EGt exp1 exp2 -> failure x
+  AbsCpp.ELtEq exp1 exp2 -> failure x
+  AbsCpp.EGtEq exp1 exp2 -> failure x
+  AbsCpp.EEq exp1 exp2 -> failure x
+  AbsCpp.ENEq exp1 exp2 -> failure x
+  AbsCpp.EAnd exp1 exp2 -> failure x
+  AbsCpp.EOr exp1 exp2 -> failure x
+  AbsCpp.EAss exp1 exp2 -> failure x
   AbsCpp.ETyped exp type_ -> failure x
 
 transType :: AbsCpp.Type -> Result

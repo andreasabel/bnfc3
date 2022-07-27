@@ -44,8 +44,8 @@ transTyt x = case x of
 
 transVdefg :: Show a => AbsCore.Vdefg' a -> Result
 transVdefg x = case x of
-  AbsCore.Nonrec _ vdef -> failure x
   AbsCore.Rec _ vdefs -> failure x
+  AbsCore.Nonrec _ vdef -> failure x
 
 transVdef :: Show a => AbsCore.Vdef' a -> Result
 transVdef x = case x of
@@ -54,28 +54,28 @@ transVdef x = case x of
 
 transExp :: Show a => AbsCore.Exp' a -> Result
 transExp x = case x of
+  AbsCore.Var _ x -> failure x
+  AbsCore.Dcon _ qualIdent -> failure x
+  AbsCore.Litc _ lit -> failure x
   AbsCore.App _ exp1 exp2 -> failure x
   AbsCore.Appt _ exp ty -> failure x
-  AbsCore.Case _ exp vbind alts -> failure x
-  AbsCore.Coerce _ ty exp -> failure x
-  AbsCore.Dcon _ qualIdent -> failure x
-  AbsCore.External _ str ty -> failure x
   AbsCore.Lams _ binds exp -> failure x
   AbsCore.Let _ vdefg exp -> failure x
-  AbsCore.Litc _ lit -> failure x
+  AbsCore.Case _ exp vbind alts -> failure x
+  AbsCore.Coerce _ ty exp -> failure x
   AbsCore.Note _ str exp -> failure x
-  AbsCore.Var _ x -> failure x
+  AbsCore.External _ str ty -> failure x
 
 transBind :: Show a => AbsCore.Bind' a -> Result
 transBind x = case x of
-  AbsCore.Tb _ tbind -> failure x
   AbsCore.Vb _ vbind -> failure x
+  AbsCore.Tb _ tbind -> failure x
 
 transAlt :: Show a => AbsCore.Alt' a -> Result
 transAlt x = case x of
   AbsCore.Acon _ qualIdent aTbinds vbinds exp -> failure x
-  AbsCore.Adefault _ exp -> failure x
   AbsCore.Alit _ lit exp -> failure x
+  AbsCore.Adefault _ exp -> failure x
 
 transVbind :: Show a => AbsCore.Vbind' a -> Result
 transVbind x = case x of
@@ -83,8 +83,8 @@ transVbind x = case x of
 
 transTbind :: Show a => AbsCore.Tbind' a -> Result
 transTbind x = case x of
-  AbsCore.TbindLift _ x -> failure x
   AbsCore.TbindPair _ x kind -> failure x
+  AbsCore.TbindLift _ x -> failure x
 
 transATbind :: Show a => AbsCore.ATbind' a -> Result
 transATbind x = case x of
@@ -92,24 +92,24 @@ transATbind x = case x of
 
 transTy :: Show a => AbsCore.Ty' a -> Result
 transTy x = case x of
-  AbsCore.TArrow _ ty1 ty2 -> failure x
-  AbsCore.Tapp _ ty1 ty2 -> failure x
-  AbsCore.Tcon _ qualIdent -> failure x
-  AbsCore.Tforalls _ tbinds ty -> failure x
   AbsCore.Tvar _ x -> failure x
+  AbsCore.Tcon _ qualIdent -> failure x
+  AbsCore.Tapp _ ty1 ty2 -> failure x
+  AbsCore.TArrow _ ty1 ty2 -> failure x
+  AbsCore.Tforalls _ tbinds ty -> failure x
 
 transKind :: Show a => AbsCore.Kind' a -> Result
 transKind x = case x of
-  AbsCore.Karrow _ kind1 kind2 -> failure x
   AbsCore.Klifted _ -> failure x
-  AbsCore.Kopen _ -> failure x
   AbsCore.Kunlifted _ -> failure x
+  AbsCore.Kopen _ -> failure x
+  AbsCore.Karrow _ kind1 kind2 -> failure x
 
 transLit :: Show a => AbsCore.Lit' a -> Result
 transLit x = case x of
-  AbsCore.Lchar _ c ty -> failure x
   AbsCore.Lint _ n ty -> failure x
   AbsCore.Lrational _ d ty -> failure x
+  AbsCore.Lchar _ c ty -> failure x
   AbsCore.Lstring _ str ty -> failure x
 
 transQualIdent :: Show a => AbsCore.QualIdent' a -> Result

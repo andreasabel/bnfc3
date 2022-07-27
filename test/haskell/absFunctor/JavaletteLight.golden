@@ -31,10 +31,10 @@ data Prog' a
 
 type Stm = Stm' BNFC'Position
 data Stm' a
-    = SAss a Ident (Exp' a)
-    -- ^ Stm ::= Ident "=" Exp ";"
-    | SDecl a (Typ' a) Ident
+    = SDecl a (Typ' a) Ident
     -- ^ Stm ::= Typ Ident ";"
+    | SAss a Ident (Exp' a)
+    -- ^ Stm ::= Ident "=" Exp ";"
     | SIncr a Ident
     -- ^ Stm ::= Ident "++" ";"
     | SWhile a (Exp' a) [Stm' a]
@@ -43,11 +43,7 @@ data Stm' a
 
 type Exp = Exp' BNFC'Position
 data Exp' a
-    = EDouble a T.Double
-    -- ^ Exp ::= Double
-    | EInt a T.Integer
-    -- ^ Exp ::= Integer
-    | ELt a (Exp' a) (Exp' a)
+    = ELt a (Exp' a) (Exp' a)
     -- ^ Exp ::= Exp1 "<" Exp1
     | EPlus a (Exp' a) (Exp' a)
     -- ^ Exp ::= Exp1 "+" Exp2
@@ -55,16 +51,20 @@ data Exp' a
     -- ^ Exp ::= Exp2 "*" Exp3
     | EVar a Ident
     -- ^ Exp ::= Ident
+    | EInt a T.Integer
+    -- ^ Exp ::= Integer
+    | EDouble a T.Double
+    -- ^ Exp ::= Double
     | ExpT a (Typ' a) (Exp' a)
     -- ^ Exp ::= Typ "(" Exp ")"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Typ = Typ' BNFC'Position
 data Typ' a
-    = TDouble a
-    -- ^ Typ ::= "double"
-    | TInt a
+    = TInt a
     -- ^ Typ ::= "int"
+    | TDouble a
+    -- ^ Typ ::= "double"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 newtype Ident
@@ -92,22 +92,22 @@ instance HasPosition Prog where
 
 instance HasPosition Stm where
   hasPosition = \case
-    SAss p _ _ -> p
     SDecl p _ _ -> p
+    SAss p _ _ -> p
     SIncr p _ -> p
     SWhile p _ _ -> p
 
 instance HasPosition Exp where
   hasPosition = \case
-    EDouble p _ -> p
-    EInt p _ -> p
     ELt p _ _ -> p
     EPlus p _ _ -> p
     ETimes p _ _ -> p
     EVar p _ -> p
+    EInt p _ -> p
+    EDouble p _ -> p
     ExpT p _ _ -> p
 
 instance HasPosition Typ where
   hasPosition = \case
-    TDouble p -> p
     TInt p -> p
+    TDouble p -> p

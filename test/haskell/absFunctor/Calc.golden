@@ -24,14 +24,14 @@ type Exp = Exp' BNFC'Position
 data Exp' a
     = EAdd a (Exp' a) (Exp' a)
     -- ^ Exp ::= Exp "+" Exp1
+    | ESub a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp "-" Exp1
+    | EMul a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp1 "*" Exp2
     | EDiv a (Exp' a) (Exp' a)
     -- ^ Exp ::= Exp1 "/" Exp2
     | EInt a T.Integer
     -- ^ Exp ::= Integer
-    | EMul a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp1 "*" Exp2
-    | ESub a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "-" Exp1
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 -- | Start position (line, column) of something.
@@ -52,7 +52,7 @@ class HasPosition a where
 instance HasPosition Exp where
   hasPosition = \case
     EAdd p _ _ -> p
+    ESub p _ _ -> p
+    EMul p _ _ -> p
     EDiv p _ _ -> p
     EInt p _ -> p
-    EMul p _ _ -> p
-    ESub p _ _ -> p

@@ -38,9 +38,9 @@ transDatabase x = case x of
 
 transClause :: AbsProlog.Clause -> Result
 transClause x = case x of
-  AbsProlog.Directive predicates -> failure x
   AbsProlog.Fact predicate -> failure x
   AbsProlog.Rule predicate predicates -> failure x
+  AbsProlog.Directive predicates -> failure x
 
 transPredicate :: AbsProlog.Predicate -> Result
 transPredicate x = case x of
@@ -49,10 +49,10 @@ transPredicate x = case x of
 
 transTerm :: AbsProlog.Term -> Result
 transTerm x = case x of
-  AbsProlog.Complex atom terms -> failure x
   AbsProlog.TAtom atom -> failure x
-  AbsProlog.TList list -> failure x
   AbsProlog.VarT var -> failure x
+  AbsProlog.Complex atom terms -> failure x
+  AbsProlog.TList list -> failure x
 
 transAtom :: AbsProlog.Atom -> Result
 transAtom x = case x of
@@ -61,12 +61,12 @@ transAtom x = case x of
 
 transVar :: AbsProlog.Var -> Result
 transVar x = case x of
-  AbsProlog.A wild -> failure x
   AbsProlog.V uIdent -> failure x
+  AbsProlog.A wild -> failure x
 
 transList :: AbsProlog.List -> Result
 transList x = case x of
-  AbsProlog.Cons terms list -> failure x
-  AbsProlog.ConsV terms var -> failure x
   AbsProlog.Empty -> failure x
   AbsProlog.Enum terms -> failure x
+  AbsProlog.Cons terms list -> failure x
+  AbsProlog.ConsV terms var -> failure x

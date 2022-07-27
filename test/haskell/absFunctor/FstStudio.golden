@@ -33,66 +33,66 @@ type Def = Def' BNFC'Position
 data Def' a
     = Declaration a Ident [Ident] (Exp' a)
     -- ^ Def ::= "<" Ident Ident ">" "::=" Exp
-    | Import a [Ident]
-    -- ^ Def ::= "import" Ident
     | Main a (Exp' a)
     -- ^ Def ::= "<" "main" ">" "::=" Exp
+    | Import a [Ident]
+    -- ^ Def ::= "import" Ident
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Exp = Exp' BNFC'Position
 data Exp' a
-    = Any a
-    -- ^ Exp ::= "?"
-    | AppDecl a Ident [Exp' a]
-    -- ^ Exp ::= "<" Ident Exp ">"
-    | Boundary a
-    -- ^ Exp ::= ".#."
+    = LongReplace a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp "@->" Exp1
+    | Restriction a (Exp' a) (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp "=>" Exp1 "_" Exp1
+    | Replacement a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp "->" Exp1
     | CReplacement a (Exp' a) (Exp' a) (Exp' a) (Exp' a)
     -- ^ Exp ::= Exp "->" Exp1 "||" Exp1 "_" Exp1
     | CSReplacement a (Exp' a) (Exp' a) (Exp' a) (Exp' a)
     -- ^ Exp ::= Exp "->" Exp1 "//" Exp1 "_" Exp1
-    | Complement a (Exp' a)
-    -- ^ Exp ::= "~" Exp4
     | Composition a (Exp' a) (Exp' a)
     -- ^ Exp ::= Exp ".o." Exp1
-    | Concat a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp2 Exp3
-    | Concats a T.String
-    -- ^ Exp ::= "{" String "}"
-    | Containment a (Exp' a)
-    -- ^ Exp ::= "$" Exp4
     | CrossProduct a (Exp' a) (Exp' a)
     -- ^ Exp ::= Exp ".x." Exp1
-    | Epsilon a
-    -- ^ Exp ::= "0"
-    | Intersect a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp1 "&" Exp2
-    | LongReplace a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "@->" Exp1
     | Markup a (Exp' a) (Exp' a)
     -- ^ Exp ::= Exp2 "..." Exp2
     | Minus a (Exp' a) (Exp' a)
     -- ^ Exp ::= Exp1 "-" Exp2
-    | NConcat a (Exp' a) T.Integer
-    -- ^ Exp ::= Exp4 "^" Integer
-    | Plus a (Exp' a)
-    -- ^ Exp ::= Exp4 "+"
-    | Relation a T.String T.String
-    -- ^ Exp ::= String ":" String
-    | Replacement a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "->" Exp1
-    | Restriction a (Exp' a) (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "=>" Exp1 "_" Exp1
-    | Star a (Exp' a)
-    -- ^ Exp ::= Exp4 "*"
-    | Symbol a T.String
-    -- ^ Exp ::= String
-    | TComplement a (Exp' a)
-    -- ^ Exp ::= "\\" Exp4
+    | Intersect a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp1 "&" Exp2
     | Union a (Exp' a) (Exp' a)
     -- ^ Exp ::= Exp1 "|" Exp2
+    | Concat a (Exp' a) (Exp' a)
+    -- ^ Exp ::= Exp2 Exp3
+    | Containment a (Exp' a)
+    -- ^ Exp ::= "$" Exp4
+    | TComplement a (Exp' a)
+    -- ^ Exp ::= "\\" Exp4
+    | Complement a (Exp' a)
+    -- ^ Exp ::= "~" Exp4
+    | NConcat a (Exp' a) T.Integer
+    -- ^ Exp ::= Exp4 "^" Integer
+    | AppDecl a Ident [Exp' a]
+    -- ^ Exp ::= "<" Ident Exp ">"
+    | Star a (Exp' a)
+    -- ^ Exp ::= Exp4 "*"
+    | Plus a (Exp' a)
+    -- ^ Exp ::= Exp4 "+"
+    | Symbol a T.String
+    -- ^ Exp ::= String
     | Variable a Ident
     -- ^ Exp ::= Ident
+    | Concats a T.String
+    -- ^ Exp ::= "{" String "}"
+    | Any a
+    -- ^ Exp ::= "?"
+    | Epsilon a
+    -- ^ Exp ::= "0"
+    | Relation a T.String T.String
+    -- ^ Exp ::= String ":" String
+    | Boundary a
+    -- ^ Exp ::= ".#."
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 newtype Ident
@@ -121,34 +121,34 @@ instance HasPosition Program where
 instance HasPosition Def where
   hasPosition = \case
     Declaration p _ _ _ -> p
-    Import p _ -> p
     Main p _ -> p
+    Import p _ -> p
 
 instance HasPosition Exp where
   hasPosition = \case
-    Any p -> p
-    AppDecl p _ _ -> p
-    Boundary p -> p
+    LongReplace p _ _ -> p
+    Restriction p _ _ _ -> p
+    Replacement p _ _ -> p
     CReplacement p _ _ _ _ -> p
     CSReplacement p _ _ _ _ -> p
-    Complement p _ -> p
     Composition p _ _ -> p
-    Concat p _ _ -> p
-    Concats p _ -> p
-    Containment p _ -> p
     CrossProduct p _ _ -> p
-    Epsilon p -> p
-    Intersect p _ _ -> p
-    LongReplace p _ _ -> p
     Markup p _ _ -> p
     Minus p _ _ -> p
-    NConcat p _ _ -> p
-    Plus p _ -> p
-    Relation p _ _ -> p
-    Replacement p _ _ -> p
-    Restriction p _ _ _ -> p
-    Star p _ -> p
-    Symbol p _ -> p
-    TComplement p _ -> p
+    Intersect p _ _ -> p
     Union p _ _ -> p
+    Concat p _ _ -> p
+    Containment p _ -> p
+    TComplement p _ -> p
+    Complement p _ -> p
+    NConcat p _ _ -> p
+    AppDecl p _ _ -> p
+    Star p _ -> p
+    Plus p _ -> p
+    Symbol p _ -> p
     Variable p _ -> p
+    Concats p _ -> p
+    Any p -> p
+    Epsilon p -> p
+    Relation p _ _ -> p
+    Boundary p -> p
