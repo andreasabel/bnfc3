@@ -665,22 +665,6 @@ isPLabel = \case
   LCons  -> True
   LSg    -> True
 
--- | Filter @Label@s that will be printed in the AST datatypes.
-
-filterLabelsAST :: [String]
-                -> [(Label, ([Type], (Integer, ARHS)))]
-                -> [(Label, ([Type], (Integer, ARHS)))]
-filterLabelsAST fNames =
-  filter (\(l,_) -> isALabel l && notElem (printLabelName l) fNames)
-
--- | Filter @Label@s that will be printed in the Pretty printer.
-
-filterLabelsPrinter :: [String]
-                    -> [(Label, ([Type], (Integer, ARHS)))]
-                    -> [(Label, ([Type], (Integer, ARHS)))]
-filterLabelsPrinter fNames =
-  filter (\(l,_) -> isPLabel l && notElem (printLabelName l) fNames)
-
 -- ** RHS
 ---------------------------------------------------------------------------
 

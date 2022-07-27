@@ -15,6 +15,7 @@ import BNFC.Backend.Agda.Utilities.Utils
 
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.CommonInterface.Backend
+import BNFC.Backend.Common.AbstractSyntax
 
 import BNFC.Backend.Haskell.AbstractSyntax (cf2abs)
 import BNFC.Backend.Haskell.Options (TokenText (..))

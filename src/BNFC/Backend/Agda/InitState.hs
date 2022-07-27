@@ -39,21 +39,19 @@ agdaInitState lbnf globalOpts agdaOpts = do
 processASTRulesAgda :: [String]
                     -> [(Type, [(Label, ([Type], (Integer, ARHS)))])]
                     -> [(Type, [(Label, [Type])])]
-processASTRulesAgda fNames rules =
-  avoidResWordsASTRulesAgda $ filterRules fNames $ toAgdaRules <$> rules
+processASTRulesAgda fNames =
+  avoidResWordsASTRulesAgda . filterRules fNames . map toAgdaRules
 
--- Remove category precedence and ARHS from AST rules
+-- | Remove category precedence and ARHS from AST rules.
 toAgdaRules :: (Type, [(Label, ([Type], (Integer, ARHS)))])
             -> (Type, [(Label, [Type])])
-toAgdaRules (r,l) = (r, second fst <$> l)
+toAgdaRules = second $ map $ second fst
 
 filterRules :: [String]
             -> [(Type, [(Label, [Type])])]
             -> [(Type, [(Label, [Type])])]
-filterRules fNames rules =
-  filter
-  (\(_,l) -> not (null l))
-  (second (filterLabelsAgdaAST fNames) <$> rules)
+filterRules fNames =
+  filter (not . null . snd) . map (second $ filterLabelsAgdaAST fNames)
 
 -- | Filter @Label@s that will be printed in the Agda AST datatypes.
 

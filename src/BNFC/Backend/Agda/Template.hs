@@ -7,6 +7,7 @@ import BNFC.Options.GlobalOptions
 import BNFC.Backend.Agda.Options
 import BNFC.Backend.Agda.State
 import BNFC.Backend.CommonInterface.Backend
+import BNFC.Backend.Common.AbstractSyntax
 import BNFC.Backend.Haskell.Template (cf2template)
 import BNFC.Backend.Haskell.Utilities.Utils
 

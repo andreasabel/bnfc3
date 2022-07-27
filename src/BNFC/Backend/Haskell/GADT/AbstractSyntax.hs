@@ -7,7 +7,7 @@ import BNFC.Prelude
 import BNFC.CF
 
 import BNFC.Backend.CommonInterface.Backend
-
+import BNFC.Backend.Common.AbstractSyntax
 import BNFC.Backend.Common.Utils as Utils
 
 import BNFC.Backend.Haskell.AbstractSyntax (printFunctions)

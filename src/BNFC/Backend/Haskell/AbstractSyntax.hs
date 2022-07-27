@@ -10,6 +10,7 @@ import BNFC.Prelude
 import BNFC.CF
 
 import BNFC.Backend.CommonInterface.Backend
+import BNFC.Backend.Common.AbstractSyntax
 import BNFC.Backend.Common.Utils as Utils
 
 import BNFC.Backend.Haskell.Options
@@ -43,14 +44,12 @@ haskellAbstractSyntax lbnf = do
         cf2abs lbnf cfName inDirectory nSpace rules funs toks funct gen hasData tt
   return $ (mkFilePath inDirectory nSpace cfName "Abs" "hs", absSyntax) : template
   where
-    filterRules :: [(Type, [(Label, ([Type], (Integer, ARHS)))])]
-                -> [(Type, [(Label, ([Type], (Integer, ARHS)))])]
-    filterRules rules =
-      filter
-      (\(_,l) -> not (null l))
-      ((\(f,s) -> (f, filterLabelsAST fNames s)) <$> rules)
+    filterRules :: AST -> AST
+    filterRules =
+      filter (not . null . snd)
+      . map (second $ filterLabelsAST fNames)
 
-    -- Functions names.
+    -- Function names.
     fNames :: [String]
     fNames = toList <$> Map.keys (_lbnfFunctions lbnf)
 
@@ -58,7 +57,7 @@ cf2abs :: LBNF
        -> String
        -> Bool
        -> Maybe String
-       -> [(Type, [(Label, ([Type], (Integer, ARHS)))])]
+       -> AST
        -> [(LabelName,Function)]
        -> [(CatName,TokenDef)]
        -> Bool
@@ -74,7 +73,7 @@ cf2doc :: LBNF
        -> String
        -> Bool
        -> Maybe String
-       -> [(Type, [(Label, ([Type], (Integer, ARHS)))])]
+       -> AST
        -> [(LabelName,Function)]
        -> [(CatName,TokenDef)]
        -> Bool
@@ -308,7 +307,7 @@ positionDef = vsep
 
 -- | Instances of the @HasPosition@ class.
 
-positionInstances :: [(Type, [(Label, ([Type], (Integer, ARHS)))])]
+positionInstances :: AST
                   -> [(CatName,TokenDef)]
                   -> Bool
                   -> Doc ()
@@ -356,7 +355,7 @@ printDatas :: [String]
            -> [String]
            -> Bool
            -> Bool
-           -> [(Type, [(Label, ([Type], (Integer, ARHS)))])]
+           -> AST
            -> Doc ()
 printDatas usedBuiltins tokenNames functor generic =
   vsep .
@@ -368,7 +367,7 @@ printData :: [String]
           -> Bool
           -> Bool
           -> Type
-          -> [(Label, ([Type], (Integer, ARHS)))]
+          -> [Constructor]
           -> Doc ()
 printData usedBuiltins tokenNames functor generic t labelItems =
   vsep $ concat
@@ -394,7 +393,7 @@ printData usedBuiltins tokenNames functor generic t labelItems =
       ("=" : repeat "|")
       (f <$> labelItems)
 
-    f :: (Label, ([Type], (Integer, ARHS))) -> (Label, ([Type], ARHS))
+    f :: Constructor -> (Label, ([Type], ARHS))
     f (l,(ts,tup)) = (l,(ts, snd tup))
 
 -- | Print data type constructor and relative arguments

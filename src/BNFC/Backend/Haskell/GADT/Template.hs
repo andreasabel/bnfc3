@@ -9,6 +9,7 @@ import BNFC.CF
 
 import BNFC.Backend.CommonInterface.Backend
 import BNFC.Backend.Common.Utils as Utils
+import BNFC.Backend.Common.AbstractSyntax
 
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State

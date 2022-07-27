@@ -116,6 +116,7 @@ library
         BNFC.Utils.Panic
         -- Backend
         -- Backend common functions
+        BNFC.Backend.Common.AbstractSyntax
         BNFC.Backend.Common.Makefile
         BNFC.Backend.Common.StringUtils
         BNFC.Backend.Common.Utils

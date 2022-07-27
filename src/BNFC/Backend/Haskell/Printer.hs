@@ -14,6 +14,7 @@ import Prettyprinter
 
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.CommonInterface.Backend
+import BNFC.Backend.Common.AbstractSyntax
 
 import BNFC.Backend.Haskell.Utilities.Printer
 import BNFC.Backend.Haskell.Utilities.Utils
