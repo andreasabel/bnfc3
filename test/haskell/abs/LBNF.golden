@@ -103,7 +103,7 @@ data RHS
 
 data MinimumSize
     = MEmpty
-    -- ^ MinimumSize ::= 
+    -- ^ MinimumSize ::=
     | MNonempty
     -- ^ MinimumSize ::= "nonempty"
   deriving (C.Eq, C.Ord, C.Show, C.Read)

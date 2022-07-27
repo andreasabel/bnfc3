@@ -250,7 +250,7 @@ data PName' a
 type PossQualifiers = PossQualifiers' BNFC'Position
 data PossQualifiers' a
     = NoQual a
-    -- ^ PossQualifiers ::= 
+    -- ^ PossQualifiers ::=
     | Qual a (Qualifiers' a)
     -- ^ PossQualifiers ::= Qualifiers
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
@@ -266,13 +266,13 @@ data PossTimeExpression' a
     = AtPre a
     -- ^ PossTimeExpression ::= "@" "pre"
     | NoTE a
-    -- ^ PossTimeExpression ::= 
+    -- ^ PossTimeExpression ::=
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type PossPropCallParam = PossPropCallParam' BNFC'Position
 data PossPropCallParam' a
     = NoPCP a
-    -- ^ PossPropCallParam ::= 
+    -- ^ PossPropCallParam ::=
     | PCPs a (PropertyCallParameters' a)
     -- ^ PossPropCallParam ::= PropertyCallParameters
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)

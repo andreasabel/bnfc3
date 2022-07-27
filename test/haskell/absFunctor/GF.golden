@@ -92,13 +92,13 @@ data Extend' a
     = Ext a [Included' a]
     -- ^ Extend ::= Included "**"
     | NoExt a
-    -- ^ Extend ::= 
+    -- ^ Extend ::=
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Opens = Opens' BNFC'Position
 data Opens' a
     = NoOpens a
-    -- ^ Opens ::= 
+    -- ^ Opens ::=
     | OpenIn a [OpenDecl' a]
     -- ^ Opens ::= "open" OpenDecl "in"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
@@ -116,7 +116,7 @@ data OpenDecl' a
 type ComplMod = ComplMod' BNFC'Position
 data ComplMod' a
     = CMCompl a
-    -- ^ ComplMod ::= 
+    -- ^ ComplMod ::=
     | CMIncompl a
     -- ^ ComplMod ::= "incomplete"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
@@ -124,7 +124,7 @@ data ComplMod' a
 type QualOpen = QualOpen' BNFC'Position
 data QualOpen' a
     = QOCompl a
-    -- ^ QualOpen ::= 
+    -- ^ QualOpen ::=
     | QOIncompl a
     -- ^ QualOpen ::= "incomplete"
     | QOInterface a
@@ -366,7 +366,7 @@ data Exps' a
     = ConsExp a (Exp' a) (Exps' a)
     -- ^ Exps ::= Exp4 Exps
     | NilExp a
-    -- ^ Exps ::= 
+    -- ^ Exps ::=
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Patt = Patt' BNFC'Position
@@ -492,7 +492,7 @@ data IncludeDecl' a
     = Incl a [FileName' a]
     -- ^ IncludeDecl ::= "include" FileName
     | NoIncl a
-    -- ^ IncludeDecl ::= 
+    -- ^ IncludeDecl ::=
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type FileName = FileName' BNFC'Position

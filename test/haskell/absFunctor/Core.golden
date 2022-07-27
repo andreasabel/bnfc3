@@ -42,7 +42,7 @@ data MaybeTy' a
     = JustTy a (Ty' a)
     -- ^ MaybeTy ::= "=" Ty
     | NoTy a
-    -- ^ MaybeTy ::= 
+    -- ^ MaybeTy ::=
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Cdef = Cdef' BNFC'Position

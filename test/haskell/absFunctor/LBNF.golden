@@ -124,7 +124,7 @@ data RHS' a
 type MinimumSize = MinimumSize' BNFC'Position
 data MinimumSize' a
     = MEmpty a
-    -- ^ MinimumSize ::= 
+    -- ^ MinimumSize ::=
     | MNonempty a
     -- ^ MinimumSize ::= "nonempty"
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)

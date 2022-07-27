@@ -73,12 +73,12 @@ data Extend
     = Ext [Included]
     -- ^ Extend ::= Included "**"
     | NoExt
-    -- ^ Extend ::= 
+    -- ^ Extend ::=
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Opens
     = NoOpens
-    -- ^ Opens ::= 
+    -- ^ Opens ::=
     | OpenIn [OpenDecl]
     -- ^ Opens ::= "open" OpenDecl "in"
   deriving (C.Eq, C.Ord, C.Show, C.Read)
@@ -94,14 +94,14 @@ data OpenDecl
 
 data ComplMod
     = CMCompl
-    -- ^ ComplMod ::= 
+    -- ^ ComplMod ::=
     | CMIncompl
     -- ^ ComplMod ::= "incomplete"
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data QualOpen
     = QOCompl
-    -- ^ QualOpen ::= 
+    -- ^ QualOpen ::=
     | QOIncompl
     -- ^ QualOpen ::= "incomplete"
     | QOInterface
@@ -328,7 +328,7 @@ data Exps
     = ConsExp Exp Exps
     -- ^ Exps ::= Exp4 Exps
     | NilExp
-    -- ^ Exps ::= 
+    -- ^ Exps ::=
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Patt
@@ -439,7 +439,7 @@ data IncludeDecl
     = Incl [FileName]
     -- ^ IncludeDecl ::= "include" FileName
     | NoIncl
-    -- ^ IncludeDecl ::= 
+    -- ^ IncludeDecl ::=
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data FileName

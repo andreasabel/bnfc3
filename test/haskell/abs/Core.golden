@@ -28,7 +28,7 @@ data MaybeTy
     = JustTy Ty
     -- ^ MaybeTy ::= "=" Ty
     | NoTy
-    -- ^ MaybeTy ::= 
+    -- ^ MaybeTy ::=
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Cdef

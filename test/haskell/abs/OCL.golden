@@ -215,7 +215,7 @@ data PName
 
 data PossQualifiers
     = NoQual
-    -- ^ PossQualifiers ::= 
+    -- ^ PossQualifiers ::=
     | Qual Qualifiers
     -- ^ PossQualifiers ::= Qualifiers
   deriving (C.Eq, C.Ord, C.Show, C.Read)
@@ -229,12 +229,12 @@ data PossTimeExpression
     = AtPre
     -- ^ PossTimeExpression ::= "@" "pre"
     | NoTE
-    -- ^ PossTimeExpression ::= 
+    -- ^ PossTimeExpression ::=
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data PossPropCallParam
     = NoPCP
-    -- ^ PossPropCallParam ::= 
+    -- ^ PossPropCallParam ::=
     | PCPs PropertyCallParameters
     -- ^ PossPropCallParam ::= PropertyCallParameters
   deriving (C.Eq, C.Ord, C.Show, C.Read)
