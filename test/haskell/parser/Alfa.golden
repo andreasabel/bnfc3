@@ -174,35 +174,35 @@ ListDef
 
 Decl :: { AbsAlfa.Decl }
 Decl
-  : Import { AbsAlfa.DImp $1 }
-  | ListDefAttr Def { AbsAlfa.DDef $1 $2 }
+  : ListDefAttr Def { AbsAlfa.DDef $1 $2 }
+  | Import { AbsAlfa.DImp $1 }
 
 Def :: { AbsAlfa.Def }
 Def
-  : 'data' AIdent ListTyping '=' ListConstructor { AbsAlfa.Data $2 $3 $5 }
-  | 'mutual' '{' ListDef '}' { AbsAlfa.Mutual $3 }
-  | 'open' Exp 'use' ListOpenArg { AbsAlfa.Open $2 $4 }
-  | 'package' AIdent ListTyping 'where' PackageBody { AbsAlfa.Package $2 $3 $5 }
-  | 'postulate' AIdent ListTyping '::' Exp { AbsAlfa.Axiom $2 $3 $5 }
-  | 'type' AIdent ListTyping '=' Exp { AbsAlfa.Type $2 $3 $5 }
-  | Comment { AbsAlfa.Commt $1 }
+  : AIdent ListVarDecl '::' Exp '=' Exp { AbsAlfa.Value $1 $2 $4 $6 }
   | AIdent '=' Exp { AbsAlfa.Binding $1 $3 }
-  | AIdent ListVarDecl '::' Exp '=' Exp { AbsAlfa.Value $1 $2 $4 $6 }
+  | 'package' AIdent ListTyping 'where' PackageBody { AbsAlfa.Package $2 $3 $5 }
+  | 'open' Exp 'use' ListOpenArg { AbsAlfa.Open $2 $4 }
+  | 'data' AIdent ListTyping '=' ListConstructor { AbsAlfa.Data $2 $3 $5 }
+  | 'type' AIdent ListTyping '=' Exp { AbsAlfa.Type $2 $3 $5 }
+  | 'postulate' AIdent ListTyping '::' Exp { AbsAlfa.Axiom $2 $3 $5 }
+  | 'mutual' '{' ListDef '}' { AbsAlfa.Mutual $3 }
+  | Comment { AbsAlfa.Commt $1 }
 
 Exp4 :: { AbsAlfa.Exp }
 Exp4
-  : '#' Integer { AbsAlfa.EStar $2 }
-  | '(' Exp ')' { $2 }
-  | '?' { AbsAlfa.EMeta }
+  : AIdent { AbsAlfa.EVar $1 }
+  | AIdent '@_' { AbsAlfa.ECon $1 }
   | 'Set' { AbsAlfa.ESet }
   | 'Type' { AbsAlfa.EType }
+  | '?' { AbsAlfa.EMeta }
+  | '#' Integer { AbsAlfa.EStar $2 }
   | '_' { AbsAlfa.EMetaU }
-  | Char { AbsAlfa.EChar $1 }
-  | Double { AbsAlfa.EDouble $1 }
-  | Integer { AbsAlfa.EInt $1 }
   | String { AbsAlfa.EString $1 }
-  | AIdent { AbsAlfa.EVar $1 }
-  | AIdent '@_' { AbsAlfa.ECon $1 }
+  | Char { AbsAlfa.EChar $1 }
+  | Integer { AbsAlfa.EInt $1 }
+  | Double { AbsAlfa.EDouble $1 }
+  | '(' Exp ')' { $2 }
 
 Exp3 :: { AbsAlfa.Exp }
 Exp3
@@ -211,26 +211,26 @@ Exp3
 
 Exp1 :: { AbsAlfa.Exp }
 Exp1
-  : 'sig' '{' ListFieldDecl '}' { AbsAlfa.ESig $3 }
+  : Exp1 Exp2 { AbsAlfa.EApp $1 $2 }
+  | 'sig' '{' ListFieldDecl '}' { AbsAlfa.ESig $3 }
   | 'struct' '{' ListBinding '}' { AbsAlfa.EStr $3 }
-  | Exp1 Exp2 { AbsAlfa.EApp $1 $2 }
   | Exp2 { $1 }
 
 Exp :: { AbsAlfa.Exp }
 Exp
-  : '\\' VarDecl Arrow Exp { AbsAlfa.EAbs $2 $3 $4 }
-  | '\\' ListAIdent Arrow Exp { AbsAlfa.EAbsUnt $2 $3 $4 }
-  | 'case' Exp 'of' '{' ListBranch '}' { AbsAlfa.ECase $2 $5 }
+  : Exp1 Infix Exp1 { AbsAlfa.EInfix $1 $2 $3 }
   | 'data' ListConstructor { AbsAlfa.ESum $2 }
-  | 'idata' ListVarDecl ListIndConstructor { AbsAlfa.EIData $2 $3 }
+  | VarDecl Arrow Exp { AbsAlfa.EPi $1 $2 $3 }
+  | Exp1 Arrow Exp { AbsAlfa.EFun $1 $2 $3 }
+  | '\\' VarDecl Arrow Exp { AbsAlfa.EAbs $2 $3 $4 }
+  | '\\' ListAIdent Arrow Exp { AbsAlfa.EAbsUnt $2 $3 $4 }
   | 'let' '{' ListDecl '}' 'in' Exp { AbsAlfa.ELet $3 $6 }
   | 'open' Exp 'use' ListOpenArg 'in' Exp { AbsAlfa.EOpen $2 $4 $6 }
+  | 'case' Exp 'of' '{' ListBranch '}' { AbsAlfa.ECase $2 $5 }
+  | 'idata' ListVarDecl ListIndConstructor { AbsAlfa.EIData $2 $3 }
   | Comment Exp1 { AbsAlfa.ECommL $1 $2 }
-  | VarDecl Arrow Exp { AbsAlfa.EPi $1 $2 $3 }
-  | Exp1 { $1 }
   | Exp1 Comment { AbsAlfa.ECommR $1 $2 }
-  | Exp1 Infix Exp1 { AbsAlfa.EInfix $1 $2 $3 }
-  | Exp1 Arrow Exp { AbsAlfa.EFun $1 $2 $3 }
+  | Exp1 { $1 }
 
 Exp2 :: { AbsAlfa.Exp }
 Exp2
@@ -257,8 +257,8 @@ VarDecl
 
 Bound :: { AbsAlfa.Bound }
 Bound
-  : '|' AIdent { AbsAlfa.BHide $2 }
-  | AIdent { AbsAlfa.BVar $1 }
+  : AIdent { AbsAlfa.BVar $1 }
+  | '|' AIdent { AbsAlfa.BHide $2 }
 
 ListBound :: { [AbsAlfa.Bound] }
 ListBound
@@ -282,8 +282,8 @@ ListFieldDecl
 
 Branch :: { AbsAlfa.Branch }
 Branch
-  : '(' AIdent Infix AIdent ')' '->' Exp { AbsAlfa.BranchInf $2 $3 $4 $7 }
-  | '(' AIdent ListAIdent ')' '->' Exp { AbsAlfa.BranchCon $2 $3 $6 }
+  : '(' AIdent ListAIdent ')' '->' Exp { AbsAlfa.BranchCon $2 $3 $6 }
+  | '(' AIdent Infix AIdent ')' '->' Exp { AbsAlfa.BranchInf $2 $3 $4 $7 }
   | AIdent '->' Exp { AbsAlfa.BranchVar $1 $3 }
 
 ListBranch :: { [AbsAlfa.Branch] }
@@ -336,15 +336,15 @@ OpenArg :: { AbsAlfa.OpenArg }
 OpenArg
   : ListDefAttr AIdent { AbsAlfa.OArg $1 $2 }
   | ListDefAttr AIdent '::' Exp { AbsAlfa.OArgT $1 $2 $4 }
-  | ListDefAttr AIdent '::' Exp '=' Exp { AbsAlfa.OArgTD $1 $2 $4 $6 }
   | ListDefAttr AIdent '=' Exp { AbsAlfa.OArgD $1 $2 $4 }
+  | ListDefAttr AIdent '::' Exp '=' Exp { AbsAlfa.OArgTD $1 $2 $4 $6 }
 
 DefAttr :: { AbsAlfa.DefAttr }
 DefAttr
-  : 'abstract' { AbsAlfa.Abstract }
-  | 'concrete' { AbsAlfa.Concrete }
-  | 'private' { AbsAlfa.Private }
+  : 'private' { AbsAlfa.Private }
   | 'public' { AbsAlfa.Public }
+  | 'abstract' { AbsAlfa.Abstract }
+  | 'concrete' { AbsAlfa.Concrete }
 
 Import :: { AbsAlfa.Import }
 Import

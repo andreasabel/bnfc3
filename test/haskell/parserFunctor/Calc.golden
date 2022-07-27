@@ -53,8 +53,8 @@ Exp1
 
 Exp2 :: { (AbsCalc.BNFC'Position, AbsCalc.Exp) }
 Exp2
-  : '(' Exp ')' { (uncurry AbsCalc.BNFC'Position (tokenLineCol $1), (snd $2)) }
-  | Integer { (fst $1, AbsCalc.EInt (fst $1) (snd $1)) }
+  : Integer { (fst $1, AbsCalc.EInt (fst $1) (snd $1)) }
+  | '(' Exp ')' { (uncurry AbsCalc.BNFC'Position (tokenLineCol $1), (snd $2)) }
 
 {
 

@@ -94,28 +94,28 @@ Program
 
 Def :: { (AbsFstStudio.BNFC'Position, AbsFstStudio.Def) }
 Def
-  : '<' 'main' '>' '::=' Exp { (uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1), AbsFstStudio.Main (uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1)) (snd $5)) }
-  | '<' Ident ListIdent '>' '::=' Exp { (uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1), AbsFstStudio.Declaration (uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $6)) }
+  : '<' Ident ListIdent '>' '::=' Exp { (uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1), AbsFstStudio.Declaration (uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $6)) }
+  | '<' 'main' '>' '::=' Exp { (uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1), AbsFstStudio.Main (uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1)) (snd $5)) }
   | 'import' ListIdent { (uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1), AbsFstStudio.Import (uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1)) (snd $2)) }
 
 Exp :: { (AbsFstStudio.BNFC'Position, AbsFstStudio.Exp) }
 Exp
-  : Exp '->' Exp1 { (fst $1, AbsFstStudio.Replacement (fst $1) (snd $1) (snd $3)) }
-  | Exp '->' Exp1 '//' Exp1 '_' Exp1 { (fst $1, AbsFstStudio.CSReplacement (fst $1) (snd $1) (snd $3) (snd $5) (snd $7)) }
+  : Exp '@->' Exp1 { (fst $1, AbsFstStudio.LongReplace (fst $1) (snd $1) (snd $3)) }
+  | Exp '=>' Exp1 '_' Exp1 { (fst $1, AbsFstStudio.Restriction (fst $1) (snd $1) (snd $3) (snd $5)) }
+  | Exp '->' Exp1 { (fst $1, AbsFstStudio.Replacement (fst $1) (snd $1) (snd $3)) }
   | Exp '->' Exp1 '||' Exp1 '_' Exp1 { (fst $1, AbsFstStudio.CReplacement (fst $1) (snd $1) (snd $3) (snd $5) (snd $7)) }
+  | Exp '->' Exp1 '//' Exp1 '_' Exp1 { (fst $1, AbsFstStudio.CSReplacement (fst $1) (snd $1) (snd $3) (snd $5) (snd $7)) }
   | Exp '.o.' Exp1 { (fst $1, AbsFstStudio.Composition (fst $1) (snd $1) (snd $3)) }
   | Exp '.x.' Exp1 { (fst $1, AbsFstStudio.CrossProduct (fst $1) (snd $1) (snd $3)) }
-  | Exp '=>' Exp1 '_' Exp1 { (fst $1, AbsFstStudio.Restriction (fst $1) (snd $1) (snd $3) (snd $5)) }
-  | Exp '@->' Exp1 { (fst $1, AbsFstStudio.LongReplace (fst $1) (snd $1) (snd $3)) }
   | Exp1 { (fst $1, (snd $1)) }
 
 Exp1 :: { (AbsFstStudio.BNFC'Position, AbsFstStudio.Exp) }
 Exp1
-  : Exp1 '&' Exp2 { (fst $1, AbsFstStudio.Intersect (fst $1) (snd $1) (snd $3)) }
+  : Exp2 '...' Exp2 { (fst $1, AbsFstStudio.Markup (fst $1) (snd $1) (snd $3)) }
   | Exp1 '-' Exp2 { (fst $1, AbsFstStudio.Minus (fst $1) (snd $1) (snd $3)) }
+  | Exp1 '&' Exp2 { (fst $1, AbsFstStudio.Intersect (fst $1) (snd $1) (snd $3)) }
   | Exp1 '|' Exp2 { (fst $1, AbsFstStudio.Union (fst $1) (snd $1) (snd $3)) }
   | Exp2 { (fst $1, (snd $1)) }
-  | Exp2 '...' Exp2 { (fst $1, AbsFstStudio.Markup (fst $1) (snd $1) (snd $3)) }
 
 Exp2 :: { (AbsFstStudio.BNFC'Position, AbsFstStudio.Exp) }
 Exp2
@@ -131,18 +131,18 @@ Exp3
 
 Exp4 :: { (AbsFstStudio.BNFC'Position, AbsFstStudio.Exp) }
 Exp4
-  : '(' Exp ')' { (uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1), (snd $2)) }
-  | '.#.' { (uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1), AbsFstStudio.Boundary (uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1))) }
-  | '0' { (uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1), AbsFstStudio.Epsilon (uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1))) }
+  : Exp4 '^' Integer { (fst $1, AbsFstStudio.NConcat (fst $1) (snd $1) (snd $3)) }
   | '<' Ident ListExp '>' { (uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1), AbsFstStudio.AppDecl (uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
-  | '?' { (uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1), AbsFstStudio.Any (uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1))) }
-  | '{' String '}' { (uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1), AbsFstStudio.Concats (uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | String { (fst $1, AbsFstStudio.Symbol (fst $1) (snd $1)) }
-  | String ':' String { (fst $1, AbsFstStudio.Relation (fst $1) (snd $1) (snd $3)) }
-  | Ident { (fst $1, AbsFstStudio.Variable (fst $1) (snd $1)) }
   | Exp4 '*' { (fst $1, AbsFstStudio.Star (fst $1) (snd $1)) }
   | Exp4 '+' { (fst $1, AbsFstStudio.Plus (fst $1) (snd $1)) }
-  | Exp4 '^' Integer { (fst $1, AbsFstStudio.NConcat (fst $1) (snd $1) (snd $3)) }
+  | String { (fst $1, AbsFstStudio.Symbol (fst $1) (snd $1)) }
+  | Ident { (fst $1, AbsFstStudio.Variable (fst $1) (snd $1)) }
+  | '{' String '}' { (uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1), AbsFstStudio.Concats (uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  | '?' { (uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1), AbsFstStudio.Any (uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1))) }
+  | '0' { (uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1), AbsFstStudio.Epsilon (uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1))) }
+  | String ':' String { (fst $1, AbsFstStudio.Relation (fst $1) (snd $1) (snd $3)) }
+  | '.#.' { (uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1), AbsFstStudio.Boundary (uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1))) }
+  | '(' Exp ')' { (uncurry AbsFstStudio.BNFC'Position (tokenLineCol $1), (snd $2)) }
 
 ListDef :: { (AbsFstStudio.BNFC'Position, [AbsFstStudio.Def]) }
 ListDef

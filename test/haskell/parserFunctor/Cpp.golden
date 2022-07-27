@@ -148,14 +148,14 @@ ListArg
 
 Stm :: { (AbsCpp.BNFC'Position, AbsCpp.Stm) }
 Stm
-  : 'if' '(' Exp ')' Stm 'else' Stm { (uncurry AbsCpp.BNFC'Position (tokenLineCol $1), AbsCpp.SIfElse (uncurry AbsCpp.BNFC'Position (tokenLineCol $1)) (snd $3) (snd $5) (snd $7)) }
-  | 'return' ';' { (uncurry AbsCpp.BNFC'Position (tokenLineCol $1), AbsCpp.SReturnVoid (uncurry AbsCpp.BNFC'Position (tokenLineCol $1))) }
+  : Exp ';' { (fst $1, AbsCpp.SExp (fst $1) (snd $1)) }
+  | Type ListId ';' { (fst $1, AbsCpp.SDecls (fst $1) (snd $1) (snd $2)) }
+  | Type Id '=' Exp ';' { (fst $1, AbsCpp.SInit (fst $1) (snd $1) (snd $2) (snd $4)) }
   | 'return' Exp ';' { (uncurry AbsCpp.BNFC'Position (tokenLineCol $1), AbsCpp.SReturn (uncurry AbsCpp.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  | 'return' ';' { (uncurry AbsCpp.BNFC'Position (tokenLineCol $1), AbsCpp.SReturnVoid (uncurry AbsCpp.BNFC'Position (tokenLineCol $1))) }
   | 'while' '(' Exp ')' Stm { (uncurry AbsCpp.BNFC'Position (tokenLineCol $1), AbsCpp.SWhile (uncurry AbsCpp.BNFC'Position (tokenLineCol $1)) (snd $3) (snd $5)) }
   | '{' ListStm '}' { (uncurry AbsCpp.BNFC'Position (tokenLineCol $1), AbsCpp.SBlock (uncurry AbsCpp.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | Exp ';' { (fst $1, AbsCpp.SExp (fst $1) (snd $1)) }
-  | Type Id '=' Exp ';' { (fst $1, AbsCpp.SInit (fst $1) (snd $1) (snd $2) (snd $4)) }
-  | Type ListId ';' { (fst $1, AbsCpp.SDecls (fst $1) (snd $1) (snd $2)) }
+  | 'if' '(' Exp ')' Stm 'else' Stm { (uncurry AbsCpp.BNFC'Position (tokenLineCol $1), AbsCpp.SIfElse (uncurry AbsCpp.BNFC'Position (tokenLineCol $1)) (snd $3) (snd $5) (snd $7)) }
 
 ListStm :: { (AbsCpp.BNFC'Position, [AbsCpp.Stm]) }
 ListStm
@@ -164,20 +164,20 @@ ListStm
 
 Exp15 :: { (AbsCpp.BNFC'Position, AbsCpp.Exp) }
 Exp15
-  : '(' Exp ')' { (uncurry AbsCpp.BNFC'Position (tokenLineCol $1), (snd $2)) }
+  : 'true' { (uncurry AbsCpp.BNFC'Position (tokenLineCol $1), AbsCpp.ETrue (uncurry AbsCpp.BNFC'Position (tokenLineCol $1))) }
   | 'false' { (uncurry AbsCpp.BNFC'Position (tokenLineCol $1), AbsCpp.EFalse (uncurry AbsCpp.BNFC'Position (tokenLineCol $1))) }
-  | 'true' { (uncurry AbsCpp.BNFC'Position (tokenLineCol $1), AbsCpp.ETrue (uncurry AbsCpp.BNFC'Position (tokenLineCol $1))) }
-  | Double { (fst $1, AbsCpp.EDouble (fst $1) (snd $1)) }
   | Integer { (fst $1, AbsCpp.EInt (fst $1) (snd $1)) }
+  | Double { (fst $1, AbsCpp.EDouble (fst $1) (snd $1)) }
   | String { (fst $1, AbsCpp.EString (fst $1) (snd $1)) }
   | Id { (fst $1, AbsCpp.EId (fst $1) (snd $1)) }
   | Id '(' ListExp ')' { (fst $1, AbsCpp.EApp (fst $1) (snd $1) (snd $3)) }
+  | '(' Exp ')' { (uncurry AbsCpp.BNFC'Position (tokenLineCol $1), (snd $2)) }
 
 Exp14 :: { (AbsCpp.BNFC'Position, AbsCpp.Exp) }
 Exp14
-  : Exp15 { (fst $1, (snd $1)) }
-  | Exp15 '++' { (fst $1, AbsCpp.EPIncr (fst $1) (snd $1)) }
+  : Exp15 '++' { (fst $1, AbsCpp.EPIncr (fst $1) (snd $1)) }
   | Exp15 '--' { (fst $1, AbsCpp.EPDecr (fst $1) (snd $1)) }
+  | Exp15 { (fst $1, (snd $1)) }
 
 Exp13 :: { (AbsCpp.BNFC'Position, AbsCpp.Exp) }
 Exp13
@@ -200,15 +200,15 @@ Exp11
 Exp9 :: { (AbsCpp.BNFC'Position, AbsCpp.Exp) }
 Exp9
   : Exp9 '<' Exp10 { (fst $1, AbsCpp.ELt (fst $1) (snd $1) (snd $3)) }
-  | Exp9 '<=' Exp10 { (fst $1, AbsCpp.ELtEq (fst $1) (snd $1) (snd $3)) }
   | Exp9 '>' Exp10 { (fst $1, AbsCpp.EGt (fst $1) (snd $1) (snd $3)) }
+  | Exp9 '<=' Exp10 { (fst $1, AbsCpp.ELtEq (fst $1) (snd $1) (snd $3)) }
   | Exp9 '>=' Exp10 { (fst $1, AbsCpp.EGtEq (fst $1) (snd $1) (snd $3)) }
   | Exp10 { (fst $1, (snd $1)) }
 
 Exp8 :: { (AbsCpp.BNFC'Position, AbsCpp.Exp) }
 Exp8
-  : Exp8 '!=' Exp9 { (fst $1, AbsCpp.ENEq (fst $1) (snd $1) (snd $3)) }
-  | Exp8 '==' Exp9 { (fst $1, AbsCpp.EEq (fst $1) (snd $1) (snd $3)) }
+  : Exp8 '==' Exp9 { (fst $1, AbsCpp.EEq (fst $1) (snd $1) (snd $3)) }
+  | Exp8 '!=' Exp9 { (fst $1, AbsCpp.ENEq (fst $1) (snd $1) (snd $3)) }
   | Exp9 { (fst $1, (snd $1)) }
 
 Exp4 :: { (AbsCpp.BNFC'Position, AbsCpp.Exp) }
@@ -223,8 +223,8 @@ Exp3
 
 Exp2 :: { (AbsCpp.BNFC'Position, AbsCpp.Exp) }
 Exp2
-  : Exp3 { (fst $1, (snd $1)) }
-  | Exp3 '=' Exp2 { (fst $1, AbsCpp.EAss (fst $1) (snd $1) (snd $3)) }
+  : Exp3 '=' Exp2 { (fst $1, AbsCpp.EAss (fst $1) (snd $1) (snd $3)) }
+  | Exp3 { (fst $1, (snd $1)) }
 
 Exp :: { (AbsCpp.BNFC'Position, AbsCpp.Exp) }
 Exp

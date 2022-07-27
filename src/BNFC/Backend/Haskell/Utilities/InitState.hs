@@ -96,17 +96,19 @@ sortFunctions
 
 -- | Sort parser rules and avoid reserved words.
 
-processParserRules :: ParserRules -> [(Cat, Map RHS RuleLabel)]
+processParserRules :: ParserRules -> [ParserRuleGroup]
 processParserRules =
-  map (second $ Map.map sanitizeRuleLabel) . sortParserRules
+  map (second $ map $ second sanitizeRuleLabel) . sortParserRules
 
 -- | Sort parser rules according to their
 -- definition order in the .cf file.
 
-sortParserRules :: ParserRules -> [(Cat, Map RHS RuleLabel)]
+sortParserRules :: ParserRules -> [ParserRuleGroup]
 sortParserRules
-  = map (second $ Map.map wpThing)  -- remove position
-  . sortOn getMinPos                -- sort by appearance in .cf file
+  = map (second $ map (second wpThing) . sortOn (wpPos . snd) . Map.toList)
+      -- sort rule group by appearance in .cf file; then remove position
+  . sortOn getMinPos
+      -- sort categories by appearance in .cf file
   . Map.toList
   where
     getMinPos :: (Cat, Map RHS (WithPosition RuleLabel)) -> Position

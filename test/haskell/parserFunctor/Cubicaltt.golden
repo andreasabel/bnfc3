@@ -163,15 +163,15 @@ ListImp
 
 Decl :: { (AbsCubicaltt.BNFC'Position, AbsCubicaltt.Decl) }
 Decl
-  : 'data' AIdent ListTele '=' ListLabel { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.DeclData (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $5)) }
+  : AIdent ListTele ':' Exp '=' ExpWhere { (fst $1, AbsCubicaltt.DeclDef (fst $1) (snd $1) (snd $2) (snd $4) (snd $6)) }
+  | 'data' AIdent ListTele '=' ListLabel { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.DeclData (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $5)) }
   | 'hdata' AIdent ListTele '=' ListLabel { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.DeclHData (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $5)) }
+  | AIdent ListTele ':' Exp '=' 'split' '{' ListBranch '}' { (fst $1, AbsCubicaltt.DeclSplit (fst $1) (snd $1) (snd $2) (snd $4) (snd $8)) }
+  | AIdent ListTele ':' Exp '=' 'undefined' { (fst $1, AbsCubicaltt.DeclUndef (fst $1) (snd $1) (snd $2) (snd $4)) }
   | 'mutual' '{' ListDecl '}' { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.DeclMutual (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $3)) }
   | 'opaque' AIdent { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.DeclOpaque (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $2)) }
   | 'transparent' AIdent { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.DeclTransparent (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $2)) }
   | 'transparent_all' { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.DeclTransparentAll (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1))) }
-  | AIdent ListTele ':' Exp '=' 'split' '{' ListBranch '}' { (fst $1, AbsCubicaltt.DeclSplit (fst $1) (snd $1) (snd $2) (snd $4) (snd $8)) }
-  | AIdent ListTele ':' Exp '=' 'undefined' { (fst $1, AbsCubicaltt.DeclUndef (fst $1) (snd $1) (snd $2) (snd $4)) }
-  | AIdent ListTele ':' Exp '=' ExpWhere { (fst $1, AbsCubicaltt.DeclDef (fst $1) (snd $1) (snd $2) (snd $4) (snd $6)) }
 
 ListDecl :: { (AbsCubicaltt.BNFC'Position, [AbsCubicaltt.Decl]) }
 ListDecl
@@ -181,23 +181,23 @@ ListDecl
 
 ExpWhere :: { (AbsCubicaltt.BNFC'Position, AbsCubicaltt.ExpWhere) }
 ExpWhere
-  : Exp { (fst $1, AbsCubicaltt.NoWhere (fst $1) (snd $1)) }
-  | Exp 'where' '{' ListDecl '}' { (fst $1, AbsCubicaltt.Where (fst $1) (snd $1) (snd $4)) }
+  : Exp 'where' '{' ListDecl '}' { (fst $1, AbsCubicaltt.Where (fst $1) (snd $1) (snd $4)) }
+  | Exp { (fst $1, AbsCubicaltt.NoWhere (fst $1) (snd $1)) }
 
 Exp :: { (AbsCubicaltt.BNFC'Position, AbsCubicaltt.Exp) }
 Exp
-  : '<' ListAIdent '>' Exp { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.PLam (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
+  : 'let' '{' ListDecl '}' 'in' Exp { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.Let (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $3) (snd $6)) }
   | '\\' ListPTele '->' Exp { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.Lam (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
-  | 'let' '{' ListDecl '}' 'in' Exp { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.Let (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $3) (snd $6)) }
+  | '<' ListAIdent '>' Exp { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.PLam (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
   | 'split@' Exp 'with' '{' ListBranch '}' { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.Split (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $5)) }
   | Exp1 { (fst $1, (snd $1)) }
 
 Exp1 :: { (AbsCubicaltt.BNFC'Position, AbsCubicaltt.Exp) }
 Exp1
-  : ListPTele '*' Exp1 { (fst $1, AbsCubicaltt.Sigma (fst $1) (snd $1) (snd $3)) }
+  : Exp2 '->' Exp1 { (fst $1, AbsCubicaltt.Fun (fst $1) (snd $1) (snd $3)) }
   | ListPTele '->' Exp1 { (fst $1, AbsCubicaltt.Pi (fst $1) (snd $1) (snd $3)) }
+  | ListPTele '*' Exp1 { (fst $1, AbsCubicaltt.Sigma (fst $1) (snd $1) (snd $3)) }
   | Exp2 { (fst $1, (snd $1)) }
-  | Exp2 '->' Exp1 { (fst $1, AbsCubicaltt.Fun (fst $1) (snd $1) (snd $3)) }
 
 Exp2 :: { (AbsCubicaltt.BNFC'Position, AbsCubicaltt.Exp) }
 Exp2
@@ -207,17 +207,17 @@ Exp2
 
 Exp3 :: { (AbsCubicaltt.BNFC'Position, AbsCubicaltt.Exp) }
 Exp3
-  : 'Glue' Exp4 System { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.Glue (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
-  | 'Id' Exp4 Exp4 Exp3 { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.Id (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $4)) }
-  | 'PathP' Exp4 Exp4 Exp4 { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.PathP (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $4)) }
+  : 'PathP' Exp4 Exp4 Exp4 { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.PathP (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $4)) }
   | 'comp' Exp4 Exp4 System { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.Comp (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $4)) }
-  | 'fill' Exp4 Exp4 System { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.Fill (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $4)) }
-  | 'glue' Exp4 System { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.GlueElem (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
   | 'hComp' Exp4 Exp4 System { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.HComp (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $4)) }
+  | 'transport' Exp4 Exp4 { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.Trans (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
+  | 'fill' Exp4 Exp4 System { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.Fill (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $4)) }
+  | 'Glue' Exp4 System { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.Glue (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
+  | 'glue' Exp4 System { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.GlueElem (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
+  | 'unglue' Exp4 System { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.UnGlueElem (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
+  | 'Id' Exp4 Exp4 Exp3 { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.Id (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $4)) }
   | 'idC' Exp4 System { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.IdPair (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
   | 'idJ' Exp4 Exp4 Exp4 Exp4 Exp4 Exp4 { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.IdJ (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $4) (snd $5) (snd $6) (snd $7)) }
-  | 'transport' Exp4 Exp4 { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.Trans (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
-  | 'unglue' Exp4 System { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.UnGlueElem (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
   | Exp4 { (fst $1, (snd $1)) }
 
 Exp4 :: { (AbsCubicaltt.BNFC'Position, AbsCubicaltt.Exp) }
@@ -228,12 +228,12 @@ Exp4
 
 Exp5 :: { (AbsCubicaltt.BNFC'Position, AbsCubicaltt.Exp) }
 Exp5
-  : '(' Exp ')' { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), (snd $2)) }
-  | '(' Exp ',' ListExp ')' { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.Pair (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
-  | 'U' { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.U (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1))) }
+  : '(' Exp ',' ListExp ')' { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.Pair (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
   | AIdent { (fst $1, AbsCubicaltt.Var (fst $1) (snd $1)) }
   | AIdent '{' Exp '}' { (fst $1, AbsCubicaltt.PCon (fst $1) (snd $1) (snd $3)) }
+  | 'U' { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.U (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1))) }
   | HoleIdent { (fst $1, AbsCubicaltt.Hole (fst $1) (snd $1)) }
+  | '(' Exp ')' { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), (snd $2)) }
 
 ListExp :: { (AbsCubicaltt.BNFC'Position, [AbsCubicaltt.Exp]) }
 ListExp
@@ -280,10 +280,10 @@ Formula1
 
 Formula2 :: { (AbsCubicaltt.BNFC'Position, AbsCubicaltt.Formula) }
 Formula2
-  : '(' Formula ')' { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), (snd $2)) }
-  | '-' Formula2 { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.Neg (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  : '-' Formula2 { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), AbsCubicaltt.Neg (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1)) (snd $2)) }
   | AIdent { (fst $1, AbsCubicaltt.Atom (fst $1) (snd $1)) }
   | Dir { (fst $1, AbsCubicaltt.Dir (fst $1) (snd $1)) }
+  | '(' Formula ')' { (uncurry AbsCubicaltt.BNFC'Position (tokenLineCol $1), (snd $2)) }
 
 Branch :: { (AbsCubicaltt.BNFC'Position, AbsCubicaltt.Branch) }
 Branch

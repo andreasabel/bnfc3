@@ -150,8 +150,8 @@ ListTdef
 
 MaybeTy :: { (AbsCore.BNFC'Position, AbsCore.MaybeTy) }
 MaybeTy
-  : {- empty -} { (AbsCore.BNFC'NoPosition, AbsCore.NoTy (AbsCore.BNFC'NoPosition)) }
-  | '=' Ty { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), AbsCore.JustTy (uncurry AbsCore.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  : '=' Ty { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), AbsCore.JustTy (uncurry AbsCore.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  | {- empty -} { (AbsCore.BNFC'NoPosition, AbsCore.NoTy (AbsCore.BNFC'NoPosition)) }
 
 Cdef :: { (AbsCore.BNFC'Position, AbsCore.Cdef) }
 Cdef
@@ -183,8 +183,8 @@ ListVdefg
 
 Vdef :: { (AbsCore.BNFC'Position, AbsCore.Vdef) }
 Vdef
-  : Ident '::' Ty '=' Exp { (fst $1, AbsCore.VdefU (fst $1) (snd $1) (snd $3) (snd $5)) }
-  | QualIdent '::' Ty '=' Exp { (fst $1, AbsCore.VdefQ (fst $1) (snd $1) (snd $3) (snd $5)) }
+  : QualIdent '::' Ty '=' Exp { (fst $1, AbsCore.VdefQ (fst $1) (snd $1) (snd $3) (snd $5)) }
+  | Ident '::' Ty '=' Exp { (fst $1, AbsCore.VdefU (fst $1) (snd $1) (snd $3) (snd $5)) }
 
 ListVdef :: { (AbsCore.BNFC'Position, [AbsCore.Vdef]) }
 ListVdef
@@ -193,31 +193,31 @@ ListVdef
 
 Exp2 :: { (AbsCore.BNFC'Position, AbsCore.Exp) }
 Exp2
-  : '(' Exp ')' { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), (snd $2)) }
-  | Ident { (fst $1, AbsCore.Var (fst $1) (snd $1)) }
-  | Lit { (fst $1, AbsCore.Litc (fst $1) (snd $1)) }
+  : Ident { (fst $1, AbsCore.Var (fst $1) (snd $1)) }
   | QualIdent { (fst $1, AbsCore.Dcon (fst $1) (snd $1)) }
+  | Lit { (fst $1, AbsCore.Litc (fst $1) (snd $1)) }
+  | '(' Exp ')' { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), (snd $2)) }
 
 Exp1 :: { (AbsCore.BNFC'Position, AbsCore.Exp) }
 Exp1
-  : Exp1 '@' Ty2 { (fst $1, AbsCore.Appt (fst $1) (snd $1) (snd $3)) }
-  | Exp1 Exp2 { (fst $1, AbsCore.App (fst $1) (snd $1) (snd $2)) }
+  : Exp1 Exp2 { (fst $1, AbsCore.App (fst $1) (snd $1) (snd $2)) }
+  | Exp1 '@' Ty2 { (fst $1, AbsCore.Appt (fst $1) (snd $1) (snd $3)) }
   | Exp2 { (fst $1, (snd $1)) }
 
 Exp :: { (AbsCore.BNFC'Position, AbsCore.Exp) }
 Exp
-  : '%case' Exp2 '%of' Vbind '{' ListAlt '}' { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), AbsCore.Case (uncurry AbsCore.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4) (snd $6)) }
-  | '%coerce' Ty2 Exp { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), AbsCore.Coerce (uncurry AbsCore.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
-  | '%external' String Ty { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), AbsCore.External (uncurry AbsCore.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
+  : '\\' ListBind '->' Exp { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), AbsCore.Lams (uncurry AbsCore.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
   | '%let' Vdefg '%in' Exp { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), AbsCore.Let (uncurry AbsCore.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
+  | '%case' Exp2 '%of' Vbind '{' ListAlt '}' { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), AbsCore.Case (uncurry AbsCore.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4) (snd $6)) }
+  | '%coerce' Ty2 Exp { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), AbsCore.Coerce (uncurry AbsCore.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
   | '%note' String Exp { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), AbsCore.Note (uncurry AbsCore.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
-  | '\\' ListBind '->' Exp { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), AbsCore.Lams (uncurry AbsCore.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
+  | '%external' String Ty { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), AbsCore.External (uncurry AbsCore.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
   | Exp1 { (fst $1, (snd $1)) }
 
 Bind :: { (AbsCore.BNFC'Position, AbsCore.Bind) }
 Bind
-  : '@' Tbind { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), AbsCore.Tb (uncurry AbsCore.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | Vbind { (fst $1, AbsCore.Vb (fst $1) (snd $1)) }
+  : Vbind { (fst $1, AbsCore.Vb (fst $1) (snd $1)) }
+  | '@' Tbind { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), AbsCore.Tb (uncurry AbsCore.BNFC'Position (tokenLineCol $1)) (snd $2)) }
 
 ListBind :: { (AbsCore.BNFC'Position, [AbsCore.Bind]) }
 ListBind
@@ -226,9 +226,9 @@ ListBind
 
 Alt :: { (AbsCore.BNFC'Position, AbsCore.Alt) }
 Alt
-  : '%_' '->' Exp { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), AbsCore.Adefault (uncurry AbsCore.BNFC'Position (tokenLineCol $1)) (snd $3)) }
+  : QualIdent ListATbind ListVbind '->' Exp { (fst $1, AbsCore.Acon (fst $1) (snd $1) (snd $2) (snd $3) (snd $5)) }
   | Lit '->' Exp { (fst $1, AbsCore.Alit (fst $1) (snd $1) (snd $3)) }
-  | QualIdent ListATbind ListVbind '->' Exp { (fst $1, AbsCore.Acon (fst $1) (snd $1) (snd $2) (snd $3) (snd $5)) }
+  | '%_' '->' Exp { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), AbsCore.Adefault (uncurry AbsCore.BNFC'Position (tokenLineCol $1)) (snd $3)) }
 
 ListAlt :: { (AbsCore.BNFC'Position, [AbsCore.Alt]) }
 ListAlt
@@ -265,9 +265,9 @@ ListATbind
 
 Ty2 :: { (AbsCore.BNFC'Position, AbsCore.Ty) }
 Ty2
-  : '(' Ty ')' { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), (snd $2)) }
-  | Ident { (fst $1, AbsCore.Tvar (fst $1) (snd $1)) }
+  : Ident { (fst $1, AbsCore.Tvar (fst $1) (snd $1)) }
   | QualIdent { (fst $1, AbsCore.Tcon (fst $1) (snd $1)) }
+  | '(' Ty ')' { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), (snd $2)) }
 
 Ty1 :: { (AbsCore.BNFC'Position, AbsCore.Ty) }
 Ty1
@@ -276,27 +276,27 @@ Ty1
 
 Ty :: { (AbsCore.BNFC'Position, AbsCore.Ty) }
 Ty
-  : '%forall' ListTbind '.' Ty { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), AbsCore.Tforalls (uncurry AbsCore.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
+  : Ty1 '->' Ty { (fst $1, AbsCore.TArrow (fst $1) (snd $1) (snd $3)) }
+  | '%forall' ListTbind '.' Ty { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), AbsCore.Tforalls (uncurry AbsCore.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
   | Ty1 { (fst $1, (snd $1)) }
-  | Ty1 '->' Ty { (fst $1, AbsCore.TArrow (fst $1) (snd $1) (snd $3)) }
 
 Kind1 :: { (AbsCore.BNFC'Position, AbsCore.Kind) }
 Kind1
-  : '#' { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), AbsCore.Kunlifted (uncurry AbsCore.BNFC'Position (tokenLineCol $1))) }
-  | '(' Kind ')' { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), (snd $2)) }
-  | '*' { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), AbsCore.Klifted (uncurry AbsCore.BNFC'Position (tokenLineCol $1))) }
+  : '*' { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), AbsCore.Klifted (uncurry AbsCore.BNFC'Position (tokenLineCol $1))) }
+  | '#' { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), AbsCore.Kunlifted (uncurry AbsCore.BNFC'Position (tokenLineCol $1))) }
   | '?' { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), AbsCore.Kopen (uncurry AbsCore.BNFC'Position (tokenLineCol $1))) }
+  | '(' Kind ')' { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), (snd $2)) }
 
 Kind :: { (AbsCore.BNFC'Position, AbsCore.Kind) }
 Kind
-  : Kind1 { (fst $1, (snd $1)) }
-  | Kind1 '->' Kind { (fst $1, AbsCore.Karrow (fst $1) (snd $1) (snd $3)) }
+  : Kind1 '->' Kind { (fst $1, AbsCore.Karrow (fst $1) (snd $1) (snd $3)) }
+  | Kind1 { (fst $1, (snd $1)) }
 
 Lit :: { (AbsCore.BNFC'Position, AbsCore.Lit) }
 Lit
-  : '(' Char '::' Ty2 ')' { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), AbsCore.Lchar (uncurry AbsCore.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
+  : '(' Integer '::' Ty2 ')' { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), AbsCore.Lint (uncurry AbsCore.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
   | '(' Double '::' Ty2 ')' { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), AbsCore.Lrational (uncurry AbsCore.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
-  | '(' Integer '::' Ty2 ')' { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), AbsCore.Lint (uncurry AbsCore.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
+  | '(' Char '::' Ty2 ')' { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), AbsCore.Lchar (uncurry AbsCore.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
   | '(' String '::' Ty2 ')' { (uncurry AbsCore.BNFC'Position (tokenLineCol $1), AbsCore.Lstring (uncurry AbsCore.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
 
 QualIdent :: { (AbsCore.BNFC'Position, AbsCore.QualIdent) }

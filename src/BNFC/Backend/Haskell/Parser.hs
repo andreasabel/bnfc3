@@ -11,6 +11,7 @@ import qualified Data.Map    as Map
 import           Data.String (fromString)
 
 import BNFC.Backend.Common.StringUtils (escapeChars)
+import BNFC.Backend.Common.AbstractSyntax
 import BNFC.Backend.Common.Utils as Utils
 
 import BNFC.Backend.CommonInterface.Backend
@@ -38,7 +39,7 @@ haskellParser lbnf = do
   return [(mkFilePath inDirectory nSpace cfName "Par" "y", parserSpecification)]
 
 cf2parser :: LBNF
-          -> [(Cat, Map RHS RuleLabel)]
+          -> [ParserRuleGroup]
           -> String
           -> Bool
           -> Maybe String
@@ -50,7 +51,7 @@ cf2parser lbnf rules cfName inDir nameSpace tokenText tokens functor =
   docToString defaultLayoutOptions $ cf2doc lbnf rules cfName inDir nameSpace tokenText tokens functor
 
 cf2doc :: LBNF
-       -> [(Cat, Map RHS RuleLabel)]
+       -> [ParserRuleGroup]
        -> String
        -> Bool
        -> Maybe String
@@ -265,21 +266,20 @@ specialRule lbnf absName tokenText functor t = case t of
 -- Happy rules.
 happyRules :: ModuleName
            -> Bool
-           -> [(Cat, Map RHS RuleLabel)]
+           -> [ParserRuleGroup]
            -> Doc ()
 happyRules absName functor =
   vsep .
   intersperse emptyDoc .
-  fmap (uncurry (printRule absName functor))
+  map (printRule absName functor)
 
 printRule :: ModuleName
           -> Bool
-          -> Cat
-          -> Map RHS RuleLabel
+          -> ParserRuleGroup
           -> Doc ()
-printRule absName functor category rhs = vsep
+printRule absName functor (category, rhs) = vsep
   [ catName <+> "::" <+> ruleType
-  , hang 2 $ vsep [ catName, vsep $ zipWith (<+>) (":" : repeat "|") ruleCases]
+  , hang 2 $ vsep [ catName, vsep $ zipWith (<+>) (":" : repeat "|") ruleCases ]
   ]
   where
 
@@ -303,7 +303,7 @@ printRule absName functor category rhs = vsep
           else fromString $ qualify absName $ printCatName category
 
     ruleCases :: [Doc ()]
-    ruleCases = constructRule functor absName <$> Map.toList rhs
+    ruleCases = map (constructRule functor absName) rhs
 
 
 constructRule :: Bool -> ModuleName -> (RHS, RuleLabel) -> Doc ()

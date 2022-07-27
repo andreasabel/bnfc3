@@ -148,14 +148,14 @@ ListArg
 
 Stm :: { AbsCpp.Stm }
 Stm
-  : 'if' '(' Exp ')' Stm 'else' Stm { AbsCpp.SIfElse $3 $5 $7 }
-  | 'return' ';' { AbsCpp.SReturnVoid }
+  : Exp ';' { AbsCpp.SExp $1 }
+  | Type ListId ';' { AbsCpp.SDecls $1 $2 }
+  | Type Id '=' Exp ';' { AbsCpp.SInit $1 $2 $4 }
   | 'return' Exp ';' { AbsCpp.SReturn $2 }
+  | 'return' ';' { AbsCpp.SReturnVoid }
   | 'while' '(' Exp ')' Stm { AbsCpp.SWhile $3 $5 }
   | '{' ListStm '}' { AbsCpp.SBlock $2 }
-  | Exp ';' { AbsCpp.SExp $1 }
-  | Type Id '=' Exp ';' { AbsCpp.SInit $1 $2 $4 }
-  | Type ListId ';' { AbsCpp.SDecls $1 $2 }
+  | 'if' '(' Exp ')' Stm 'else' Stm { AbsCpp.SIfElse $3 $5 $7 }
 
 ListStm :: { [AbsCpp.Stm] }
 ListStm
@@ -164,20 +164,20 @@ ListStm
 
 Exp15 :: { AbsCpp.Exp }
 Exp15
-  : '(' Exp ')' { $2 }
+  : 'true' { AbsCpp.ETrue }
   | 'false' { AbsCpp.EFalse }
-  | 'true' { AbsCpp.ETrue }
-  | Double { AbsCpp.EDouble $1 }
   | Integer { AbsCpp.EInt $1 }
+  | Double { AbsCpp.EDouble $1 }
   | String { AbsCpp.EString $1 }
   | Id { AbsCpp.EId $1 }
   | Id '(' ListExp ')' { AbsCpp.EApp $1 $3 }
+  | '(' Exp ')' { $2 }
 
 Exp14 :: { AbsCpp.Exp }
 Exp14
-  : Exp15 { $1 }
-  | Exp15 '++' { AbsCpp.EPIncr $1 }
+  : Exp15 '++' { AbsCpp.EPIncr $1 }
   | Exp15 '--' { AbsCpp.EPDecr $1 }
+  | Exp15 { $1 }
 
 Exp13 :: { AbsCpp.Exp }
 Exp13
@@ -200,15 +200,15 @@ Exp11
 Exp9 :: { AbsCpp.Exp }
 Exp9
   : Exp9 '<' Exp10 { AbsCpp.ELt $1 $3 }
-  | Exp9 '<=' Exp10 { AbsCpp.ELtEq $1 $3 }
   | Exp9 '>' Exp10 { AbsCpp.EGt $1 $3 }
+  | Exp9 '<=' Exp10 { AbsCpp.ELtEq $1 $3 }
   | Exp9 '>=' Exp10 { AbsCpp.EGtEq $1 $3 }
   | Exp10 { $1 }
 
 Exp8 :: { AbsCpp.Exp }
 Exp8
-  : Exp8 '!=' Exp9 { AbsCpp.ENEq $1 $3 }
-  | Exp8 '==' Exp9 { AbsCpp.EEq $1 $3 }
+  : Exp8 '==' Exp9 { AbsCpp.EEq $1 $3 }
+  | Exp8 '!=' Exp9 { AbsCpp.ENEq $1 $3 }
   | Exp9 { $1 }
 
 Exp4 :: { AbsCpp.Exp }
@@ -223,8 +223,8 @@ Exp3
 
 Exp2 :: { AbsCpp.Exp }
 Exp2
-  : Exp3 { $1 }
-  | Exp3 '=' Exp2 { AbsCpp.EAss $1 $3 }
+  : Exp3 '=' Exp2 { AbsCpp.EAss $1 $3 }
+  | Exp3 { $1 }
 
 Exp :: { AbsCpp.Exp }
 Exp

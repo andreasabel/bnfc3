@@ -74,9 +74,9 @@ Database
 
 Clause :: { AbsProlog.Clause }
 Clause
-  : ':-' ListPredicate { AbsProlog.Directive $2 }
-  | Predicate { AbsProlog.Fact $1 }
+  : Predicate { AbsProlog.Fact $1 }
   | Predicate ':-' ListPredicate { AbsProlog.Rule $1 $3 }
+  | ':-' ListPredicate { AbsProlog.Directive $2 }
 
 Predicate :: { AbsProlog.Predicate }
 Predicate
@@ -86,14 +86,14 @@ Predicate
 Term :: { AbsProlog.Term }
 Term
   : Atom { AbsProlog.TAtom $1 }
+  | Var { AbsProlog.VarT $1 }
   | Atom '(' ListTerm ')' { AbsProlog.Complex $1 $3 }
   | List { AbsProlog.TList $1 }
-  | Var { AbsProlog.VarT $1 }
 
 Atom :: { AbsProlog.Atom }
 Atom
-  : '\'' Ident '\'' { AbsProlog.EAtm $2 }
-  | LIdent { AbsProlog.Atm $1 }
+  : LIdent { AbsProlog.Atm $1 }
+  | '\'' Ident '\'' { AbsProlog.EAtm $2 }
 
 Var :: { AbsProlog.Var }
 Var

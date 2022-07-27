@@ -150,8 +150,8 @@ ListTdef
 
 MaybeTy :: { AbsCore.MaybeTy }
 MaybeTy
-  : {- empty -} { AbsCore.NoTy }
-  | '=' Ty { AbsCore.JustTy $2 }
+  : '=' Ty { AbsCore.JustTy $2 }
+  | {- empty -} { AbsCore.NoTy }
 
 Cdef :: { AbsCore.Cdef }
 Cdef
@@ -183,8 +183,8 @@ ListVdefg
 
 Vdef :: { AbsCore.Vdef }
 Vdef
-  : Ident '::' Ty '=' Exp { AbsCore.VdefU $1 $3 $5 }
-  | QualIdent '::' Ty '=' Exp { AbsCore.VdefQ $1 $3 $5 }
+  : QualIdent '::' Ty '=' Exp { AbsCore.VdefQ $1 $3 $5 }
+  | Ident '::' Ty '=' Exp { AbsCore.VdefU $1 $3 $5 }
 
 ListVdef :: { [AbsCore.Vdef] }
 ListVdef
@@ -193,31 +193,31 @@ ListVdef
 
 Exp2 :: { AbsCore.Exp }
 Exp2
-  : '(' Exp ')' { $2 }
-  | Ident { AbsCore.Var $1 }
-  | Lit { AbsCore.Litc $1 }
+  : Ident { AbsCore.Var $1 }
   | QualIdent { AbsCore.Dcon $1 }
+  | Lit { AbsCore.Litc $1 }
+  | '(' Exp ')' { $2 }
 
 Exp1 :: { AbsCore.Exp }
 Exp1
-  : Exp1 '@' Ty2 { AbsCore.Appt $1 $3 }
-  | Exp1 Exp2 { AbsCore.App $1 $2 }
+  : Exp1 Exp2 { AbsCore.App $1 $2 }
+  | Exp1 '@' Ty2 { AbsCore.Appt $1 $3 }
   | Exp2 { $1 }
 
 Exp :: { AbsCore.Exp }
 Exp
-  : '%case' Exp2 '%of' Vbind '{' ListAlt '}' { AbsCore.Case $2 $4 $6 }
-  | '%coerce' Ty2 Exp { AbsCore.Coerce $2 $3 }
-  | '%external' String Ty { AbsCore.External $2 $3 }
+  : '\\' ListBind '->' Exp { AbsCore.Lams $2 $4 }
   | '%let' Vdefg '%in' Exp { AbsCore.Let $2 $4 }
+  | '%case' Exp2 '%of' Vbind '{' ListAlt '}' { AbsCore.Case $2 $4 $6 }
+  | '%coerce' Ty2 Exp { AbsCore.Coerce $2 $3 }
   | '%note' String Exp { AbsCore.Note $2 $3 }
-  | '\\' ListBind '->' Exp { AbsCore.Lams $2 $4 }
+  | '%external' String Ty { AbsCore.External $2 $3 }
   | Exp1 { $1 }
 
 Bind :: { AbsCore.Bind }
 Bind
-  : '@' Tbind { AbsCore.Tb $2 }
-  | Vbind { AbsCore.Vb $1 }
+  : Vbind { AbsCore.Vb $1 }
+  | '@' Tbind { AbsCore.Tb $2 }
 
 ListBind :: { [AbsCore.Bind] }
 ListBind
@@ -226,9 +226,9 @@ ListBind
 
 Alt :: { AbsCore.Alt }
 Alt
-  : '%_' '->' Exp { AbsCore.Adefault $3 }
+  : QualIdent ListATbind ListVbind '->' Exp { AbsCore.Acon $1 $2 $3 $5 }
   | Lit '->' Exp { AbsCore.Alit $1 $3 }
-  | QualIdent ListATbind ListVbind '->' Exp { AbsCore.Acon $1 $2 $3 $5 }
+  | '%_' '->' Exp { AbsCore.Adefault $3 }
 
 ListAlt :: { [AbsCore.Alt] }
 ListAlt
@@ -265,9 +265,9 @@ ListATbind
 
 Ty2 :: { AbsCore.Ty }
 Ty2
-  : '(' Ty ')' { $2 }
-  | Ident { AbsCore.Tvar $1 }
+  : Ident { AbsCore.Tvar $1 }
   | QualIdent { AbsCore.Tcon $1 }
+  | '(' Ty ')' { $2 }
 
 Ty1 :: { AbsCore.Ty }
 Ty1
@@ -276,27 +276,27 @@ Ty1
 
 Ty :: { AbsCore.Ty }
 Ty
-  : '%forall' ListTbind '.' Ty { AbsCore.Tforalls $2 $4 }
+  : Ty1 '->' Ty { AbsCore.TArrow $1 $3 }
+  | '%forall' ListTbind '.' Ty { AbsCore.Tforalls $2 $4 }
   | Ty1 { $1 }
-  | Ty1 '->' Ty { AbsCore.TArrow $1 $3 }
 
 Kind1 :: { AbsCore.Kind }
 Kind1
-  : '#' { AbsCore.Kunlifted }
-  | '(' Kind ')' { $2 }
-  | '*' { AbsCore.Klifted }
+  : '*' { AbsCore.Klifted }
+  | '#' { AbsCore.Kunlifted }
   | '?' { AbsCore.Kopen }
+  | '(' Kind ')' { $2 }
 
 Kind :: { AbsCore.Kind }
 Kind
-  : Kind1 { $1 }
-  | Kind1 '->' Kind { AbsCore.Karrow $1 $3 }
+  : Kind1 '->' Kind { AbsCore.Karrow $1 $3 }
+  | Kind1 { $1 }
 
 Lit :: { AbsCore.Lit }
 Lit
-  : '(' Char '::' Ty2 ')' { AbsCore.Lchar $2 $4 }
+  : '(' Integer '::' Ty2 ')' { AbsCore.Lint $2 $4 }
   | '(' Double '::' Ty2 ')' { AbsCore.Lrational $2 $4 }
-  | '(' Integer '::' Ty2 ')' { AbsCore.Lint $2 $4 }
+  | '(' Char '::' Ty2 ')' { AbsCore.Lchar $2 $4 }
   | '(' String '::' Ty2 ')' { AbsCore.Lstring $2 $4 }
 
 QualIdent :: { AbsCore.QualIdent }

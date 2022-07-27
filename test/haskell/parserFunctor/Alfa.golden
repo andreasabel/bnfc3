@@ -174,35 +174,35 @@ ListDef
 
 Decl :: { (AbsAlfa.BNFC'Position, AbsAlfa.Decl) }
 Decl
-  : Import { (fst $1, AbsAlfa.DImp (fst $1) (snd $1)) }
-  | ListDefAttr Def { (fst $1, AbsAlfa.DDef (fst $1) (snd $1) (snd $2)) }
+  : ListDefAttr Def { (fst $1, AbsAlfa.DDef (fst $1) (snd $1) (snd $2)) }
+  | Import { (fst $1, AbsAlfa.DImp (fst $1) (snd $1)) }
 
 Def :: { (AbsAlfa.BNFC'Position, AbsAlfa.Def) }
 Def
-  : 'data' AIdent ListTyping '=' ListConstructor { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.Data (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $5)) }
-  | 'mutual' '{' ListDef '}' { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.Mutual (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $3)) }
-  | 'open' Exp 'use' ListOpenArg { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.Open (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
-  | 'package' AIdent ListTyping 'where' PackageBody { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.Package (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $5)) }
-  | 'postulate' AIdent ListTyping '::' Exp { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.Axiom (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $5)) }
-  | 'type' AIdent ListTyping '=' Exp { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.Type (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $5)) }
-  | Comment { (fst $1, AbsAlfa.Commt (fst $1) (snd $1)) }
+  : AIdent ListVarDecl '::' Exp '=' Exp { (fst $1, AbsAlfa.Value (fst $1) (snd $1) (snd $2) (snd $4) (snd $6)) }
   | AIdent '=' Exp { (fst $1, AbsAlfa.Binding (fst $1) (snd $1) (snd $3)) }
-  | AIdent ListVarDecl '::' Exp '=' Exp { (fst $1, AbsAlfa.Value (fst $1) (snd $1) (snd $2) (snd $4) (snd $6)) }
+  | 'package' AIdent ListTyping 'where' PackageBody { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.Package (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $5)) }
+  | 'open' Exp 'use' ListOpenArg { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.Open (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
+  | 'data' AIdent ListTyping '=' ListConstructor { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.Data (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $5)) }
+  | 'type' AIdent ListTyping '=' Exp { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.Type (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $5)) }
+  | 'postulate' AIdent ListTyping '::' Exp { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.Axiom (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $5)) }
+  | 'mutual' '{' ListDef '}' { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.Mutual (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $3)) }
+  | Comment { (fst $1, AbsAlfa.Commt (fst $1) (snd $1)) }
 
 Exp4 :: { (AbsAlfa.BNFC'Position, AbsAlfa.Exp) }
 Exp4
-  : '#' Integer { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.EStar (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | '(' Exp ')' { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), (snd $2)) }
-  | '?' { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.EMeta (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1))) }
+  : AIdent { (fst $1, AbsAlfa.EVar (fst $1) (snd $1)) }
+  | AIdent '@_' { (fst $1, AbsAlfa.ECon (fst $1) (snd $1)) }
   | 'Set' { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.ESet (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1))) }
   | 'Type' { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.EType (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1))) }
+  | '?' { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.EMeta (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1))) }
+  | '#' Integer { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.EStar (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $2)) }
   | '_' { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.EMetaU (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1))) }
-  | Char { (fst $1, AbsAlfa.EChar (fst $1) (snd $1)) }
-  | Double { (fst $1, AbsAlfa.EDouble (fst $1) (snd $1)) }
-  | Integer { (fst $1, AbsAlfa.EInt (fst $1) (snd $1)) }
   | String { (fst $1, AbsAlfa.EString (fst $1) (snd $1)) }
-  | AIdent { (fst $1, AbsAlfa.EVar (fst $1) (snd $1)) }
-  | AIdent '@_' { (fst $1, AbsAlfa.ECon (fst $1) (snd $1)) }
+  | Char { (fst $1, AbsAlfa.EChar (fst $1) (snd $1)) }
+  | Integer { (fst $1, AbsAlfa.EInt (fst $1) (snd $1)) }
+  | Double { (fst $1, AbsAlfa.EDouble (fst $1) (snd $1)) }
+  | '(' Exp ')' { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), (snd $2)) }
 
 Exp3 :: { (AbsAlfa.BNFC'Position, AbsAlfa.Exp) }
 Exp3
@@ -211,26 +211,26 @@ Exp3
 
 Exp1 :: { (AbsAlfa.BNFC'Position, AbsAlfa.Exp) }
 Exp1
-  : 'sig' '{' ListFieldDecl '}' { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.ESig (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $3)) }
+  : Exp1 Exp2 { (fst $1, AbsAlfa.EApp (fst $1) (snd $1) (snd $2)) }
+  | 'sig' '{' ListFieldDecl '}' { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.ESig (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $3)) }
   | 'struct' '{' ListBinding '}' { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.EStr (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $3)) }
-  | Exp1 Exp2 { (fst $1, AbsAlfa.EApp (fst $1) (snd $1) (snd $2)) }
   | Exp2 { (fst $1, (snd $1)) }
 
 Exp :: { (AbsAlfa.BNFC'Position, AbsAlfa.Exp) }
 Exp
-  : '\\' VarDecl Arrow Exp { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.EAbs (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $4)) }
-  | '\\' ListAIdent Arrow Exp { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.EAbsUnt (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $4)) }
-  | 'case' Exp 'of' '{' ListBranch '}' { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.ECase (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $5)) }
+  : Exp1 Infix Exp1 { (fst $1, AbsAlfa.EInfix (fst $1) (snd $1) (snd $2) (snd $3)) }
   | 'data' ListConstructor { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.ESum (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | 'idata' ListVarDecl ListIndConstructor { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.EIData (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
+  | VarDecl Arrow Exp { (fst $1, AbsAlfa.EPi (fst $1) (snd $1) (snd $2) (snd $3)) }
+  | Exp1 Arrow Exp { (fst $1, AbsAlfa.EFun (fst $1) (snd $1) (snd $2) (snd $3)) }
+  | '\\' VarDecl Arrow Exp { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.EAbs (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $4)) }
+  | '\\' ListAIdent Arrow Exp { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.EAbsUnt (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $4)) }
   | 'let' '{' ListDecl '}' 'in' Exp { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.ELet (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $3) (snd $6)) }
   | 'open' Exp 'use' ListOpenArg 'in' Exp { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.EOpen (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4) (snd $6)) }
+  | 'case' Exp 'of' '{' ListBranch '}' { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.ECase (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $5)) }
+  | 'idata' ListVarDecl ListIndConstructor { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.EIData (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
   | Comment Exp1 { (fst $1, AbsAlfa.ECommL (fst $1) (snd $1) (snd $2)) }
-  | VarDecl Arrow Exp { (fst $1, AbsAlfa.EPi (fst $1) (snd $1) (snd $2) (snd $3)) }
-  | Exp1 { (fst $1, (snd $1)) }
   | Exp1 Comment { (fst $1, AbsAlfa.ECommR (fst $1) (snd $1) (snd $2)) }
-  | Exp1 Infix Exp1 { (fst $1, AbsAlfa.EInfix (fst $1) (snd $1) (snd $2) (snd $3)) }
-  | Exp1 Arrow Exp { (fst $1, AbsAlfa.EFun (fst $1) (snd $1) (snd $2) (snd $3)) }
+  | Exp1 { (fst $1, (snd $1)) }
 
 Exp2 :: { (AbsAlfa.BNFC'Position, AbsAlfa.Exp) }
 Exp2
@@ -257,8 +257,8 @@ VarDecl
 
 Bound :: { (AbsAlfa.BNFC'Position, AbsAlfa.Bound) }
 Bound
-  : '|' AIdent { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.BHide (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | AIdent { (fst $1, AbsAlfa.BVar (fst $1) (snd $1)) }
+  : AIdent { (fst $1, AbsAlfa.BVar (fst $1) (snd $1)) }
+  | '|' AIdent { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.BHide (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $2)) }
 
 ListBound :: { (AbsAlfa.BNFC'Position, [AbsAlfa.Bound]) }
 ListBound
@@ -282,8 +282,8 @@ ListFieldDecl
 
 Branch :: { (AbsAlfa.BNFC'Position, AbsAlfa.Branch) }
 Branch
-  : '(' AIdent Infix AIdent ')' '->' Exp { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.BranchInf (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $4) (snd $7)) }
-  | '(' AIdent ListAIdent ')' '->' Exp { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.BranchCon (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $6)) }
+  : '(' AIdent ListAIdent ')' '->' Exp { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.BranchCon (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $6)) }
+  | '(' AIdent Infix AIdent ')' '->' Exp { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.BranchInf (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $4) (snd $7)) }
   | AIdent '->' Exp { (fst $1, AbsAlfa.BranchVar (fst $1) (snd $1) (snd $3)) }
 
 ListBranch :: { (AbsAlfa.BNFC'Position, [AbsAlfa.Branch]) }
@@ -336,15 +336,15 @@ OpenArg :: { (AbsAlfa.BNFC'Position, AbsAlfa.OpenArg) }
 OpenArg
   : ListDefAttr AIdent { (fst $1, AbsAlfa.OArg (fst $1) (snd $1) (snd $2)) }
   | ListDefAttr AIdent '::' Exp { (fst $1, AbsAlfa.OArgT (fst $1) (snd $1) (snd $2) (snd $4)) }
-  | ListDefAttr AIdent '::' Exp '=' Exp { (fst $1, AbsAlfa.OArgTD (fst $1) (snd $1) (snd $2) (snd $4) (snd $6)) }
   | ListDefAttr AIdent '=' Exp { (fst $1, AbsAlfa.OArgD (fst $1) (snd $1) (snd $2) (snd $4)) }
+  | ListDefAttr AIdent '::' Exp '=' Exp { (fst $1, AbsAlfa.OArgTD (fst $1) (snd $1) (snd $2) (snd $4) (snd $6)) }
 
 DefAttr :: { (AbsAlfa.BNFC'Position, AbsAlfa.DefAttr) }
 DefAttr
-  : 'abstract' { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.Abstract (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1))) }
-  | 'concrete' { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.Concrete (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1))) }
-  | 'private' { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.Private (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1))) }
+  : 'private' { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.Private (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1))) }
   | 'public' { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.Public (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1))) }
+  | 'abstract' { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.Abstract (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1))) }
+  | 'concrete' { (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1), AbsAlfa.Concrete (uncurry AbsAlfa.BNFC'Position (tokenLineCol $1))) }
 
 Import :: { (AbsAlfa.BNFC'Position, AbsAlfa.Import) }
 Import

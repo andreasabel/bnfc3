@@ -135,20 +135,20 @@ ListItem
 
 Def :: { (AbsLBNF.BNFC'Position, AbsLBNF.Def) }
 Def
-  : 'coercions' Ident Integer { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.Coercions (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
+  : Label '.' Cat '::=' ListItem { (fst $1, AbsLBNF.Rule (fst $1) (snd $1) (snd $3) (snd $5)) }
   | 'comment' String { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.Comment (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
   | 'comment' String String { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.Comments (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
-  | 'entrypoints' ListIdent { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.Entryp (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
   | 'internal' Label '.' Cat '::=' ListItem { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.Internal (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4) (snd $6)) }
-  | 'layout' 'stop' ListString { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.LayoutStop (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1)) (snd $3)) }
-  | 'layout' 'toplevel' { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.LayoutTop (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1))) }
-  | 'layout' ListString { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.Layout (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  | 'token' Ident Reg { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.Token (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
   | 'position' 'token' Ident Reg { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.PosToken (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1)) (snd $3) (snd $4)) }
-  | 'rules' Ident '::=' ListRHS { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.Rules (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
+  | 'entrypoints' ListIdent { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.Entryp (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
   | 'separator' MinimumSize Cat String { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.Separator (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $4)) }
   | 'terminator' MinimumSize Cat String { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.Terminator (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $4)) }
-  | 'token' Ident Reg { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.Token (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
-  | Label '.' Cat '::=' ListItem { (fst $1, AbsLBNF.Rule (fst $1) (snd $1) (snd $3) (snd $5)) }
+  | 'coercions' Ident Integer { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.Coercions (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
+  | 'rules' Ident '::=' ListRHS { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.Rules (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
+  | 'layout' ListString { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.Layout (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  | 'layout' 'stop' ListString { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.LayoutStop (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1)) (snd $3)) }
+  | 'layout' 'toplevel' { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.LayoutTop (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1))) }
 
 Item :: { (AbsLBNF.BNFC'Position, AbsLBNF.Item) }
 Item
@@ -163,17 +163,17 @@ Cat
 Label :: { (AbsLBNF.BNFC'Position, AbsLBNF.Label) }
 Label
   : LabelId { (fst $1, AbsLBNF.LabNoP (fst $1) (snd $1)) }
-  | LabelId LabelId { (fst $1, AbsLBNF.LabF (fst $1) (snd $1) (snd $2)) }
-  | LabelId LabelId ListProfItem { (fst $1, AbsLBNF.LabPF (fst $1) (snd $1) (snd $2) (snd $3)) }
   | LabelId ListProfItem { (fst $1, AbsLBNF.LabP (fst $1) (snd $1) (snd $2)) }
+  | LabelId LabelId ListProfItem { (fst $1, AbsLBNF.LabPF (fst $1) (snd $1) (snd $2) (snd $3)) }
+  | LabelId LabelId { (fst $1, AbsLBNF.LabF (fst $1) (snd $1) (snd $2)) }
 
 LabelId :: { (AbsLBNF.BNFC'Position, AbsLBNF.LabelId) }
 LabelId
-  : '(' ':' ')' { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.ListCons (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1))) }
-  | '(' ':' '[' ']' ')' { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.ListOne (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1))) }
-  | '[' ']' { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.ListE (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1))) }
+  : Ident { (fst $1, AbsLBNF.Id (fst $1) (snd $1)) }
   | '_' { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.Wild (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1))) }
-  | Ident { (fst $1, AbsLBNF.Id (fst $1) (snd $1)) }
+  | '[' ']' { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.ListE (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1))) }
+  | '(' ':' ')' { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.ListCons (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1))) }
+  | '(' ':' '[' ']' ')' { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.ListOne (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1))) }
 
 ProfItem :: { (AbsLBNF.BNFC'Position, AbsLBNF.ProfItem) }
 ProfItem
@@ -216,8 +216,8 @@ RHS
 
 MinimumSize :: { (AbsLBNF.BNFC'Position, AbsLBNF.MinimumSize) }
 MinimumSize
-  : {- empty -} { (AbsLBNF.BNFC'NoPosition, AbsLBNF.MEmpty (AbsLBNF.BNFC'NoPosition)) }
-  | 'nonempty' { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.MNonempty (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1))) }
+  : 'nonempty' { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.MNonempty (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1))) }
+  | {- empty -} { (AbsLBNF.BNFC'NoPosition, AbsLBNF.MEmpty (AbsLBNF.BNFC'NoPosition)) }
 
 Reg2 :: { (AbsLBNF.BNFC'Position, AbsLBNF.Reg) }
 Reg2
@@ -227,24 +227,24 @@ Reg2
 Reg1 :: { (AbsLBNF.BNFC'Position, AbsLBNF.Reg) }
 Reg1
   : Reg1 '|' Reg2 { (fst $1, AbsLBNF.RAlt (fst $1) (snd $1) (snd $3)) }
-  | Reg2 { (fst $1, (snd $1)) }
   | Reg2 '-' Reg2 { (fst $1, AbsLBNF.RMinus (fst $1) (snd $1) (snd $3)) }
+  | Reg2 { (fst $1, (snd $1)) }
 
 Reg3 :: { (AbsLBNF.BNFC'Position, AbsLBNF.Reg) }
 Reg3
-  : '(' Reg ')' { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), (snd $2)) }
-  | '[' String ']' { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.RAlts (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | 'char' { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.RAny (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1))) }
-  | 'digit' { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.RDigit (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1))) }
-  | 'eps' { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.REps (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1))) }
-  | 'letter' { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.RLetter (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1))) }
-  | 'lower' { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.RLower (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1))) }
-  | 'upper' { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.RUpper (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1))) }
-  | '{' String '}' { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.RSeqs (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | Char { (fst $1, AbsLBNF.RChar (fst $1) (snd $1)) }
-  | Reg3 '*' { (fst $1, AbsLBNF.RStar (fst $1) (snd $1)) }
+  : Reg3 '*' { (fst $1, AbsLBNF.RStar (fst $1) (snd $1)) }
   | Reg3 '+' { (fst $1, AbsLBNF.RPlus (fst $1) (snd $1)) }
   | Reg3 '?' { (fst $1, AbsLBNF.ROpt (fst $1) (snd $1)) }
+  | 'eps' { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.REps (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1))) }
+  | Char { (fst $1, AbsLBNF.RChar (fst $1) (snd $1)) }
+  | '[' String ']' { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.RAlts (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  | '{' String '}' { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.RSeqs (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  | 'digit' { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.RDigit (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1))) }
+  | 'letter' { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.RLetter (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1))) }
+  | 'upper' { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.RUpper (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1))) }
+  | 'lower' { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.RLower (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1))) }
+  | 'char' { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), AbsLBNF.RAny (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1))) }
+  | '(' Reg ')' { (uncurry AbsLBNF.BNFC'Position (tokenLineCol $1), (snd $2)) }
 
 Reg :: { (AbsLBNF.BNFC'Position, AbsLBNF.Reg) }
 Reg

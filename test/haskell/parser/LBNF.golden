@@ -135,20 +135,20 @@ ListItem
 
 Def :: { AbsLBNF.Def }
 Def
-  : 'coercions' Ident Integer { AbsLBNF.Coercions $2 $3 }
+  : Label '.' Cat '::=' ListItem { AbsLBNF.Rule $1 $3 $5 }
   | 'comment' String { AbsLBNF.Comment $2 }
   | 'comment' String String { AbsLBNF.Comments $2 $3 }
-  | 'entrypoints' ListIdent { AbsLBNF.Entryp $2 }
   | 'internal' Label '.' Cat '::=' ListItem { AbsLBNF.Internal $2 $4 $6 }
-  | 'layout' 'stop' ListString { AbsLBNF.LayoutStop $3 }
-  | 'layout' 'toplevel' { AbsLBNF.LayoutTop }
-  | 'layout' ListString { AbsLBNF.Layout $2 }
+  | 'token' Ident Reg { AbsLBNF.Token $2 $3 }
   | 'position' 'token' Ident Reg { AbsLBNF.PosToken $3 $4 }
-  | 'rules' Ident '::=' ListRHS { AbsLBNF.Rules $2 $4 }
+  | 'entrypoints' ListIdent { AbsLBNF.Entryp $2 }
   | 'separator' MinimumSize Cat String { AbsLBNF.Separator $2 $3 $4 }
   | 'terminator' MinimumSize Cat String { AbsLBNF.Terminator $2 $3 $4 }
-  | 'token' Ident Reg { AbsLBNF.Token $2 $3 }
-  | Label '.' Cat '::=' ListItem { AbsLBNF.Rule $1 $3 $5 }
+  | 'coercions' Ident Integer { AbsLBNF.Coercions $2 $3 }
+  | 'rules' Ident '::=' ListRHS { AbsLBNF.Rules $2 $4 }
+  | 'layout' ListString { AbsLBNF.Layout $2 }
+  | 'layout' 'stop' ListString { AbsLBNF.LayoutStop $3 }
+  | 'layout' 'toplevel' { AbsLBNF.LayoutTop }
 
 Item :: { AbsLBNF.Item }
 Item
@@ -163,17 +163,17 @@ Cat
 Label :: { AbsLBNF.Label }
 Label
   : LabelId { AbsLBNF.LabNoP $1 }
-  | LabelId LabelId { AbsLBNF.LabF $1 $2 }
-  | LabelId LabelId ListProfItem { AbsLBNF.LabPF $1 $2 $3 }
   | LabelId ListProfItem { AbsLBNF.LabP $1 $2 }
+  | LabelId LabelId ListProfItem { AbsLBNF.LabPF $1 $2 $3 }
+  | LabelId LabelId { AbsLBNF.LabF $1 $2 }
 
 LabelId :: { AbsLBNF.LabelId }
 LabelId
-  : '(' ':' ')' { AbsLBNF.ListCons }
-  | '(' ':' '[' ']' ')' { AbsLBNF.ListOne }
-  | '[' ']' { AbsLBNF.ListE }
+  : Ident { AbsLBNF.Id $1 }
   | '_' { AbsLBNF.Wild }
-  | Ident { AbsLBNF.Id $1 }
+  | '[' ']' { AbsLBNF.ListE }
+  | '(' ':' ')' { AbsLBNF.ListCons }
+  | '(' ':' '[' ']' ')' { AbsLBNF.ListOne }
 
 ProfItem :: { AbsLBNF.ProfItem }
 ProfItem
@@ -216,8 +216,8 @@ RHS
 
 MinimumSize :: { AbsLBNF.MinimumSize }
 MinimumSize
-  : {- empty -} { AbsLBNF.MEmpty }
-  | 'nonempty' { AbsLBNF.MNonempty }
+  : 'nonempty' { AbsLBNF.MNonempty }
+  | {- empty -} { AbsLBNF.MEmpty }
 
 Reg2 :: { AbsLBNF.Reg }
 Reg2
@@ -227,24 +227,24 @@ Reg2
 Reg1 :: { AbsLBNF.Reg }
 Reg1
   : Reg1 '|' Reg2 { AbsLBNF.RAlt $1 $3 }
-  | Reg2 { $1 }
   | Reg2 '-' Reg2 { AbsLBNF.RMinus $1 $3 }
+  | Reg2 { $1 }
 
 Reg3 :: { AbsLBNF.Reg }
 Reg3
-  : '(' Reg ')' { $2 }
-  | '[' String ']' { AbsLBNF.RAlts $2 }
-  | 'char' { AbsLBNF.RAny }
-  | 'digit' { AbsLBNF.RDigit }
-  | 'eps' { AbsLBNF.REps }
-  | 'letter' { AbsLBNF.RLetter }
-  | 'lower' { AbsLBNF.RLower }
-  | 'upper' { AbsLBNF.RUpper }
-  | '{' String '}' { AbsLBNF.RSeqs $2 }
-  | Char { AbsLBNF.RChar $1 }
-  | Reg3 '*' { AbsLBNF.RStar $1 }
+  : Reg3 '*' { AbsLBNF.RStar $1 }
   | Reg3 '+' { AbsLBNF.RPlus $1 }
   | Reg3 '?' { AbsLBNF.ROpt $1 }
+  | 'eps' { AbsLBNF.REps }
+  | Char { AbsLBNF.RChar $1 }
+  | '[' String ']' { AbsLBNF.RAlts $2 }
+  | '{' String '}' { AbsLBNF.RSeqs $2 }
+  | 'digit' { AbsLBNF.RDigit }
+  | 'letter' { AbsLBNF.RLetter }
+  | 'upper' { AbsLBNF.RUpper }
+  | 'lower' { AbsLBNF.RLower }
+  | 'char' { AbsLBNF.RAny }
+  | '(' Reg ')' { $2 }
 
 Reg :: { AbsLBNF.Reg }
 Reg

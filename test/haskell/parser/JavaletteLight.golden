@@ -70,16 +70,16 @@ Prog
 
 Stm :: { AbsJavaletteLight.Stm }
 Stm
-  : 'while' '(' Exp ')' '{' ListStm '}' { AbsJavaletteLight.SWhile $3 $6 }
-  | Ident '++' ';' { AbsJavaletteLight.SIncr $1 }
+  : Typ Ident ';' { AbsJavaletteLight.SDecl $1 $2 }
   | Ident '=' Exp ';' { AbsJavaletteLight.SAss $1 $3 }
+  | Ident '++' ';' { AbsJavaletteLight.SIncr $1 }
+  | 'while' '(' Exp ')' '{' ListStm '}' { AbsJavaletteLight.SWhile $3 $6 }
   | Stm ';' { $1 }
-  | Typ Ident ';' { AbsJavaletteLight.SDecl $1 $2 }
 
 Exp :: { AbsJavaletteLight.Exp }
 Exp
-  : Exp1 { $1 }
-  | Exp1 '<' Exp1 { AbsJavaletteLight.ELt $1 $3 }
+  : Exp1 '<' Exp1 { AbsJavaletteLight.ELt $1 $3 }
+  | Exp1 { $1 }
 
 Exp1 :: { AbsJavaletteLight.Exp }
 Exp1
@@ -93,10 +93,10 @@ Exp2
 
 Exp3 :: { AbsJavaletteLight.Exp }
 Exp3
-  : '(' Exp ')' { $2 }
-  | Double { AbsJavaletteLight.EDouble $1 }
+  : Ident { AbsJavaletteLight.EVar $1 }
   | Integer { AbsJavaletteLight.EInt $1 }
-  | Ident { AbsJavaletteLight.EVar $1 }
+  | Double { AbsJavaletteLight.EDouble $1 }
+  | '(' Exp ')' { $2 }
 
 ListStm :: { [AbsJavaletteLight.Stm] }
 ListStm
@@ -105,8 +105,8 @@ ListStm
 
 Typ :: { AbsJavaletteLight.Typ }
 Typ
-  : 'double' { AbsJavaletteLight.TDouble }
-  | 'int' { AbsJavaletteLight.TInt }
+  : 'int' { AbsJavaletteLight.TInt }
+  | 'double' { AbsJavaletteLight.TDouble }
 
 {
 

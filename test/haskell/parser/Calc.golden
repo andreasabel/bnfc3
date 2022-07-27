@@ -53,8 +53,8 @@ Exp1
 
 Exp2 :: { AbsCalc.Exp }
 Exp2
-  : '(' Exp ')' { $2 }
-  | Integer { AbsCalc.EInt $1 }
+  : Integer { AbsCalc.EInt $1 }
+  | '(' Exp ')' { $2 }
 
 {
 

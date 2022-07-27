@@ -281,9 +281,9 @@ ListModDef
 
 ModDef :: { (AbsGF.BNFC'Position, AbsGF.ModDef) }
 ModDef
-  : 'grammar' Ident '=' '{' 'abstract' '=' Ident ';' ListConcSpec '}' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.MMain (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $7) (snd $9)) }
+  : ModDef ';' { (fst $1, (snd $1)) }
+  | 'grammar' Ident '=' '{' 'abstract' '=' Ident ';' ListConcSpec '}' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.MMain (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $7) (snd $9)) }
   | ComplMod ModType '=' ModBody { (fst $1, AbsGF.MModule (fst $1) (snd $1) (snd $2) (snd $4)) }
-  | ModDef ';' { (fst $1, (snd $1)) }
 
 ConcSpec :: { (AbsGF.BNFC'Position, AbsGF.ConcSpec) }
 ConcSpec
@@ -312,19 +312,19 @@ Transfer
 ModType :: { (AbsGF.BNFC'Position, AbsGF.ModType) }
 ModType
   : 'abstract' Ident { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.MTAbstract (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  | 'resource' Ident { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.MTResource (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  | 'interface' Ident { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.MTInterface (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
   | 'concrete' Ident 'of' Ident { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.MTConcrete (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
   | 'instance' Ident 'of' Ident { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.MTInstance (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
-  | 'interface' Ident { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.MTInterface (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | 'resource' Ident { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.MTResource (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
   | 'transfer' Ident ':' OpenDecl '->' OpenDecl { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.MTTransfer (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4) (snd $6)) }
 
 ModBody :: { (AbsGF.BNFC'Position, AbsGF.ModBody) }
 ModBody
-  : 'reuse' Ident { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.MReuse (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | 'union' ListIncluded { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.MUnion (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  : Extend Opens '{' ListTopDef '}' { (fst $1, AbsGF.MBody (fst $1) (snd $1) (snd $2) (snd $4)) }
   | Ident 'with' ListOpenDecl { (fst $1, AbsGF.MWith (fst $1) (snd $1) (snd $3)) }
-  | Extend Opens '{' ListTopDef '}' { (fst $1, AbsGF.MBody (fst $1) (snd $1) (snd $2) (snd $4)) }
   | ListIncluded '**' Ident 'with' ListOpenDecl { (fst $1, AbsGF.MWithE (fst $1) (snd $1) (snd $3) (snd $5)) }
+  | 'reuse' Ident { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.MReuse (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  | 'union' ListIncluded { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.MUnion (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
 
 ListTopDef :: { (AbsGF.BNFC'Position, [AbsGF.TopDef]) }
 ListTopDef
@@ -333,8 +333,8 @@ ListTopDef
 
 Extend :: { (AbsGF.BNFC'Position, AbsGF.Extend) }
 Extend
-  : {- empty -} { (AbsGF.BNFC'NoPosition, AbsGF.NoExt (AbsGF.BNFC'NoPosition)) }
-  | ListIncluded '**' { (fst $1, AbsGF.Ext (fst $1) (snd $1)) }
+  : ListIncluded '**' { (fst $1, AbsGF.Ext (fst $1) (snd $1)) }
+  | {- empty -} { (AbsGF.BNFC'NoPosition, AbsGF.NoExt (AbsGF.BNFC'NoPosition)) }
 
 ListOpenDecl :: { (AbsGF.BNFC'Position, [AbsGF.OpenDecl]) }
 ListOpenDecl
@@ -349,9 +349,9 @@ Opens
 
 OpenDecl :: { (AbsGF.BNFC'Position, AbsGF.OpenDecl) }
 OpenDecl
-  : '(' QualOpen Ident ')' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.OQualQO (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
+  : Ident { (fst $1, AbsGF.OName (fst $1) (snd $1)) }
+  | '(' QualOpen Ident ')' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.OQualQO (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
   | '(' QualOpen Ident '=' Ident ')' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.OQual (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $5)) }
-  | Ident { (fst $1, AbsGF.OName (fst $1) (snd $1)) }
 
 ComplMod :: { (AbsGF.BNFC'Position, AbsGF.ComplMod) }
 ComplMod
@@ -373,44 +373,44 @@ ListIncluded
 Included :: { (AbsGF.BNFC'Position, AbsGF.Included) }
 Included
   : Ident { (fst $1, AbsGF.IAll (fst $1) (snd $1)) }
-  | Ident '-' '[' ListIdent ']' { (fst $1, AbsGF.IMinus (fst $1) (snd $1) (snd $4)) }
   | Ident '[' ListIdent ']' { (fst $1, AbsGF.ISome (fst $1) (snd $1) (snd $3)) }
+  | Ident '-' '[' ListIdent ']' { (fst $1, AbsGF.IMinus (fst $1) (snd $1) (snd $4)) }
 
 Def :: { (AbsGF.BNFC'Position, AbsGF.Def) }
 Def
-  : Name ListPatt '=' Exp { (fst $1, AbsGF.DPatt (fst $1) (snd $1) (snd $2) (snd $4)) }
-  | ListName ':' Exp { (fst $1, AbsGF.DDeclC (fst $1) (snd $1) (snd $3)) }
-  | ListName ':' Exp '=' Exp { (fst $1, AbsGF.DFull (fst $1) (snd $1) (snd $3) (snd $5)) }
+  : ListName ':' Exp { (fst $1, AbsGF.DDeclC (fst $1) (snd $1) (snd $3)) }
   | ListName '=' Exp { (fst $1, AbsGF.DDef (fst $1) (snd $1) (snd $3)) }
+  | Name ListPatt '=' Exp { (fst $1, AbsGF.DPatt (fst $1) (snd $1) (snd $2) (snd $4)) }
+  | ListName ':' Exp '=' Exp { (fst $1, AbsGF.DFull (fst $1) (snd $1) (snd $3) (snd $5)) }
 
 TopDef :: { (AbsGF.BNFC'Position, AbsGF.TopDef) }
 TopDef
   : 'cat' ListCatDef { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.DefCat (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | 'data' ListDataDef { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.DefData (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  | 'fun' ListFunDef { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.DefFun (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
   | 'data' ListFunDef { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.DefFunData (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
   | 'def' ListDef { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.DefDef (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | 'flags' ListFlagDef { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.DefFlag (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | 'fun' ListFunDef { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.DefFun (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | 'lin' ListDef { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.DefLin (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  | 'data' ListDataDef { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.DefData (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  | 'transfer' ListDef { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.DefTrans (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  | 'param' ListParDef { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.DefPar (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  | 'oper' ListDef { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.DefOper (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
   | 'lincat' ListPrintDef { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.DefLincat (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
   | 'lindef' ListDef { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.DefLindef (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | 'lintype' ListDef { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.DefLintype (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | 'oper' ListDef { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.DefOper (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | 'package' Ident '=' '{' ListTopDef '}' ';' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.DefPackage (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $5)) }
-  | 'param' ListParDef { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.DefPar (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | 'pattern' ListDef { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.DefPattern (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  | 'lin' ListDef { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.DefLin (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
   | 'printname' 'cat' ListPrintDef { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.DefPrintCat (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $3)) }
   | 'printname' 'fun' ListPrintDef { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.DefPrintFun (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $3)) }
+  | 'flags' ListFlagDef { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.DefFlag (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
   | 'printname' ListPrintDef { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.DefPrintOld (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | 'tokenizer' Ident ';' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.DefTokenizer (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | 'transfer' ListDef { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.DefTrans (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  | 'lintype' ListDef { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.DefLintype (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  | 'pattern' ListDef { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.DefPattern (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  | 'package' Ident '=' '{' ListTopDef '}' ';' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.DefPackage (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $5)) }
   | 'var' ListDef { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.DefVars (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  | 'tokenizer' Ident ';' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.DefTokenizer (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
 
 CatDef :: { (AbsGF.BNFC'Position, AbsGF.CatDef) }
 CatDef
-  : '[' Ident ListDDecl ']' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.ListCatDefC (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
+  : Ident ListDDecl { (fst $1, AbsGF.SimpleCatDef (fst $1) (snd $1) (snd $2)) }
+  | '[' Ident ListDDecl ']' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.ListCatDefC (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
   | '[' Ident ListDDecl ']' '{' Integer '}' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.ListSizeCatDef (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $6)) }
-  | Ident ListDDecl { (fst $1, AbsGF.SimpleCatDef (fst $1) (snd $1) (snd $2)) }
 
 FunDef :: { (AbsGF.BNFC'Position, AbsGF.FunDef) }
 FunDef
@@ -433,9 +433,9 @@ ListDataConstr
 
 ParDef :: { (AbsGF.BNFC'Position, AbsGF.ParDef) }
 ParDef
-  : Ident { (fst $1, AbsGF.ParDefAbs (fst $1) (snd $1)) }
+  : Ident '=' ListParConstr { (fst $1, AbsGF.ParDefDir (fst $1) (snd $1) (snd $3)) }
   | Ident '=' '(' 'in' Ident ')' { (fst $1, AbsGF.ParDefIndir (fst $1) (snd $1) (snd $5)) }
-  | Ident '=' ListParConstr { (fst $1, AbsGF.ParDefDir (fst $1) (snd $1) (snd $3)) }
+  | Ident { (fst $1, AbsGF.ParDefAbs (fst $1) (snd $1)) }
 
 ParConstr :: { (AbsGF.BNFC'Position, AbsGF.ParConstr) }
 ParConstr
@@ -497,8 +497,8 @@ ListIdent
 
 Name :: { (AbsGF.BNFC'Position, AbsGF.Name) }
 Name
-  : '[' Ident ']' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.ListNameC (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | Ident { (fst $1, AbsGF.IdentName (fst $1) (snd $1)) }
+  : Ident { (fst $1, AbsGF.IdentName (fst $1) (snd $1)) }
+  | '[' Ident ']' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.ListNameC (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
 
 ListName :: { (AbsGF.BNFC'Position, [AbsGF.Name]) }
 ListName
@@ -508,8 +508,8 @@ ListName
 LocDef :: { (AbsGF.BNFC'Position, AbsGF.LocDef) }
 LocDef
   : ListIdent ':' Exp { (fst $1, AbsGF.LDDecl (fst $1) (snd $1) (snd $3)) }
-  | ListIdent ':' Exp '=' Exp { (fst $1, AbsGF.LDFull (fst $1) (snd $1) (snd $3) (snd $5)) }
   | ListIdent '=' Exp { (fst $1, AbsGF.LDDef (fst $1) (snd $1) (snd $3)) }
+  | ListIdent ':' Exp '=' Exp { (fst $1, AbsGF.LDFull (fst $1) (snd $1) (snd $3) (snd $5)) }
 
 ListLocDef :: { (AbsGF.BNFC'Position, [AbsGF.LocDef]) }
 ListLocDef
@@ -519,44 +519,44 @@ ListLocDef
 
 Exp4 :: { (AbsGF.BNFC'Position, AbsGF.Exp) }
 Exp4
-  : '%' Ident '%' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.ECons (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | '(' 'in' Ident ')' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.EIndir (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $3)) }
-  | '(' Exp ')' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), (snd $2)) }
-  | '<' Exp ':' Exp '>' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.ETyped (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
-  | '<' ListTupleComp '>' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.ETuple (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  : Ident { (fst $1, AbsGF.EIdent (fst $1) (snd $1)) }
+  | '{' Ident '}' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.EConstr (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  | '%' Ident '%' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.ECons (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  | Sort { (fst $1, AbsGF.ESort (fst $1) (snd $1)) }
+  | String { (fst $1, AbsGF.EString (fst $1) (snd $1)) }
+  | Integer { (fst $1, AbsGF.EInt (fst $1) (snd $1)) }
   | '?' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.EMeta (uncurry AbsGF.BNFC'Position (tokenLineCol $1))) }
   | '[' ']' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.EEmpty (uncurry AbsGF.BNFC'Position (tokenLineCol $1))) }
-  | '[' String ']' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.EStrings (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | '[' Ident Exps ']' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.EList (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
   | 'data' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.EData (uncurry AbsGF.BNFC'Position (tokenLineCol $1))) }
-  | '{' Ident '}' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.EConstr (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  | '[' Ident Exps ']' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.EList (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
+  | '[' String ']' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.EStrings (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
   | '{' ListLocDef '}' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.ERecord (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | Integer { (fst $1, AbsGF.EInt (fst $1) (snd $1)) }
-  | String { (fst $1, AbsGF.EString (fst $1) (snd $1)) }
-  | Ident { (fst $1, AbsGF.EIdent (fst $1) (snd $1)) }
+  | '<' ListTupleComp '>' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.ETuple (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  | '(' 'in' Ident ')' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.EIndir (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $3)) }
+  | '<' Exp ':' Exp '>' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.ETyped (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
+  | '(' Exp ')' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), (snd $2)) }
   | LString { (fst $1, AbsGF.ELString (fst $1) (snd $1)) }
-  | Sort { (fst $1, AbsGF.ESort (fst $1) (snd $1)) }
 
 Exp3 :: { (AbsGF.BNFC'Position, AbsGF.Exp) }
 Exp3
-  : '%' Ident '.' Ident { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.EQCons (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
+  : Exp3 '.' Label { (fst $1, AbsGF.EProj (fst $1) (snd $1) (snd $3)) }
   | '{' Ident '.' Ident '}' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.EQConstr (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
-  | Exp3 '.' Label { (fst $1, AbsGF.EProj (fst $1) (snd $1) (snd $3)) }
+  | '%' Ident '.' Ident { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.EQCons (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
   | Exp4 { (fst $1, (snd $1)) }
 
 Exp2 :: { (AbsGF.BNFC'Position, AbsGF.Exp) }
 Exp2
-  : 'Lin' Ident { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.ELin (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  : Exp2 Exp3 { (fst $1, AbsGF.EApp (fst $1) (snd $1) (snd $2)) }
+  | 'table' '{' ListCase '}' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.ETable (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $3)) }
+  | 'table' Exp4 '{' ListCase '}' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.ETTable (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
+  | 'table' Exp4 '[' ListExp ']' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.EVTable (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
   | 'case' Exp 'of' '{' ListCase '}' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.ECase (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $5)) }
+  | 'variants' '{' ListExp '}' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.EVariants (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $3)) }
   | 'pre' '{' Exp ';' ListAltern '}' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.EPre (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $3) (snd $5)) }
   | 'strs' '{' ListExp '}' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.EStrs (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $3)) }
-  | 'table' '{' ListCase '}' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.ETable (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $3)) }
-  | 'table' Exp4 '[' ListExp ']' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.EVTable (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
-  | 'table' Exp4 '{' ListCase '}' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.ETTable (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
-  | 'variants' '{' ListExp '}' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.EVariants (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $3)) }
   | Ident '@' Exp4 { (fst $1, AbsGF.EConAt (fst $1) (snd $1) (snd $3)) }
-  | Exp2 Exp3 { (fst $1, AbsGF.EApp (fst $1) (snd $1) (snd $2)) }
   | Exp3 { (fst $1, (snd $1)) }
+  | 'Lin' Ident { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.ELin (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
 
 Exp1 :: { (AbsGF.BNFC'Position, AbsGF.Exp) }
 Exp1
@@ -567,17 +567,17 @@ Exp1
 
 Exp :: { (AbsGF.BNFC'Position, AbsGF.Exp) }
 Exp
-  : '\\' '\\' ListBind '=>' Exp { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.ECTable (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $3) (snd $5)) }
-  | '\\' ListBind '->' Exp { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.EAbstr (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
-  | 'fn' '{' ListEquation '}' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.EEqs (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $3)) }
+  : '\\' ListBind '->' Exp { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.EAbstr (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
+  | '\\' '\\' ListBind '=>' Exp { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.ECTable (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $3) (snd $5)) }
+  | Decl '->' Exp { (fst $1, AbsGF.EProd (fst $1) (snd $1) (snd $3)) }
+  | Exp1 '=>' Exp { (fst $1, AbsGF.ETType (fst $1) (snd $1) (snd $3)) }
+  | Exp1 '++' Exp { (fst $1, AbsGF.EConcat (fst $1) (snd $1) (snd $3)) }
+  | Exp1 '+' Exp { (fst $1, AbsGF.EGlue (fst $1) (snd $1) (snd $3)) }
   | 'let' '{' ListLocDef '}' 'in' Exp { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.ELet (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $3) (snd $6)) }
   | 'let' ListLocDef 'in' Exp { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.ELetb (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
-  | Decl '->' Exp { (fst $1, AbsGF.EProd (fst $1) (snd $1) (snd $3)) }
-  | Exp1 { (fst $1, (snd $1)) }
-  | Exp1 '+' Exp { (fst $1, AbsGF.EGlue (fst $1) (snd $1) (snd $3)) }
-  | Exp1 '++' Exp { (fst $1, AbsGF.EConcat (fst $1) (snd $1) (snd $3)) }
-  | Exp1 '=>' Exp { (fst $1, AbsGF.ETType (fst $1) (snd $1) (snd $3)) }
   | Exp1 'where' '{' ListLocDef '}' { (fst $1, AbsGF.EWhere (fst $1) (snd $1) (snd $4)) }
+  | 'fn' '{' ListEquation '}' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.EEqs (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $3)) }
+  | Exp1 { (fst $1, (snd $1)) }
 
 ListExp :: { (AbsGF.BNFC'Position, [AbsGF.Exp]) }
 ListExp
@@ -592,20 +592,20 @@ Exps
 
 Patt1 :: { (AbsGF.BNFC'Position, AbsGF.Patt) }
 Patt1
-  : '(' Patt ')' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), (snd $2)) }
-  | '<' ListPattTupleComp '>' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.PTup (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | '_' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.PW (uncurry AbsGF.BNFC'Position (tokenLineCol $1))) }
+  : '_' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.PW (uncurry AbsGF.BNFC'Position (tokenLineCol $1))) }
+  | Ident { (fst $1, AbsGF.PV (fst $1) (snd $1)) }
   | '{' Ident '}' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.PCon (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | '{' ListPattAss '}' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.PR (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  | Ident '.' Ident { (fst $1, AbsGF.PQ (fst $1) (snd $1) (snd $3)) }
   | Integer { (fst $1, AbsGF.PInt (fst $1) (snd $1)) }
   | String { (fst $1, AbsGF.PStr (fst $1) (snd $1)) }
-  | Ident { (fst $1, AbsGF.PV (fst $1) (snd $1)) }
-  | Ident '.' Ident { (fst $1, AbsGF.PQ (fst $1) (snd $1) (snd $3)) }
+  | '{' ListPattAss '}' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.PR (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  | '<' ListPattTupleComp '>' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.PTup (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  | '(' Patt ')' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), (snd $2)) }
 
 Patt :: { (AbsGF.BNFC'Position, AbsGF.Patt) }
 Patt
-  : Ident '.' Ident ListPatt { (fst $1, AbsGF.PQC (fst $1) (snd $1) (snd $3) (snd $4)) }
-  | Ident ListPatt { (fst $1, AbsGF.PC (fst $1) (snd $1) (snd $2)) }
+  : Ident ListPatt { (fst $1, AbsGF.PC (fst $1) (snd $1) (snd $2)) }
+  | Ident '.' Ident ListPatt { (fst $1, AbsGF.PQC (fst $1) (snd $1) (snd $3) (snd $4)) }
   | Patt1 { (fst $1, (snd $1)) }
 
 PattAss :: { (AbsGF.BNFC'Position, AbsGF.PattAss) }
@@ -614,8 +614,8 @@ PattAss
 
 Label :: { (AbsGF.BNFC'Position, AbsGF.Label) }
 Label
-  : '$' Integer { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.LVar (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | Ident { (fst $1, AbsGF.LIdent (fst $1) (snd $1)) }
+  : Ident { (fst $1, AbsGF.LIdent (fst $1) (snd $1)) }
+  | '$' Integer { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.LVar (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
 
 Sort :: { (AbsGF.BNFC'Position, AbsGF.Sort) }
 Sort
@@ -647,8 +647,8 @@ ListPattAlt
 
 Bind :: { (AbsGF.BNFC'Position, AbsGF.Bind) }
 Bind
-  : '_' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.BWild (uncurry AbsGF.BNFC'Position (tokenLineCol $1))) }
-  | Ident { (fst $1, AbsGF.BIdent (fst $1) (snd $1)) }
+  : Ident { (fst $1, AbsGF.BIdent (fst $1) (snd $1)) }
+  | '_' { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.BWild (uncurry AbsGF.BNFC'Position (tokenLineCol $1))) }
 
 ListBind :: { (AbsGF.BNFC'Position, [AbsGF.Bind]) }
 ListBind
@@ -731,11 +731,11 @@ IncludeDecl
 
 FileName :: { (AbsGF.BNFC'Position, AbsGF.FileName) }
 FileName
-  : '-' FileName { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.FMinus (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | '.' FileName { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.FDot (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | '/' FileName { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.FSlash (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | String { (fst $1, AbsGF.FString (fst $1) (snd $1)) }
+  : String { (fst $1, AbsGF.FString (fst $1) (snd $1)) }
   | Ident { (fst $1, AbsGF.FIdent (fst $1) (snd $1)) }
+  | '/' FileName { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.FSlash (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  | '.' FileName { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.FDot (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  | '-' FileName { (uncurry AbsGF.BNFC'Position (tokenLineCol $1), AbsGF.FMinus (uncurry AbsGF.BNFC'Position (tokenLineCol $1)) (snd $2)) }
   | Ident FileName { (fst $1, AbsGF.FAddId (fst $1) (snd $1) (snd $2)) }
 
 ListFileName :: { (AbsGF.BNFC'Position, [AbsGF.FileName]) }

@@ -70,16 +70,16 @@ Prog
 
 Stm :: { (AbsJavaletteLight.BNFC'Position, AbsJavaletteLight.Stm) }
 Stm
-  : 'while' '(' Exp ')' '{' ListStm '}' { (uncurry AbsJavaletteLight.BNFC'Position (tokenLineCol $1), AbsJavaletteLight.SWhile (uncurry AbsJavaletteLight.BNFC'Position (tokenLineCol $1)) (snd $3) (snd $6)) }
-  | Ident '++' ';' { (fst $1, AbsJavaletteLight.SIncr (fst $1) (snd $1)) }
+  : Typ Ident ';' { (fst $1, AbsJavaletteLight.SDecl (fst $1) (snd $1) (snd $2)) }
   | Ident '=' Exp ';' { (fst $1, AbsJavaletteLight.SAss (fst $1) (snd $1) (snd $3)) }
+  | Ident '++' ';' { (fst $1, AbsJavaletteLight.SIncr (fst $1) (snd $1)) }
+  | 'while' '(' Exp ')' '{' ListStm '}' { (uncurry AbsJavaletteLight.BNFC'Position (tokenLineCol $1), AbsJavaletteLight.SWhile (uncurry AbsJavaletteLight.BNFC'Position (tokenLineCol $1)) (snd $3) (snd $6)) }
   | Stm ';' { (fst $1, (snd $1)) }
-  | Typ Ident ';' { (fst $1, AbsJavaletteLight.SDecl (fst $1) (snd $1) (snd $2)) }
 
 Exp :: { (AbsJavaletteLight.BNFC'Position, AbsJavaletteLight.Exp) }
 Exp
-  : Exp1 { (fst $1, (snd $1)) }
-  | Exp1 '<' Exp1 { (fst $1, AbsJavaletteLight.ELt (fst $1) (snd $1) (snd $3)) }
+  : Exp1 '<' Exp1 { (fst $1, AbsJavaletteLight.ELt (fst $1) (snd $1) (snd $3)) }
+  | Exp1 { (fst $1, (snd $1)) }
 
 Exp1 :: { (AbsJavaletteLight.BNFC'Position, AbsJavaletteLight.Exp) }
 Exp1
@@ -93,10 +93,10 @@ Exp2
 
 Exp3 :: { (AbsJavaletteLight.BNFC'Position, AbsJavaletteLight.Exp) }
 Exp3
-  : '(' Exp ')' { (uncurry AbsJavaletteLight.BNFC'Position (tokenLineCol $1), (snd $2)) }
-  | Double { (fst $1, AbsJavaletteLight.EDouble (fst $1) (snd $1)) }
+  : Ident { (fst $1, AbsJavaletteLight.EVar (fst $1) (snd $1)) }
   | Integer { (fst $1, AbsJavaletteLight.EInt (fst $1) (snd $1)) }
-  | Ident { (fst $1, AbsJavaletteLight.EVar (fst $1) (snd $1)) }
+  | Double { (fst $1, AbsJavaletteLight.EDouble (fst $1) (snd $1)) }
+  | '(' Exp ')' { (uncurry AbsJavaletteLight.BNFC'Position (tokenLineCol $1), (snd $2)) }
 
 ListStm :: { (AbsJavaletteLight.BNFC'Position, [AbsJavaletteLight.Stm]) }
 ListStm
@@ -105,8 +105,8 @@ ListStm
 
 Typ :: { (AbsJavaletteLight.BNFC'Position, AbsJavaletteLight.Typ) }
 Typ
-  : 'double' { (uncurry AbsJavaletteLight.BNFC'Position (tokenLineCol $1), AbsJavaletteLight.TDouble (uncurry AbsJavaletteLight.BNFC'Position (tokenLineCol $1))) }
-  | 'int' { (uncurry AbsJavaletteLight.BNFC'Position (tokenLineCol $1), AbsJavaletteLight.TInt (uncurry AbsJavaletteLight.BNFC'Position (tokenLineCol $1))) }
+  : 'int' { (uncurry AbsJavaletteLight.BNFC'Position (tokenLineCol $1), AbsJavaletteLight.TInt (uncurry AbsJavaletteLight.BNFC'Position (tokenLineCol $1))) }
+  | 'double' { (uncurry AbsJavaletteLight.BNFC'Position (tokenLineCol $1), AbsJavaletteLight.TDouble (uncurry AbsJavaletteLight.BNFC'Position (tokenLineCol $1))) }
 
 {
 

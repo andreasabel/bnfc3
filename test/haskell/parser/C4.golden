@@ -125,26 +125,26 @@ ListIdent
 
 Stm :: { AbsC4.Stm }
 Stm
-  : 'if' '(' Exp ')' Stm 'else' Stm { AbsC4.SIf $3 $5 $7 }
-  | 'printInt' '(' Exp ')' ';' { AbsC4.SPrint $3 }
-  | 'return' Exp ';' { AbsC4.SReturn $2 }
-  | 'while' '(' Exp ')' Stm { AbsC4.SWhile $3 $5 }
-  | '{' ListDec ListStm '}' { AbsC4.SBlock $2 $3 }
+  : '{' ListDec ListStm '}' { AbsC4.SBlock $2 $3 }
+  | Ident '=' Exp ';' { AbsC4.SAss $1 $3 }
   | Ident '++' ';' { AbsC4.SIncr $1 }
   | Ident '--' ';' { AbsC4.SDecr $1 }
-  | Ident '=' Exp ';' { AbsC4.SAss $1 $3 }
+  | 'printInt' '(' Exp ')' ';' { AbsC4.SPrint $3 }
+  | 'if' '(' Exp ')' Stm 'else' Stm { AbsC4.SIf $3 $5 $7 }
+  | 'while' '(' Exp ')' Stm { AbsC4.SWhile $3 $5 }
+  | 'return' Exp ';' { AbsC4.SReturn $2 }
   | Stm ';' { $1 }
 
 Exp :: { AbsC4.Exp }
 Exp
-  : Exp0 { $1 }
-  | Exp0 Op Exp0 { AbsC4.EOpA $1 $2 $3 }
+  : Exp0 Op Exp0 { AbsC4.EOpA $1 $2 $3 }
   | Exp1 Op Exp1 { AbsC4.EOpE $1 $2 $3 }
+  | Exp0 { $1 }
 
 Exp0 :: { AbsC4.Exp }
 Exp0
-  : Exp1 { $1 }
-  | Exp1 Op0 Exp1 { AbsC4.EOpB $1 $2 $3 }
+  : Exp1 Op0 Exp1 { AbsC4.EOpB $1 $2 $3 }
+  | Exp1 { $1 }
 
 Exp1 :: { AbsC4.Exp }
 Exp1
@@ -158,12 +158,12 @@ Exp2
 
 Exp3 :: { AbsC4.Exp }
 Exp3
-  : '(' Exp ')' { $2 }
-  | Char { AbsC4.EChar $1 }
-  | Double { AbsC4.EDouble $1 }
+  : Ident { AbsC4.EVar $1 }
   | Integer { AbsC4.EInt $1 }
   | String { AbsC4.EString $1 }
-  | Ident { AbsC4.EVar $1 }
+  | Char { AbsC4.EChar $1 }
+  | Double { AbsC4.EDouble $1 }
+  | '(' Exp ')' { $2 }
 
 Op1 :: { AbsC4.Op }
 Op1
@@ -177,8 +177,8 @@ Op2
 Op0 :: { AbsC4.Op }
 Op0
   : '<' { AbsC4.OLt }
-  | '==' { AbsC4.OEq }
   | '>' { AbsC4.OGt }
+  | '==' { AbsC4.OEq }
 
 Op :: { AbsC4.Op }
 Op
@@ -187,8 +187,8 @@ Op
 
 Typ :: { AbsC4.Typ }
 Typ
-  : 'double' { AbsC4.TDouble }
-  | 'int' { AbsC4.TInt }
+  : 'int' { AbsC4.TInt }
+  | 'double' { AbsC4.TDouble }
 
 {
 

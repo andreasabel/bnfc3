@@ -254,20 +254,20 @@ ListConstrBody
 
 ConstrBody :: { AbsOCL.ConstrBody }
 ConstrBody
-  : 'def' ':' ListLetExpression { AbsOCL.CBDef $3 }
-  | 'def' Ident ':' ListLetExpression { AbsOCL.CBDefNamed $2 $4 }
-  | Stereotype ':' OCLExpression { AbsOCL.CB $1 $3 }
+  : 'def' Ident ':' ListLetExpression { AbsOCL.CBDefNamed $2 $4 }
+  | 'def' ':' ListLetExpression { AbsOCL.CBDef $3 }
   | Stereotype Ident ':' OCLExpression { AbsOCL.CBNamed $1 $2 $4 }
+  | Stereotype ':' OCLExpression { AbsOCL.CB $1 $3 }
 
 ContextDeclaration :: { AbsOCL.ContextDeclaration }
 ContextDeclaration
-  : 'context' ClassifierContext { AbsOCL.CDClassif $2 }
-  | 'context' OperationContext { AbsOCL.CDOper $2 }
+  : 'context' OperationContext { AbsOCL.CDOper $2 }
+  | 'context' ClassifierContext { AbsOCL.CDClassif $2 }
 
 ClassifierContext :: { AbsOCL.ClassifierContext }
 ClassifierContext
-  : Ident { AbsOCL.CC $1 }
-  | Ident ':' Ident { AbsOCL.CCType $1 $3 }
+  : Ident ':' Ident { AbsOCL.CCType $1 $3 }
+  | Ident { AbsOCL.CC $1 }
 
 OperationContext :: { AbsOCL.OperationContext }
 OperationContext
@@ -276,28 +276,28 @@ OperationContext
 
 Stereotype :: { AbsOCL.Stereotype }
 Stereotype
-  : 'inv' { AbsOCL.Inv }
+  : 'pre' { AbsOCL.Pre }
   | 'post' { AbsOCL.Post }
-  | 'pre' { AbsOCL.Pre }
+  | 'inv' { AbsOCL.Inv }
 
 OperationName :: { AbsOCL.OperationName }
 OperationName
-  : '*' { AbsOCL.Mult }
+  : Ident { AbsOCL.OpName $1 }
+  | '=' { AbsOCL.Eq }
   | '+' { AbsOCL.Add }
   | '-' { AbsOCL.Sub }
-  | '/' { AbsOCL.Div }
   | '<' { AbsOCL.LST }
   | '<=' { AbsOCL.LSTE }
-  | '<>' { AbsOCL.NEq }
-  | '=' { AbsOCL.Eq }
   | '>' { AbsOCL.GRT }
   | '>=' { AbsOCL.GRTE }
-  | 'and' { AbsOCL.And }
+  | '/' { AbsOCL.Div }
+  | '*' { AbsOCL.Mult }
+  | '<>' { AbsOCL.NEq }
   | 'implies' { AbsOCL.Impl }
   | 'not' { AbsOCL.Not }
   | 'or' { AbsOCL.Or }
   | 'xor' { AbsOCL.Xor }
-  | Ident { AbsOCL.OpName $1 }
+  | 'and' { AbsOCL.And }
 
 ListFormalParameter :: { [AbsOCL.FormalParameter] }
 ListFormalParameter
@@ -311,8 +311,8 @@ FormalParameter
 
 TypeSpecifier :: { AbsOCL.TypeSpecifier }
 TypeSpecifier
-  : CollectionType { AbsOCL.TScoll $1 }
-  | SimpleTypeSpecifier { AbsOCL.TSsimple $1 }
+  : SimpleTypeSpecifier { AbsOCL.TSsimple $1 }
+  | CollectionType { AbsOCL.TScoll $1 }
 
 CollectionType :: { AbsOCL.CollectionType }
 CollectionType
@@ -329,10 +329,10 @@ OCLExpression
 
 LetExpression :: { AbsOCL.LetExpression }
 LetExpression
-  : 'let' Ident '(' ListFormalParameter ')' ':' TypeSpecifier '=' Expression { AbsOCL.LEType $2 $4 $7 $9 }
-  | 'let' Ident '(' ListFormalParameter ')' '=' Expression { AbsOCL.LE $2 $4 $7 }
+  : 'let' Ident '=' Expression { AbsOCL.LENoParam $2 $4 }
   | 'let' Ident ':' TypeSpecifier '=' Expression { AbsOCL.LENoParamType $2 $4 $6 }
-  | 'let' Ident '=' Expression { AbsOCL.LENoParam $2 $4 }
+  | 'let' Ident '(' ListFormalParameter ')' '=' Expression { AbsOCL.LE $2 $4 $7 }
+  | 'let' Ident '(' ListFormalParameter ')' ':' TypeSpecifier '=' Expression { AbsOCL.LEType $2 $4 $7 $9 }
 
 ListLetExpression :: { [AbsOCL.LetExpression] }
 ListLetExpression
@@ -380,24 +380,24 @@ Expression6
 
 Expression7 :: { AbsOCL.Expression }
 Expression7
-  : Expression7 '^' PathName '(' ListMessageArg ')' { AbsOCL.EMessage $1 $3 $5 }
-  | Expression7 PostfixOperator PropertyCall { AbsOCL.EExplPropCall $1 $2 $3 }
+  : Expression7 PostfixOperator PropertyCall { AbsOCL.EExplPropCall $1 $2 $3 }
+  | Expression7 '^' PathName '(' ListMessageArg ')' { AbsOCL.EMessage $1 $3 $5 }
   | Expression8 { $1 }
 
 Expression8 :: { AbsOCL.Expression }
 Expression8
-  : '(' Expression ')' { $2 }
-  | 'null' { AbsOCL.ENull }
-  | IfExpression { AbsOCL.EIfExp $1 }
+  : PropertyCall { AbsOCL.EImplPropCall $1 }
   | LiteralCollection { AbsOCL.ELitColl $1 }
   | OCLLiteral { AbsOCL.ELit $1 }
-  | PropertyCall { AbsOCL.EImplPropCall $1 }
+  | IfExpression { AbsOCL.EIfExp $1 }
+  | 'null' { AbsOCL.ENull }
+  | '(' Expression ')' { $2 }
 
 MessageArg :: { AbsOCL.MessageArg }
 MessageArg
-  : '?' { AbsOCL.MAUnspec }
+  : Expression { AbsOCL.MAExpr $1 }
+  | '?' { AbsOCL.MAUnspec }
   | '?' ':' TypeSpecifier { AbsOCL.MAUnspecTyped $3 }
-  | Expression { AbsOCL.MAExpr $1 }
 
 ListMessageArg :: { [AbsOCL.MessageArg] }
 ListMessageArg
@@ -443,8 +443,8 @@ PossPropCallParam
 
 Declarator :: { AbsOCL.Declarator }
 Declarator
-  : DeclaratorVarList ';' Ident ':' TypeSpecifier '=' Expression '|' { AbsOCL.DeclAcc $1 $3 $5 $7 }
-  | DeclaratorVarList '|' { AbsOCL.Decl $1 }
+  : DeclaratorVarList '|' { AbsOCL.Decl $1 }
+  | DeclaratorVarList ';' Ident ':' TypeSpecifier '=' Expression '|' { AbsOCL.DeclAcc $1 $3 $5 $7 }
 
 DeclaratorVarList :: { AbsOCL.DeclaratorVarList }
 DeclaratorVarList
@@ -481,10 +481,10 @@ ListPCPHelper
 
 OCLLiteral :: { AbsOCL.OCLLiteral }
 OCLLiteral
-  : 'false' { AbsOCL.LitBoolFalse }
-  | 'true' { AbsOCL.LitBoolTrue }
-  | String { AbsOCL.LitStr $1 }
+  : String { AbsOCL.LitStr $1 }
   | OCLNumber { AbsOCL.LitNum $1 }
+  | 'true' { AbsOCL.LitBoolTrue }
+  | 'false' { AbsOCL.LitBoolFalse }
 
 SimpleTypeSpecifier :: { AbsOCL.SimpleTypeSpecifier }
 SimpleTypeSpecifier
@@ -492,8 +492,8 @@ SimpleTypeSpecifier
 
 LiteralCollection :: { AbsOCL.LiteralCollection }
 LiteralCollection
-  : CollectionKind '{' '}' { AbsOCL.LCollectionEmpty $1 }
-  | CollectionKind '{' ListCollectionItem '}' { AbsOCL.LCollection $1 $3 }
+  : CollectionKind '{' ListCollectionItem '}' { AbsOCL.LCollection $1 $3 }
+  | CollectionKind '{' '}' { AbsOCL.LCollectionEmpty $1 }
 
 ListCollectionItem :: { [AbsOCL.CollectionItem] }
 ListCollectionItem
@@ -507,8 +507,8 @@ CollectionItem
 
 OCLNumber :: { AbsOCL.OCLNumber }
 OCLNumber
-  : Double { AbsOCL.NumDouble $1 }
-  | Integer { AbsOCL.NumInt $1 }
+  : Integer { AbsOCL.NumInt $1 }
+  | Double { AbsOCL.NumDouble $1 }
 
 LogicalOperator :: { AbsOCL.LogicalOperator }
 LogicalOperator
@@ -518,22 +518,22 @@ LogicalOperator
 
 CollectionKind :: { AbsOCL.CollectionKind }
 CollectionKind
-  : 'Bag' { AbsOCL.Bag }
-  | 'Collection' { AbsOCL.Collection }
+  : 'Set' { AbsOCL.Set }
+  | 'Bag' { AbsOCL.Bag }
   | 'Sequence' { AbsOCL.Sequence }
-  | 'Set' { AbsOCL.Set }
+  | 'Collection' { AbsOCL.Collection }
 
 EqualityOperator :: { AbsOCL.EqualityOperator }
 EqualityOperator
-  : '<>' { AbsOCL.ENEq }
-  | '=' { AbsOCL.EEq }
+  : '=' { AbsOCL.EEq }
+  | '<>' { AbsOCL.ENEq }
 
 RelationalOperator :: { AbsOCL.RelationalOperator }
 RelationalOperator
-  : '<' { AbsOCL.RLT }
-  | '<=' { AbsOCL.RLTE }
-  | '>' { AbsOCL.RGT }
+  : '>' { AbsOCL.RGT }
   | '>=' { AbsOCL.RGTE }
+  | '<' { AbsOCL.RLT }
+  | '<=' { AbsOCL.RLTE }
 
 AddOperator :: { AbsOCL.AddOperator }
 AddOperator
@@ -552,8 +552,8 @@ UnaryOperator
 
 PostfixOperator :: { AbsOCL.PostfixOperator }
 PostfixOperator
-  : '->' { AbsOCL.PArrow }
-  | '.' { AbsOCL.PDot }
+  : '.' { AbsOCL.PDot }
+  | '->' { AbsOCL.PArrow }
 
 {
 

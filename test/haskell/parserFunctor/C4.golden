@@ -125,26 +125,26 @@ ListIdent
 
 Stm :: { (AbsC4.BNFC'Position, AbsC4.Stm) }
 Stm
-  : 'if' '(' Exp ')' Stm 'else' Stm { (uncurry AbsC4.BNFC'Position (tokenLineCol $1), AbsC4.SIf (uncurry AbsC4.BNFC'Position (tokenLineCol $1)) (snd $3) (snd $5) (snd $7)) }
-  | 'printInt' '(' Exp ')' ';' { (uncurry AbsC4.BNFC'Position (tokenLineCol $1), AbsC4.SPrint (uncurry AbsC4.BNFC'Position (tokenLineCol $1)) (snd $3)) }
-  | 'return' Exp ';' { (uncurry AbsC4.BNFC'Position (tokenLineCol $1), AbsC4.SReturn (uncurry AbsC4.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | 'while' '(' Exp ')' Stm { (uncurry AbsC4.BNFC'Position (tokenLineCol $1), AbsC4.SWhile (uncurry AbsC4.BNFC'Position (tokenLineCol $1)) (snd $3) (snd $5)) }
-  | '{' ListDec ListStm '}' { (uncurry AbsC4.BNFC'Position (tokenLineCol $1), AbsC4.SBlock (uncurry AbsC4.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
+  : '{' ListDec ListStm '}' { (uncurry AbsC4.BNFC'Position (tokenLineCol $1), AbsC4.SBlock (uncurry AbsC4.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
+  | Ident '=' Exp ';' { (fst $1, AbsC4.SAss (fst $1) (snd $1) (snd $3)) }
   | Ident '++' ';' { (fst $1, AbsC4.SIncr (fst $1) (snd $1)) }
   | Ident '--' ';' { (fst $1, AbsC4.SDecr (fst $1) (snd $1)) }
-  | Ident '=' Exp ';' { (fst $1, AbsC4.SAss (fst $1) (snd $1) (snd $3)) }
+  | 'printInt' '(' Exp ')' ';' { (uncurry AbsC4.BNFC'Position (tokenLineCol $1), AbsC4.SPrint (uncurry AbsC4.BNFC'Position (tokenLineCol $1)) (snd $3)) }
+  | 'if' '(' Exp ')' Stm 'else' Stm { (uncurry AbsC4.BNFC'Position (tokenLineCol $1), AbsC4.SIf (uncurry AbsC4.BNFC'Position (tokenLineCol $1)) (snd $3) (snd $5) (snd $7)) }
+  | 'while' '(' Exp ')' Stm { (uncurry AbsC4.BNFC'Position (tokenLineCol $1), AbsC4.SWhile (uncurry AbsC4.BNFC'Position (tokenLineCol $1)) (snd $3) (snd $5)) }
+  | 'return' Exp ';' { (uncurry AbsC4.BNFC'Position (tokenLineCol $1), AbsC4.SReturn (uncurry AbsC4.BNFC'Position (tokenLineCol $1)) (snd $2)) }
   | Stm ';' { (fst $1, (snd $1)) }
 
 Exp :: { (AbsC4.BNFC'Position, AbsC4.Exp) }
 Exp
-  : Exp0 { (fst $1, (snd $1)) }
-  | Exp0 Op Exp0 { (fst $1, AbsC4.EOpA (fst $1) (snd $1) (snd $2) (snd $3)) }
+  : Exp0 Op Exp0 { (fst $1, AbsC4.EOpA (fst $1) (snd $1) (snd $2) (snd $3)) }
   | Exp1 Op Exp1 { (fst $1, AbsC4.EOpE (fst $1) (snd $1) (snd $2) (snd $3)) }
+  | Exp0 { (fst $1, (snd $1)) }
 
 Exp0 :: { (AbsC4.BNFC'Position, AbsC4.Exp) }
 Exp0
-  : Exp1 { (fst $1, (snd $1)) }
-  | Exp1 Op0 Exp1 { (fst $1, AbsC4.EOpB (fst $1) (snd $1) (snd $2) (snd $3)) }
+  : Exp1 Op0 Exp1 { (fst $1, AbsC4.EOpB (fst $1) (snd $1) (snd $2) (snd $3)) }
+  | Exp1 { (fst $1, (snd $1)) }
 
 Exp1 :: { (AbsC4.BNFC'Position, AbsC4.Exp) }
 Exp1
@@ -158,12 +158,12 @@ Exp2
 
 Exp3 :: { (AbsC4.BNFC'Position, AbsC4.Exp) }
 Exp3
-  : '(' Exp ')' { (uncurry AbsC4.BNFC'Position (tokenLineCol $1), (snd $2)) }
-  | Char { (fst $1, AbsC4.EChar (fst $1) (snd $1)) }
-  | Double { (fst $1, AbsC4.EDouble (fst $1) (snd $1)) }
+  : Ident { (fst $1, AbsC4.EVar (fst $1) (snd $1)) }
   | Integer { (fst $1, AbsC4.EInt (fst $1) (snd $1)) }
   | String { (fst $1, AbsC4.EString (fst $1) (snd $1)) }
-  | Ident { (fst $1, AbsC4.EVar (fst $1) (snd $1)) }
+  | Char { (fst $1, AbsC4.EChar (fst $1) (snd $1)) }
+  | Double { (fst $1, AbsC4.EDouble (fst $1) (snd $1)) }
+  | '(' Exp ')' { (uncurry AbsC4.BNFC'Position (tokenLineCol $1), (snd $2)) }
 
 Op1 :: { (AbsC4.BNFC'Position, AbsC4.Op) }
 Op1
@@ -177,8 +177,8 @@ Op2
 Op0 :: { (AbsC4.BNFC'Position, AbsC4.Op) }
 Op0
   : '<' { (uncurry AbsC4.BNFC'Position (tokenLineCol $1), AbsC4.OLt (uncurry AbsC4.BNFC'Position (tokenLineCol $1))) }
-  | '==' { (uncurry AbsC4.BNFC'Position (tokenLineCol $1), AbsC4.OEq (uncurry AbsC4.BNFC'Position (tokenLineCol $1))) }
   | '>' { (uncurry AbsC4.BNFC'Position (tokenLineCol $1), AbsC4.OGt (uncurry AbsC4.BNFC'Position (tokenLineCol $1))) }
+  | '==' { (uncurry AbsC4.BNFC'Position (tokenLineCol $1), AbsC4.OEq (uncurry AbsC4.BNFC'Position (tokenLineCol $1))) }
 
 Op :: { (AbsC4.BNFC'Position, AbsC4.Op) }
 Op
@@ -187,8 +187,8 @@ Op
 
 Typ :: { (AbsC4.BNFC'Position, AbsC4.Typ) }
 Typ
-  : 'double' { (uncurry AbsC4.BNFC'Position (tokenLineCol $1), AbsC4.TDouble (uncurry AbsC4.BNFC'Position (tokenLineCol $1))) }
-  | 'int' { (uncurry AbsC4.BNFC'Position (tokenLineCol $1), AbsC4.TInt (uncurry AbsC4.BNFC'Position (tokenLineCol $1))) }
+  : 'int' { (uncurry AbsC4.BNFC'Position (tokenLineCol $1), AbsC4.TInt (uncurry AbsC4.BNFC'Position (tokenLineCol $1))) }
+  | 'double' { (uncurry AbsC4.BNFC'Position (tokenLineCol $1), AbsC4.TDouble (uncurry AbsC4.BNFC'Position (tokenLineCol $1))) }
 
 {
 

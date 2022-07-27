@@ -12,6 +12,10 @@ type AST = [(Type, [Constructor])]
 --   and original definition 'ARHS'.
 type Constructor = (Label, ([Type], (Integer, ARHS)))
 
+-- | A parser rule group is a non-terminal 'Cat' together with a list of rules
+--   given by a 'RHS' and a 'RuleLabel'.
+type ParserRuleGroup = (Cat, [(RHS, RuleLabel)])
+
 -- -- | Filter @Label@s that will be printed in the AST datatypes.
 
 -- filterLabelsAST

@@ -163,15 +163,15 @@ ListImp
 
 Decl :: { AbsCubicaltt.Decl }
 Decl
-  : 'data' AIdent ListTele '=' ListLabel { AbsCubicaltt.DeclData $2 $3 $5 }
+  : AIdent ListTele ':' Exp '=' ExpWhere { AbsCubicaltt.DeclDef $1 $2 $4 $6 }
+  | 'data' AIdent ListTele '=' ListLabel { AbsCubicaltt.DeclData $2 $3 $5 }
   | 'hdata' AIdent ListTele '=' ListLabel { AbsCubicaltt.DeclHData $2 $3 $5 }
+  | AIdent ListTele ':' Exp '=' 'split' '{' ListBranch '}' { AbsCubicaltt.DeclSplit $1 $2 $4 $8 }
+  | AIdent ListTele ':' Exp '=' 'undefined' { AbsCubicaltt.DeclUndef $1 $2 $4 }
   | 'mutual' '{' ListDecl '}' { AbsCubicaltt.DeclMutual $3 }
   | 'opaque' AIdent { AbsCubicaltt.DeclOpaque $2 }
   | 'transparent' AIdent { AbsCubicaltt.DeclTransparent $2 }
   | 'transparent_all' { AbsCubicaltt.DeclTransparentAll }
-  | AIdent ListTele ':' Exp '=' 'split' '{' ListBranch '}' { AbsCubicaltt.DeclSplit $1 $2 $4 $8 }
-  | AIdent ListTele ':' Exp '=' 'undefined' { AbsCubicaltt.DeclUndef $1 $2 $4 }
-  | AIdent ListTele ':' Exp '=' ExpWhere { AbsCubicaltt.DeclDef $1 $2 $4 $6 }
 
 ListDecl :: { [AbsCubicaltt.Decl] }
 ListDecl
@@ -181,23 +181,23 @@ ListDecl
 
 ExpWhere :: { AbsCubicaltt.ExpWhere }
 ExpWhere
-  : Exp { AbsCubicaltt.NoWhere $1 }
-  | Exp 'where' '{' ListDecl '}' { AbsCubicaltt.Where $1 $4 }
+  : Exp 'where' '{' ListDecl '}' { AbsCubicaltt.Where $1 $4 }
+  | Exp { AbsCubicaltt.NoWhere $1 }
 
 Exp :: { AbsCubicaltt.Exp }
 Exp
-  : '<' ListAIdent '>' Exp { AbsCubicaltt.PLam $2 $4 }
+  : 'let' '{' ListDecl '}' 'in' Exp { AbsCubicaltt.Let $3 $6 }
   | '\\' ListPTele '->' Exp { AbsCubicaltt.Lam $2 $4 }
-  | 'let' '{' ListDecl '}' 'in' Exp { AbsCubicaltt.Let $3 $6 }
+  | '<' ListAIdent '>' Exp { AbsCubicaltt.PLam $2 $4 }
   | 'split@' Exp 'with' '{' ListBranch '}' { AbsCubicaltt.Split $2 $5 }
   | Exp1 { $1 }
 
 Exp1 :: { AbsCubicaltt.Exp }
 Exp1
-  : ListPTele '*' Exp1 { AbsCubicaltt.Sigma $1 $3 }
+  : Exp2 '->' Exp1 { AbsCubicaltt.Fun $1 $3 }
   | ListPTele '->' Exp1 { AbsCubicaltt.Pi $1 $3 }
+  | ListPTele '*' Exp1 { AbsCubicaltt.Sigma $1 $3 }
   | Exp2 { $1 }
-  | Exp2 '->' Exp1 { AbsCubicaltt.Fun $1 $3 }
 
 Exp2 :: { AbsCubicaltt.Exp }
 Exp2
@@ -207,17 +207,17 @@ Exp2
 
 Exp3 :: { AbsCubicaltt.Exp }
 Exp3
-  : 'Glue' Exp4 System { AbsCubicaltt.Glue $2 $3 }
-  | 'Id' Exp4 Exp4 Exp3 { AbsCubicaltt.Id $2 $3 $4 }
-  | 'PathP' Exp4 Exp4 Exp4 { AbsCubicaltt.PathP $2 $3 $4 }
+  : 'PathP' Exp4 Exp4 Exp4 { AbsCubicaltt.PathP $2 $3 $4 }
   | 'comp' Exp4 Exp4 System { AbsCubicaltt.Comp $2 $3 $4 }
-  | 'fill' Exp4 Exp4 System { AbsCubicaltt.Fill $2 $3 $4 }
-  | 'glue' Exp4 System { AbsCubicaltt.GlueElem $2 $3 }
   | 'hComp' Exp4 Exp4 System { AbsCubicaltt.HComp $2 $3 $4 }
+  | 'transport' Exp4 Exp4 { AbsCubicaltt.Trans $2 $3 }
+  | 'fill' Exp4 Exp4 System { AbsCubicaltt.Fill $2 $3 $4 }
+  | 'Glue' Exp4 System { AbsCubicaltt.Glue $2 $3 }
+  | 'glue' Exp4 System { AbsCubicaltt.GlueElem $2 $3 }
+  | 'unglue' Exp4 System { AbsCubicaltt.UnGlueElem $2 $3 }
+  | 'Id' Exp4 Exp4 Exp3 { AbsCubicaltt.Id $2 $3 $4 }
   | 'idC' Exp4 System { AbsCubicaltt.IdPair $2 $3 }
   | 'idJ' Exp4 Exp4 Exp4 Exp4 Exp4 Exp4 { AbsCubicaltt.IdJ $2 $3 $4 $5 $6 $7 }
-  | 'transport' Exp4 Exp4 { AbsCubicaltt.Trans $2 $3 }
-  | 'unglue' Exp4 System { AbsCubicaltt.UnGlueElem $2 $3 }
   | Exp4 { $1 }
 
 Exp4 :: { AbsCubicaltt.Exp }
@@ -228,12 +228,12 @@ Exp4
 
 Exp5 :: { AbsCubicaltt.Exp }
 Exp5
-  : '(' Exp ')' { $2 }
-  | '(' Exp ',' ListExp ')' { AbsCubicaltt.Pair $2 $4 }
-  | 'U' { AbsCubicaltt.U }
+  : '(' Exp ',' ListExp ')' { AbsCubicaltt.Pair $2 $4 }
   | AIdent { AbsCubicaltt.Var $1 }
   | AIdent '{' Exp '}' { AbsCubicaltt.PCon $1 $3 }
+  | 'U' { AbsCubicaltt.U }
   | HoleIdent { AbsCubicaltt.Hole $1 }
+  | '(' Exp ')' { $2 }
 
 ListExp :: { [AbsCubicaltt.Exp] }
 ListExp
@@ -280,10 +280,10 @@ Formula1
 
 Formula2 :: { AbsCubicaltt.Formula }
 Formula2
-  : '(' Formula ')' { $2 }
-  | '-' Formula2 { AbsCubicaltt.Neg $2 }
+  : '-' Formula2 { AbsCubicaltt.Neg $2 }
   | AIdent { AbsCubicaltt.Atom $1 }
   | Dir { AbsCubicaltt.Dir $1 }
+  | '(' Formula ')' { $2 }
 
 Branch :: { AbsCubicaltt.Branch }
 Branch

@@ -254,20 +254,20 @@ ListConstrBody
 
 ConstrBody :: { (AbsOCL.BNFC'Position, AbsOCL.ConstrBody) }
 ConstrBody
-  : 'def' ':' ListLetExpression { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.CBDef (uncurry AbsOCL.BNFC'Position (tokenLineCol $1)) (snd $3)) }
-  | 'def' Ident ':' ListLetExpression { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.CBDefNamed (uncurry AbsOCL.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
-  | Stereotype ':' OCLExpression { (fst $1, AbsOCL.CB (fst $1) (snd $1) (snd $3)) }
+  : 'def' Ident ':' ListLetExpression { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.CBDefNamed (uncurry AbsOCL.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
+  | 'def' ':' ListLetExpression { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.CBDef (uncurry AbsOCL.BNFC'Position (tokenLineCol $1)) (snd $3)) }
   | Stereotype Ident ':' OCLExpression { (fst $1, AbsOCL.CBNamed (fst $1) (snd $1) (snd $2) (snd $4)) }
+  | Stereotype ':' OCLExpression { (fst $1, AbsOCL.CB (fst $1) (snd $1) (snd $3)) }
 
 ContextDeclaration :: { (AbsOCL.BNFC'Position, AbsOCL.ContextDeclaration) }
 ContextDeclaration
-  : 'context' ClassifierContext { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.CDClassif (uncurry AbsOCL.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | 'context' OperationContext { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.CDOper (uncurry AbsOCL.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  : 'context' OperationContext { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.CDOper (uncurry AbsOCL.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+  | 'context' ClassifierContext { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.CDClassif (uncurry AbsOCL.BNFC'Position (tokenLineCol $1)) (snd $2)) }
 
 ClassifierContext :: { (AbsOCL.BNFC'Position, AbsOCL.ClassifierContext) }
 ClassifierContext
-  : Ident { (fst $1, AbsOCL.CC (fst $1) (snd $1)) }
-  | Ident ':' Ident { (fst $1, AbsOCL.CCType (fst $1) (snd $1) (snd $3)) }
+  : Ident ':' Ident { (fst $1, AbsOCL.CCType (fst $1) (snd $1) (snd $3)) }
+  | Ident { (fst $1, AbsOCL.CC (fst $1) (snd $1)) }
 
 OperationContext :: { (AbsOCL.BNFC'Position, AbsOCL.OperationContext) }
 OperationContext
@@ -276,28 +276,28 @@ OperationContext
 
 Stereotype :: { (AbsOCL.BNFC'Position, AbsOCL.Stereotype) }
 Stereotype
-  : 'inv' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.Inv (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
+  : 'pre' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.Pre (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
   | 'post' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.Post (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
-  | 'pre' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.Pre (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
+  | 'inv' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.Inv (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
 
 OperationName :: { (AbsOCL.BNFC'Position, AbsOCL.OperationName) }
 OperationName
-  : '*' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.Mult (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
+  : Ident { (fst $1, AbsOCL.OpName (fst $1) (snd $1)) }
+  | '=' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.Eq (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
   | '+' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.Add (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
   | '-' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.Sub (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
-  | '/' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.Div (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
   | '<' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.LST (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
   | '<=' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.LSTE (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
-  | '<>' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.NEq (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
-  | '=' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.Eq (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
   | '>' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.GRT (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
   | '>=' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.GRTE (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
-  | 'and' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.And (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
+  | '/' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.Div (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
+  | '*' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.Mult (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
+  | '<>' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.NEq (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
   | 'implies' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.Impl (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
   | 'not' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.Not (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
   | 'or' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.Or (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
   | 'xor' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.Xor (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
-  | Ident { (fst $1, AbsOCL.OpName (fst $1) (snd $1)) }
+  | 'and' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.And (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
 
 ListFormalParameter :: { (AbsOCL.BNFC'Position, [AbsOCL.FormalParameter]) }
 ListFormalParameter
@@ -311,8 +311,8 @@ FormalParameter
 
 TypeSpecifier :: { (AbsOCL.BNFC'Position, AbsOCL.TypeSpecifier) }
 TypeSpecifier
-  : CollectionType { (fst $1, AbsOCL.TScoll (fst $1) (snd $1)) }
-  | SimpleTypeSpecifier { (fst $1, AbsOCL.TSsimple (fst $1) (snd $1)) }
+  : SimpleTypeSpecifier { (fst $1, AbsOCL.TSsimple (fst $1) (snd $1)) }
+  | CollectionType { (fst $1, AbsOCL.TScoll (fst $1) (snd $1)) }
 
 CollectionType :: { (AbsOCL.BNFC'Position, AbsOCL.CollectionType) }
 CollectionType
@@ -329,10 +329,10 @@ OCLExpression
 
 LetExpression :: { (AbsOCL.BNFC'Position, AbsOCL.LetExpression) }
 LetExpression
-  : 'let' Ident '(' ListFormalParameter ')' ':' TypeSpecifier '=' Expression { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.LEType (uncurry AbsOCL.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4) (snd $7) (snd $9)) }
-  | 'let' Ident '(' ListFormalParameter ')' '=' Expression { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.LE (uncurry AbsOCL.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4) (snd $7)) }
+  : 'let' Ident '=' Expression { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.LENoParam (uncurry AbsOCL.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
   | 'let' Ident ':' TypeSpecifier '=' Expression { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.LENoParamType (uncurry AbsOCL.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4) (snd $6)) }
-  | 'let' Ident '=' Expression { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.LENoParam (uncurry AbsOCL.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
+  | 'let' Ident '(' ListFormalParameter ')' '=' Expression { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.LE (uncurry AbsOCL.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4) (snd $7)) }
+  | 'let' Ident '(' ListFormalParameter ')' ':' TypeSpecifier '=' Expression { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.LEType (uncurry AbsOCL.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4) (snd $7) (snd $9)) }
 
 ListLetExpression :: { (AbsOCL.BNFC'Position, [AbsOCL.LetExpression]) }
 ListLetExpression
@@ -380,24 +380,24 @@ Expression6
 
 Expression7 :: { (AbsOCL.BNFC'Position, AbsOCL.Expression) }
 Expression7
-  : Expression7 '^' PathName '(' ListMessageArg ')' { (fst $1, AbsOCL.EMessage (fst $1) (snd $1) (snd $3) (snd $5)) }
-  | Expression7 PostfixOperator PropertyCall { (fst $1, AbsOCL.EExplPropCall (fst $1) (snd $1) (snd $2) (snd $3)) }
+  : Expression7 PostfixOperator PropertyCall { (fst $1, AbsOCL.EExplPropCall (fst $1) (snd $1) (snd $2) (snd $3)) }
+  | Expression7 '^' PathName '(' ListMessageArg ')' { (fst $1, AbsOCL.EMessage (fst $1) (snd $1) (snd $3) (snd $5)) }
   | Expression8 { (fst $1, (snd $1)) }
 
 Expression8 :: { (AbsOCL.BNFC'Position, AbsOCL.Expression) }
 Expression8
-  : '(' Expression ')' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), (snd $2)) }
-  | 'null' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.ENull (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
-  | IfExpression { (fst $1, AbsOCL.EIfExp (fst $1) (snd $1)) }
+  : PropertyCall { (fst $1, AbsOCL.EImplPropCall (fst $1) (snd $1)) }
   | LiteralCollection { (fst $1, AbsOCL.ELitColl (fst $1) (snd $1)) }
   | OCLLiteral { (fst $1, AbsOCL.ELit (fst $1) (snd $1)) }
-  | PropertyCall { (fst $1, AbsOCL.EImplPropCall (fst $1) (snd $1)) }
+  | IfExpression { (fst $1, AbsOCL.EIfExp (fst $1) (snd $1)) }
+  | 'null' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.ENull (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
+  | '(' Expression ')' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), (snd $2)) }
 
 MessageArg :: { (AbsOCL.BNFC'Position, AbsOCL.MessageArg) }
 MessageArg
-  : '?' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.MAUnspec (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
+  : Expression { (fst $1, AbsOCL.MAExpr (fst $1) (snd $1)) }
+  | '?' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.MAUnspec (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
   | '?' ':' TypeSpecifier { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.MAUnspecTyped (uncurry AbsOCL.BNFC'Position (tokenLineCol $1)) (snd $3)) }
-  | Expression { (fst $1, AbsOCL.MAExpr (fst $1) (snd $1)) }
 
 ListMessageArg :: { (AbsOCL.BNFC'Position, [AbsOCL.MessageArg]) }
 ListMessageArg
@@ -443,8 +443,8 @@ PossPropCallParam
 
 Declarator :: { (AbsOCL.BNFC'Position, AbsOCL.Declarator) }
 Declarator
-  : DeclaratorVarList ';' Ident ':' TypeSpecifier '=' Expression '|' { (fst $1, AbsOCL.DeclAcc (fst $1) (snd $1) (snd $3) (snd $5) (snd $7)) }
-  | DeclaratorVarList '|' { (fst $1, AbsOCL.Decl (fst $1) (snd $1)) }
+  : DeclaratorVarList '|' { (fst $1, AbsOCL.Decl (fst $1) (snd $1)) }
+  | DeclaratorVarList ';' Ident ':' TypeSpecifier '=' Expression '|' { (fst $1, AbsOCL.DeclAcc (fst $1) (snd $1) (snd $3) (snd $5) (snd $7)) }
 
 DeclaratorVarList :: { (AbsOCL.BNFC'Position, AbsOCL.DeclaratorVarList) }
 DeclaratorVarList
@@ -481,10 +481,10 @@ ListPCPHelper
 
 OCLLiteral :: { (AbsOCL.BNFC'Position, AbsOCL.OCLLiteral) }
 OCLLiteral
-  : 'false' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.LitBoolFalse (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
-  | 'true' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.LitBoolTrue (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
-  | String { (fst $1, AbsOCL.LitStr (fst $1) (snd $1)) }
+  : String { (fst $1, AbsOCL.LitStr (fst $1) (snd $1)) }
   | OCLNumber { (fst $1, AbsOCL.LitNum (fst $1) (snd $1)) }
+  | 'true' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.LitBoolTrue (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
+  | 'false' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.LitBoolFalse (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
 
 SimpleTypeSpecifier :: { (AbsOCL.BNFC'Position, AbsOCL.SimpleTypeSpecifier) }
 SimpleTypeSpecifier
@@ -492,8 +492,8 @@ SimpleTypeSpecifier
 
 LiteralCollection :: { (AbsOCL.BNFC'Position, AbsOCL.LiteralCollection) }
 LiteralCollection
-  : CollectionKind '{' '}' { (fst $1, AbsOCL.LCollectionEmpty (fst $1) (snd $1)) }
-  | CollectionKind '{' ListCollectionItem '}' { (fst $1, AbsOCL.LCollection (fst $1) (snd $1) (snd $3)) }
+  : CollectionKind '{' ListCollectionItem '}' { (fst $1, AbsOCL.LCollection (fst $1) (snd $1) (snd $3)) }
+  | CollectionKind '{' '}' { (fst $1, AbsOCL.LCollectionEmpty (fst $1) (snd $1)) }
 
 ListCollectionItem :: { (AbsOCL.BNFC'Position, [AbsOCL.CollectionItem]) }
 ListCollectionItem
@@ -507,8 +507,8 @@ CollectionItem
 
 OCLNumber :: { (AbsOCL.BNFC'Position, AbsOCL.OCLNumber) }
 OCLNumber
-  : Double { (fst $1, AbsOCL.NumDouble (fst $1) (snd $1)) }
-  | Integer { (fst $1, AbsOCL.NumInt (fst $1) (snd $1)) }
+  : Integer { (fst $1, AbsOCL.NumInt (fst $1) (snd $1)) }
+  | Double { (fst $1, AbsOCL.NumDouble (fst $1) (snd $1)) }
 
 LogicalOperator :: { (AbsOCL.BNFC'Position, AbsOCL.LogicalOperator) }
 LogicalOperator
@@ -518,22 +518,22 @@ LogicalOperator
 
 CollectionKind :: { (AbsOCL.BNFC'Position, AbsOCL.CollectionKind) }
 CollectionKind
-  : 'Bag' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.Bag (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
-  | 'Collection' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.Collection (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
+  : 'Set' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.Set (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
+  | 'Bag' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.Bag (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
   | 'Sequence' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.Sequence (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
-  | 'Set' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.Set (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
+  | 'Collection' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.Collection (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
 
 EqualityOperator :: { (AbsOCL.BNFC'Position, AbsOCL.EqualityOperator) }
 EqualityOperator
-  : '<>' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.ENEq (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
-  | '=' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.EEq (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
+  : '=' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.EEq (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
+  | '<>' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.ENEq (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
 
 RelationalOperator :: { (AbsOCL.BNFC'Position, AbsOCL.RelationalOperator) }
 RelationalOperator
-  : '<' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.RLT (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
-  | '<=' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.RLTE (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
-  | '>' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.RGT (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
+  : '>' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.RGT (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
   | '>=' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.RGTE (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
+  | '<' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.RLT (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
+  | '<=' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.RLTE (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
 
 AddOperator :: { (AbsOCL.BNFC'Position, AbsOCL.AddOperator) }
 AddOperator
@@ -552,8 +552,8 @@ UnaryOperator
 
 PostfixOperator :: { (AbsOCL.BNFC'Position, AbsOCL.PostfixOperator) }
 PostfixOperator
-  : '->' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.PArrow (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
-  | '.' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.PDot (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
+  : '.' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.PDot (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
+  | '->' { (uncurry AbsOCL.BNFC'Position (tokenLineCol $1), AbsOCL.PArrow (uncurry AbsOCL.BNFC'Position (tokenLineCol $1))) }
 
 {
 
