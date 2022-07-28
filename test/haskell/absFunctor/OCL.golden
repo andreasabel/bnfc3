@@ -26,411 +26,411 @@ import Data.String
 type OCLfile = OCLfile' BNFC'Position
 data OCLfile' a
     = OCLf a [OCLPackage' a]
-    -- ^ OCLfile ::= OCLPackage
+    -- ^ @OCLfile ::= OCLPackage@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type OCLPackage = OCLPackage' BNFC'Position
 data OCLPackage' a
     = Pack a (PackageName' a) (OCLExpressions' a)
-    -- ^ OCLPackage ::= "package" PackageName OCLExpressions "endpackage"
+    -- ^ @OCLPackage ::= "package" PackageName OCLExpressions "endpackage"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type PackageName = PackageName' BNFC'Position
 data PackageName' a
     = PackName a (PathName' a)
-    -- ^ PackageName ::= PathName
+    -- ^ @PackageName ::= PathName@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type OCLExpressions = OCLExpressions' BNFC'Position
 data OCLExpressions' a
     = Constraints a [Constrnt' a]
-    -- ^ OCLExpressions ::= Constrnt
+    -- ^ @OCLExpressions ::= Constrnt@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Constrnt = Constrnt' BNFC'Position
 data Constrnt' a
     = Constr a (ContextDeclaration' a) [ConstrBody' a]
-    -- ^ Constrnt ::= ContextDeclaration ConstrBody
+    -- ^ @Constrnt ::= ContextDeclaration ConstrBody@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type ConstrBody = ConstrBody' BNFC'Position
 data ConstrBody' a
     = CBDefNamed a Ident [LetExpression' a]
-    -- ^ ConstrBody ::= "def" Ident ":" LetExpression
+    -- ^ @ConstrBody ::= "def" Ident ":" LetExpression@
     | CBDef a [LetExpression' a]
-    -- ^ ConstrBody ::= "def" ":" LetExpression
+    -- ^ @ConstrBody ::= "def" ":" LetExpression@
     | CBNamed a (Stereotype' a) Ident (OCLExpression' a)
-    -- ^ ConstrBody ::= Stereotype Ident ":" OCLExpression
+    -- ^ @ConstrBody ::= Stereotype Ident ":" OCLExpression@
     | CB a (Stereotype' a) (OCLExpression' a)
-    -- ^ ConstrBody ::= Stereotype ":" OCLExpression
+    -- ^ @ConstrBody ::= Stereotype ":" OCLExpression@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type ContextDeclaration = ContextDeclaration' BNFC'Position
 data ContextDeclaration' a
     = CDOper a (OperationContext' a)
-    -- ^ ContextDeclaration ::= "context" OperationContext
+    -- ^ @ContextDeclaration ::= "context" OperationContext@
     | CDClassif a (ClassifierContext' a)
-    -- ^ ContextDeclaration ::= "context" ClassifierContext
+    -- ^ @ContextDeclaration ::= "context" ClassifierContext@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type ClassifierContext = ClassifierContext' BNFC'Position
 data ClassifierContext' a
     = CCType a Ident Ident
-    -- ^ ClassifierContext ::= Ident ":" Ident
+    -- ^ @ClassifierContext ::= Ident ":" Ident@
     | CC a Ident
-    -- ^ ClassifierContext ::= Ident
+    -- ^ @ClassifierContext ::= Ident@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type OperationContext = OperationContext' BNFC'Position
 data OperationContext' a
     = OpC a Ident (OperationName' a) [FormalParameter' a]
-    -- ^ OperationContext ::= Ident "::" OperationName "(" FormalParameter ")"
+    -- ^ @OperationContext ::= Ident "::" OperationName "(" FormalParameter ")"@
     | OpCRT a Ident (OperationName' a) [FormalParameter' a] (ReturnType' a)
-    -- ^ OperationContext ::= Ident "::" OperationName "(" FormalParameter ")" ":" ReturnType
+    -- ^ @OperationContext ::= Ident "::" OperationName "(" FormalParameter ")" ":" ReturnType@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Stereotype = Stereotype' BNFC'Position
 data Stereotype' a
     = Pre a
-    -- ^ Stereotype ::= "pre"
+    -- ^ @Stereotype ::= "pre"@
     | Post a
-    -- ^ Stereotype ::= "post"
+    -- ^ @Stereotype ::= "post"@
     | Inv a
-    -- ^ Stereotype ::= "inv"
+    -- ^ @Stereotype ::= "inv"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type OperationName = OperationName' BNFC'Position
 data OperationName' a
     = OpName a Ident
-    -- ^ OperationName ::= Ident
+    -- ^ @OperationName ::= Ident@
     | Eq a
-    -- ^ OperationName ::= "="
+    -- ^ @OperationName ::= "="@
     | Add a
-    -- ^ OperationName ::= "+"
+    -- ^ @OperationName ::= "+"@
     | Sub a
-    -- ^ OperationName ::= "-"
+    -- ^ @OperationName ::= "-"@
     | LST a
-    -- ^ OperationName ::= "<"
+    -- ^ @OperationName ::= "<"@
     | LSTE a
-    -- ^ OperationName ::= "<="
+    -- ^ @OperationName ::= "<="@
     | GRT a
-    -- ^ OperationName ::= ">"
+    -- ^ @OperationName ::= ">"@
     | GRTE a
-    -- ^ OperationName ::= ">="
+    -- ^ @OperationName ::= ">="@
     | Div a
-    -- ^ OperationName ::= "/"
+    -- ^ @OperationName ::= "/"@
     | Mult a
-    -- ^ OperationName ::= "*"
+    -- ^ @OperationName ::= "*"@
     | NEq a
-    -- ^ OperationName ::= "<>"
+    -- ^ @OperationName ::= "<>"@
     | Impl a
-    -- ^ OperationName ::= "implies"
+    -- ^ @OperationName ::= "implies"@
     | Not a
-    -- ^ OperationName ::= "not"
+    -- ^ @OperationName ::= "not"@
     | Or a
-    -- ^ OperationName ::= "or"
+    -- ^ @OperationName ::= "or"@
     | Xor a
-    -- ^ OperationName ::= "xor"
+    -- ^ @OperationName ::= "xor"@
     | And a
-    -- ^ OperationName ::= "and"
+    -- ^ @OperationName ::= "and"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type FormalParameter = FormalParameter' BNFC'Position
 data FormalParameter' a
     = FP a Ident (TypeSpecifier' a)
-    -- ^ FormalParameter ::= Ident ":" TypeSpecifier
+    -- ^ @FormalParameter ::= Ident ":" TypeSpecifier@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type TypeSpecifier = TypeSpecifier' BNFC'Position
 data TypeSpecifier' a
     = TSsimple a (SimpleTypeSpecifier' a)
-    -- ^ TypeSpecifier ::= SimpleTypeSpecifier
+    -- ^ @TypeSpecifier ::= SimpleTypeSpecifier@
     | TScoll a (CollectionType' a)
-    -- ^ TypeSpecifier ::= CollectionType
+    -- ^ @TypeSpecifier ::= CollectionType@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type CollectionType = CollectionType' BNFC'Position
 data CollectionType' a
     = CT a (CollectionKind' a) (SimpleTypeSpecifier' a)
-    -- ^ CollectionType ::= CollectionKind "(" SimpleTypeSpecifier ")"
+    -- ^ @CollectionType ::= CollectionKind "(" SimpleTypeSpecifier ")"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type ReturnType = ReturnType' BNFC'Position
 data ReturnType' a
     = RT a (TypeSpecifier' a)
-    -- ^ ReturnType ::= TypeSpecifier
+    -- ^ @ReturnType ::= TypeSpecifier@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type OCLExpression = OCLExpression' BNFC'Position
 data OCLExpression' a
     = OCLExp a (Expression' a)
-    -- ^ OCLExpression ::= Expression
+    -- ^ @OCLExpression ::= Expression@
     | OCLExpLet a [LetExpression' a] (Expression' a)
-    -- ^ OCLExpression ::= LetExpression "in" Expression
+    -- ^ @OCLExpression ::= LetExpression "in" Expression@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type LetExpression = LetExpression' BNFC'Position
 data LetExpression' a
     = LENoParam a Ident (Expression' a)
-    -- ^ LetExpression ::= "let" Ident "=" Expression
+    -- ^ @LetExpression ::= "let" Ident "=" Expression@
     | LENoParamType a Ident (TypeSpecifier' a) (Expression' a)
-    -- ^ LetExpression ::= "let" Ident ":" TypeSpecifier "=" Expression
+    -- ^ @LetExpression ::= "let" Ident ":" TypeSpecifier "=" Expression@
     | LE a Ident [FormalParameter' a] (Expression' a)
-    -- ^ LetExpression ::= "let" Ident "(" FormalParameter ")" "=" Expression
+    -- ^ @LetExpression ::= "let" Ident "(" FormalParameter ")" "=" Expression@
     | LEType a Ident [FormalParameter' a] (TypeSpecifier' a) (Expression' a)
-    -- ^ LetExpression ::= "let" Ident "(" FormalParameter ")" ":" TypeSpecifier "=" Expression
+    -- ^ @LetExpression ::= "let" Ident "(" FormalParameter ")" ":" TypeSpecifier "=" Expression@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type IfExpression = IfExpression' BNFC'Position
 data IfExpression' a
     = IfExp a (Expression' a) (Expression' a) (Expression' a)
-    -- ^ IfExpression ::= "if" Expression "then" Expression "else" Expression "endif"
+    -- ^ @IfExpression ::= "if" Expression "then" Expression "else" Expression "endif"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Expression = Expression' BNFC'Position
 data Expression' a
     = EOpImpl a (Expression' a) (Expression' a)
-    -- ^ Expression ::= Expression "implies" Expression1
+    -- ^ @Expression ::= Expression "implies" Expression1@
     | EOpLog a (Expression' a) (LogicalOperator' a) (Expression' a)
-    -- ^ Expression ::= Expression1 LogicalOperator Expression2
+    -- ^ @Expression ::= Expression1 LogicalOperator Expression2@
     | EOpEq a (Expression' a) (EqualityOperator' a) (Expression' a)
-    -- ^ Expression ::= Expression2 EqualityOperator Expression3
+    -- ^ @Expression ::= Expression2 EqualityOperator Expression3@
     | EOpRel a (Expression' a) (RelationalOperator' a) (Expression' a)
-    -- ^ Expression ::= Expression3 RelationalOperator Expression4
+    -- ^ @Expression ::= Expression3 RelationalOperator Expression4@
     | EOpAdd a (Expression' a) (AddOperator' a) (Expression' a)
-    -- ^ Expression ::= Expression4 AddOperator Expression5
+    -- ^ @Expression ::= Expression4 AddOperator Expression5@
     | EOpMul a (Expression' a) (MultiplyOperator' a) (Expression' a)
-    -- ^ Expression ::= Expression5 MultiplyOperator Expression6
+    -- ^ @Expression ::= Expression5 MultiplyOperator Expression6@
     | EOpUn a (UnaryOperator' a) (Expression' a)
-    -- ^ Expression ::= UnaryOperator Expression7
+    -- ^ @Expression ::= UnaryOperator Expression7@
     | EExplPropCall a (Expression' a) (PostfixOperator' a) (PropertyCall' a)
-    -- ^ Expression ::= Expression7 PostfixOperator PropertyCall
+    -- ^ @Expression ::= Expression7 PostfixOperator PropertyCall@
     | EMessage a (Expression' a) (PathName' a) [MessageArg' a]
-    -- ^ Expression ::= Expression7 "^" PathName "(" MessageArg ")"
+    -- ^ @Expression ::= Expression7 "^" PathName "(" MessageArg ")"@
     | EImplPropCall a (PropertyCall' a)
-    -- ^ Expression ::= PropertyCall
+    -- ^ @Expression ::= PropertyCall@
     | ELitColl a (LiteralCollection' a)
-    -- ^ Expression ::= LiteralCollection
+    -- ^ @Expression ::= LiteralCollection@
     | ELit a (OCLLiteral' a)
-    -- ^ Expression ::= OCLLiteral
+    -- ^ @Expression ::= OCLLiteral@
     | EIfExp a (IfExpression' a)
-    -- ^ Expression ::= IfExpression
+    -- ^ @Expression ::= IfExpression@
     | ENull a
-    -- ^ Expression ::= "null"
+    -- ^ @Expression ::= "null"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type MessageArg = MessageArg' BNFC'Position
 data MessageArg' a
     = MAExpr a (Expression' a)
-    -- ^ MessageArg ::= Expression
+    -- ^ @MessageArg ::= Expression@
     | MAUnspec a
-    -- ^ MessageArg ::= "?"
+    -- ^ @MessageArg ::= "?"@
     | MAUnspecTyped a (TypeSpecifier' a)
-    -- ^ MessageArg ::= "?" ":" TypeSpecifier
+    -- ^ @MessageArg ::= "?" ":" TypeSpecifier@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type PropertyCall = PropertyCall' BNFC'Position
 data PropertyCall' a
     = PCall a (PathName' a) (PossTimeExpression' a) (PossQualifiers' a) (PossPropCallParam' a)
-    -- ^ PropertyCall ::= PathName PossTimeExpression PossQualifiers PossPropCallParam
+    -- ^ @PropertyCall ::= PathName PossTimeExpression PossQualifiers PossPropCallParam@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type PathName = PathName' BNFC'Position
 data PathName' a
     = PathN a [PName' a]
-    -- ^ PathName ::= PName
+    -- ^ @PathName ::= PName@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type PName = PName' BNFC'Position
 data PName' a
     = PN a Ident
-    -- ^ PName ::= Ident
+    -- ^ @PName ::= Ident@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type PossQualifiers = PossQualifiers' BNFC'Position
 data PossQualifiers' a
     = NoQual a
-    -- ^ PossQualifiers ::=
+    -- ^ @PossQualifiers ::=@
     | Qual a (Qualifiers' a)
-    -- ^ PossQualifiers ::= Qualifiers
+    -- ^ @PossQualifiers ::= Qualifiers@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Qualifiers = Qualifiers' BNFC'Position
 data Qualifiers' a
     = Quals a [Expression' a]
-    -- ^ Qualifiers ::= "[" Expression "]"
+    -- ^ @Qualifiers ::= "[" Expression "]"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type PossTimeExpression = PossTimeExpression' BNFC'Position
 data PossTimeExpression' a
     = NoTE a
-    -- ^ PossTimeExpression ::=
+    -- ^ @PossTimeExpression ::=@
     | AtPre a
-    -- ^ PossTimeExpression ::= "@" "pre"
+    -- ^ @PossTimeExpression ::= "@" "pre"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type PossPropCallParam = PossPropCallParam' BNFC'Position
 data PossPropCallParam' a
     = NoPCP a
-    -- ^ PossPropCallParam ::=
+    -- ^ @PossPropCallParam ::=@
     | PCPs a (PropertyCallParameters' a)
-    -- ^ PossPropCallParam ::= PropertyCallParameters
+    -- ^ @PossPropCallParam ::= PropertyCallParameters@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Declarator = Declarator' BNFC'Position
 data Declarator' a
     = Decl a (DeclaratorVarList' a)
-    -- ^ Declarator ::= DeclaratorVarList "|"
+    -- ^ @Declarator ::= DeclaratorVarList "|"@
     | DeclAcc a (DeclaratorVarList' a) Ident (TypeSpecifier' a) (Expression' a)
-    -- ^ Declarator ::= DeclaratorVarList ";" Ident ":" TypeSpecifier "=" Expression "|"
+    -- ^ @Declarator ::= DeclaratorVarList ";" Ident ":" TypeSpecifier "=" Expression "|"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type DeclaratorVarList = DeclaratorVarList' BNFC'Position
 data DeclaratorVarList' a
     = DVL a [Ident]
-    -- ^ DeclaratorVarList ::= Ident
+    -- ^ @DeclaratorVarList ::= Ident@
     | DVLType a [Ident] (SimpleTypeSpecifier' a)
-    -- ^ DeclaratorVarList ::= Ident ":" SimpleTypeSpecifier
+    -- ^ @DeclaratorVarList ::= Ident ":" SimpleTypeSpecifier@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type PropertyCallParameters = PropertyCallParameters' BNFC'Position
 data PropertyCallParameters' a
     = PCPDecl a (Declarator' a) [Expression' a]
-    -- ^ PropertyCallParameters ::= "(" Declarator Expression ")"
+    -- ^ @PropertyCallParameters ::= "(" Declarator Expression ")"@
     | PCP a [Expression' a]
-    -- ^ PropertyCallParameters ::= "(" Expression ")"
+    -- ^ @PropertyCallParameters ::= "(" Expression ")"@
     | PCPNoDeclNoParam a
-    -- ^ PropertyCallParameters ::= "(" ")"
+    -- ^ @PropertyCallParameters ::= "(" ")"@
     | PCPConcrete a (Expression' a) [PCPHelper' a]
-    -- ^ PropertyCallParameters ::= "(" Expression PCPHelper ")"
+    -- ^ @PropertyCallParameters ::= "(" Expression PCPHelper ")"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type PCPHelper = PCPHelper' BNFC'Position
 data PCPHelper' a
     = PCPComma a (Expression' a)
-    -- ^ PCPHelper ::= "," Expression
+    -- ^ @PCPHelper ::= "," Expression@
     | PCPColon a (SimpleTypeSpecifier' a)
-    -- ^ PCPHelper ::= ":" SimpleTypeSpecifier
+    -- ^ @PCPHelper ::= ":" SimpleTypeSpecifier@
     | PCPIterate a Ident (TypeSpecifier' a) (Expression' a)
-    -- ^ PCPHelper ::= ";" Ident ":" TypeSpecifier "=" Expression
+    -- ^ @PCPHelper ::= ";" Ident ":" TypeSpecifier "=" Expression@
     | PCPBar a (Expression' a)
-    -- ^ PCPHelper ::= "|" Expression
+    -- ^ @PCPHelper ::= "|" Expression@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type OCLLiteral = OCLLiteral' BNFC'Position
 data OCLLiteral' a
     = LitStr a T.String
-    -- ^ OCLLiteral ::= String
+    -- ^ @OCLLiteral ::= String@
     | LitNum a (OCLNumber' a)
-    -- ^ OCLLiteral ::= OCLNumber
+    -- ^ @OCLLiteral ::= OCLNumber@
     | LitBoolTrue a
-    -- ^ OCLLiteral ::= "true"
+    -- ^ @OCLLiteral ::= "true"@
     | LitBoolFalse a
-    -- ^ OCLLiteral ::= "false"
+    -- ^ @OCLLiteral ::= "false"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type SimpleTypeSpecifier = SimpleTypeSpecifier' BNFC'Position
 data SimpleTypeSpecifier' a
     = STSpec a (PathName' a)
-    -- ^ SimpleTypeSpecifier ::= PathName
+    -- ^ @SimpleTypeSpecifier ::= PathName@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type LiteralCollection = LiteralCollection' BNFC'Position
 data LiteralCollection' a
     = LCollection a (CollectionKind' a) [CollectionItem' a]
-    -- ^ LiteralCollection ::= CollectionKind "{" CollectionItem "}"
+    -- ^ @LiteralCollection ::= CollectionKind "{" CollectionItem "}"@
     | LCollectionEmpty a (CollectionKind' a)
-    -- ^ LiteralCollection ::= CollectionKind "{" "}"
+    -- ^ @LiteralCollection ::= CollectionKind "{" "}"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type CollectionItem = CollectionItem' BNFC'Position
 data CollectionItem' a
     = CI a (Expression' a)
-    -- ^ CollectionItem ::= Expression
+    -- ^ @CollectionItem ::= Expression@
     | CIRange a (Expression' a) (Expression' a)
-    -- ^ CollectionItem ::= Expression ".." Expression
+    -- ^ @CollectionItem ::= Expression ".." Expression@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type OCLNumber = OCLNumber' BNFC'Position
 data OCLNumber' a
     = NumInt a T.Integer
-    -- ^ OCLNumber ::= Integer
+    -- ^ @OCLNumber ::= Integer@
     | NumDouble a T.Double
-    -- ^ OCLNumber ::= Double
+    -- ^ @OCLNumber ::= Double@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type LogicalOperator = LogicalOperator' BNFC'Position
 data LogicalOperator' a
     = LAnd a
-    -- ^ LogicalOperator ::= "and"
+    -- ^ @LogicalOperator ::= "and"@
     | LOr a
-    -- ^ LogicalOperator ::= "or"
+    -- ^ @LogicalOperator ::= "or"@
     | LXor a
-    -- ^ LogicalOperator ::= "xor"
+    -- ^ @LogicalOperator ::= "xor"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type CollectionKind = CollectionKind' BNFC'Position
 data CollectionKind' a
     = Set a
-    -- ^ CollectionKind ::= "Set"
+    -- ^ @CollectionKind ::= "Set"@
     | Bag a
-    -- ^ CollectionKind ::= "Bag"
+    -- ^ @CollectionKind ::= "Bag"@
     | Sequence a
-    -- ^ CollectionKind ::= "Sequence"
+    -- ^ @CollectionKind ::= "Sequence"@
     | Collection a
-    -- ^ CollectionKind ::= "Collection"
+    -- ^ @CollectionKind ::= "Collection"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type EqualityOperator = EqualityOperator' BNFC'Position
 data EqualityOperator' a
     = EEq a
-    -- ^ EqualityOperator ::= "="
+    -- ^ @EqualityOperator ::= "="@
     | ENEq a
-    -- ^ EqualityOperator ::= "<>"
+    -- ^ @EqualityOperator ::= "<>"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type RelationalOperator = RelationalOperator' BNFC'Position
 data RelationalOperator' a
     = RGT a
-    -- ^ RelationalOperator ::= ">"
+    -- ^ @RelationalOperator ::= ">"@
     | RGTE a
-    -- ^ RelationalOperator ::= ">="
+    -- ^ @RelationalOperator ::= ">="@
     | RLT a
-    -- ^ RelationalOperator ::= "<"
+    -- ^ @RelationalOperator ::= "<"@
     | RLTE a
-    -- ^ RelationalOperator ::= "<="
+    -- ^ @RelationalOperator ::= "<="@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type AddOperator = AddOperator' BNFC'Position
 data AddOperator' a
     = AAdd a
-    -- ^ AddOperator ::= "+"
+    -- ^ @AddOperator ::= "+"@
     | ASub a
-    -- ^ AddOperator ::= "-"
+    -- ^ @AddOperator ::= "-"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type MultiplyOperator = MultiplyOperator' BNFC'Position
 data MultiplyOperator' a
     = MMult a
-    -- ^ MultiplyOperator ::= "*"
+    -- ^ @MultiplyOperator ::= "*"@
     | MDiv a
-    -- ^ MultiplyOperator ::= "/"
+    -- ^ @MultiplyOperator ::= "/"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type UnaryOperator = UnaryOperator' BNFC'Position
 data UnaryOperator' a
     = UMin a
-    -- ^ UnaryOperator ::= "-"
+    -- ^ @UnaryOperator ::= "-"@
     | UNot a
-    -- ^ UnaryOperator ::= "not"
+    -- ^ @UnaryOperator ::= "not"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type PostfixOperator = PostfixOperator' BNFC'Position
 data PostfixOperator' a
     = PDot a
-    -- ^ PostfixOperator ::= "."
+    -- ^ @PostfixOperator ::= "."@
     | PArrow a
-    -- ^ PostfixOperator ::= "->"
+    -- ^ @PostfixOperator ::= "->"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 newtype Ident

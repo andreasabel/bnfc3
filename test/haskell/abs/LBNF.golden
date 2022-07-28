@@ -14,131 +14,131 @@ import Data.String
 
 data Grammar
     = MkGrammar [Def]
-    -- ^ Grammar ::= Def
+    -- ^ @Grammar ::= Def@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Def
     = Rule Label Cat [Item]
-    -- ^ Def ::= Label "." Cat "::=" Item
+    -- ^ @Def ::= Label "." Cat "::=" Item@
     | Comment T.String
-    -- ^ Def ::= "comment" String
+    -- ^ @Def ::= "comment" String@
     | Comments T.String T.String
-    -- ^ Def ::= "comment" String String
+    -- ^ @Def ::= "comment" String String@
     | Internal Label Cat [Item]
-    -- ^ Def ::= "internal" Label "." Cat "::=" Item
+    -- ^ @Def ::= "internal" Label "." Cat "::=" Item@
     | Token Ident Reg
-    -- ^ Def ::= "token" Ident Reg
+    -- ^ @Def ::= "token" Ident Reg@
     | PosToken Ident Reg
-    -- ^ Def ::= "position" "token" Ident Reg
+    -- ^ @Def ::= "position" "token" Ident Reg@
     | Entryp [Ident]
-    -- ^ Def ::= "entrypoints" Ident
+    -- ^ @Def ::= "entrypoints" Ident@
     | Separator MinimumSize Cat T.String
-    -- ^ Def ::= "separator" MinimumSize Cat String
+    -- ^ @Def ::= "separator" MinimumSize Cat String@
     | Terminator MinimumSize Cat T.String
-    -- ^ Def ::= "terminator" MinimumSize Cat String
+    -- ^ @Def ::= "terminator" MinimumSize Cat String@
     | Coercions Ident T.Integer
-    -- ^ Def ::= "coercions" Ident Integer
+    -- ^ @Def ::= "coercions" Ident Integer@
     | Rules Ident [RHS]
-    -- ^ Def ::= "rules" Ident "::=" RHS
+    -- ^ @Def ::= "rules" Ident "::=" RHS@
     | Layout [T.String]
-    -- ^ Def ::= "layout" String
+    -- ^ @Def ::= "layout" String@
     | LayoutStop [T.String]
-    -- ^ Def ::= "layout" "stop" String
+    -- ^ @Def ::= "layout" "stop" String@
     | LayoutTop
-    -- ^ Def ::= "layout" "toplevel"
+    -- ^ @Def ::= "layout" "toplevel"@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Item
     = Terminal T.String
-    -- ^ Item ::= String
+    -- ^ @Item ::= String@
     | NTerminal Cat
-    -- ^ Item ::= Cat
+    -- ^ @Item ::= Cat@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Cat
     = ListCat Cat
-    -- ^ Cat ::= "[" Cat "]"
+    -- ^ @Cat ::= "[" Cat "]"@
     | IdCat Ident
-    -- ^ Cat ::= Ident
+    -- ^ @Cat ::= Ident@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Label
     = LabNoP LabelId
-    -- ^ Label ::= LabelId
+    -- ^ @Label ::= LabelId@
     | LabP LabelId [ProfItem]
-    -- ^ Label ::= LabelId ProfItem
+    -- ^ @Label ::= LabelId ProfItem@
     | LabPF LabelId LabelId [ProfItem]
-    -- ^ Label ::= LabelId LabelId ProfItem
+    -- ^ @Label ::= LabelId LabelId ProfItem@
     | LabF LabelId LabelId
-    -- ^ Label ::= LabelId LabelId
+    -- ^ @Label ::= LabelId LabelId@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data LabelId
     = Id Ident
-    -- ^ LabelId ::= Ident
+    -- ^ @LabelId ::= Ident@
     | Wild
-    -- ^ LabelId ::= "_"
+    -- ^ @LabelId ::= "_"@
     | ListE
-    -- ^ LabelId ::= "[" "]"
+    -- ^ @LabelId ::= "[" "]"@
     | ListCons
-    -- ^ LabelId ::= "(" ":" ")"
+    -- ^ @LabelId ::= "(" ":" ")"@
     | ListOne
-    -- ^ LabelId ::= "(" ":" "[" "]" ")"
+    -- ^ @LabelId ::= "(" ":" "[" "]" ")"@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data ProfItem
     = ProfIt [IntList] [T.Integer]
-    -- ^ ProfItem ::= "(" "[" IntList "]" "," "[" Integer "]" ")"
+    -- ^ @ProfItem ::= "(" "[" IntList "]" "," "[" Integer "]" ")"@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data IntList
     = Ints [T.Integer]
-    -- ^ IntList ::= "[" Integer "]"
+    -- ^ @IntList ::= "[" Integer "]"@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data RHS
     = MkRHS [Item]
-    -- ^ RHS ::= Item
+    -- ^ @RHS ::= Item@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data MinimumSize
     = MNonempty
-    -- ^ MinimumSize ::= "nonempty"
+    -- ^ @MinimumSize ::= "nonempty"@
     | MEmpty
-    -- ^ MinimumSize ::=
+    -- ^ @MinimumSize ::=@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Reg
     = RSeq Reg Reg
-    -- ^ Reg ::= Reg2 Reg3
+    -- ^ @Reg ::= Reg2 Reg3@
     | RAlt Reg Reg
-    -- ^ Reg ::= Reg1 "|" Reg2
+    -- ^ @Reg ::= Reg1 "|" Reg2@
     | RMinus Reg Reg
-    -- ^ Reg ::= Reg2 "-" Reg2
+    -- ^ @Reg ::= Reg2 "-" Reg2@
     | RStar Reg
-    -- ^ Reg ::= Reg3 "*"
+    -- ^ @Reg ::= Reg3 "*"@
     | RPlus Reg
-    -- ^ Reg ::= Reg3 "+"
+    -- ^ @Reg ::= Reg3 "+"@
     | ROpt Reg
-    -- ^ Reg ::= Reg3 "?"
+    -- ^ @Reg ::= Reg3 "?"@
     | REps
-    -- ^ Reg ::= "eps"
+    -- ^ @Reg ::= "eps"@
     | RChar T.Char
-    -- ^ Reg ::= Char
+    -- ^ @Reg ::= Char@
     | RAlts T.String
-    -- ^ Reg ::= "[" String "]"
+    -- ^ @Reg ::= "[" String "]"@
     | RSeqs T.String
-    -- ^ Reg ::= "{" String "}"
+    -- ^ @Reg ::= "{" String "}"@
     | RDigit
-    -- ^ Reg ::= "digit"
+    -- ^ @Reg ::= "digit"@
     | RLetter
-    -- ^ Reg ::= "letter"
+    -- ^ @Reg ::= "letter"@
     | RUpper
-    -- ^ Reg ::= "upper"
+    -- ^ @Reg ::= "upper"@
     | RLower
-    -- ^ Reg ::= "lower"
+    -- ^ @Reg ::= "lower"@
     | RAny
-    -- ^ Reg ::= "char"
+    -- ^ @Reg ::= "char"@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 newtype Ident

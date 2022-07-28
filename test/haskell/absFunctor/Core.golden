@@ -26,159 +26,159 @@ import Data.String
 type Module = Module' BNFC'Position
 data Module' a
     = Module a Ident [Tdef' a] [Vdefg' a]
-    -- ^ Module ::= "%module" Ident Tdef Vdefg
+    -- ^ @Module ::= "%module" Ident Tdef Vdefg@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Tdef = Tdef' BNFC'Position
 data Tdef' a
     = Data a (QualIdent' a) [Tbind' a] [Cdef' a]
-    -- ^ Tdef ::= "%data" QualIdent Tbind "=" "{" Cdef "}"
+    -- ^ @Tdef ::= "%data" QualIdent Tbind "=" "{" Cdef "}"@
     | Newtype a (QualIdent' a) [Tbind' a] (MaybeTy' a)
-    -- ^ Tdef ::= "%newtype" QualIdent Tbind MaybeTy
+    -- ^ @Tdef ::= "%newtype" QualIdent Tbind MaybeTy@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type MaybeTy = MaybeTy' BNFC'Position
 data MaybeTy' a
     = JustTy a (Ty' a)
-    -- ^ MaybeTy ::= "=" Ty
+    -- ^ @MaybeTy ::= "=" Ty@
     | NoTy a
-    -- ^ MaybeTy ::=
+    -- ^ @MaybeTy ::=@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Cdef = Cdef' BNFC'Position
 data Cdef' a
     = Constr a (QualIdent' a) [ATbind' a] [Tyt' a]
-    -- ^ Cdef ::= QualIdent ATbind Tyt
+    -- ^ @Cdef ::= QualIdent ATbind Tyt@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Tyt = Tyt' BNFC'Position
 data Tyt' a
     = TT a (Ty' a)
-    -- ^ Tyt ::= Ty2
+    -- ^ @Tyt ::= Ty2@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Vdefg = Vdefg' BNFC'Position
 data Vdefg' a
     = Rec a [Vdef' a]
-    -- ^ Vdefg ::= "%rec" "{" Vdef "}"
+    -- ^ @Vdefg ::= "%rec" "{" Vdef "}"@
     | Nonrec a (Vdef' a)
-    -- ^ Vdefg ::= Vdef
+    -- ^ @Vdefg ::= Vdef@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Vdef = Vdef' BNFC'Position
 data Vdef' a
     = VdefQ a (QualIdent' a) (Ty' a) (Exp' a)
-    -- ^ Vdef ::= QualIdent "::" Ty "=" Exp
+    -- ^ @Vdef ::= QualIdent "::" Ty "=" Exp@
     | VdefU a Ident (Ty' a) (Exp' a)
-    -- ^ Vdef ::= Ident "::" Ty "=" Exp
+    -- ^ @Vdef ::= Ident "::" Ty "=" Exp@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Exp = Exp' BNFC'Position
 data Exp' a
     = Var a Ident
-    -- ^ Exp ::= Ident
+    -- ^ @Exp ::= Ident@
     | Dcon a (QualIdent' a)
-    -- ^ Exp ::= QualIdent
+    -- ^ @Exp ::= QualIdent@
     | Litc a (Lit' a)
-    -- ^ Exp ::= Lit
+    -- ^ @Exp ::= Lit@
     | App a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp1 Exp2
+    -- ^ @Exp ::= Exp1 Exp2@
     | Appt a (Exp' a) (Ty' a)
-    -- ^ Exp ::= Exp1 "@" Ty2
+    -- ^ @Exp ::= Exp1 "@" Ty2@
     | Lams a [Bind' a] (Exp' a)
-    -- ^ Exp ::= "\\" Bind "->" Exp
+    -- ^ @Exp ::= "\\" Bind "->" Exp@
     | Let a (Vdefg' a) (Exp' a)
-    -- ^ Exp ::= "%let" Vdefg "%in" Exp
+    -- ^ @Exp ::= "%let" Vdefg "%in" Exp@
     | Case a (Exp' a) (Vbind' a) [Alt' a]
-    -- ^ Exp ::= "%case" Exp2 "%of" Vbind "{" Alt "}"
+    -- ^ @Exp ::= "%case" Exp2 "%of" Vbind "{" Alt "}"@
     | Coerce a (Ty' a) (Exp' a)
-    -- ^ Exp ::= "%coerce" Ty2 Exp
+    -- ^ @Exp ::= "%coerce" Ty2 Exp@
     | Note a T.String (Exp' a)
-    -- ^ Exp ::= "%note" String Exp
+    -- ^ @Exp ::= "%note" String Exp@
     | External a T.String (Ty' a)
-    -- ^ Exp ::= "%external" String Ty
+    -- ^ @Exp ::= "%external" String Ty@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Bind = Bind' BNFC'Position
 data Bind' a
     = Vb a (Vbind' a)
-    -- ^ Bind ::= Vbind
+    -- ^ @Bind ::= Vbind@
     | Tb a (Tbind' a)
-    -- ^ Bind ::= "@" Tbind
+    -- ^ @Bind ::= "@" Tbind@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Alt = Alt' BNFC'Position
 data Alt' a
     = Acon a (QualIdent' a) [ATbind' a] [Vbind' a] (Exp' a)
-    -- ^ Alt ::= QualIdent ATbind Vbind "->" Exp
+    -- ^ @Alt ::= QualIdent ATbind Vbind "->" Exp@
     | Alit a (Lit' a) (Exp' a)
-    -- ^ Alt ::= Lit "->" Exp
+    -- ^ @Alt ::= Lit "->" Exp@
     | Adefault a (Exp' a)
-    -- ^ Alt ::= "%_" "->" Exp
+    -- ^ @Alt ::= "%_" "->" Exp@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Vbind = Vbind' BNFC'Position
 data Vbind' a
     = Vbind a Ident (Ty' a)
-    -- ^ Vbind ::= "(" Ident "::" Ty ")"
+    -- ^ @Vbind ::= "(" Ident "::" Ty ")"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Tbind = Tbind' BNFC'Position
 data Tbind' a
     = TbindPair a Ident (Kind' a)
-    -- ^ Tbind ::= "(" Ident "::" Kind1 ")"
+    -- ^ @Tbind ::= "(" Ident "::" Kind1 ")"@
     | TbindLift a Ident
-    -- ^ Tbind ::= Ident
+    -- ^ @Tbind ::= Ident@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type ATbind = ATbind' BNFC'Position
 data ATbind' a
     = ATbind a (Tbind' a)
-    -- ^ ATbind ::= "@" Tbind
+    -- ^ @ATbind ::= "@" Tbind@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Ty = Ty' BNFC'Position
 data Ty' a
     = Tvar a Ident
-    -- ^ Ty ::= Ident
+    -- ^ @Ty ::= Ident@
     | Tcon a (QualIdent' a)
-    -- ^ Ty ::= QualIdent
+    -- ^ @Ty ::= QualIdent@
     | Tapp a (Ty' a) (Ty' a)
-    -- ^ Ty ::= Ty1 Ty2
+    -- ^ @Ty ::= Ty1 Ty2@
     | TArrow a (Ty' a) (Ty' a)
-    -- ^ Ty ::= Ty1 "->" Ty
+    -- ^ @Ty ::= Ty1 "->" Ty@
     | Tforalls a [Tbind' a] (Ty' a)
-    -- ^ Ty ::= "%forall" Tbind "." Ty
+    -- ^ @Ty ::= "%forall" Tbind "." Ty@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Kind = Kind' BNFC'Position
 data Kind' a
     = Klifted a
-    -- ^ Kind ::= "*"
+    -- ^ @Kind ::= "*"@
     | Kunlifted a
-    -- ^ Kind ::= "#"
+    -- ^ @Kind ::= "#"@
     | Kopen a
-    -- ^ Kind ::= "?"
+    -- ^ @Kind ::= "?"@
     | Karrow a (Kind' a) (Kind' a)
-    -- ^ Kind ::= Kind1 "->" Kind
+    -- ^ @Kind ::= Kind1 "->" Kind@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Lit = Lit' BNFC'Position
 data Lit' a
     = Lint a T.Integer (Ty' a)
-    -- ^ Lit ::= "(" Integer "::" Ty2 ")"
+    -- ^ @Lit ::= "(" Integer "::" Ty2 ")"@
     | Lrational a T.Double (Ty' a)
-    -- ^ Lit ::= "(" Double "::" Ty2 ")"
+    -- ^ @Lit ::= "(" Double "::" Ty2 ")"@
     | Lchar a T.Char (Ty' a)
-    -- ^ Lit ::= "(" Char "::" Ty2 ")"
+    -- ^ @Lit ::= "(" Char "::" Ty2 ")"@
     | Lstring a T.String (Ty' a)
-    -- ^ Lit ::= "(" String "::" Ty2 ")"
+    -- ^ @Lit ::= "(" String "::" Ty2 ")"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type QualIdent = QualIdent' BNFC'Position
 data QualIdent' a
     = Qual a Ident Ident
-    -- ^ QualIdent ::= Ident "." Ident
+    -- ^ @QualIdent ::= Ident "." Ident@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 newtype Ident

@@ -15,187 +15,187 @@ import Data.String
 
 data Decl
     = DDef [DefAttr] Def
-    -- ^ Decl ::= DefAttr Def
+    -- ^ @Decl ::= DefAttr Def@
     | DImp Import
-    -- ^ Decl ::= Import
+    -- ^ @Decl ::= Import@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Def
     = Value AIdent [VarDecl] Exp Exp
-    -- ^ Def ::= AIdent VarDecl "::" Exp "=" Exp
+    -- ^ @Def ::= AIdent VarDecl "::" Exp "=" Exp@
     | Binding AIdent Exp
-    -- ^ Def ::= AIdent "=" Exp
+    -- ^ @Def ::= AIdent "=" Exp@
     | Package AIdent [Typing] PackageBody
-    -- ^ Def ::= "package" AIdent Typing "where" PackageBody
+    -- ^ @Def ::= "package" AIdent Typing "where" PackageBody@
     | Open Exp [OpenArg]
-    -- ^ Def ::= "open" Exp "use" OpenArg
+    -- ^ @Def ::= "open" Exp "use" OpenArg@
     | Data AIdent [Typing] [Constructor]
-    -- ^ Def ::= "data" AIdent Typing "=" Constructor
+    -- ^ @Def ::= "data" AIdent Typing "=" Constructor@
     | Type AIdent [Typing] Exp
-    -- ^ Def ::= "type" AIdent Typing "=" Exp
+    -- ^ @Def ::= "type" AIdent Typing "=" Exp@
     | Axiom AIdent [Typing] Exp
-    -- ^ Def ::= "postulate" AIdent Typing "::" Exp
+    -- ^ @Def ::= "postulate" AIdent Typing "::" Exp@
     | Mutual [Def]
-    -- ^ Def ::= "mutual" "{" Def "}"
+    -- ^ @Def ::= "mutual" "{" Def "}"@
     | Commt Comment
-    -- ^ Def ::= Comment
+    -- ^ @Def ::= Comment@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Exp
     = EVar AIdent
-    -- ^ Exp ::= AIdent
+    -- ^ @Exp ::= AIdent@
     | ECon AIdent
-    -- ^ Exp ::= AIdent "@_"
+    -- ^ @Exp ::= AIdent "@_"@
     | ESet
-    -- ^ Exp ::= "Set"
+    -- ^ @Exp ::= "Set"@
     | EType
-    -- ^ Exp ::= "Type"
+    -- ^ @Exp ::= "Type"@
     | EMeta
-    -- ^ Exp ::= "?"
+    -- ^ @Exp ::= "?"@
     | EStar T.Integer
-    -- ^ Exp ::= "#" Integer
+    -- ^ @Exp ::= "#" Integer@
     | EMetaU
-    -- ^ Exp ::= "_"
+    -- ^ @Exp ::= "_"@
     | EString T.String
-    -- ^ Exp ::= String
+    -- ^ @Exp ::= String@
     | EChar T.Char
-    -- ^ Exp ::= Char
+    -- ^ @Exp ::= Char@
     | EInt T.Integer
-    -- ^ Exp ::= Integer
+    -- ^ @Exp ::= Integer@
     | EDouble T.Double
-    -- ^ Exp ::= Double
+    -- ^ @Exp ::= Double@
     | EProj Exp AIdent
-    -- ^ Exp ::= Exp3 "." AIdent
+    -- ^ @Exp ::= Exp3 "." AIdent@
     | EApp Exp Exp
-    -- ^ Exp ::= Exp1 Exp2
+    -- ^ @Exp ::= Exp1 Exp2@
     | EInfix Exp Infix Exp
-    -- ^ Exp ::= Exp1 Infix Exp1
+    -- ^ @Exp ::= Exp1 Infix Exp1@
     | ESig [FieldDecl]
-    -- ^ Exp ::= "sig" "{" FieldDecl "}"
+    -- ^ @Exp ::= "sig" "{" FieldDecl "}"@
     | EStr [Binding]
-    -- ^ Exp ::= "struct" "{" Binding "}"
+    -- ^ @Exp ::= "struct" "{" Binding "}"@
     | ESum [Constructor]
-    -- ^ Exp ::= "data" Constructor
+    -- ^ @Exp ::= "data" Constructor@
     | EPi VarDecl Arrow Exp
-    -- ^ Exp ::= VarDecl Arrow Exp
+    -- ^ @Exp ::= VarDecl Arrow Exp@
     | EFun Exp Arrow Exp
-    -- ^ Exp ::= Exp1 Arrow Exp
+    -- ^ @Exp ::= Exp1 Arrow Exp@
     | EAbs VarDecl Arrow Exp
-    -- ^ Exp ::= "\\" VarDecl Arrow Exp
+    -- ^ @Exp ::= "\\" VarDecl Arrow Exp@
     | EAbsUnt [AIdent] Arrow Exp
-    -- ^ Exp ::= "\\" AIdent Arrow Exp
+    -- ^ @Exp ::= "\\" AIdent Arrow Exp@
     | ELet [Decl] Exp
-    -- ^ Exp ::= "let" "{" Decl "}" "in" Exp
+    -- ^ @Exp ::= "let" "{" Decl "}" "in" Exp@
     | EOpen Exp [OpenArg] Exp
-    -- ^ Exp ::= "open" Exp "use" OpenArg "in" Exp
+    -- ^ @Exp ::= "open" Exp "use" OpenArg "in" Exp@
     | ECase Exp [Branch]
-    -- ^ Exp ::= "case" Exp "of" "{" Branch "}"
+    -- ^ @Exp ::= "case" Exp "of" "{" Branch "}"@
     | EIData [VarDecl] [IndConstructor]
-    -- ^ Exp ::= "idata" VarDecl IndConstructor
+    -- ^ @Exp ::= "idata" VarDecl IndConstructor@
     | ECommL Comment Exp
-    -- ^ Exp ::= Comment Exp1
+    -- ^ @Exp ::= Comment Exp1@
     | ECommR Exp Comment
-    -- ^ Exp ::= Exp1 Comment
+    -- ^ @Exp ::= Exp1 Comment@
     | EConst AIdent
-    -- ^ Exp ::= AIdent
+    -- ^ @Exp ::= AIdent@
     | EMetaN T.Integer
-    -- ^ Exp ::= "?" Integer
+    -- ^ @Exp ::= "?" Integer@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Arrow
     = AShow
-    -- ^ Arrow ::= "->"
+    -- ^ @Arrow ::= "->"@
     | AHide
-    -- ^ Arrow ::= "|->"
+    -- ^ @Arrow ::= "|->"@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Typing
     = TDecl VarDecl
-    -- ^ Typing ::= VarDecl
+    -- ^ @Typing ::= VarDecl@
     | TExp Exp
-    -- ^ Typing ::= Exp2
+    -- ^ @Typing ::= Exp2@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data VarDecl
     = VDecl [Bound] Exp
-    -- ^ VarDecl ::= "(" Bound "::" Exp ")"
+    -- ^ @VarDecl ::= "(" Bound "::" Exp ")"@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Bound
     = BVar AIdent
-    -- ^ Bound ::= AIdent
+    -- ^ @Bound ::= AIdent@
     | BHide AIdent
-    -- ^ Bound ::= "|" AIdent
+    -- ^ @Bound ::= "|" AIdent@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data FieldDecl
     = FDecl AIdent Exp
-    -- ^ FieldDecl ::= AIdent "::" Exp
+    -- ^ @FieldDecl ::= AIdent "::" Exp@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Branch
     = BranchCon AIdent [AIdent] Exp
-    -- ^ Branch ::= "(" AIdent AIdent ")" "->" Exp
+    -- ^ @Branch ::= "(" AIdent AIdent ")" "->" Exp@
     | BranchInf AIdent Infix AIdent Exp
-    -- ^ Branch ::= "(" AIdent Infix AIdent ")" "->" Exp
+    -- ^ @Branch ::= "(" AIdent Infix AIdent ")" "->" Exp@
     | BranchVar AIdent Exp
-    -- ^ Branch ::= AIdent "->" Exp
+    -- ^ @Branch ::= AIdent "->" Exp@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Constructor
     = Cnstr AIdent [Typing]
-    -- ^ Constructor ::= AIdent Typing
+    -- ^ @Constructor ::= AIdent Typing@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data IndConstructor
     = ICnstr AIdent [Typing] [Exp]
-    -- ^ IndConstructor ::= AIdent Typing "::" "_" Exp2
+    -- ^ @IndConstructor ::= AIdent Typing "::" "_" Exp2@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Binding
     = Bind AIdent Exp
-    -- ^ Binding ::= AIdent "=" Exp
+    -- ^ @Binding ::= AIdent "=" Exp@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data PackageBody
     = PackageDef [Decl]
-    -- ^ PackageBody ::= "{" Decl "}"
+    -- ^ @PackageBody ::= "{" Decl "}"@
     | PackageInst Exp
-    -- ^ PackageBody ::= Exp
+    -- ^ @PackageBody ::= Exp@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data OpenArg
     = OArg [DefAttr] AIdent
-    -- ^ OpenArg ::= DefAttr AIdent
+    -- ^ @OpenArg ::= DefAttr AIdent@
     | OArgT [DefAttr] AIdent Exp
-    -- ^ OpenArg ::= DefAttr AIdent "::" Exp
+    -- ^ @OpenArg ::= DefAttr AIdent "::" Exp@
     | OArgD [DefAttr] AIdent Exp
-    -- ^ OpenArg ::= DefAttr AIdent "=" Exp
+    -- ^ @OpenArg ::= DefAttr AIdent "=" Exp@
     | OArgTD [DefAttr] AIdent Exp Exp
-    -- ^ OpenArg ::= DefAttr AIdent "::" Exp "=" Exp
+    -- ^ @OpenArg ::= DefAttr AIdent "::" Exp "=" Exp@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data DefAttr
     = Private
-    -- ^ DefAttr ::= "private"
+    -- ^ @DefAttr ::= "private"@
     | Public
-    -- ^ DefAttr ::= "public"
+    -- ^ @DefAttr ::= "public"@
     | Abstract
-    -- ^ DefAttr ::= "abstract"
+    -- ^ @DefAttr ::= "abstract"@
     | Concrete
-    -- ^ DefAttr ::= "concrete"
+    -- ^ @DefAttr ::= "concrete"@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Import
     = Import T.String
-    -- ^ Import ::= "import" String ";"
+    -- ^ @Import ::= "import" String ";"@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data AIdent
     = I Infix
-    -- ^ AIdent ::= "(" Infix ")"
+    -- ^ @AIdent ::= "(" Infix ")"@
     | F PIdent
-    -- ^ AIdent ::= PIdent
+    -- ^ @AIdent ::= PIdent@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 newtype Comment

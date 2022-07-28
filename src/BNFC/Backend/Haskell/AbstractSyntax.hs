@@ -434,11 +434,12 @@ printConstructor usedBuiltins tokenNames functor label items =
 -- | Print Rule from which a datatype constructor came from as haddock comment.
 
 printHaddockInData :: Type -> Label -> ARHS -> Doc ()
-printHaddockInData t _ items = hsep $
-  "-- ^" :
-  fromString (printTypeName t) :
-  "::=" :
-  map (fromString . printItemName) items
+printHaddockInData t _ items = hcat $
+  [ "-- ^" , space
+  , "@", fromString (printTypeName t), space
+  , hsep $ "::=" : map (fromString . printItemName) items
+  , "@"
+  ]
 
 -- | Print functions given by the define pragma.
 

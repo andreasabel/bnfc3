@@ -26,65 +26,65 @@ import Data.String
 type Database = Database' BNFC'Position
 data Database' a
     = Db a [Clause' a]
-    -- ^ Database ::= Clause
+    -- ^ @Database ::= Clause@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Clause = Clause' BNFC'Position
 data Clause' a
     = Fact a (Predicate' a)
-    -- ^ Clause ::= Predicate
+    -- ^ @Clause ::= Predicate@
     | Rule a (Predicate' a) [Predicate' a]
-    -- ^ Clause ::= Predicate ":-" Predicate
+    -- ^ @Clause ::= Predicate ":-" Predicate@
     | Directive a [Predicate' a]
-    -- ^ Clause ::= ":-" Predicate
+    -- ^ @Clause ::= ":-" Predicate@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Predicate = Predicate' BNFC'Position
 data Predicate' a
     = APred a (Atom' a)
-    -- ^ Predicate ::= Atom
+    -- ^ @Predicate ::= Atom@
     | CPred a (Atom' a) [Term' a]
-    -- ^ Predicate ::= Atom "(" Term ")"
+    -- ^ @Predicate ::= Atom "(" Term ")"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Term = Term' BNFC'Position
 data Term' a
     = TAtom a (Atom' a)
-    -- ^ Term ::= Atom
+    -- ^ @Term ::= Atom@
     | VarT a (Var' a)
-    -- ^ Term ::= Var
+    -- ^ @Term ::= Var@
     | Complex a (Atom' a) [Term' a]
-    -- ^ Term ::= Atom "(" Term ")"
+    -- ^ @Term ::= Atom "(" Term ")"@
     | TList a (List' a)
-    -- ^ Term ::= List
+    -- ^ @Term ::= List@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Atom = Atom' BNFC'Position
 data Atom' a
     = Atm a LIdent
-    -- ^ Atom ::= LIdent
+    -- ^ @Atom ::= LIdent@
     | EAtm a Ident
-    -- ^ Atom ::= "\'" Ident "\'"
+    -- ^ @Atom ::= "\'" Ident "\'"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Var = Var' BNFC'Position
 data Var' a
     = V a UIdent
-    -- ^ Var ::= UIdent
+    -- ^ @Var ::= UIdent@
     | A a Wild
-    -- ^ Var ::= Wild
+    -- ^ @Var ::= Wild@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type List = List' BNFC'Position
 data List' a
     = Empty a
-    -- ^ List ::= "[" "]"
+    -- ^ @List ::= "[" "]"@
     | Enum a [Term' a]
-    -- ^ List ::= "[" Term "]"
+    -- ^ @List ::= "[" Term "]"@
     | Cons a [Term' a] (List' a)
-    -- ^ List ::= "[" Term "|" List "]"
+    -- ^ @List ::= "[" Term "|" List "]"@
     | ConsV a [Term' a] (Var' a)
-    -- ^ List ::= "[" Term "|" Var "]"
+    -- ^ @List ::= "[" Term "|" Var "]"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 newtype Ident

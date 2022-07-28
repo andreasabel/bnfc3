@@ -14,42 +14,42 @@ import Data.String
 
 data Prog
     = Fun Typ Ident [Stm]
-    -- ^ Prog ::= Typ Ident "(" ")" "{" Stm "}"
+    -- ^ @Prog ::= Typ Ident "(" ")" "{" Stm "}"@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Stm
     = SDecl Typ Ident
-    -- ^ Stm ::= Typ Ident ";"
+    -- ^ @Stm ::= Typ Ident ";"@
     | SAss Ident Exp
-    -- ^ Stm ::= Ident "=" Exp ";"
+    -- ^ @Stm ::= Ident "=" Exp ";"@
     | SIncr Ident
-    -- ^ Stm ::= Ident "++" ";"
+    -- ^ @Stm ::= Ident "++" ";"@
     | SWhile Exp [Stm]
-    -- ^ Stm ::= "while" "(" Exp ")" "{" Stm "}"
+    -- ^ @Stm ::= "while" "(" Exp ")" "{" Stm "}"@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Exp
     = ELt Exp Exp
-    -- ^ Exp ::= Exp1 "<" Exp1
+    -- ^ @Exp ::= Exp1 "<" Exp1@
     | EPlus Exp Exp
-    -- ^ Exp ::= Exp1 "+" Exp2
+    -- ^ @Exp ::= Exp1 "+" Exp2@
     | ETimes Exp Exp
-    -- ^ Exp ::= Exp2 "*" Exp3
+    -- ^ @Exp ::= Exp2 "*" Exp3@
     | EVar Ident
-    -- ^ Exp ::= Ident
+    -- ^ @Exp ::= Ident@
     | EInt T.Integer
-    -- ^ Exp ::= Integer
+    -- ^ @Exp ::= Integer@
     | EDouble T.Double
-    -- ^ Exp ::= Double
+    -- ^ @Exp ::= Double@
     | ExpT Typ Exp
-    -- ^ Exp ::= Typ "(" Exp ")"
+    -- ^ @Exp ::= Typ "(" Exp ")"@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Typ
     = TInt
-    -- ^ Typ ::= "int"
+    -- ^ @Typ ::= "int"@
     | TDouble
-    -- ^ Typ ::= "double"
+    -- ^ @Typ ::= "double"@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 newtype Ident

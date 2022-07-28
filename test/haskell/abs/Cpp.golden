@@ -14,102 +14,102 @@ import Data.String
 
 data Program
     = PDefs [Def]
-    -- ^ Program ::= Def
+    -- ^ @Program ::= Def@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Def
     = DFun Type Id [Arg] [Stm]
-    -- ^ Def ::= Type Id "(" Arg ")" "{" Stm "}"
+    -- ^ @Def ::= Type Id "(" Arg ")" "{" Stm "}"@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Arg
     = ADecl Type Id
-    -- ^ Arg ::= Type Id
+    -- ^ @Arg ::= Type Id@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Stm
     = SExp Exp
-    -- ^ Stm ::= Exp ";"
+    -- ^ @Stm ::= Exp ";"@
     | SDecls Type [Id]
-    -- ^ Stm ::= Type Id ";"
+    -- ^ @Stm ::= Type Id ";"@
     | SInit Type Id Exp
-    -- ^ Stm ::= Type Id "=" Exp ";"
+    -- ^ @Stm ::= Type Id "=" Exp ";"@
     | SReturn Exp
-    -- ^ Stm ::= "return" Exp ";"
+    -- ^ @Stm ::= "return" Exp ";"@
     | SReturnVoid
-    -- ^ Stm ::= "return" ";"
+    -- ^ @Stm ::= "return" ";"@
     | SWhile Exp Stm
-    -- ^ Stm ::= "while" "(" Exp ")" Stm
+    -- ^ @Stm ::= "while" "(" Exp ")" Stm@
     | SBlock [Stm]
-    -- ^ Stm ::= "{" Stm "}"
+    -- ^ @Stm ::= "{" Stm "}"@
     | SIfElse Exp Stm Stm
-    -- ^ Stm ::= "if" "(" Exp ")" Stm "else" Stm
+    -- ^ @Stm ::= "if" "(" Exp ")" Stm "else" Stm@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Exp
     = ETrue
-    -- ^ Exp ::= "true"
+    -- ^ @Exp ::= "true"@
     | EFalse
-    -- ^ Exp ::= "false"
+    -- ^ @Exp ::= "false"@
     | EInt T.Integer
-    -- ^ Exp ::= Integer
+    -- ^ @Exp ::= Integer@
     | EDouble T.Double
-    -- ^ Exp ::= Double
+    -- ^ @Exp ::= Double@
     | EString T.String
-    -- ^ Exp ::= String
+    -- ^ @Exp ::= String@
     | EId Id
-    -- ^ Exp ::= Id
+    -- ^ @Exp ::= Id@
     | EApp Id [Exp]
-    -- ^ Exp ::= Id "(" Exp ")"
+    -- ^ @Exp ::= Id "(" Exp ")"@
     | EPIncr Exp
-    -- ^ Exp ::= Exp15 "++"
+    -- ^ @Exp ::= Exp15 "++"@
     | EPDecr Exp
-    -- ^ Exp ::= Exp15 "--"
+    -- ^ @Exp ::= Exp15 "--"@
     | EIncr Exp
-    -- ^ Exp ::= "++" Exp14
+    -- ^ @Exp ::= "++" Exp14@
     | EDecr Exp
-    -- ^ Exp ::= "--" Exp14
+    -- ^ @Exp ::= "--" Exp14@
     | ETimes Exp Exp
-    -- ^ Exp ::= Exp12 "*" Exp13
+    -- ^ @Exp ::= Exp12 "*" Exp13@
     | EDiv Exp Exp
-    -- ^ Exp ::= Exp12 "/" Exp13
+    -- ^ @Exp ::= Exp12 "/" Exp13@
     | EPlus Exp Exp
-    -- ^ Exp ::= Exp11 "+" Exp12
+    -- ^ @Exp ::= Exp11 "+" Exp12@
     | EMinus Exp Exp
-    -- ^ Exp ::= Exp11 "-" Exp12
+    -- ^ @Exp ::= Exp11 "-" Exp12@
     | ELt Exp Exp
-    -- ^ Exp ::= Exp9 "<" Exp10
+    -- ^ @Exp ::= Exp9 "<" Exp10@
     | EGt Exp Exp
-    -- ^ Exp ::= Exp9 ">" Exp10
+    -- ^ @Exp ::= Exp9 ">" Exp10@
     | ELtEq Exp Exp
-    -- ^ Exp ::= Exp9 "<=" Exp10
+    -- ^ @Exp ::= Exp9 "<=" Exp10@
     | EGtEq Exp Exp
-    -- ^ Exp ::= Exp9 ">=" Exp10
+    -- ^ @Exp ::= Exp9 ">=" Exp10@
     | EEq Exp Exp
-    -- ^ Exp ::= Exp8 "==" Exp9
+    -- ^ @Exp ::= Exp8 "==" Exp9@
     | ENEq Exp Exp
-    -- ^ Exp ::= Exp8 "!=" Exp9
+    -- ^ @Exp ::= Exp8 "!=" Exp9@
     | EAnd Exp Exp
-    -- ^ Exp ::= Exp4 "&&" Exp5
+    -- ^ @Exp ::= Exp4 "&&" Exp5@
     | EOr Exp Exp
-    -- ^ Exp ::= Exp3 "||" Exp4
+    -- ^ @Exp ::= Exp3 "||" Exp4@
     | EAss Exp Exp
-    -- ^ Exp ::= Exp3 "=" Exp2
+    -- ^ @Exp ::= Exp3 "=" Exp2@
     | ETyped Exp Type
-    -- ^ Exp ::= "(" Exp ":" Type ")"
+    -- ^ @Exp ::= "(" Exp ":" Type ")"@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Type
     = Type_bool
-    -- ^ Type ::= "bool"
+    -- ^ @Type ::= "bool"@
     | Type_double
-    -- ^ Type ::= "double"
+    -- ^ @Type ::= "double"@
     | Type_int
-    -- ^ Type ::= "int"
+    -- ^ @Type ::= "int"@
     | Type_string
-    -- ^ Type ::= "string"
+    -- ^ @Type ::= "string"@
     | Type_void
-    -- ^ Type ::= "void"
+    -- ^ @Type ::= "void"@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 newtype Id

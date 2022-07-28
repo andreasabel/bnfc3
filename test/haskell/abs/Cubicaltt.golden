@@ -15,156 +15,156 @@ import Data.String
 
 data Module
     = Module AIdent [Imp] [Decl]
-    -- ^ Module ::= "module" AIdent "where" "{" Imp Decl "}"
+    -- ^ @Module ::= "module" AIdent "where" "{" Imp Decl "}"@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Imp
     = Import AIdent
-    -- ^ Imp ::= "import" AIdent
+    -- ^ @Imp ::= "import" AIdent@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Decl
     = DeclDef AIdent [Tele] Exp ExpWhere
-    -- ^ Decl ::= AIdent Tele ":" Exp "=" ExpWhere
+    -- ^ @Decl ::= AIdent Tele ":" Exp "=" ExpWhere@
     | DeclData AIdent [Tele] [Label]
-    -- ^ Decl ::= "data" AIdent Tele "=" Label
+    -- ^ @Decl ::= "data" AIdent Tele "=" Label@
     | DeclHData AIdent [Tele] [Label]
-    -- ^ Decl ::= "hdata" AIdent Tele "=" Label
+    -- ^ @Decl ::= "hdata" AIdent Tele "=" Label@
     | DeclSplit AIdent [Tele] Exp [Branch]
-    -- ^ Decl ::= AIdent Tele ":" Exp "=" "split" "{" Branch "}"
+    -- ^ @Decl ::= AIdent Tele ":" Exp "=" "split" "{" Branch "}"@
     | DeclUndef AIdent [Tele] Exp
-    -- ^ Decl ::= AIdent Tele ":" Exp "=" "undefined"
+    -- ^ @Decl ::= AIdent Tele ":" Exp "=" "undefined"@
     | DeclMutual [Decl]
-    -- ^ Decl ::= "mutual" "{" Decl "}"
+    -- ^ @Decl ::= "mutual" "{" Decl "}"@
     | DeclOpaque AIdent
-    -- ^ Decl ::= "opaque" AIdent
+    -- ^ @Decl ::= "opaque" AIdent@
     | DeclTransparent AIdent
-    -- ^ Decl ::= "transparent" AIdent
+    -- ^ @Decl ::= "transparent" AIdent@
     | DeclTransparentAll
-    -- ^ Decl ::= "transparent_all"
+    -- ^ @Decl ::= "transparent_all"@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data ExpWhere
     = Where Exp [Decl]
-    -- ^ ExpWhere ::= Exp "where" "{" Decl "}"
+    -- ^ @ExpWhere ::= Exp "where" "{" Decl "}"@
     | NoWhere Exp
-    -- ^ ExpWhere ::= Exp
+    -- ^ @ExpWhere ::= Exp@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Exp
     = Let [Decl] Exp
-    -- ^ Exp ::= "let" "{" Decl "}" "in" Exp
+    -- ^ @Exp ::= "let" "{" Decl "}" "in" Exp@
     | Lam [PTele] Exp
-    -- ^ Exp ::= "\\" PTele "->" Exp
+    -- ^ @Exp ::= "\\" PTele "->" Exp@
     | PLam [AIdent] Exp
-    -- ^ Exp ::= "<" AIdent ">" Exp
+    -- ^ @Exp ::= "<" AIdent ">" Exp@
     | Split Exp [Branch]
-    -- ^ Exp ::= "split@" Exp "with" "{" Branch "}"
+    -- ^ @Exp ::= "split@" Exp "with" "{" Branch "}"@
     | Fun Exp Exp
-    -- ^ Exp ::= Exp2 "->" Exp1
+    -- ^ @Exp ::= Exp2 "->" Exp1@
     | Pi [PTele] Exp
-    -- ^ Exp ::= PTele "->" Exp1
+    -- ^ @Exp ::= PTele "->" Exp1@
     | Sigma [PTele] Exp
-    -- ^ Exp ::= PTele "*" Exp1
+    -- ^ @Exp ::= PTele "*" Exp1@
     | AppFormula Exp Formula
-    -- ^ Exp ::= Exp2 "@" Formula
+    -- ^ @Exp ::= Exp2 "@" Formula@
     | App Exp Exp
-    -- ^ Exp ::= Exp2 Exp3
+    -- ^ @Exp ::= Exp2 Exp3@
     | PathP Exp Exp Exp
-    -- ^ Exp ::= "PathP" Exp4 Exp4 Exp4
+    -- ^ @Exp ::= "PathP" Exp4 Exp4 Exp4@
     | Comp Exp Exp System
-    -- ^ Exp ::= "comp" Exp4 Exp4 System
+    -- ^ @Exp ::= "comp" Exp4 Exp4 System@
     | HComp Exp Exp System
-    -- ^ Exp ::= "hComp" Exp4 Exp4 System
+    -- ^ @Exp ::= "hComp" Exp4 Exp4 System@
     | Trans Exp Exp
-    -- ^ Exp ::= "transport" Exp4 Exp4
+    -- ^ @Exp ::= "transport" Exp4 Exp4@
     | Fill Exp Exp System
-    -- ^ Exp ::= "fill" Exp4 Exp4 System
+    -- ^ @Exp ::= "fill" Exp4 Exp4 System@
     | Glue Exp System
-    -- ^ Exp ::= "Glue" Exp4 System
+    -- ^ @Exp ::= "Glue" Exp4 System@
     | GlueElem Exp System
-    -- ^ Exp ::= "glue" Exp4 System
+    -- ^ @Exp ::= "glue" Exp4 System@
     | UnGlueElem Exp System
-    -- ^ Exp ::= "unglue" Exp4 System
+    -- ^ @Exp ::= "unglue" Exp4 System@
     | Id Exp Exp Exp
-    -- ^ Exp ::= "Id" Exp4 Exp4 Exp3
+    -- ^ @Exp ::= "Id" Exp4 Exp4 Exp3@
     | IdPair Exp System
-    -- ^ Exp ::= "idC" Exp4 System
+    -- ^ @Exp ::= "idC" Exp4 System@
     | IdJ Exp Exp Exp Exp Exp Exp
-    -- ^ Exp ::= "idJ" Exp4 Exp4 Exp4 Exp4 Exp4 Exp4
+    -- ^ @Exp ::= "idJ" Exp4 Exp4 Exp4 Exp4 Exp4 Exp4@
     | Fst Exp
-    -- ^ Exp ::= Exp4 ".1"
+    -- ^ @Exp ::= Exp4 ".1"@
     | Snd Exp
-    -- ^ Exp ::= Exp4 ".2"
+    -- ^ @Exp ::= Exp4 ".2"@
     | Pair Exp [Exp]
-    -- ^ Exp ::= "(" Exp "," Exp ")"
+    -- ^ @Exp ::= "(" Exp "," Exp ")"@
     | Var AIdent
-    -- ^ Exp ::= AIdent
+    -- ^ @Exp ::= AIdent@
     | PCon AIdent Exp
-    -- ^ Exp ::= AIdent "{" Exp "}"
+    -- ^ @Exp ::= AIdent "{" Exp "}"@
     | U
-    -- ^ Exp ::= "U"
+    -- ^ @Exp ::= "U"@
     | Hole HoleIdent
-    -- ^ Exp ::= HoleIdent
+    -- ^ @Exp ::= HoleIdent@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Dir
     = Dir0
-    -- ^ Dir ::= "0"
+    -- ^ @Dir ::= "0"@
     | Dir1
-    -- ^ Dir ::= "1"
+    -- ^ @Dir ::= "1"@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data System
     = System [Side]
-    -- ^ System ::= "[" Side "]"
+    -- ^ @System ::= "[" Side "]"@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Face
     = Face AIdent Dir
-    -- ^ Face ::= "(" AIdent "=" Dir ")"
+    -- ^ @Face ::= "(" AIdent "=" Dir ")"@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Side
     = Side [Face] Exp
-    -- ^ Side ::= Face "->" Exp
+    -- ^ @Side ::= Face "->" Exp@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Formula
     = Disj Formula Formula
-    -- ^ Formula ::= Formula "\\/" Formula1
+    -- ^ @Formula ::= Formula "\\/" Formula1@
     | Conj Formula CIdent Formula
-    -- ^ Formula ::= Formula1 CIdent Formula2
+    -- ^ @Formula ::= Formula1 CIdent Formula2@
     | Neg Formula
-    -- ^ Formula ::= "-" Formula2
+    -- ^ @Formula ::= "-" Formula2@
     | Atom AIdent
-    -- ^ Formula ::= AIdent
+    -- ^ @Formula ::= AIdent@
     | Dir Dir
-    -- ^ Formula ::= Dir
+    -- ^ @Formula ::= Dir@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Branch
     = OBranch AIdent [AIdent] ExpWhere
-    -- ^ Branch ::= AIdent AIdent "->" ExpWhere
+    -- ^ @Branch ::= AIdent AIdent "->" ExpWhere@
     | PBranch AIdent [AIdent] [AIdent] ExpWhere
-    -- ^ Branch ::= AIdent AIdent "@" AIdent "->" ExpWhere
+    -- ^ @Branch ::= AIdent AIdent "@" AIdent "->" ExpWhere@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Label
     = OLabel AIdent [Tele]
-    -- ^ Label ::= AIdent Tele
+    -- ^ @Label ::= AIdent Tele@
     | PLabel AIdent [Tele] [AIdent] System
-    -- ^ Label ::= AIdent Tele "<" AIdent ">" System
+    -- ^ @Label ::= AIdent Tele "<" AIdent ">" System@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Tele
     = Tele AIdent [AIdent] Exp
-    -- ^ Tele ::= "(" AIdent AIdent ":" Exp ")"
+    -- ^ @Tele ::= "(" AIdent AIdent ":" Exp ")"@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data PTele
     = PTele Exp Exp
-    -- ^ PTele ::= "(" Exp ":" Exp ")"
+    -- ^ @PTele ::= "(" Exp ":" Exp ")"@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 newtype AIdent

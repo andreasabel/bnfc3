@@ -26,73 +26,73 @@ import Data.String
 type Program = Program' BNFC'Position
 data Program' a
     = Prog a [Def' a]
-    -- ^ Program ::= Def
+    -- ^ @Program ::= Def@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Def = Def' BNFC'Position
 data Def' a
     = Declaration a Ident [Ident] (Exp' a)
-    -- ^ Def ::= "<" Ident Ident ">" "::=" Exp
+    -- ^ @Def ::= "<" Ident Ident ">" "::=" Exp@
     | Main a (Exp' a)
-    -- ^ Def ::= "<" "main" ">" "::=" Exp
+    -- ^ @Def ::= "<" "main" ">" "::=" Exp@
     | Import a [Ident]
-    -- ^ Def ::= "import" Ident
+    -- ^ @Def ::= "import" Ident@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Exp = Exp' BNFC'Position
 data Exp' a
     = LongReplace a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "@->" Exp1
+    -- ^ @Exp ::= Exp "@->" Exp1@
     | Restriction a (Exp' a) (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "=>" Exp1 "_" Exp1
+    -- ^ @Exp ::= Exp "=>" Exp1 "_" Exp1@
     | Replacement a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "->" Exp1
+    -- ^ @Exp ::= Exp "->" Exp1@
     | CReplacement a (Exp' a) (Exp' a) (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "->" Exp1 "||" Exp1 "_" Exp1
+    -- ^ @Exp ::= Exp "->" Exp1 "||" Exp1 "_" Exp1@
     | CSReplacement a (Exp' a) (Exp' a) (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "->" Exp1 "//" Exp1 "_" Exp1
+    -- ^ @Exp ::= Exp "->" Exp1 "//" Exp1 "_" Exp1@
     | Composition a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp ".o." Exp1
+    -- ^ @Exp ::= Exp ".o." Exp1@
     | CrossProduct a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp ".x." Exp1
+    -- ^ @Exp ::= Exp ".x." Exp1@
     | Markup a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp2 "..." Exp2
+    -- ^ @Exp ::= Exp2 "..." Exp2@
     | Minus a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp1 "-" Exp2
+    -- ^ @Exp ::= Exp1 "-" Exp2@
     | Intersect a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp1 "&" Exp2
+    -- ^ @Exp ::= Exp1 "&" Exp2@
     | Union a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp1 "|" Exp2
+    -- ^ @Exp ::= Exp1 "|" Exp2@
     | Concat a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp2 Exp3
+    -- ^ @Exp ::= Exp2 Exp3@
     | Containment a (Exp' a)
-    -- ^ Exp ::= "$" Exp4
+    -- ^ @Exp ::= "$" Exp4@
     | TComplement a (Exp' a)
-    -- ^ Exp ::= "\\" Exp4
+    -- ^ @Exp ::= "\\" Exp4@
     | Complement a (Exp' a)
-    -- ^ Exp ::= "~" Exp4
+    -- ^ @Exp ::= "~" Exp4@
     | NConcat a (Exp' a) T.Integer
-    -- ^ Exp ::= Exp4 "^" Integer
+    -- ^ @Exp ::= Exp4 "^" Integer@
     | AppDecl a Ident [Exp' a]
-    -- ^ Exp ::= "<" Ident Exp ">"
+    -- ^ @Exp ::= "<" Ident Exp ">"@
     | Star a (Exp' a)
-    -- ^ Exp ::= Exp4 "*"
+    -- ^ @Exp ::= Exp4 "*"@
     | Plus a (Exp' a)
-    -- ^ Exp ::= Exp4 "+"
+    -- ^ @Exp ::= Exp4 "+"@
     | Symbol a T.String
-    -- ^ Exp ::= String
+    -- ^ @Exp ::= String@
     | Variable a Ident
-    -- ^ Exp ::= Ident
+    -- ^ @Exp ::= Ident@
     | Concats a T.String
-    -- ^ Exp ::= "{" String "}"
+    -- ^ @Exp ::= "{" String "}"@
     | Any a
-    -- ^ Exp ::= "?"
+    -- ^ @Exp ::= "?"@
     | Epsilon a
-    -- ^ Exp ::= "0"
+    -- ^ @Exp ::= "0"@
     | Relation a T.String T.String
-    -- ^ Exp ::= String ":" String
+    -- ^ @Exp ::= String ":" String@
     | Boundary a
-    -- ^ Exp ::= ".#."
+    -- ^ @Exp ::= ".#."@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 newtype Ident

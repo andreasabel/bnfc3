@@ -14,59 +14,59 @@ import Data.String
 
 data Database
     = Db [Clause]
-    -- ^ Database ::= Clause
+    -- ^ @Database ::= Clause@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Clause
     = Fact Predicate
-    -- ^ Clause ::= Predicate
+    -- ^ @Clause ::= Predicate@
     | Rule Predicate [Predicate]
-    -- ^ Clause ::= Predicate ":-" Predicate
+    -- ^ @Clause ::= Predicate ":-" Predicate@
     | Directive [Predicate]
-    -- ^ Clause ::= ":-" Predicate
+    -- ^ @Clause ::= ":-" Predicate@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Predicate
     = APred Atom
-    -- ^ Predicate ::= Atom
+    -- ^ @Predicate ::= Atom@
     | CPred Atom [Term]
-    -- ^ Predicate ::= Atom "(" Term ")"
+    -- ^ @Predicate ::= Atom "(" Term ")"@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Term
     = TAtom Atom
-    -- ^ Term ::= Atom
+    -- ^ @Term ::= Atom@
     | VarT Var
-    -- ^ Term ::= Var
+    -- ^ @Term ::= Var@
     | Complex Atom [Term]
-    -- ^ Term ::= Atom "(" Term ")"
+    -- ^ @Term ::= Atom "(" Term ")"@
     | TList List
-    -- ^ Term ::= List
+    -- ^ @Term ::= List@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Atom
     = Atm LIdent
-    -- ^ Atom ::= LIdent
+    -- ^ @Atom ::= LIdent@
     | EAtm Ident
-    -- ^ Atom ::= "\'" Ident "\'"
+    -- ^ @Atom ::= "\'" Ident "\'"@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Var
     = V UIdent
-    -- ^ Var ::= UIdent
+    -- ^ @Var ::= UIdent@
     | A Wild
-    -- ^ Var ::= Wild
+    -- ^ @Var ::= Wild@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data List
     = Empty
-    -- ^ List ::= "[" "]"
+    -- ^ @List ::= "[" "]"@
     | Enum [Term]
-    -- ^ List ::= "[" Term "]"
+    -- ^ @List ::= "[" Term "]"@
     | Cons [Term] List
-    -- ^ List ::= "[" Term "|" List "]"
+    -- ^ @List ::= "[" Term "|" List "]"@
     | ConsV [Term] Var
-    -- ^ List ::= "[" Term "|" Var "]"
+    -- ^ @List ::= "[" Term "|" Var "]"@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 newtype Ident

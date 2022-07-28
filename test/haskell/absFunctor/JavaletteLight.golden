@@ -26,45 +26,45 @@ import Data.String
 type Prog = Prog' BNFC'Position
 data Prog' a
     = Fun a (Typ' a) Ident [Stm' a]
-    -- ^ Prog ::= Typ Ident "(" ")" "{" Stm "}"
+    -- ^ @Prog ::= Typ Ident "(" ")" "{" Stm "}"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Stm = Stm' BNFC'Position
 data Stm' a
     = SDecl a (Typ' a) Ident
-    -- ^ Stm ::= Typ Ident ";"
+    -- ^ @Stm ::= Typ Ident ";"@
     | SAss a Ident (Exp' a)
-    -- ^ Stm ::= Ident "=" Exp ";"
+    -- ^ @Stm ::= Ident "=" Exp ";"@
     | SIncr a Ident
-    -- ^ Stm ::= Ident "++" ";"
+    -- ^ @Stm ::= Ident "++" ";"@
     | SWhile a (Exp' a) [Stm' a]
-    -- ^ Stm ::= "while" "(" Exp ")" "{" Stm "}"
+    -- ^ @Stm ::= "while" "(" Exp ")" "{" Stm "}"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Exp = Exp' BNFC'Position
 data Exp' a
     = ELt a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp1 "<" Exp1
+    -- ^ @Exp ::= Exp1 "<" Exp1@
     | EPlus a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp1 "+" Exp2
+    -- ^ @Exp ::= Exp1 "+" Exp2@
     | ETimes a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp2 "*" Exp3
+    -- ^ @Exp ::= Exp2 "*" Exp3@
     | EVar a Ident
-    -- ^ Exp ::= Ident
+    -- ^ @Exp ::= Ident@
     | EInt a T.Integer
-    -- ^ Exp ::= Integer
+    -- ^ @Exp ::= Integer@
     | EDouble a T.Double
-    -- ^ Exp ::= Double
+    -- ^ @Exp ::= Double@
     | ExpT a (Typ' a) (Exp' a)
-    -- ^ Exp ::= Typ "(" Exp ")"
+    -- ^ @Exp ::= Typ "(" Exp ")"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Typ = Typ' BNFC'Position
 data Typ' a
     = TInt a
-    -- ^ Typ ::= "int"
+    -- ^ @Typ ::= "int"@
     | TDouble a
-    -- ^ Typ ::= "double"
+    -- ^ @Typ ::= "double"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 newtype Ident

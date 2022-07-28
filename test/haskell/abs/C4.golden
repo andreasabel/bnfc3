@@ -14,86 +14,86 @@ import Data.String
 
 data Progr
     = Program [Dec] [Stm]
-    -- ^ Progr ::= "int" "main" "(" ")" "{" Dec Stm "}"
+    -- ^ @Progr ::= "int" "main" "(" ")" "{" Dec Stm "}"@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Dec
     = Decl Typ [Ident]
-    -- ^ Dec ::= Typ Ident
+    -- ^ @Dec ::= Typ Ident@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Stm
     = SBlock [Dec] [Stm]
-    -- ^ Stm ::= "{" Dec Stm "}"
+    -- ^ @Stm ::= "{" Dec Stm "}"@
     | SAss Ident Exp
-    -- ^ Stm ::= Ident "=" Exp ";"
+    -- ^ @Stm ::= Ident "=" Exp ";"@
     | SIncr Ident
-    -- ^ Stm ::= Ident "++" ";"
+    -- ^ @Stm ::= Ident "++" ";"@
     | SDecr Ident
-    -- ^ Stm ::= Ident "--" ";"
+    -- ^ @Stm ::= Ident "--" ";"@
     | SPrint Exp
-    -- ^ Stm ::= "printInt" "(" Exp ")" ";"
+    -- ^ @Stm ::= "printInt" "(" Exp ")" ";"@
     | SIf Exp Stm Stm
-    -- ^ Stm ::= "if" "(" Exp ")" Stm "else" Stm
+    -- ^ @Stm ::= "if" "(" Exp ")" Stm "else" Stm@
     | SWhile Exp Stm
-    -- ^ Stm ::= "while" "(" Exp ")" Stm
+    -- ^ @Stm ::= "while" "(" Exp ")" Stm@
     | SReturn Exp
-    -- ^ Stm ::= "return" Exp ";"
+    -- ^ @Stm ::= "return" Exp ";"@
     | SDec Dec
-    -- ^ Stm ::= Dec
+    -- ^ @Stm ::= Dec@
     | SAssT Typ Ident Exp
-    -- ^ Stm ::= Typ Ident Exp
+    -- ^ @Stm ::= Typ Ident Exp@
     | SReturnT Typ Exp
-    -- ^ Stm ::= Typ Exp
+    -- ^ @Stm ::= Typ Exp@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Exp
     = EOpA Exp Op Exp
-    -- ^ Exp ::= Exp0 Op Exp0
+    -- ^ @Exp ::= Exp0 Op Exp0@
     | EOpB Exp Op Exp
-    -- ^ Exp ::= Exp1 Op0 Exp1
+    -- ^ @Exp ::= Exp1 Op0 Exp1@
     | EOpC Exp Op Exp
-    -- ^ Exp ::= Exp1 Op1 Exp2
+    -- ^ @Exp ::= Exp1 Op1 Exp2@
     | EOpD Exp Op Exp
-    -- ^ Exp ::= Exp2 Op2 Exp3
+    -- ^ @Exp ::= Exp2 Op2 Exp3@
     | EOpE Exp Op Exp
-    -- ^ Exp ::= Exp1 Op Exp1
+    -- ^ @Exp ::= Exp1 Op Exp1@
     | EVar Ident
-    -- ^ Exp ::= Ident
+    -- ^ @Exp ::= Ident@
     | EInt T.Integer
-    -- ^ Exp ::= Integer
+    -- ^ @Exp ::= Integer@
     | EString T.String
-    -- ^ Exp ::= String
+    -- ^ @Exp ::= String@
     | EChar T.Char
-    -- ^ Exp ::= Char
+    -- ^ @Exp ::= Char@
     | EDouble T.Double
-    -- ^ Exp ::= Double
+    -- ^ @Exp ::= Double@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Op
     = OPlus
-    -- ^ Op ::= "+"
+    -- ^ @Op ::= "+"@
     | OTimes
-    -- ^ Op ::= "*"
+    -- ^ @Op ::= "*"@
     | OMinus
-    -- ^ Op ::= "-"
+    -- ^ @Op ::= "-"@
     | OLt
-    -- ^ Op ::= "<"
+    -- ^ @Op ::= "<"@
     | OGt
-    -- ^ Op ::= ">"
+    -- ^ @Op ::= ">"@
     | OEq
-    -- ^ Op ::= "=="
+    -- ^ @Op ::= "=="@
     | OAnd
-    -- ^ Op ::= "&&"
+    -- ^ @Op ::= "&&"@
     | OOr
-    -- ^ Op ::= "||"
+    -- ^ @Op ::= "||"@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Typ
     = TInt
-    -- ^ Typ ::= "int"
+    -- ^ @Typ ::= "int"@
     | TDouble
-    -- ^ Typ ::= "double"
+    -- ^ @Typ ::= "double"@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 newtype Ident

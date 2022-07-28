@@ -14,71 +14,71 @@ import Data.String
 
 data Program
     = Prog [Def]
-    -- ^ Program ::= Def
+    -- ^ @Program ::= Def@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Def
     = Declaration Ident [Ident] Exp
-    -- ^ Def ::= "<" Ident Ident ">" "::=" Exp
+    -- ^ @Def ::= "<" Ident Ident ">" "::=" Exp@
     | Main Exp
-    -- ^ Def ::= "<" "main" ">" "::=" Exp
+    -- ^ @Def ::= "<" "main" ">" "::=" Exp@
     | Import [Ident]
-    -- ^ Def ::= "import" Ident
+    -- ^ @Def ::= "import" Ident@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Exp
     = LongReplace Exp Exp
-    -- ^ Exp ::= Exp "@->" Exp1
+    -- ^ @Exp ::= Exp "@->" Exp1@
     | Restriction Exp Exp Exp
-    -- ^ Exp ::= Exp "=>" Exp1 "_" Exp1
+    -- ^ @Exp ::= Exp "=>" Exp1 "_" Exp1@
     | Replacement Exp Exp
-    -- ^ Exp ::= Exp "->" Exp1
+    -- ^ @Exp ::= Exp "->" Exp1@
     | CReplacement Exp Exp Exp Exp
-    -- ^ Exp ::= Exp "->" Exp1 "||" Exp1 "_" Exp1
+    -- ^ @Exp ::= Exp "->" Exp1 "||" Exp1 "_" Exp1@
     | CSReplacement Exp Exp Exp Exp
-    -- ^ Exp ::= Exp "->" Exp1 "//" Exp1 "_" Exp1
+    -- ^ @Exp ::= Exp "->" Exp1 "//" Exp1 "_" Exp1@
     | Composition Exp Exp
-    -- ^ Exp ::= Exp ".o." Exp1
+    -- ^ @Exp ::= Exp ".o." Exp1@
     | CrossProduct Exp Exp
-    -- ^ Exp ::= Exp ".x." Exp1
+    -- ^ @Exp ::= Exp ".x." Exp1@
     | Markup Exp Exp
-    -- ^ Exp ::= Exp2 "..." Exp2
+    -- ^ @Exp ::= Exp2 "..." Exp2@
     | Minus Exp Exp
-    -- ^ Exp ::= Exp1 "-" Exp2
+    -- ^ @Exp ::= Exp1 "-" Exp2@
     | Intersect Exp Exp
-    -- ^ Exp ::= Exp1 "&" Exp2
+    -- ^ @Exp ::= Exp1 "&" Exp2@
     | Union Exp Exp
-    -- ^ Exp ::= Exp1 "|" Exp2
+    -- ^ @Exp ::= Exp1 "|" Exp2@
     | Concat Exp Exp
-    -- ^ Exp ::= Exp2 Exp3
+    -- ^ @Exp ::= Exp2 Exp3@
     | Containment Exp
-    -- ^ Exp ::= "$" Exp4
+    -- ^ @Exp ::= "$" Exp4@
     | TComplement Exp
-    -- ^ Exp ::= "\\" Exp4
+    -- ^ @Exp ::= "\\" Exp4@
     | Complement Exp
-    -- ^ Exp ::= "~" Exp4
+    -- ^ @Exp ::= "~" Exp4@
     | NConcat Exp T.Integer
-    -- ^ Exp ::= Exp4 "^" Integer
+    -- ^ @Exp ::= Exp4 "^" Integer@
     | AppDecl Ident [Exp]
-    -- ^ Exp ::= "<" Ident Exp ">"
+    -- ^ @Exp ::= "<" Ident Exp ">"@
     | Star Exp
-    -- ^ Exp ::= Exp4 "*"
+    -- ^ @Exp ::= Exp4 "*"@
     | Plus Exp
-    -- ^ Exp ::= Exp4 "+"
+    -- ^ @Exp ::= Exp4 "+"@
     | Symbol T.String
-    -- ^ Exp ::= String
+    -- ^ @Exp ::= String@
     | Variable Ident
-    -- ^ Exp ::= Ident
+    -- ^ @Exp ::= Ident@
     | Concats T.String
-    -- ^ Exp ::= "{" String "}"
+    -- ^ @Exp ::= "{" String "}"@
     | Any
-    -- ^ Exp ::= "?"
+    -- ^ @Exp ::= "?"@
     | Epsilon
-    -- ^ Exp ::= "0"
+    -- ^ @Exp ::= "0"@
     | Relation T.String T.String
-    -- ^ Exp ::= String ":" String
+    -- ^ @Exp ::= String ":" String@
     | Boundary
-    -- ^ Exp ::= ".#."
+    -- ^ @Exp ::= ".#."@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 newtype Ident

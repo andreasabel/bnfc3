@@ -26,107 +26,107 @@ import Data.String
 type Program = Program' BNFC'Position
 data Program' a
     = PDefs a [Def' a]
-    -- ^ Program ::= Def
+    -- ^ @Program ::= Def@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Def = Def' BNFC'Position
 data Def' a
     = DFun a (Type' a) Id [Arg' a] [Stm' a]
-    -- ^ Def ::= Type Id "(" Arg ")" "{" Stm "}"
+    -- ^ @Def ::= Type Id "(" Arg ")" "{" Stm "}"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Arg = Arg' BNFC'Position
 data Arg' a
     = ADecl a (Type' a) Id
-    -- ^ Arg ::= Type Id
+    -- ^ @Arg ::= Type Id@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Stm = Stm' BNFC'Position
 data Stm' a
     = SExp a (Exp' a)
-    -- ^ Stm ::= Exp ";"
+    -- ^ @Stm ::= Exp ";"@
     | SDecls a (Type' a) [Id]
-    -- ^ Stm ::= Type Id ";"
+    -- ^ @Stm ::= Type Id ";"@
     | SInit a (Type' a) Id (Exp' a)
-    -- ^ Stm ::= Type Id "=" Exp ";"
+    -- ^ @Stm ::= Type Id "=" Exp ";"@
     | SReturn a (Exp' a)
-    -- ^ Stm ::= "return" Exp ";"
+    -- ^ @Stm ::= "return" Exp ";"@
     | SReturnVoid a
-    -- ^ Stm ::= "return" ";"
+    -- ^ @Stm ::= "return" ";"@
     | SWhile a (Exp' a) (Stm' a)
-    -- ^ Stm ::= "while" "(" Exp ")" Stm
+    -- ^ @Stm ::= "while" "(" Exp ")" Stm@
     | SBlock a [Stm' a]
-    -- ^ Stm ::= "{" Stm "}"
+    -- ^ @Stm ::= "{" Stm "}"@
     | SIfElse a (Exp' a) (Stm' a) (Stm' a)
-    -- ^ Stm ::= "if" "(" Exp ")" Stm "else" Stm
+    -- ^ @Stm ::= "if" "(" Exp ")" Stm "else" Stm@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Exp = Exp' BNFC'Position
 data Exp' a
     = ETrue a
-    -- ^ Exp ::= "true"
+    -- ^ @Exp ::= "true"@
     | EFalse a
-    -- ^ Exp ::= "false"
+    -- ^ @Exp ::= "false"@
     | EInt a T.Integer
-    -- ^ Exp ::= Integer
+    -- ^ @Exp ::= Integer@
     | EDouble a T.Double
-    -- ^ Exp ::= Double
+    -- ^ @Exp ::= Double@
     | EString a T.String
-    -- ^ Exp ::= String
+    -- ^ @Exp ::= String@
     | EId a Id
-    -- ^ Exp ::= Id
+    -- ^ @Exp ::= Id@
     | EApp a Id [Exp' a]
-    -- ^ Exp ::= Id "(" Exp ")"
+    -- ^ @Exp ::= Id "(" Exp ")"@
     | EPIncr a (Exp' a)
-    -- ^ Exp ::= Exp15 "++"
+    -- ^ @Exp ::= Exp15 "++"@
     | EPDecr a (Exp' a)
-    -- ^ Exp ::= Exp15 "--"
+    -- ^ @Exp ::= Exp15 "--"@
     | EIncr a (Exp' a)
-    -- ^ Exp ::= "++" Exp14
+    -- ^ @Exp ::= "++" Exp14@
     | EDecr a (Exp' a)
-    -- ^ Exp ::= "--" Exp14
+    -- ^ @Exp ::= "--" Exp14@
     | ETimes a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp12 "*" Exp13
+    -- ^ @Exp ::= Exp12 "*" Exp13@
     | EDiv a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp12 "/" Exp13
+    -- ^ @Exp ::= Exp12 "/" Exp13@
     | EPlus a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp11 "+" Exp12
+    -- ^ @Exp ::= Exp11 "+" Exp12@
     | EMinus a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp11 "-" Exp12
+    -- ^ @Exp ::= Exp11 "-" Exp12@
     | ELt a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp9 "<" Exp10
+    -- ^ @Exp ::= Exp9 "<" Exp10@
     | EGt a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp9 ">" Exp10
+    -- ^ @Exp ::= Exp9 ">" Exp10@
     | ELtEq a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp9 "<=" Exp10
+    -- ^ @Exp ::= Exp9 "<=" Exp10@
     | EGtEq a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp9 ">=" Exp10
+    -- ^ @Exp ::= Exp9 ">=" Exp10@
     | EEq a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp8 "==" Exp9
+    -- ^ @Exp ::= Exp8 "==" Exp9@
     | ENEq a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp8 "!=" Exp9
+    -- ^ @Exp ::= Exp8 "!=" Exp9@
     | EAnd a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp4 "&&" Exp5
+    -- ^ @Exp ::= Exp4 "&&" Exp5@
     | EOr a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp3 "||" Exp4
+    -- ^ @Exp ::= Exp3 "||" Exp4@
     | EAss a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp3 "=" Exp2
+    -- ^ @Exp ::= Exp3 "=" Exp2@
     | ETyped a (Exp' a) (Type' a)
-    -- ^ Exp ::= "(" Exp ":" Type ")"
+    -- ^ @Exp ::= "(" Exp ":" Type ")"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Type = Type' BNFC'Position
 data Type' a
     = Type_bool a
-    -- ^ Type ::= "bool"
+    -- ^ @Type ::= "bool"@
     | Type_double a
-    -- ^ Type ::= "double"
+    -- ^ @Type ::= "double"@
     | Type_int a
-    -- ^ Type ::= "int"
+    -- ^ @Type ::= "int"@
     | Type_string a
-    -- ^ Type ::= "string"
+    -- ^ @Type ::= "string"@
     | Type_void a
-    -- ^ Type ::= "void"
+    -- ^ @Type ::= "void"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 newtype Id

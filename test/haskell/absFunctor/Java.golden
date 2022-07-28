@@ -26,563 +26,563 @@ import Data.String
 type ProgramFile = ProgramFile' BNFC'Position
 data ProgramFile' a
     = Prpkg a [Ident] [Semi' a] [Import' a] [TypeDeclaration' a]
-    -- ^ ProgramFile ::= "package" Ident Semi Import TypeDeclaration
+    -- ^ @ProgramFile ::= "package" Ident Semi Import TypeDeclaration@
     | ProgF a [Import' a] [TypeDeclaration' a]
-    -- ^ ProgramFile ::= Import TypeDeclaration
+    -- ^ @ProgramFile ::= Import TypeDeclaration@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Import = Import' BNFC'Position
 data Import' a
     = ImportN a [Ident] [Semi' a]
-    -- ^ Import ::= "import" Ident Semi
+    -- ^ @Import ::= "import" Ident Semi@
     | ImportA a [Ident] [Semi' a]
-    -- ^ Import ::= "import" Ident ".*" Semi
+    -- ^ @Import ::= "import" Ident ".*" Semi@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type TypeDeclaration = TypeDeclaration' BNFC'Position
 data TypeDeclaration' a
     = TypeDecl a (ClassHeader' a) [FieldDeclaration' a]
-    -- ^ TypeDeclaration ::= ClassHeader "{" FieldDeclaration "}"
+    -- ^ @TypeDeclaration ::= ClassHeader "{" FieldDeclaration "}"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type ClassHeader = ClassHeader' BNFC'Position
 data ClassHeader' a
     = ClassDec a [Modifier' a] Ident
-    -- ^ ClassHeader ::= Modifier "class" Ident
+    -- ^ @ClassHeader ::= Modifier "class" Ident@
     | ClassDecE a [Modifier' a] Ident [TypeName' a]
-    -- ^ ClassHeader ::= Modifier "class" Ident "extends" TypeName
+    -- ^ @ClassHeader ::= Modifier "class" Ident "extends" TypeName@
     | ClassDecI a [Modifier' a] Ident [TypeName' a]
-    -- ^ ClassHeader ::= Modifier "class" Ident "implements" TypeName
+    -- ^ @ClassHeader ::= Modifier "class" Ident "implements" TypeName@
     | ClassDecEI a [Modifier' a] Ident [TypeName' a] [TypeName' a]
-    -- ^ ClassHeader ::= Modifier "class" Ident "extends" TypeName "implements" TypeName
+    -- ^ @ClassHeader ::= Modifier "class" Ident "extends" TypeName "implements" TypeName@
     | InterDec a [Modifier' a] Ident
-    -- ^ ClassHeader ::= Modifier "interface" Ident
+    -- ^ @ClassHeader ::= Modifier "interface" Ident@
     | InterDecE a [Modifier' a] Ident [TypeName' a]
-    -- ^ ClassHeader ::= Modifier "interface" Ident "extends" TypeName
+    -- ^ @ClassHeader ::= Modifier "interface" Ident "extends" TypeName@
     | InterDecI a [Modifier' a] Ident [TypeName' a]
-    -- ^ ClassHeader ::= Modifier "interface" Ident "implements" TypeName
+    -- ^ @ClassHeader ::= Modifier "interface" Ident "implements" TypeName@
     | InterDecEI a [Modifier' a] Ident [TypeName' a] [TypeName' a]
-    -- ^ ClassHeader ::= Modifier "interface" Ident "extends" TypeName "implements" TypeName
+    -- ^ @ClassHeader ::= Modifier "interface" Ident "extends" TypeName "implements" TypeName@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type FieldDeclaration = FieldDeclaration' BNFC'Position
 data FieldDeclaration' a
     = Dvar a [Modifier' a] (TypeSpec' a) [VarDecl' a]
-    -- ^ FieldDeclaration ::= Modifier TypeSpec VarDecl ";"
+    -- ^ @FieldDeclaration ::= Modifier TypeSpec VarDecl ";"@
     | Dmth a [Modifier' a] (TypeSpec' a) (MethodDecl' a) (MethodBody' a)
-    -- ^ FieldDeclaration ::= Modifier TypeSpec MethodDecl MethodBody
+    -- ^ @FieldDeclaration ::= Modifier TypeSpec MethodDecl MethodBody@
     | Dmthth a [Modifier' a] (TypeSpec' a) (MethodDecl' a) [TypeName' a] (MethodBody' a)
-    -- ^ FieldDeclaration ::= Modifier TypeSpec MethodDecl "throws" TypeName MethodBody
+    -- ^ @FieldDeclaration ::= Modifier TypeSpec MethodDecl "throws" TypeName MethodBody@
     | Dconst a [Modifier' a] Ident [Parameter' a] (Body' a)
-    -- ^ FieldDeclaration ::= Modifier Ident "(" Parameter ")" Body
+    -- ^ @FieldDeclaration ::= Modifier Ident "(" Parameter ")" Body@
     | Dconstt a [Modifier' a] Ident [Parameter' a] [TypeName' a] (Body' a)
-    -- ^ FieldDeclaration ::= Modifier Ident "(" Parameter ")" "throws" TypeName Body
+    -- ^ @FieldDeclaration ::= Modifier Ident "(" Parameter ")" "throws" TypeName Body@
     | Dblk a (Body' a)
-    -- ^ FieldDeclaration ::= Body
+    -- ^ @FieldDeclaration ::= Body@
     | Dinnerclass a (TypeDeclaration' a)
-    -- ^ FieldDeclaration ::= TypeDeclaration
+    -- ^ @FieldDeclaration ::= TypeDeclaration@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type MethodBody = MethodBody' BNFC'Position
 data MethodBody' a
     = IBody a
-    -- ^ MethodBody ::= ";"
+    -- ^ @MethodBody ::= ";"@
     | MBody a (Body' a)
-    -- ^ MethodBody ::= Body
+    -- ^ @MethodBody ::= Body@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type LVarStatement = LVarStatement' BNFC'Position
 data LVarStatement' a
     = LVar a (TypeSpec' a) [VarDecl' a]
-    -- ^ LVarStatement ::= TypeSpec VarDecl ";"
+    -- ^ @LVarStatement ::= TypeSpec VarDecl ";"@
     | LVarf a (TypeSpec' a) [VarDecl' a]
-    -- ^ LVarStatement ::= "final" TypeSpec VarDecl ";"
+    -- ^ @LVarStatement ::= "final" TypeSpec VarDecl ";"@
     | Statem a (Stm' a)
-    -- ^ LVarStatement ::= Stm
+    -- ^ @LVarStatement ::= Stm@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Body = Body' BNFC'Position
 data Body' a
     = BodyImpl a [LVarStatement' a]
-    -- ^ Body ::= "{" LVarStatement "}"
+    -- ^ @Body ::= "{" LVarStatement "}"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Stm = Stm' BNFC'Position
 data Stm' a
     = Sem a
-    -- ^ Stm ::= ";"
+    -- ^ @Stm ::= ";"@
     | Lbl a Ident
-    -- ^ Stm ::= Ident ":"
+    -- ^ @Stm ::= Ident ":"@
     | Case a (Exp' a)
-    -- ^ Stm ::= "case" Exp ":"
+    -- ^ @Stm ::= "case" Exp ":"@
     | Dflt a
-    -- ^ Stm ::= "default" ":"
+    -- ^ @Stm ::= "default" ":"@
     | Exps a (Exp' a)
-    -- ^ Stm ::= Exp ";"
+    -- ^ @Stm ::= Exp ";"@
     | LV a [LVarStatement' a]
-    -- ^ Stm ::= "{" LVarStatement "}"
+    -- ^ @Stm ::= "{" LVarStatement "}"@
     | Jmp a (JumpStm' a)
-    -- ^ Stm ::= JumpStm
+    -- ^ @Stm ::= JumpStm@
     | Grd a (GuardStm' a)
-    -- ^ Stm ::= GuardStm
+    -- ^ @Stm ::= GuardStm@
     | Iter a (IterStm' a)
-    -- ^ Stm ::= IterStm
+    -- ^ @Stm ::= IterStm@
     | Sel a (SelectionStm' a)
-    -- ^ Stm ::= SelectionStm
+    -- ^ @Stm ::= SelectionStm@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type DeclaratorName = DeclaratorName' BNFC'Position
 data DeclaratorName' a
     = DeclName a Ident
-    -- ^ DeclaratorName ::= Ident
+    -- ^ @DeclaratorName ::= Ident@
     | DeclArray a Ident [BracketsOpt' a]
-    -- ^ DeclaratorName ::= Ident BracketsOpt
+    -- ^ @DeclaratorName ::= Ident BracketsOpt@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type VarDecl = VarDecl' BNFC'Position
 data VarDecl' a
     = VDeclAssign a (DeclaratorName' a) (VariableInits' a)
-    -- ^ VarDecl ::= DeclaratorName "=" VariableInits
+    -- ^ @VarDecl ::= DeclaratorName "=" VariableInits@
     | VDecl a Ident
-    -- ^ VarDecl ::= Ident
+    -- ^ @VarDecl ::= Ident@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type VariableInits = VariableInits' BNFC'Position
 data VariableInits' a
     = IExp a (Exp' a)
-    -- ^ VariableInits ::= Exp
+    -- ^ @VariableInits ::= Exp@
     | IEmpt a
-    -- ^ VariableInits ::= "{" "}"
+    -- ^ @VariableInits ::= "{" "}"@
     | IArri a (ArrayInits' a)
-    -- ^ VariableInits ::= "{" ArrayInits "}"
+    -- ^ @VariableInits ::= "{" ArrayInits "}"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type ArrayInits = ArrayInits' BNFC'Position
 data ArrayInits' a
     = Vainit a (VariableInits' a)
-    -- ^ ArrayInits ::= VariableInits
+    -- ^ @ArrayInits ::= VariableInits@
     | Vai a (ArrayInits' a) (VariableInits' a)
-    -- ^ ArrayInits ::= ArrayInits "," VariableInits
+    -- ^ @ArrayInits ::= ArrayInits "," VariableInits@
     | Vais a (ArrayInits' a)
-    -- ^ ArrayInits ::= ArrayInits ","
+    -- ^ @ArrayInits ::= ArrayInits ","@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type MethodDecl = MethodDecl' BNFC'Position
 data MethodDecl' a
     = Mth a (DeclaratorName' a) [Parameter' a]
-    -- ^ MethodDecl ::= DeclaratorName "(" Parameter ")"
+    -- ^ @MethodDecl ::= DeclaratorName "(" Parameter ")"@
     | MthdArr a (MethodDecl' a) (BracketsOpt' a)
-    -- ^ MethodDecl ::= MethodDecl BracketsOpt
+    -- ^ @MethodDecl ::= MethodDecl BracketsOpt@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Parameter = Parameter' BNFC'Position
 data Parameter' a
     = Param a (TypeSpec' a) (DeclaratorName' a)
-    -- ^ Parameter ::= TypeSpec DeclaratorName
+    -- ^ @Parameter ::= TypeSpec DeclaratorName@
     | Pfinal a (TypeSpec' a) (DeclaratorName' a)
-    -- ^ Parameter ::= "final" TypeSpec DeclaratorName
+    -- ^ @Parameter ::= "final" TypeSpec DeclaratorName@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type SelectionStm = SelectionStm' BNFC'Position
 data SelectionStm' a
     = Ifone a (Exp' a) (Stm' a) [ElseIfStm' a]
-    -- ^ SelectionStm ::= "if" "(" Exp ")" Stm ElseIfStm
+    -- ^ @SelectionStm ::= "if" "(" Exp ")" Stm ElseIfStm@
     | If a (Exp' a) (Stm' a) [ElseIfStm' a] (Stm' a)
-    -- ^ SelectionStm ::= "if" "(" Exp ")" Stm ElseIfStm "else" Stm
+    -- ^ @SelectionStm ::= "if" "(" Exp ")" Stm ElseIfStm "else" Stm@
     | Switch a (Exp' a) (Body' a)
-    -- ^ SelectionStm ::= "switch" "(" Exp ")" Body
+    -- ^ @SelectionStm ::= "switch" "(" Exp ")" Body@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type ElseIfStm = ElseIfStm' BNFC'Position
 data ElseIfStm' a
     = Elseif a (Exp' a) (Stm' a)
-    -- ^ ElseIfStm ::= "else if" "(" Exp ")" Stm
+    -- ^ @ElseIfStm ::= "else if" "(" Exp ")" Stm@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type JumpStm = JumpStm' BNFC'Position
 data JumpStm' a
     = Break a
-    -- ^ JumpStm ::= "break" ";"
+    -- ^ @JumpStm ::= "break" ";"@
     | Brlabel a Ident
-    -- ^ JumpStm ::= "break" Ident ";"
+    -- ^ @JumpStm ::= "break" Ident ";"@
     | Continue a
-    -- ^ JumpStm ::= "continue" ";"
+    -- ^ @JumpStm ::= "continue" ";"@
     | Continuelabel a Ident
-    -- ^ JumpStm ::= "continue" Ident ";"
+    -- ^ @JumpStm ::= "continue" Ident ";"@
     | Return a
-    -- ^ JumpStm ::= "return" ";"
+    -- ^ @JumpStm ::= "return" ";"@
     | ReturnExp a (Exp' a)
-    -- ^ JumpStm ::= "return" Exp ";"
+    -- ^ @JumpStm ::= "return" Exp ";"@
     | Throw a (Exp' a)
-    -- ^ JumpStm ::= "throw" Exp ";"
+    -- ^ @JumpStm ::= "throw" Exp ";"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type GuardStm = GuardStm' BNFC'Position
 data GuardStm' a
     = Synchronized a (Exp' a) (Body' a)
-    -- ^ GuardStm ::= "synchronized" "(" Exp ")" Body
+    -- ^ @GuardStm ::= "synchronized" "(" Exp ")" Body@
     | Try a (Body' a) [Catch' a]
-    -- ^ GuardStm ::= "try" Body Catch
+    -- ^ @GuardStm ::= "try" Body Catch@
     | Tryfinally a (Body' a) [Catch' a] (Body' a)
-    -- ^ GuardStm ::= "try" Body Catch "finally" Body
+    -- ^ @GuardStm ::= "try" Body Catch "finally" Body@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Catch = Catch' BNFC'Position
 data Catch' a
     = Catch1 a (TypeSpec' a) Ident (Body' a)
-    -- ^ Catch ::= "catch" "(" TypeSpec Ident ")" Body
+    -- ^ @Catch ::= "catch" "(" TypeSpec Ident ")" Body@
     | Catch2 a (TypeSpec' a) (Body' a)
-    -- ^ Catch ::= "catch" "(" TypeSpec ")" Body
+    -- ^ @Catch ::= "catch" "(" TypeSpec ")" Body@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type IterStm = IterStm' BNFC'Position
 data IterStm' a
     = While a (Exp' a) (Stm' a)
-    -- ^ IterStm ::= "while" "(" Exp ")" Stm
+    -- ^ @IterStm ::= "while" "(" Exp ")" Stm@
     | Do a (Stm' a) (Exp' a)
-    -- ^ IterStm ::= "do" Stm "while" "(" Exp ")"
+    -- ^ @IterStm ::= "do" Stm "while" "(" Exp ")"@
     | For a (ForInit' a) [Exp' a] [Exp' a] (Stm' a)
-    -- ^ IterStm ::= "for" "(" ForInit Exp ";" Exp ")" Stm
+    -- ^ @IterStm ::= "for" "(" ForInit Exp ";" Exp ")" Stm@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type ForInit = ForInit' BNFC'Position
 data ForInit' a
     = Exprs1 a [Exp' a]
-    -- ^ ForInit ::= Exp ";"
+    -- ^ @ForInit ::= Exp ";"@
     | DeclVar a (TypeSpec' a) [VarDecl' a]
-    -- ^ ForInit ::= TypeSpec VarDecl ";"
+    -- ^ @ForInit ::= TypeSpec VarDecl ";"@
     | DeclVarFinal a (TypeSpec' a) [VarDecl' a]
-    -- ^ ForInit ::= "final" TypeSpec VarDecl ";"
+    -- ^ @ForInit ::= "final" TypeSpec VarDecl ";"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Modifier = Modifier' BNFC'Position
 data Modifier' a
     = Mabstract a
-    -- ^ Modifier ::= "abstract"
+    -- ^ @Modifier ::= "abstract"@
     | Mfinal a
-    -- ^ Modifier ::= "final"
+    -- ^ @Modifier ::= "final"@
     | Mpublic a
-    -- ^ Modifier ::= "public"
+    -- ^ @Modifier ::= "public"@
     | Mprotected a
-    -- ^ Modifier ::= "protected"
+    -- ^ @Modifier ::= "protected"@
     | Mprivate a
-    -- ^ Modifier ::= "private"
+    -- ^ @Modifier ::= "private"@
     | Mtransient a
-    -- ^ Modifier ::= "transient"
+    -- ^ @Modifier ::= "transient"@
     | Mvolatile a
-    -- ^ Modifier ::= "volatile"
+    -- ^ @Modifier ::= "volatile"@
     | Mnative a
-    -- ^ Modifier ::= "native"
+    -- ^ @Modifier ::= "native"@
     | Msync a
-    -- ^ Modifier ::= "synchronized"
+    -- ^ @Modifier ::= "synchronized"@
     | Mstatic a
-    -- ^ Modifier ::= "static"
+    -- ^ @Modifier ::= "static"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type BasicType = BasicType' BNFC'Position
 data BasicType' a
     = Tchar a
-    -- ^ BasicType ::= "char"
+    -- ^ @BasicType ::= "char"@
     | Tshort a
-    -- ^ BasicType ::= "short"
+    -- ^ @BasicType ::= "short"@
     | Tint a
-    -- ^ BasicType ::= "int"
+    -- ^ @BasicType ::= "int"@
     | Tlong a
-    -- ^ BasicType ::= "long"
+    -- ^ @BasicType ::= "long"@
     | Tfloat a
-    -- ^ BasicType ::= "float"
+    -- ^ @BasicType ::= "float"@
     | Tdouble a
-    -- ^ BasicType ::= "double"
+    -- ^ @BasicType ::= "double"@
     | Tbyte a
-    -- ^ BasicType ::= "byte"
+    -- ^ @BasicType ::= "byte"@
     | Tboolean a
-    -- ^ BasicType ::= "boolean"
+    -- ^ @BasicType ::= "boolean"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type TypeSpec = TypeSpec' BNFC'Position
 data TypeSpec' a
     = ArrayType a (TypeName' a) [BracketsOpt' a]
-    -- ^ TypeSpec ::= TypeName BracketsOpt
+    -- ^ @TypeSpec ::= TypeName BracketsOpt@
     | NamedType a (TypeName' a)
-    -- ^ TypeSpec ::= TypeName
+    -- ^ @TypeSpec ::= TypeName@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type TypeName = TypeName' BNFC'Position
 data TypeName' a
     = BuiltIn a (BasicType' a)
-    -- ^ TypeName ::= BasicType
+    -- ^ @TypeName ::= BasicType@
     | ClassType a [Ident]
-    -- ^ TypeName ::= Ident
+    -- ^ @TypeName ::= Ident@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type BracketsOpt = BracketsOpt' BNFC'Position
 data BracketsOpt' a
     = BracketsEmpty a
-    -- ^ BracketsOpt ::= "[]"
+    -- ^ @BracketsOpt ::= "[]"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Exp = Exp' BNFC'Position
 data Exp' a
     = Eassign a (Exp' a) (Assignment_op' a) (Exp' a)
-    -- ^ Exp ::= Exp14 Assignment_op Exp
+    -- ^ @Exp ::= Exp14 Assignment_op Exp@
     | Etype a (Exp' a) (TypeName' a)
-    -- ^ Exp ::= Exp14 "instanceof" TypeName
+    -- ^ @Exp ::= Exp14 "instanceof" TypeName@
     | Econdition a (Exp' a) (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp3 "?" Exp ":" Exp2
+    -- ^ @Exp ::= Exp3 "?" Exp ":" Exp2@
     | Elor a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp3 "||" Exp4
+    -- ^ @Exp ::= Exp3 "||" Exp4@
     | Eland a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp4 "&&" Exp5
+    -- ^ @Exp ::= Exp4 "&&" Exp5@
     | Ebitor a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp5 "|" Exp6
+    -- ^ @Exp ::= Exp5 "|" Exp6@
     | Ebitexor a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp6 "^" Exp7
+    -- ^ @Exp ::= Exp6 "^" Exp7@
     | Ebitand a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp7 "&" Exp8
+    -- ^ @Exp ::= Exp7 "&" Exp8@
     | Eeq a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp8 "==" Exp9
+    -- ^ @Exp ::= Exp8 "==" Exp9@
     | Eneq a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp8 "!=" Exp9
+    -- ^ @Exp ::= Exp8 "!=" Exp9@
     | Elthen a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp9 "<" Exp10
+    -- ^ @Exp ::= Exp9 "<" Exp10@
     | Egrthen a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp9 ">" Exp10
+    -- ^ @Exp ::= Exp9 ">" Exp10@
     | Ele a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp9 "<=" Exp10
+    -- ^ @Exp ::= Exp9 "<=" Exp10@
     | Ege a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp9 ">=" Exp10
+    -- ^ @Exp ::= Exp9 ">=" Exp10@
     | Eleft a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp10 "<<" Exp11
+    -- ^ @Exp ::= Exp10 "<<" Exp11@
     | Eright a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp10 ">>" Exp11
+    -- ^ @Exp ::= Exp10 ">>" Exp11@
     | Etrip a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp10 ">>>" Exp11
+    -- ^ @Exp ::= Exp10 ">>>" Exp11@
     | Eplus a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp11 "+" Exp12
+    -- ^ @Exp ::= Exp11 "+" Exp12@
     | Eminus a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp11 "-" Exp12
+    -- ^ @Exp ::= Exp11 "-" Exp12@
     | Etimes a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp12 "*" Exp13
+    -- ^ @Exp ::= Exp12 "*" Exp13@
     | Ediv a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp12 "/" Exp13
+    -- ^ @Exp ::= Exp12 "/" Exp13@
     | Emod a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp12 "%" Exp13
+    -- ^ @Exp ::= Exp12 "%" Exp13@
     | Ebcoercion a (BasicType' a) (Exp' a)
-    -- ^ Exp ::= "(" BasicType ")" Exp13
+    -- ^ @Exp ::= "(" BasicType ")" Exp13@
     | Eexpcoercion a (Exp' a) (Exp' a)
-    -- ^ Exp ::= "(" Exp ")" Exp15
+    -- ^ @Exp ::= "(" Exp ")" Exp15@
     | Earrcoercion a [Ident] [BracketsOpt' a] (Exp' a)
-    -- ^ Exp ::= "(" Ident BracketsOpt ")" Exp13
+    -- ^ @Exp ::= "(" Ident BracketsOpt ")" Exp13@
     | Epreop a (Unary_operator' a) (Exp' a)
-    -- ^ Exp ::= Unary_operator Exp13
+    -- ^ @Exp ::= Unary_operator Exp13@
     | Epreinc a (Exp' a)
-    -- ^ Exp ::= "++" Exp14
+    -- ^ @Exp ::= "++" Exp14@
     | Epredec a (Exp' a)
-    -- ^ Exp ::= "--" Exp14
+    -- ^ @Exp ::= "--" Exp14@
     | Epostinc a (Exp' a)
-    -- ^ Exp ::= Exp15 "++"
+    -- ^ @Exp ::= Exp15 "++"@
     | Epostdec a (Exp' a)
-    -- ^ Exp ::= Exp15 "--"
+    -- ^ @Exp ::= Exp15 "--"@
     | Especname a (SpecName' a)
-    -- ^ Exp ::= SpecName
+    -- ^ @Exp ::= SpecName@
     | Earr a (ArrAcc' a)
-    -- ^ Exp ::= ArrAcc
+    -- ^ @Exp ::= ArrAcc@
     | Emth a (MthCall' a)
-    -- ^ Exp ::= MthCall
+    -- ^ @Exp ::= MthCall@
     | Efld a (FieldAcc' a)
-    -- ^ Exp ::= FieldAcc
+    -- ^ @Exp ::= FieldAcc@
     | Econst a (Constant' a)
-    -- ^ Exp ::= Constant
+    -- ^ @Exp ::= Constant@
     | Estring a T.String
-    -- ^ Exp ::= String
+    -- ^ @Exp ::= String@
     | Enewalloc a (NewAlloc' a)
-    -- ^ Exp ::= NewAlloc
+    -- ^ @Exp ::= NewAlloc@
     | Evar a [Ident]
-    -- ^ Exp ::= Ident
+    -- ^ @Exp ::= Ident@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type SpecName = SpecName' BNFC'Position
 data SpecName' a
     = SSsuper a
-    -- ^ SpecName ::= "super"
+    -- ^ @SpecName ::= "super"@
     | SSthis a
-    -- ^ SpecName ::= "this"
+    -- ^ @SpecName ::= "this"@
     | SSnull a
-    -- ^ SpecName ::= "null"
+    -- ^ @SpecName ::= "null"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type NewAlloc = NewAlloc' BNFC'Position
 data NewAlloc' a
     = Anewclass a (TypeName' a) (Args' a)
-    -- ^ NewAlloc ::= "new" TypeName Args
+    -- ^ @NewAlloc ::= "new" TypeName Args@
     | Anewinnerclass a (TypeName' a) (Args' a) [FieldDeclaration' a]
-    -- ^ NewAlloc ::= "new" TypeName Args "{" FieldDeclaration "}"
+    -- ^ @NewAlloc ::= "new" TypeName Args "{" FieldDeclaration "}"@
     | Anewarray a (TypeName' a) [DimExpr' a]
-    -- ^ NewAlloc ::= "new" TypeName DimExpr
+    -- ^ @NewAlloc ::= "new" TypeName DimExpr@
     | Anewarriempty a (TypeName' a) [DimExpr' a]
-    -- ^ NewAlloc ::= "new" TypeName DimExpr "{" "}"
+    -- ^ @NewAlloc ::= "new" TypeName DimExpr "{" "}"@
     | Anewarrinits a (TypeName' a) [DimExpr' a] (ArrayInits' a)
-    -- ^ NewAlloc ::= "new" TypeName DimExpr "{" ArrayInits "}"
+    -- ^ @NewAlloc ::= "new" TypeName DimExpr "{" ArrayInits "}"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type ArrAcc = ArrAcc' BNFC'Position
 data ArrAcc' a
     = Aarr a [Ident] (Exp' a)
-    -- ^ ArrAcc ::= Ident "[" Exp "]"
+    -- ^ @ArrAcc ::= Ident "[" Exp "]"@
     | Aarr1 a (SpecExp' a) (Exp' a)
-    -- ^ ArrAcc ::= SpecExp "[" Exp "]"
+    -- ^ @ArrAcc ::= SpecExp "[" Exp "]"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type SpecExp = SpecExp' BNFC'Position
 data SpecExp' a
     = Cep a (Exp' a)
-    -- ^ SpecExp ::= "(" Exp ")"
+    -- ^ @SpecExp ::= "(" Exp ")"@
     | Cnp a (SpecExpNP' a)
-    -- ^ SpecExp ::= SpecExpNP
+    -- ^ @SpecExp ::= SpecExpNP@
     | Cthis a (SpecName' a)
-    -- ^ SpecExp ::= SpecName
+    -- ^ @SpecExp ::= SpecName@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type SpecExpNP = SpecExpNP' BNFC'Position
 data SpecExpNP' a
     = CNLit a (Constant' a)
-    -- ^ SpecExpNP ::= Constant
+    -- ^ @SpecExpNP ::= Constant@
     | CNParr a (ArrAcc' a)
-    -- ^ SpecExpNP ::= ArrAcc
+    -- ^ @SpecExpNP ::= ArrAcc@
     | CNPmth a (MthCall' a)
-    -- ^ SpecExpNP ::= MthCall
+    -- ^ @SpecExpNP ::= MthCall@
     | CNPfld a (FieldAcc' a)
-    -- ^ SpecExpNP ::= FieldAcc
+    -- ^ @SpecExpNP ::= FieldAcc@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type MthCall = MthCall' BNFC'Position
 data MthCall' a
     = Mmth a [Ident] (Args' a)
-    -- ^ MthCall ::= Ident Args
+    -- ^ @MthCall ::= Ident Args@
     | Mmth1 a (SpecExpNP' a) (Args' a)
-    -- ^ MthCall ::= SpecExpNP Args
+    -- ^ @MthCall ::= SpecExpNP Args@
     | Mmthspec a (SpecName' a) (Args' a)
-    -- ^ MthCall ::= SpecName Args
+    -- ^ @MthCall ::= SpecName Args@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type FieldAcc = FieldAcc' BNFC'Position
 data FieldAcc' a
     = Ffvar a (SpecExp' a) Ident
-    -- ^ FieldAcc ::= SpecExp "." Ident
+    -- ^ @FieldAcc ::= SpecExp "." Ident@
     | Ffvar1 a (NewAlloc' a) Ident
-    -- ^ FieldAcc ::= NewAlloc "." Ident
+    -- ^ @FieldAcc ::= NewAlloc "." Ident@
     | Ffthis a [Ident]
-    -- ^ FieldAcc ::= Ident ".this"
+    -- ^ @FieldAcc ::= Ident ".this"@
     | Fclass a [Ident]
-    -- ^ FieldAcc ::= Ident ".class"
+    -- ^ @FieldAcc ::= Ident ".class"@
     | Ffclass2 a (BasicType' a)
-    -- ^ FieldAcc ::= BasicType ".class"
+    -- ^ @FieldAcc ::= BasicType ".class"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Args = Args' BNFC'Position
 data Args' a
     = ArgList a [Exp' a]
-    -- ^ Args ::= "(" Exp ")"
+    -- ^ @Args ::= "(" Exp ")"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type DimExpr = DimExpr' BNFC'Position
 data DimExpr' a
     = Dim a (Exp' a)
-    -- ^ DimExpr ::= "[" Exp "]"
+    -- ^ @DimExpr ::= "[" Exp "]"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Constant = Constant' BNFC'Position
 data Constant' a
     = Efloat a T.Double
-    -- ^ Constant ::= Double
+    -- ^ @Constant ::= Double@
     | Echar a JChar
-    -- ^ Constant ::= JChar
+    -- ^ @Constant ::= JChar@
     | Eunicode a UnicodeChar
-    -- ^ Constant ::= UnicodeChar
+    -- ^ @Constant ::= UnicodeChar@
     | Eunsigned a Unsigned
-    -- ^ Constant ::= Unsigned
+    -- ^ @Constant ::= Unsigned@
     | Elong a Long
-    -- ^ Constant ::= Long
+    -- ^ @Constant ::= Long@
     | Eunsignlong a UnsignedLong
-    -- ^ Constant ::= UnsignedLong
+    -- ^ @Constant ::= UnsignedLong@
     | Ehexadec a Hexadecimal
-    -- ^ Constant ::= Hexadecimal
+    -- ^ @Constant ::= Hexadecimal@
     | Ehexaunsign a HexUnsigned
-    -- ^ Constant ::= HexUnsigned
+    -- ^ @Constant ::= HexUnsigned@
     | Ehexalong a HexLong
-    -- ^ Constant ::= HexLong
+    -- ^ @Constant ::= HexLong@
     | Ehexaunslong a HexUnsLong
-    -- ^ Constant ::= HexUnsLong
+    -- ^ @Constant ::= HexUnsLong@
     | Eoctal a Octal
-    -- ^ Constant ::= Octal
+    -- ^ @Constant ::= Octal@
     | Eoctalunsign a OctalUnsigned
-    -- ^ Constant ::= OctalUnsigned
+    -- ^ @Constant ::= OctalUnsigned@
     | Eoctallong a OctalLong
-    -- ^ Constant ::= OctalLong
+    -- ^ @Constant ::= OctalLong@
     | Eoctalunslong a OctalUnsLong
-    -- ^ Constant ::= OctalUnsLong
+    -- ^ @Constant ::= OctalUnsLong@
     | Ecdouble a JDouble
-    -- ^ Constant ::= JDouble
+    -- ^ @Constant ::= JDouble@
     | Ecfloat a JFloat
-    -- ^ Constant ::= JFloat
+    -- ^ @Constant ::= JFloat@
     | Eclongdouble a JLongDouble
-    -- ^ Constant ::= JLongDouble
+    -- ^ @Constant ::= JLongDouble@
     | Eint a T.Integer
-    -- ^ Constant ::= Integer
+    -- ^ @Constant ::= Integer@
     | Etrue a
-    -- ^ Constant ::= "true"
+    -- ^ @Constant ::= "true"@
     | Efalse a
-    -- ^ Constant ::= "false"
+    -- ^ @Constant ::= "false"@
     | Elonger a T.Integer
-    -- ^ Constant ::= Integer
+    -- ^ @Constant ::= Integer@
     | Edouble a T.Double
-    -- ^ Constant ::= Double
+    -- ^ @Constant ::= Double@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Unary_operator = Unary_operator' BNFC'Position
 data Unary_operator' a
     = Plus a
-    -- ^ Unary_operator ::= "+"
+    -- ^ @Unary_operator ::= "+"@
     | Negative a
-    -- ^ Unary_operator ::= "-"
+    -- ^ @Unary_operator ::= "-"@
     | Complement a
-    -- ^ Unary_operator ::= "~"
+    -- ^ @Unary_operator ::= "~"@
     | Logicalneg a
-    -- ^ Unary_operator ::= "!"
+    -- ^ @Unary_operator ::= "!"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Assignment_op = Assignment_op' BNFC'Position
 data Assignment_op' a
     = Assign a
-    -- ^ Assignment_op ::= "="
+    -- ^ @Assignment_op ::= "="@
     | AssignMul a
-    -- ^ Assignment_op ::= "*="
+    -- ^ @Assignment_op ::= "*="@
     | AssignDiv a
-    -- ^ Assignment_op ::= "/="
+    -- ^ @Assignment_op ::= "/="@
     | AssignMod a
-    -- ^ Assignment_op ::= "%="
+    -- ^ @Assignment_op ::= "%="@
     | AssignAdd a
-    -- ^ Assignment_op ::= "+="
+    -- ^ @Assignment_op ::= "+="@
     | AssignSub a
-    -- ^ Assignment_op ::= "-="
+    -- ^ @Assignment_op ::= "-="@
     | AssignLeft a
-    -- ^ Assignment_op ::= "<<="
+    -- ^ @Assignment_op ::= "<<="@
     | AssignRight a
-    -- ^ Assignment_op ::= ">>="
+    -- ^ @Assignment_op ::= ">>="@
     | AssignTrip a
-    -- ^ Assignment_op ::= ">>>="
+    -- ^ @Assignment_op ::= ">>>="@
     | AssignAnd a
-    -- ^ Assignment_op ::= "&="
+    -- ^ @Assignment_op ::= "&="@
     | AssignXor a
-    -- ^ Assignment_op ::= "^="
+    -- ^ @Assignment_op ::= "^="@
     | AssignOr a
-    -- ^ Assignment_op ::= "|="
+    -- ^ @Assignment_op ::= "|="@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Semi = Semi' BNFC'Position
 data Semi' a
     = Sem1 a
-    -- ^ Semi ::= ";"
+    -- ^ @Semi ::= ";"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 newtype Ident

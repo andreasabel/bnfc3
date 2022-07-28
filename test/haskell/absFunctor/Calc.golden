@@ -23,15 +23,15 @@ import qualified Prelude as C ( Eq
 type Exp = Exp' BNFC'Position
 data Exp' a
     = EAdd a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "+" Exp1
+    -- ^ @Exp ::= Exp "+" Exp1@
     | ESub a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp "-" Exp1
+    -- ^ @Exp ::= Exp "-" Exp1@
     | EMul a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp1 "*" Exp2
+    -- ^ @Exp ::= Exp1 "*" Exp2@
     | EDiv a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp1 "/" Exp2
+    -- ^ @Exp ::= Exp1 "/" Exp2@
     | EInt a T.Integer
-    -- ^ Exp ::= Integer
+    -- ^ @Exp ::= Integer@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 -- | Start position (line, column) of something.

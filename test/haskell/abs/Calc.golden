@@ -10,13 +10,13 @@ import qualified Prelude as C (Eq, Ord, Show, Read)
 
 data Exp
     = EAdd Exp Exp
-    -- ^ Exp ::= Exp "+" Exp1
+    -- ^ @Exp ::= Exp "+" Exp1@
     | ESub Exp Exp
-    -- ^ Exp ::= Exp "-" Exp1
+    -- ^ @Exp ::= Exp "-" Exp1@
     | EMul Exp Exp
-    -- ^ Exp ::= Exp1 "*" Exp2
+    -- ^ @Exp ::= Exp1 "*" Exp2@
     | EDiv Exp Exp
-    -- ^ Exp ::= Exp1 "/" Exp2
+    -- ^ @Exp ::= Exp1 "/" Exp2@
     | EInt T.Integer
-    -- ^ Exp ::= Integer
+    -- ^ @Exp ::= Integer@
   deriving (C.Eq, C.Ord, C.Show, C.Read)

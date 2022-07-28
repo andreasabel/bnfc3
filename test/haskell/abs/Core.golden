@@ -14,143 +14,143 @@ import Data.String
 
 data Module
     = Module Ident [Tdef] [Vdefg]
-    -- ^ Module ::= "%module" Ident Tdef Vdefg
+    -- ^ @Module ::= "%module" Ident Tdef Vdefg@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Tdef
     = Data QualIdent [Tbind] [Cdef]
-    -- ^ Tdef ::= "%data" QualIdent Tbind "=" "{" Cdef "}"
+    -- ^ @Tdef ::= "%data" QualIdent Tbind "=" "{" Cdef "}"@
     | Newtype QualIdent [Tbind] MaybeTy
-    -- ^ Tdef ::= "%newtype" QualIdent Tbind MaybeTy
+    -- ^ @Tdef ::= "%newtype" QualIdent Tbind MaybeTy@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data MaybeTy
     = JustTy Ty
-    -- ^ MaybeTy ::= "=" Ty
+    -- ^ @MaybeTy ::= "=" Ty@
     | NoTy
-    -- ^ MaybeTy ::=
+    -- ^ @MaybeTy ::=@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Cdef
     = Constr QualIdent [ATbind] [Tyt]
-    -- ^ Cdef ::= QualIdent ATbind Tyt
+    -- ^ @Cdef ::= QualIdent ATbind Tyt@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Tyt
     = TT Ty
-    -- ^ Tyt ::= Ty2
+    -- ^ @Tyt ::= Ty2@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Vdefg
     = Rec [Vdef]
-    -- ^ Vdefg ::= "%rec" "{" Vdef "}"
+    -- ^ @Vdefg ::= "%rec" "{" Vdef "}"@
     | Nonrec Vdef
-    -- ^ Vdefg ::= Vdef
+    -- ^ @Vdefg ::= Vdef@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Vdef
     = VdefQ QualIdent Ty Exp
-    -- ^ Vdef ::= QualIdent "::" Ty "=" Exp
+    -- ^ @Vdef ::= QualIdent "::" Ty "=" Exp@
     | VdefU Ident Ty Exp
-    -- ^ Vdef ::= Ident "::" Ty "=" Exp
+    -- ^ @Vdef ::= Ident "::" Ty "=" Exp@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Exp
     = Var Ident
-    -- ^ Exp ::= Ident
+    -- ^ @Exp ::= Ident@
     | Dcon QualIdent
-    -- ^ Exp ::= QualIdent
+    -- ^ @Exp ::= QualIdent@
     | Litc Lit
-    -- ^ Exp ::= Lit
+    -- ^ @Exp ::= Lit@
     | App Exp Exp
-    -- ^ Exp ::= Exp1 Exp2
+    -- ^ @Exp ::= Exp1 Exp2@
     | Appt Exp Ty
-    -- ^ Exp ::= Exp1 "@" Ty2
+    -- ^ @Exp ::= Exp1 "@" Ty2@
     | Lams [Bind] Exp
-    -- ^ Exp ::= "\\" Bind "->" Exp
+    -- ^ @Exp ::= "\\" Bind "->" Exp@
     | Let Vdefg Exp
-    -- ^ Exp ::= "%let" Vdefg "%in" Exp
+    -- ^ @Exp ::= "%let" Vdefg "%in" Exp@
     | Case Exp Vbind [Alt]
-    -- ^ Exp ::= "%case" Exp2 "%of" Vbind "{" Alt "}"
+    -- ^ @Exp ::= "%case" Exp2 "%of" Vbind "{" Alt "}"@
     | Coerce Ty Exp
-    -- ^ Exp ::= "%coerce" Ty2 Exp
+    -- ^ @Exp ::= "%coerce" Ty2 Exp@
     | Note T.String Exp
-    -- ^ Exp ::= "%note" String Exp
+    -- ^ @Exp ::= "%note" String Exp@
     | External T.String Ty
-    -- ^ Exp ::= "%external" String Ty
+    -- ^ @Exp ::= "%external" String Ty@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Bind
     = Vb Vbind
-    -- ^ Bind ::= Vbind
+    -- ^ @Bind ::= Vbind@
     | Tb Tbind
-    -- ^ Bind ::= "@" Tbind
+    -- ^ @Bind ::= "@" Tbind@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Alt
     = Acon QualIdent [ATbind] [Vbind] Exp
-    -- ^ Alt ::= QualIdent ATbind Vbind "->" Exp
+    -- ^ @Alt ::= QualIdent ATbind Vbind "->" Exp@
     | Alit Lit Exp
-    -- ^ Alt ::= Lit "->" Exp
+    -- ^ @Alt ::= Lit "->" Exp@
     | Adefault Exp
-    -- ^ Alt ::= "%_" "->" Exp
+    -- ^ @Alt ::= "%_" "->" Exp@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Vbind
     = Vbind Ident Ty
-    -- ^ Vbind ::= "(" Ident "::" Ty ")"
+    -- ^ @Vbind ::= "(" Ident "::" Ty ")"@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Tbind
     = TbindPair Ident Kind
-    -- ^ Tbind ::= "(" Ident "::" Kind1 ")"
+    -- ^ @Tbind ::= "(" Ident "::" Kind1 ")"@
     | TbindLift Ident
-    -- ^ Tbind ::= Ident
+    -- ^ @Tbind ::= Ident@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data ATbind
     = ATbind Tbind
-    -- ^ ATbind ::= "@" Tbind
+    -- ^ @ATbind ::= "@" Tbind@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Ty
     = Tvar Ident
-    -- ^ Ty ::= Ident
+    -- ^ @Ty ::= Ident@
     | Tcon QualIdent
-    -- ^ Ty ::= QualIdent
+    -- ^ @Ty ::= QualIdent@
     | Tapp Ty Ty
-    -- ^ Ty ::= Ty1 Ty2
+    -- ^ @Ty ::= Ty1 Ty2@
     | TArrow Ty Ty
-    -- ^ Ty ::= Ty1 "->" Ty
+    -- ^ @Ty ::= Ty1 "->" Ty@
     | Tforalls [Tbind] Ty
-    -- ^ Ty ::= "%forall" Tbind "." Ty
+    -- ^ @Ty ::= "%forall" Tbind "." Ty@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Kind
     = Klifted
-    -- ^ Kind ::= "*"
+    -- ^ @Kind ::= "*"@
     | Kunlifted
-    -- ^ Kind ::= "#"
+    -- ^ @Kind ::= "#"@
     | Kopen
-    -- ^ Kind ::= "?"
+    -- ^ @Kind ::= "?"@
     | Karrow Kind Kind
-    -- ^ Kind ::= Kind1 "->" Kind
+    -- ^ @Kind ::= Kind1 "->" Kind@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data Lit
     = Lint T.Integer Ty
-    -- ^ Lit ::= "(" Integer "::" Ty2 ")"
+    -- ^ @Lit ::= "(" Integer "::" Ty2 ")"@
     | Lrational T.Double Ty
-    -- ^ Lit ::= "(" Double "::" Ty2 ")"
+    -- ^ @Lit ::= "(" Double "::" Ty2 ")"@
     | Lchar T.Char Ty
-    -- ^ Lit ::= "(" Char "::" Ty2 ")"
+    -- ^ @Lit ::= "(" Char "::" Ty2 ")"@
     | Lstring T.String Ty
-    -- ^ Lit ::= "(" String "::" Ty2 ")"
+    -- ^ @Lit ::= "(" String "::" Ty2 ")"@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 data QualIdent
     = Qual Ident Ident
-    -- ^ QualIdent ::= Ident "." Ident
+    -- ^ @QualIdent ::= Ident "." Ident@
   deriving (C.Eq, C.Ord, C.Show, C.Read)
 
 newtype Ident

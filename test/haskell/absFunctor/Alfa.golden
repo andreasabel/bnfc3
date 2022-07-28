@@ -26,203 +26,203 @@ import Data.String
 type Decl = Decl' BNFC'Position
 data Decl' a
     = DDef a [DefAttr' a] (Def' a)
-    -- ^ Decl ::= DefAttr Def
+    -- ^ @Decl ::= DefAttr Def@
     | DImp a (Import' a)
-    -- ^ Decl ::= Import
+    -- ^ @Decl ::= Import@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Def = Def' BNFC'Position
 data Def' a
     = Value a (AIdent' a) [VarDecl' a] (Exp' a) (Exp' a)
-    -- ^ Def ::= AIdent VarDecl "::" Exp "=" Exp
+    -- ^ @Def ::= AIdent VarDecl "::" Exp "=" Exp@
     | Binding a (AIdent' a) (Exp' a)
-    -- ^ Def ::= AIdent "=" Exp
+    -- ^ @Def ::= AIdent "=" Exp@
     | Package a (AIdent' a) [Typing' a] (PackageBody' a)
-    -- ^ Def ::= "package" AIdent Typing "where" PackageBody
+    -- ^ @Def ::= "package" AIdent Typing "where" PackageBody@
     | Open a (Exp' a) [OpenArg' a]
-    -- ^ Def ::= "open" Exp "use" OpenArg
+    -- ^ @Def ::= "open" Exp "use" OpenArg@
     | Data a (AIdent' a) [Typing' a] [Constructor' a]
-    -- ^ Def ::= "data" AIdent Typing "=" Constructor
+    -- ^ @Def ::= "data" AIdent Typing "=" Constructor@
     | Type a (AIdent' a) [Typing' a] (Exp' a)
-    -- ^ Def ::= "type" AIdent Typing "=" Exp
+    -- ^ @Def ::= "type" AIdent Typing "=" Exp@
     | Axiom a (AIdent' a) [Typing' a] (Exp' a)
-    -- ^ Def ::= "postulate" AIdent Typing "::" Exp
+    -- ^ @Def ::= "postulate" AIdent Typing "::" Exp@
     | Mutual a [Def' a]
-    -- ^ Def ::= "mutual" "{" Def "}"
+    -- ^ @Def ::= "mutual" "{" Def "}"@
     | Commt a Comment
-    -- ^ Def ::= Comment
+    -- ^ @Def ::= Comment@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Exp = Exp' BNFC'Position
 data Exp' a
     = EVar a (AIdent' a)
-    -- ^ Exp ::= AIdent
+    -- ^ @Exp ::= AIdent@
     | ECon a (AIdent' a)
-    -- ^ Exp ::= AIdent "@_"
+    -- ^ @Exp ::= AIdent "@_"@
     | ESet a
-    -- ^ Exp ::= "Set"
+    -- ^ @Exp ::= "Set"@
     | EType a
-    -- ^ Exp ::= "Type"
+    -- ^ @Exp ::= "Type"@
     | EMeta a
-    -- ^ Exp ::= "?"
+    -- ^ @Exp ::= "?"@
     | EStar a T.Integer
-    -- ^ Exp ::= "#" Integer
+    -- ^ @Exp ::= "#" Integer@
     | EMetaU a
-    -- ^ Exp ::= "_"
+    -- ^ @Exp ::= "_"@
     | EString a T.String
-    -- ^ Exp ::= String
+    -- ^ @Exp ::= String@
     | EChar a T.Char
-    -- ^ Exp ::= Char
+    -- ^ @Exp ::= Char@
     | EInt a T.Integer
-    -- ^ Exp ::= Integer
+    -- ^ @Exp ::= Integer@
     | EDouble a T.Double
-    -- ^ Exp ::= Double
+    -- ^ @Exp ::= Double@
     | EProj a (Exp' a) (AIdent' a)
-    -- ^ Exp ::= Exp3 "." AIdent
+    -- ^ @Exp ::= Exp3 "." AIdent@
     | EApp a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp1 Exp2
+    -- ^ @Exp ::= Exp1 Exp2@
     | EInfix a (Exp' a) Infix (Exp' a)
-    -- ^ Exp ::= Exp1 Infix Exp1
+    -- ^ @Exp ::= Exp1 Infix Exp1@
     | ESig a [FieldDecl' a]
-    -- ^ Exp ::= "sig" "{" FieldDecl "}"
+    -- ^ @Exp ::= "sig" "{" FieldDecl "}"@
     | EStr a [Binding' a]
-    -- ^ Exp ::= "struct" "{" Binding "}"
+    -- ^ @Exp ::= "struct" "{" Binding "}"@
     | ESum a [Constructor' a]
-    -- ^ Exp ::= "data" Constructor
+    -- ^ @Exp ::= "data" Constructor@
     | EPi a (VarDecl' a) (Arrow' a) (Exp' a)
-    -- ^ Exp ::= VarDecl Arrow Exp
+    -- ^ @Exp ::= VarDecl Arrow Exp@
     | EFun a (Exp' a) (Arrow' a) (Exp' a)
-    -- ^ Exp ::= Exp1 Arrow Exp
+    -- ^ @Exp ::= Exp1 Arrow Exp@
     | EAbs a (VarDecl' a) (Arrow' a) (Exp' a)
-    -- ^ Exp ::= "\\" VarDecl Arrow Exp
+    -- ^ @Exp ::= "\\" VarDecl Arrow Exp@
     | EAbsUnt a [AIdent' a] (Arrow' a) (Exp' a)
-    -- ^ Exp ::= "\\" AIdent Arrow Exp
+    -- ^ @Exp ::= "\\" AIdent Arrow Exp@
     | ELet a [Decl' a] (Exp' a)
-    -- ^ Exp ::= "let" "{" Decl "}" "in" Exp
+    -- ^ @Exp ::= "let" "{" Decl "}" "in" Exp@
     | EOpen a (Exp' a) [OpenArg' a] (Exp' a)
-    -- ^ Exp ::= "open" Exp "use" OpenArg "in" Exp
+    -- ^ @Exp ::= "open" Exp "use" OpenArg "in" Exp@
     | ECase a (Exp' a) [Branch' a]
-    -- ^ Exp ::= "case" Exp "of" "{" Branch "}"
+    -- ^ @Exp ::= "case" Exp "of" "{" Branch "}"@
     | EIData a [VarDecl' a] [IndConstructor' a]
-    -- ^ Exp ::= "idata" VarDecl IndConstructor
+    -- ^ @Exp ::= "idata" VarDecl IndConstructor@
     | ECommL a Comment (Exp' a)
-    -- ^ Exp ::= Comment Exp1
+    -- ^ @Exp ::= Comment Exp1@
     | ECommR a (Exp' a) Comment
-    -- ^ Exp ::= Exp1 Comment
+    -- ^ @Exp ::= Exp1 Comment@
     | EConst a (AIdent' a)
-    -- ^ Exp ::= AIdent
+    -- ^ @Exp ::= AIdent@
     | EMetaN a T.Integer
-    -- ^ Exp ::= "?" Integer
+    -- ^ @Exp ::= "?" Integer@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Arrow = Arrow' BNFC'Position
 data Arrow' a
     = AShow a
-    -- ^ Arrow ::= "->"
+    -- ^ @Arrow ::= "->"@
     | AHide a
-    -- ^ Arrow ::= "|->"
+    -- ^ @Arrow ::= "|->"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Typing = Typing' BNFC'Position
 data Typing' a
     = TDecl a (VarDecl' a)
-    -- ^ Typing ::= VarDecl
+    -- ^ @Typing ::= VarDecl@
     | TExp a (Exp' a)
-    -- ^ Typing ::= Exp2
+    -- ^ @Typing ::= Exp2@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type VarDecl = VarDecl' BNFC'Position
 data VarDecl' a
     = VDecl a [Bound' a] (Exp' a)
-    -- ^ VarDecl ::= "(" Bound "::" Exp ")"
+    -- ^ @VarDecl ::= "(" Bound "::" Exp ")"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Bound = Bound' BNFC'Position
 data Bound' a
     = BVar a (AIdent' a)
-    -- ^ Bound ::= AIdent
+    -- ^ @Bound ::= AIdent@
     | BHide a (AIdent' a)
-    -- ^ Bound ::= "|" AIdent
+    -- ^ @Bound ::= "|" AIdent@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type FieldDecl = FieldDecl' BNFC'Position
 data FieldDecl' a
     = FDecl a (AIdent' a) (Exp' a)
-    -- ^ FieldDecl ::= AIdent "::" Exp
+    -- ^ @FieldDecl ::= AIdent "::" Exp@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Branch = Branch' BNFC'Position
 data Branch' a
     = BranchCon a (AIdent' a) [AIdent' a] (Exp' a)
-    -- ^ Branch ::= "(" AIdent AIdent ")" "->" Exp
+    -- ^ @Branch ::= "(" AIdent AIdent ")" "->" Exp@
     | BranchInf a (AIdent' a) Infix (AIdent' a) (Exp' a)
-    -- ^ Branch ::= "(" AIdent Infix AIdent ")" "->" Exp
+    -- ^ @Branch ::= "(" AIdent Infix AIdent ")" "->" Exp@
     | BranchVar a (AIdent' a) (Exp' a)
-    -- ^ Branch ::= AIdent "->" Exp
+    -- ^ @Branch ::= AIdent "->" Exp@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Constructor = Constructor' BNFC'Position
 data Constructor' a
     = Cnstr a (AIdent' a) [Typing' a]
-    -- ^ Constructor ::= AIdent Typing
+    -- ^ @Constructor ::= AIdent Typing@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type IndConstructor = IndConstructor' BNFC'Position
 data IndConstructor' a
     = ICnstr a (AIdent' a) [Typing' a] [Exp' a]
-    -- ^ IndConstructor ::= AIdent Typing "::" "_" Exp2
+    -- ^ @IndConstructor ::= AIdent Typing "::" "_" Exp2@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Binding = Binding' BNFC'Position
 data Binding' a
     = Bind a (AIdent' a) (Exp' a)
-    -- ^ Binding ::= AIdent "=" Exp
+    -- ^ @Binding ::= AIdent "=" Exp@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type PackageBody = PackageBody' BNFC'Position
 data PackageBody' a
     = PackageDef a [Decl' a]
-    -- ^ PackageBody ::= "{" Decl "}"
+    -- ^ @PackageBody ::= "{" Decl "}"@
     | PackageInst a (Exp' a)
-    -- ^ PackageBody ::= Exp
+    -- ^ @PackageBody ::= Exp@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type OpenArg = OpenArg' BNFC'Position
 data OpenArg' a
     = OArg a [DefAttr' a] (AIdent' a)
-    -- ^ OpenArg ::= DefAttr AIdent
+    -- ^ @OpenArg ::= DefAttr AIdent@
     | OArgT a [DefAttr' a] (AIdent' a) (Exp' a)
-    -- ^ OpenArg ::= DefAttr AIdent "::" Exp
+    -- ^ @OpenArg ::= DefAttr AIdent "::" Exp@
     | OArgD a [DefAttr' a] (AIdent' a) (Exp' a)
-    -- ^ OpenArg ::= DefAttr AIdent "=" Exp
+    -- ^ @OpenArg ::= DefAttr AIdent "=" Exp@
     | OArgTD a [DefAttr' a] (AIdent' a) (Exp' a) (Exp' a)
-    -- ^ OpenArg ::= DefAttr AIdent "::" Exp "=" Exp
+    -- ^ @OpenArg ::= DefAttr AIdent "::" Exp "=" Exp@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type DefAttr = DefAttr' BNFC'Position
 data DefAttr' a
     = Private a
-    -- ^ DefAttr ::= "private"
+    -- ^ @DefAttr ::= "private"@
     | Public a
-    -- ^ DefAttr ::= "public"
+    -- ^ @DefAttr ::= "public"@
     | Abstract a
-    -- ^ DefAttr ::= "abstract"
+    -- ^ @DefAttr ::= "abstract"@
     | Concrete a
-    -- ^ DefAttr ::= "concrete"
+    -- ^ @DefAttr ::= "concrete"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Import = Import' BNFC'Position
 data Import' a
     = Import a T.String
-    -- ^ Import ::= "import" String ";"
+    -- ^ @Import ::= "import" String ";"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type AIdent = AIdent' BNFC'Position
 data AIdent' a
     = I a Infix
-    -- ^ AIdent ::= "(" Infix ")"
+    -- ^ @AIdent ::= "(" Infix ")"@
     | F a PIdent
-    -- ^ AIdent ::= PIdent
+    -- ^ @AIdent ::= PIdent@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 newtype Comment

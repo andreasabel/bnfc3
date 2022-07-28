@@ -26,169 +26,169 @@ import Data.String
 type Module = Module' BNFC'Position
 data Module' a
     = Module a AIdent [Imp' a] [Decl' a]
-    -- ^ Module ::= "module" AIdent "where" "{" Imp Decl "}"
+    -- ^ @Module ::= "module" AIdent "where" "{" Imp Decl "}"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Imp = Imp' BNFC'Position
 data Imp' a
     = Import a AIdent
-    -- ^ Imp ::= "import" AIdent
+    -- ^ @Imp ::= "import" AIdent@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Decl = Decl' BNFC'Position
 data Decl' a
     = DeclDef a AIdent [Tele' a] (Exp' a) (ExpWhere' a)
-    -- ^ Decl ::= AIdent Tele ":" Exp "=" ExpWhere
+    -- ^ @Decl ::= AIdent Tele ":" Exp "=" ExpWhere@
     | DeclData a AIdent [Tele' a] [Label' a]
-    -- ^ Decl ::= "data" AIdent Tele "=" Label
+    -- ^ @Decl ::= "data" AIdent Tele "=" Label@
     | DeclHData a AIdent [Tele' a] [Label' a]
-    -- ^ Decl ::= "hdata" AIdent Tele "=" Label
+    -- ^ @Decl ::= "hdata" AIdent Tele "=" Label@
     | DeclSplit a AIdent [Tele' a] (Exp' a) [Branch' a]
-    -- ^ Decl ::= AIdent Tele ":" Exp "=" "split" "{" Branch "}"
+    -- ^ @Decl ::= AIdent Tele ":" Exp "=" "split" "{" Branch "}"@
     | DeclUndef a AIdent [Tele' a] (Exp' a)
-    -- ^ Decl ::= AIdent Tele ":" Exp "=" "undefined"
+    -- ^ @Decl ::= AIdent Tele ":" Exp "=" "undefined"@
     | DeclMutual a [Decl' a]
-    -- ^ Decl ::= "mutual" "{" Decl "}"
+    -- ^ @Decl ::= "mutual" "{" Decl "}"@
     | DeclOpaque a AIdent
-    -- ^ Decl ::= "opaque" AIdent
+    -- ^ @Decl ::= "opaque" AIdent@
     | DeclTransparent a AIdent
-    -- ^ Decl ::= "transparent" AIdent
+    -- ^ @Decl ::= "transparent" AIdent@
     | DeclTransparentAll a
-    -- ^ Decl ::= "transparent_all"
+    -- ^ @Decl ::= "transparent_all"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type ExpWhere = ExpWhere' BNFC'Position
 data ExpWhere' a
     = Where a (Exp' a) [Decl' a]
-    -- ^ ExpWhere ::= Exp "where" "{" Decl "}"
+    -- ^ @ExpWhere ::= Exp "where" "{" Decl "}"@
     | NoWhere a (Exp' a)
-    -- ^ ExpWhere ::= Exp
+    -- ^ @ExpWhere ::= Exp@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Exp = Exp' BNFC'Position
 data Exp' a
     = Let a [Decl' a] (Exp' a)
-    -- ^ Exp ::= "let" "{" Decl "}" "in" Exp
+    -- ^ @Exp ::= "let" "{" Decl "}" "in" Exp@
     | Lam a [PTele' a] (Exp' a)
-    -- ^ Exp ::= "\\" PTele "->" Exp
+    -- ^ @Exp ::= "\\" PTele "->" Exp@
     | PLam a [AIdent] (Exp' a)
-    -- ^ Exp ::= "<" AIdent ">" Exp
+    -- ^ @Exp ::= "<" AIdent ">" Exp@
     | Split a (Exp' a) [Branch' a]
-    -- ^ Exp ::= "split@" Exp "with" "{" Branch "}"
+    -- ^ @Exp ::= "split@" Exp "with" "{" Branch "}"@
     | Fun a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp2 "->" Exp1
+    -- ^ @Exp ::= Exp2 "->" Exp1@
     | Pi a [PTele' a] (Exp' a)
-    -- ^ Exp ::= PTele "->" Exp1
+    -- ^ @Exp ::= PTele "->" Exp1@
     | Sigma a [PTele' a] (Exp' a)
-    -- ^ Exp ::= PTele "*" Exp1
+    -- ^ @Exp ::= PTele "*" Exp1@
     | AppFormula a (Exp' a) (Formula' a)
-    -- ^ Exp ::= Exp2 "@" Formula
+    -- ^ @Exp ::= Exp2 "@" Formula@
     | App a (Exp' a) (Exp' a)
-    -- ^ Exp ::= Exp2 Exp3
+    -- ^ @Exp ::= Exp2 Exp3@
     | PathP a (Exp' a) (Exp' a) (Exp' a)
-    -- ^ Exp ::= "PathP" Exp4 Exp4 Exp4
+    -- ^ @Exp ::= "PathP" Exp4 Exp4 Exp4@
     | Comp a (Exp' a) (Exp' a) (System' a)
-    -- ^ Exp ::= "comp" Exp4 Exp4 System
+    -- ^ @Exp ::= "comp" Exp4 Exp4 System@
     | HComp a (Exp' a) (Exp' a) (System' a)
-    -- ^ Exp ::= "hComp" Exp4 Exp4 System
+    -- ^ @Exp ::= "hComp" Exp4 Exp4 System@
     | Trans a (Exp' a) (Exp' a)
-    -- ^ Exp ::= "transport" Exp4 Exp4
+    -- ^ @Exp ::= "transport" Exp4 Exp4@
     | Fill a (Exp' a) (Exp' a) (System' a)
-    -- ^ Exp ::= "fill" Exp4 Exp4 System
+    -- ^ @Exp ::= "fill" Exp4 Exp4 System@
     | Glue a (Exp' a) (System' a)
-    -- ^ Exp ::= "Glue" Exp4 System
+    -- ^ @Exp ::= "Glue" Exp4 System@
     | GlueElem a (Exp' a) (System' a)
-    -- ^ Exp ::= "glue" Exp4 System
+    -- ^ @Exp ::= "glue" Exp4 System@
     | UnGlueElem a (Exp' a) (System' a)
-    -- ^ Exp ::= "unglue" Exp4 System
+    -- ^ @Exp ::= "unglue" Exp4 System@
     | Id a (Exp' a) (Exp' a) (Exp' a)
-    -- ^ Exp ::= "Id" Exp4 Exp4 Exp3
+    -- ^ @Exp ::= "Id" Exp4 Exp4 Exp3@
     | IdPair a (Exp' a) (System' a)
-    -- ^ Exp ::= "idC" Exp4 System
+    -- ^ @Exp ::= "idC" Exp4 System@
     | IdJ a (Exp' a) (Exp' a) (Exp' a) (Exp' a) (Exp' a) (Exp' a)
-    -- ^ Exp ::= "idJ" Exp4 Exp4 Exp4 Exp4 Exp4 Exp4
+    -- ^ @Exp ::= "idJ" Exp4 Exp4 Exp4 Exp4 Exp4 Exp4@
     | Fst a (Exp' a)
-    -- ^ Exp ::= Exp4 ".1"
+    -- ^ @Exp ::= Exp4 ".1"@
     | Snd a (Exp' a)
-    -- ^ Exp ::= Exp4 ".2"
+    -- ^ @Exp ::= Exp4 ".2"@
     | Pair a (Exp' a) [Exp' a]
-    -- ^ Exp ::= "(" Exp "," Exp ")"
+    -- ^ @Exp ::= "(" Exp "," Exp ")"@
     | Var a AIdent
-    -- ^ Exp ::= AIdent
+    -- ^ @Exp ::= AIdent@
     | PCon a AIdent (Exp' a)
-    -- ^ Exp ::= AIdent "{" Exp "}"
+    -- ^ @Exp ::= AIdent "{" Exp "}"@
     | U a
-    -- ^ Exp ::= "U"
+    -- ^ @Exp ::= "U"@
     | Hole a HoleIdent
-    -- ^ Exp ::= HoleIdent
+    -- ^ @Exp ::= HoleIdent@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Dir = Dir' BNFC'Position
 data Dir' a
     = Dir0 a
-    -- ^ Dir ::= "0"
+    -- ^ @Dir ::= "0"@
     | Dir1 a
-    -- ^ Dir ::= "1"
+    -- ^ @Dir ::= "1"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type System = System' BNFC'Position
 data System' a
     = System a [Side' a]
-    -- ^ System ::= "[" Side "]"
+    -- ^ @System ::= "[" Side "]"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Face = Face' BNFC'Position
 data Face' a
     = Face a AIdent (Dir' a)
-    -- ^ Face ::= "(" AIdent "=" Dir ")"
+    -- ^ @Face ::= "(" AIdent "=" Dir ")"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Side = Side' BNFC'Position
 data Side' a
     = Side a [Face' a] (Exp' a)
-    -- ^ Side ::= Face "->" Exp
+    -- ^ @Side ::= Face "->" Exp@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Formula = Formula' BNFC'Position
 data Formula' a
     = Disj a (Formula' a) (Formula' a)
-    -- ^ Formula ::= Formula "\\/" Formula1
+    -- ^ @Formula ::= Formula "\\/" Formula1@
     | Conj a (Formula' a) CIdent (Formula' a)
-    -- ^ Formula ::= Formula1 CIdent Formula2
+    -- ^ @Formula ::= Formula1 CIdent Formula2@
     | Neg a (Formula' a)
-    -- ^ Formula ::= "-" Formula2
+    -- ^ @Formula ::= "-" Formula2@
     | Atom a AIdent
-    -- ^ Formula ::= AIdent
+    -- ^ @Formula ::= AIdent@
     | Dir a (Dir' a)
-    -- ^ Formula ::= Dir
+    -- ^ @Formula ::= Dir@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Branch = Branch' BNFC'Position
 data Branch' a
     = OBranch a AIdent [AIdent] (ExpWhere' a)
-    -- ^ Branch ::= AIdent AIdent "->" ExpWhere
+    -- ^ @Branch ::= AIdent AIdent "->" ExpWhere@
     | PBranch a AIdent [AIdent] [AIdent] (ExpWhere' a)
-    -- ^ Branch ::= AIdent AIdent "@" AIdent "->" ExpWhere
+    -- ^ @Branch ::= AIdent AIdent "@" AIdent "->" ExpWhere@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Label = Label' BNFC'Position
 data Label' a
     = OLabel a AIdent [Tele' a]
-    -- ^ Label ::= AIdent Tele
+    -- ^ @Label ::= AIdent Tele@
     | PLabel a AIdent [Tele' a] [AIdent] (System' a)
-    -- ^ Label ::= AIdent Tele "<" AIdent ">" System
+    -- ^ @Label ::= AIdent Tele "<" AIdent ">" System@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Tele = Tele' BNFC'Position
 data Tele' a
     = Tele a AIdent [AIdent] (Exp' a)
-    -- ^ Tele ::= "(" AIdent AIdent ":" Exp ")"
+    -- ^ @Tele ::= "(" AIdent AIdent ":" Exp ")"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type PTele = PTele' BNFC'Position
 data PTele' a
     = PTele a (Exp' a) (Exp' a)
-    -- ^ PTele ::= "(" Exp ":" Exp ")"
+    -- ^ @PTele ::= "(" Exp ":" Exp ")"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 newtype AIdent

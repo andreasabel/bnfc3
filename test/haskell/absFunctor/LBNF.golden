@@ -26,141 +26,141 @@ import Data.String
 type Grammar = Grammar' BNFC'Position
 data Grammar' a
     = MkGrammar a [Def' a]
-    -- ^ Grammar ::= Def
+    -- ^ @Grammar ::= Def@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Def = Def' BNFC'Position
 data Def' a
     = Rule a (Label' a) (Cat' a) [Item' a]
-    -- ^ Def ::= Label "." Cat "::=" Item
+    -- ^ @Def ::= Label "." Cat "::=" Item@
     | Comment a T.String
-    -- ^ Def ::= "comment" String
+    -- ^ @Def ::= "comment" String@
     | Comments a T.String T.String
-    -- ^ Def ::= "comment" String String
+    -- ^ @Def ::= "comment" String String@
     | Internal a (Label' a) (Cat' a) [Item' a]
-    -- ^ Def ::= "internal" Label "." Cat "::=" Item
+    -- ^ @Def ::= "internal" Label "." Cat "::=" Item@
     | Token a Ident (Reg' a)
-    -- ^ Def ::= "token" Ident Reg
+    -- ^ @Def ::= "token" Ident Reg@
     | PosToken a Ident (Reg' a)
-    -- ^ Def ::= "position" "token" Ident Reg
+    -- ^ @Def ::= "position" "token" Ident Reg@
     | Entryp a [Ident]
-    -- ^ Def ::= "entrypoints" Ident
+    -- ^ @Def ::= "entrypoints" Ident@
     | Separator a (MinimumSize' a) (Cat' a) T.String
-    -- ^ Def ::= "separator" MinimumSize Cat String
+    -- ^ @Def ::= "separator" MinimumSize Cat String@
     | Terminator a (MinimumSize' a) (Cat' a) T.String
-    -- ^ Def ::= "terminator" MinimumSize Cat String
+    -- ^ @Def ::= "terminator" MinimumSize Cat String@
     | Coercions a Ident T.Integer
-    -- ^ Def ::= "coercions" Ident Integer
+    -- ^ @Def ::= "coercions" Ident Integer@
     | Rules a Ident [RHS' a]
-    -- ^ Def ::= "rules" Ident "::=" RHS
+    -- ^ @Def ::= "rules" Ident "::=" RHS@
     | Layout a [T.String]
-    -- ^ Def ::= "layout" String
+    -- ^ @Def ::= "layout" String@
     | LayoutStop a [T.String]
-    -- ^ Def ::= "layout" "stop" String
+    -- ^ @Def ::= "layout" "stop" String@
     | LayoutTop a
-    -- ^ Def ::= "layout" "toplevel"
+    -- ^ @Def ::= "layout" "toplevel"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Item = Item' BNFC'Position
 data Item' a
     = Terminal a T.String
-    -- ^ Item ::= String
+    -- ^ @Item ::= String@
     | NTerminal a (Cat' a)
-    -- ^ Item ::= Cat
+    -- ^ @Item ::= Cat@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Cat = Cat' BNFC'Position
 data Cat' a
     = ListCat a (Cat' a)
-    -- ^ Cat ::= "[" Cat "]"
+    -- ^ @Cat ::= "[" Cat "]"@
     | IdCat a Ident
-    -- ^ Cat ::= Ident
+    -- ^ @Cat ::= Ident@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Label = Label' BNFC'Position
 data Label' a
     = LabNoP a (LabelId' a)
-    -- ^ Label ::= LabelId
+    -- ^ @Label ::= LabelId@
     | LabP a (LabelId' a) [ProfItem' a]
-    -- ^ Label ::= LabelId ProfItem
+    -- ^ @Label ::= LabelId ProfItem@
     | LabPF a (LabelId' a) (LabelId' a) [ProfItem' a]
-    -- ^ Label ::= LabelId LabelId ProfItem
+    -- ^ @Label ::= LabelId LabelId ProfItem@
     | LabF a (LabelId' a) (LabelId' a)
-    -- ^ Label ::= LabelId LabelId
+    -- ^ @Label ::= LabelId LabelId@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type LabelId = LabelId' BNFC'Position
 data LabelId' a
     = Id a Ident
-    -- ^ LabelId ::= Ident
+    -- ^ @LabelId ::= Ident@
     | Wild a
-    -- ^ LabelId ::= "_"
+    -- ^ @LabelId ::= "_"@
     | ListE a
-    -- ^ LabelId ::= "[" "]"
+    -- ^ @LabelId ::= "[" "]"@
     | ListCons a
-    -- ^ LabelId ::= "(" ":" ")"
+    -- ^ @LabelId ::= "(" ":" ")"@
     | ListOne a
-    -- ^ LabelId ::= "(" ":" "[" "]" ")"
+    -- ^ @LabelId ::= "(" ":" "[" "]" ")"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type ProfItem = ProfItem' BNFC'Position
 data ProfItem' a
     = ProfIt a [IntList' a] [T.Integer]
-    -- ^ ProfItem ::= "(" "[" IntList "]" "," "[" Integer "]" ")"
+    -- ^ @ProfItem ::= "(" "[" IntList "]" "," "[" Integer "]" ")"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type IntList = IntList' BNFC'Position
 data IntList' a
     = Ints a [T.Integer]
-    -- ^ IntList ::= "[" Integer "]"
+    -- ^ @IntList ::= "[" Integer "]"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type RHS = RHS' BNFC'Position
 data RHS' a
     = MkRHS a [Item' a]
-    -- ^ RHS ::= Item
+    -- ^ @RHS ::= Item@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type MinimumSize = MinimumSize' BNFC'Position
 data MinimumSize' a
     = MNonempty a
-    -- ^ MinimumSize ::= "nonempty"
+    -- ^ @MinimumSize ::= "nonempty"@
     | MEmpty a
-    -- ^ MinimumSize ::=
+    -- ^ @MinimumSize ::=@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Reg = Reg' BNFC'Position
 data Reg' a
     = RSeq a (Reg' a) (Reg' a)
-    -- ^ Reg ::= Reg2 Reg3
+    -- ^ @Reg ::= Reg2 Reg3@
     | RAlt a (Reg' a) (Reg' a)
-    -- ^ Reg ::= Reg1 "|" Reg2
+    -- ^ @Reg ::= Reg1 "|" Reg2@
     | RMinus a (Reg' a) (Reg' a)
-    -- ^ Reg ::= Reg2 "-" Reg2
+    -- ^ @Reg ::= Reg2 "-" Reg2@
     | RStar a (Reg' a)
-    -- ^ Reg ::= Reg3 "*"
+    -- ^ @Reg ::= Reg3 "*"@
     | RPlus a (Reg' a)
-    -- ^ Reg ::= Reg3 "+"
+    -- ^ @Reg ::= Reg3 "+"@
     | ROpt a (Reg' a)
-    -- ^ Reg ::= Reg3 "?"
+    -- ^ @Reg ::= Reg3 "?"@
     | REps a
-    -- ^ Reg ::= "eps"
+    -- ^ @Reg ::= "eps"@
     | RChar a T.Char
-    -- ^ Reg ::= Char
+    -- ^ @Reg ::= Char@
     | RAlts a T.String
-    -- ^ Reg ::= "[" String "]"
+    -- ^ @Reg ::= "[" String "]"@
     | RSeqs a T.String
-    -- ^ Reg ::= "{" String "}"
+    -- ^ @Reg ::= "{" String "}"@
     | RDigit a
-    -- ^ Reg ::= "digit"
+    -- ^ @Reg ::= "digit"@
     | RLetter a
-    -- ^ Reg ::= "letter"
+    -- ^ @Reg ::= "letter"@
     | RUpper a
-    -- ^ Reg ::= "upper"
+    -- ^ @Reg ::= "upper"@
     | RLower a
-    -- ^ Reg ::= "lower"
+    -- ^ @Reg ::= "lower"@
     | RAny a
-    -- ^ Reg ::= "char"
+    -- ^ @Reg ::= "char"@
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 newtype Ident
