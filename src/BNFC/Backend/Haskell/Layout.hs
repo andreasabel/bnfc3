@@ -16,7 +16,6 @@ import BNFC.Backend.Haskell.Utilities.Utils
 import BNFC.Options.GlobalOptions
 
 import qualified Data.Map        as Map
-import           Data.List       (intersperse)
 import           Data.String     (fromString)
 
 import Prettyprinter
@@ -36,7 +35,7 @@ cf2layout lbnf cfName inDir nameSpace =
   docToString defaultLayoutOptions $ cf2doc lbnf cfName inDir nameSpace
 
 cf2doc :: LBNF -> String -> Bool -> Maybe String -> Doc ()
-cf2doc lbnf cfName inDir nameSpace = vsep . intersperse emptyDoc $
+cf2doc lbnf cfName inDir nameSpace = paragraphs
   [ prologue layoutModule lexModule
   , restOfLayout lbnf
   ]

@@ -80,7 +80,7 @@ cf2doc :: LBNF
        -> TokenText
        -> Doc ()
 cf2doc lbnf cfName inDir nameSpace astRules functions tokens tokenText =
-  (vsep . intersperse emptyDoc) $
+  paragraphs $
     prologue absModule composOpModule hasPosTokens names tokenText emptyTree
     :
     toBePrinted

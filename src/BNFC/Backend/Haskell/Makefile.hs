@@ -4,8 +4,6 @@ module BNFC.Backend.Haskell.Makefile where
 
 import BNFC.Prelude
 
-import Data.List       (intersperse)
-
 import Prettyprinter
 import Prettyprinter.Render.String
 
@@ -53,7 +51,7 @@ makefileDoc :: LBNF
             -> FilePath
             -> Doc ()
 makefileDoc lbnf hsOpts force cfName outDir pathToGrammar =
-  vsep . intersperse emptyDoc $
+  paragraphs $
   [ header
   , phonyRule
   , defaultRule

@@ -65,7 +65,7 @@ cf2doc :: [(Type, [(Label, ([Type], (Integer, ARHS)))])]
        -> Maybe String
        -> Bool
        -> Doc ()
-cf2doc astRules tokens cfName inDir nameSpace functor = (vsep . intersperse emptyDoc) $
+cf2doc astRules tokens cfName inDir nameSpace functor = paragraphs $
   prologue modName absName emptyTree hasData : toBePrinted
 
   where

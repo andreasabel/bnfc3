@@ -110,10 +110,12 @@ library
         -- Utils
         BNFC.Utils.Decoration
         BNFC.Utils.Function
+        BNFC.Utils.List
         BNFC.Utils.List1
         BNFC.Utils.List2
         BNFC.Utils.Singleton
         BNFC.Utils.Panic
+        BNFC.Utils.Pretty
         -- Backend
         -- Backend common functions
         BNFC.Backend.Common.AbstractSyntax

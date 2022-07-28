@@ -75,7 +75,7 @@ cf2doc :: LBNF
        -> TokenText
        -> Doc ()
 cf2doc lbnf cfName inDir nameSpace gadt astRules tokens functor tokenText =
-  (vsep . intersperse emptyDoc) $
+  paragraphs $
     printPrologue lbnf cfName inDir nameSpace gadt absName astRules
     :
     toBePrinted

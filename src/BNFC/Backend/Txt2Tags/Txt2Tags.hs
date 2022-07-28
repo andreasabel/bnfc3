@@ -14,6 +14,7 @@ import           Data.String     (fromString)
 
 import BNFC.Backend.CommonInterface.Backend
 import BNFC.Backend.Common.Utils as Utils
+import BNFC.Backend.Latex.Latex  (reservedWords)
 import BNFC.Backend.Txt2Tags.State
 
 import BNFC.CF
@@ -35,7 +36,7 @@ cf2string :: LBNF -> String -> String
 cf2string lbnf cfName = docToString defaultLayoutOptions $ cf2doc lbnf cfName
 
 cf2doc :: LBNF -> String -> Doc ()
-cf2doc lbnf cfName = vsep . intersperse emptyDoc $
+cf2doc lbnf cfName = paragraphs $
   [ introduction cfName
   , printTerminals lbnf cfName
   , printGrammar lbnf cfName
@@ -119,18 +120,6 @@ printBuiltin = \case
     "``digit+ '.' digit+ ('e' ('-')? digit+)?``" <+>
     "i.e. two sequences of digits separated by a decimal point, optionally" <+>
     "followed by an unsigned or negative exponent."
-  ]
-
-reservedWords :: Doc ()
-reservedWords = vsep
-  [ "The set of reserved words is the set of terminals "
-  , "appearing in the grammar. Those reserved words "
-  , "that consist of non-letter characters are called symbols, and "
-  , "they are treated in a different way from those that "
-  , "are similar to identifiers. The lexer "
-  , "follows rules familiar from languages "
-  , "like Haskell, C, and Java, including longest match "
-  , "and spacing conventions."
   ]
 
 printKeywords :: String -> [String] -> Doc ()

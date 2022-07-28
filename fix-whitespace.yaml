@@ -37,6 +37,7 @@ included-files:
   - "*.cabal"
   - "*.cf"
   - "*.el"
+  - "*.golden"
   - "*.hs"
   - "*.hs-boot"
   - "*.lhs"

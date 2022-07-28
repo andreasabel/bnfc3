@@ -59,7 +59,7 @@ cf2doc :: LBNF
        -> [Token]
        -> Bool
        -> Doc ()
-cf2doc lbnf rules cfName inDir nameSpace tokenText tokens functor = (vsep . intersperse emptyDoc)
+cf2doc lbnf rules cfName inDir nameSpace tokenText tokens functor = paragraphs
   [ header parName absName lexName tokenText parsers
   , declarations functor parsers
   -- TODO align tokens.
@@ -353,7 +353,7 @@ footer absName usedBuiltins tokenText functor entryPoints = vsep
   , emptyDoc
   , "happyError :: [" <> tokenName <> "] -> Err a"
   , "happyError ts = Left $"
-  , indent 2 "\"syntax error at \" ++ tokenPos ts ++ "
+  , indent 2 "\"syntax error at \" ++ tokenPos ts ++"
   , indent 2 "case ts of"
   , indent 4 "[]      -> []"
   , indent 4 "[Err _] -> \" due to lexer error\""

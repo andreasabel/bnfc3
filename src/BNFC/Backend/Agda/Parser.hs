@@ -19,7 +19,6 @@ import BNFC.Backend.Haskell.Parser (cf2parser)
 import BNFC.Backend.Haskell.Utilities.Parser
 import BNFC.Backend.Haskell.Utilities.Utils
 
-import           Data.List       (intersperse)
 import qualified Data.Map as Map
 import           Data.String     (fromString)
 
@@ -74,7 +73,7 @@ cf2doc :: LBNF
        -> Maybe String
        -> Doc ()
 cf2doc lbnf rulesCats cats cfName inDir nameSpace =
-  (vsep . intersperse emptyDoc)
+  paragraphs
     [ header
     , "module" <+> fromString parserName <+> "where"
     , imports NoImportNumeric (layoutsAreUsed lbnf) False False

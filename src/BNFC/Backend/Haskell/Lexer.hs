@@ -52,7 +52,7 @@ cf2lexer lbnf name inDir nameSpace tokenText toks =
   docToString defaultLayoutOptions $ cf2doc lbnf name inDir nameSpace tokenText toks
 
 cf2doc :: LBNF -> String -> Bool -> Maybe String -> TokenText -> [Token] -> Doc ()
-cf2doc lbnf cfName inDir nameSpace tokenText toks = (vsep . intersperse emptyDoc)
+cf2doc lbnf cfName inDir nameSpace tokenText toks = paragraphs
   [ prelude cfName inDir nameSpace tokenText
   , cMacros
   , rMacros lbnf

@@ -82,7 +82,7 @@ cf2doc :: LBNF
        -> TokenText
        -> Doc ()
 cf2doc lbnf cfName inDir nameSpace astRules functions toks functor generic hasData tokenText =
-  vsep . intersperse emptyDoc $
+  paragraphs $
     prologue lbnf usedBuiltins cfName inDir nameSpace functor generic hasData tokenText
     :
     toBePrinted
