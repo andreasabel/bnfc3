@@ -330,7 +330,7 @@ restOfAlex tokenText toks lbnf = vsep
     , "alexGetByte (p, c, (b:bs), s) = Just (b, (p, c, bs, s))"
     , "alexGetByte (p, _, [], s) ="
     , indent 2 $ vsep
-      [ "case" <+> apply stringUncons "s" <+> " of"
+      [ "case" <+> apply stringUncons "s" <+> "of"
       , indent 2 $ vsep
         [ stringNilP <+> "-> Nothing"
         , stringConsP <+> "->"

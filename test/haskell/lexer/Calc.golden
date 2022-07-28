@@ -198,7 +198,7 @@ tokens str = go (alexStartPos, '\n', [], str)
 alexGetByte :: AlexInput -> Maybe (Byte,AlexInput)
 alexGetByte (p, c, (b:bs), s) = Just (b, (p, c, bs, s))
 alexGetByte (p, _, [], s) =
-  case s  of
+  case s of
     [] -> Nothing
     (c:s) ->
       let p'     = alexMove p c
