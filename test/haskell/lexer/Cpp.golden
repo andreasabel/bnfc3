@@ -15,7 +15,6 @@ import Prelude
 import qualified Data.Bits
 import           Data.Char     (ord)
 import           Data.Function (on)
-import           Data.Maybe    (fromMaybe)
 import qualified Data.Map      as Map
 import           Data.Map      (Map)
 import           Data.Word     (Word8)
@@ -155,7 +154,7 @@ prToken t = tokenText t
 
 -- | Convert potential keyword into token or use fallback conversion.
 eitherResIdent :: (String -> Tok) -> String -> Tok
-eitherResIdent tv s = fromMaybe (tv s) (Map.lookup s resWords)
+eitherResIdent tv s = Map.findWithDefault (tv s) s resWords
 
 -- | The keywords and symbols of the language organized as a Map.
 resWords :: Map String Tok

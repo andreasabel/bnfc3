@@ -82,7 +82,6 @@ prelude cfName inDir nameSpace tokenText = vsep $
   [ "import qualified Data.Bits"
   , "import           Data.Char     (ord)"
   , "import           Data.Function (on)"
-  , "import           Data.Maybe    (fromMaybe)"
   , "import qualified Data.Map      as Map"
   , "import           Data.Map      (Map)"
   , "import           Data.Word     (Word8)"
@@ -255,7 +254,7 @@ restOfAlex tokenText toks lbnf = vsep
     , emptyDoc
     , "-- | Convert potential keyword into token or use fallback conversion."
     , "eitherResIdent :: (" <> stringType <+> "-> Tok) ->" <+> stringType <+> "-> Tok"
-    , "eitherResIdent tv s = fromMaybe (tv s) (Map.lookup s resWords)"
+    , "eitherResIdent tv s = Map.findWithDefault (tv s) s resWords"
     , emptyDoc
     , "-- | The keywords and symbols of the language organized as a Map."
     , if isStringToken tokenText
@@ -524,7 +523,7 @@ instance Print Char where
     c                -> fromString $ '\\':show (ord c)
 
 instance Print Regex where
-  prt i e = case e of
+  prt i = \case
 
     RChar (CMinus yes no) ->
       if isEmpty no
@@ -561,12 +560,12 @@ instance Print Regex where
     ROpt   reg  -> prPrec i 3 (prt 3 reg) <> fromString "?"
 
 instance Print CharClassUnion where
-  prt i e = case e of
+  prt i = \case
     CAny      -> "$u"
     CAlt alts -> hsep $ map (prt i) alts
 
 instance Print CharClassAtom where
-  prt _ e = case e of
+  prt _ = \case
     CChar c -> prt 0 c
     CDigit  -> fromString "$d"
     CLower  -> fromString "$s"
