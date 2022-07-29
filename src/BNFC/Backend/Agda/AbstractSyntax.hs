@@ -35,7 +35,7 @@ agdaAbstractSyntax lbnf = do
   ioLib <- agdaIOLib
   main  <- agdaMain lbnf
   let cfName      = takeBaseName $ optInput $ globalOpt st
-      hsRules     = filterRules $ hsAstRules st
+      hsRules     = filterASTRules lbnf $ hsAstRules st
       agdaRules   = agdaAstRules st
       hasData     = not $ null hsRules
       hsFuns      = hsFunctions st
@@ -60,19 +60,6 @@ agdaAbstractSyntax lbnf = do
     ioLib
     ++
     main
-
-  where
-
-    filterRules :: [(Type, [(Label, ([Type], (Integer, ARHS)))])]
-                -> [(Type, [(Label, ([Type], (Integer, ARHS)))])]
-    filterRules rules =
-      filter
-      (\(_,l) -> not (null l))
-      (second (filterLabelsAST fNames) <$> rules)
-
-    -- Functions names.
-    fNames :: [String]
-    fNames = toList <$> Map.keys (_lbnfFunctions lbnf)
 
 cf2AST :: LBNF
        -> String

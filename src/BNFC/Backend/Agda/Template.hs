@@ -11,30 +11,15 @@ import BNFC.Backend.Common.AbstractSyntax
 import BNFC.Backend.Haskell.Template (cf2template)
 import BNFC.Backend.Haskell.Utilities.Utils
 
-import qualified Data.Map as Map
-
 agdaTemplate :: LBNF -> State AgdaBackendState Result
 agdaTemplate lbnf = do
   st <- get
   let
     cfName      = takeBaseName $ optInput $ globalOpt st
-    rules       = filterRules $ hsAstRules st
+    rules       = filterASTRules lbnf $ hsAstRules st
     tokensNames = fst <$> tokens st
     inDirectory = inDir $ agdaOpts st
     nSpace      = nameSpace $ agdaOpts st
     funct       = functor $ agdaOpts st
     template    = cf2template rules tokensNames cfName inDirectory nSpace funct
   return [(mkFilePath inDirectory nSpace cfName "Skel" "hs", template)]
-
-  where
-
-      filterRules :: [(Type, [(Label, ([Type], (Integer, ARHS)))])]
-                  -> [(Type, [(Label, ([Type], (Integer, ARHS)))])]
-      filterRules rules =
-        filter
-        (\(_,l) -> not (null l))
-        ((\(f,s) -> (f, filterLabelsAST fNames s)) <$> rules)
-
-      -- Functions names.
-      fNames :: [String]
-      fNames = toList <$> Map.keys (_lbnfFunctions lbnf)

@@ -31,7 +31,7 @@ haskellAbstractSyntax lbnf = do
   st <- get
   template <- haskellTemplate lbnf
   let cfName      = takeBaseName $ optInput $ globalOpt st
-      rules       = filterRules $ astRules st
+      rules       = filterASTRules lbnf $ astRules st
       hasData     = not $ null rules
       funs        = functions st
       toks        = tokens st
@@ -43,15 +43,6 @@ haskellAbstractSyntax lbnf = do
       absSyntax   =
         cf2abs lbnf cfName inDirectory nSpace rules funs toks funct gen hasData tt
   return $ (mkFilePath inDirectory nSpace cfName "Abs" "hs", absSyntax) : template
-  where
-    filterRules :: AST -> AST
-    filterRules =
-      filter (not . null . snd)
-      . map (second $ filterLabelsAST fNames)
-
-    -- Function names.
-    fNames :: [String]
-    fNames = toList <$> Map.keys (_lbnfFunctions lbnf)
 
 cf2abs :: LBNF
        -> String

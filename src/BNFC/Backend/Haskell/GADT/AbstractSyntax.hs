@@ -33,7 +33,7 @@ haskellAbstractSyntaxGADT lbnf = do
   st <- get
   template <- haskellGADTTemplate lbnf
   let cfName      = takeBaseName $ optInput $ globalOpt st
-      rules       = filterRules $ astRules st
+      rules       = filterASTRules lbnf $ astRules st
       funs        = functions st
       toks        = tokens st
       tt          = tokenText $ haskellOpts st
@@ -45,23 +45,12 @@ haskellAbstractSyntaxGADT lbnf = do
       composOpMod  = composOp (mkModule inDirectory nSpace cfName "ComposOp")
       composOpFile = [(composOpPath, composOpMod)]
   return $ [(mkFilePath inDirectory nSpace cfName "Abs" "hs", absSyntax)] ++ template ++ composOpFile
-  where
-    filterRules :: [(Type, [(Label, ([Type], (Integer, ARHS)))])]
-                -> [(Type, [(Label, ([Type], (Integer, ARHS)))])]
-    filterRules rules =
-      filter
-      (\(_,l) -> not (null l))
-      ((\(f,s) -> (f, filterLabelsAST fNames s)) <$> rules)
-
-    -- Functions names.
-    fNames :: [String]
-    fNames = toList <$> Map.keys (_lbnfFunctions lbnf)
 
 cf2abs :: LBNF
        -> String
        -> Bool
        -> Maybe String
-       -> [(Type, [(Label, ([Type], (Integer, ARHS)))])]
+       -> AST
        -> [(LabelName,Function)]
        -> [(CatName,TokenDef)]
        -> TokenText
@@ -74,7 +63,7 @@ cf2doc :: LBNF
        -> String
        -> Bool
        -> Maybe String
-       -> [(Type, [(Label, ([Type], (Integer, ARHS)))])]
+       -> AST
        -> [(LabelName,Function)]
        -> [(CatName,TokenDef)]
        -> TokenText
@@ -231,7 +220,7 @@ printData names = vsep
 -- Print Tree data type.
 printTree :: [String]
           -> TokenText
-          -> [(Type, [(Label, ([Type], (Integer, ARHS)))])]
+          -> AST
           -> [(CatName,TokenDef)]
           -> Doc ()
 printTree usedBuiltins tokenText astRules tokens = vsep
@@ -242,10 +231,10 @@ printTree usedBuiltins tokenText astRules tokens = vsep
     ]
   ]
   where
-    catField :: (Type, [(Label, ([Type], (Integer, ARHS)))]) -> Doc ()
+    catField :: (Type, [Constructor]) -> Doc ()
     catField (t, ls) = vsep $ printCase <$> ls
       where
-        printCase :: (Label, ([Type], (Integer, ARHS))) -> Doc ()
+        printCase :: Constructor -> Doc ()
         printCase (l, (ts, _)) = fromString (printLabelName l) <+> "::" <+>
           if null ts
           then "Tree" <+> fromString ("'" ++ printTypeName t ++ "_")

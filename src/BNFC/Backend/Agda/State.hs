@@ -2,8 +2,6 @@ module BNFC.Backend.Agda.State where
 
 import BNFC.CF
 
-import BNFC.Prelude
-
 import BNFC.Options.GlobalOptions
 
 import BNFC.Backend.Common.AbstractSyntax
