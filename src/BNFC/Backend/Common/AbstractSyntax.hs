@@ -5,6 +5,9 @@ module BNFC.Backend.Common.AbstractSyntax where
 import BNFC.Prelude
 import BNFC.CF
 
+import qualified Data.Map        as Map
+
+
 -- | The abstract syntax is given by a list of types and their 'Constructor's.
 type AST = [(Type, [Constructor])]
 
@@ -51,3 +54,16 @@ filterLabelsPrinter :: [String]
                     -> [(Label, ([Type], (Integer, ARHS)))]
 filterLabelsPrinter fNames =
   filter (\(l,_) -> isPLabel l && notElem (printLabelName l) fNames)
+
+-- | Filter AST rules.
+
+filterASTRules :: LBNF -> AST -> AST
+filterASTRules lbnf =
+  filter (not . null . snd)
+  . map (second $ filterLabelsAST fNames)
+
+  where
+
+  -- Function names.
+  fNames :: [String]
+  fNames = toList <$> Map.keys (_lbnfFunctions lbnf)

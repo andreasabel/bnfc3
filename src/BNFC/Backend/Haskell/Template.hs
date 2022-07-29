@@ -16,7 +16,6 @@ import BNFC.Backend.Haskell.Utilities.Utils
 
 import BNFC.Options.GlobalOptions
 
-import qualified Data.Map     as Map
 import           Data.List   (intersperse)
 import           Data.String (fromString)
 
@@ -27,7 +26,7 @@ haskellTemplate lbnf = do
   st <- get
   let
     cfName      = takeBaseName $ optInput $ globalOpt st
-    rules       = filterRules $ astRules st
+    rules       = filterASTRules lbnf $ astRules st
     tokensNames = fst <$> tokens st
     inDirectory = inDir $ haskellOpts st
     nSpace      = nameSpace $ haskellOpts st
@@ -35,20 +34,7 @@ haskellTemplate lbnf = do
     template    = cf2template rules tokensNames cfName inDirectory nSpace funct
   return [(mkFilePath inDirectory nSpace cfName "Skel" "hs", template)]
 
-  where
-
-      filterRules :: [(Type, [(Label, ([Type], (Integer, ARHS)))])]
-                  -> [(Type, [(Label, ([Type], (Integer, ARHS)))])]
-      filterRules rules =
-        filter
-        (\(_,l) -> not (null l))
-        ((\(f,s) -> (f, filterLabelsAST fNames s)) <$> rules)
-
-      -- Functions names.
-      fNames :: [String]
-      fNames = toList <$> Map.keys (_lbnfFunctions lbnf)
-
-cf2template :: [(Type, [(Label, ([Type], (Integer, ARHS)))])]
+cf2template :: AST
             -> [CatName]
             -> String
             -> Bool
@@ -58,7 +44,7 @@ cf2template :: [(Type, [(Label, ([Type], (Integer, ARHS)))])]
 cf2template astRules tokens cfName inDir nameSpace functor =
   docToString defaultLayoutOptions $ cf2doc astRules tokens cfName inDir nameSpace functor
 
-cf2doc :: [(Type, [(Label, ([Type], (Integer, ARHS)))])]
+cf2doc :: AST
        -> [CatName]
        -> String
        -> Bool
@@ -141,7 +127,7 @@ printToken absName catName = vsep
 
 printDatas :: ModuleName
            -> Bool
-           -> [(Type, [(Label, ([Type], (Integer, ARHS)))])]
+           -> AST
            -> Doc ()
 printDatas absName functor =
   vsep .
@@ -151,7 +137,7 @@ printDatas absName functor =
 printData :: ModuleName
           -> Bool
           -> Type
-          -> [(Label, ([Type], (Integer, ARHS)))]
+          -> [Constructor]
           -> Doc ()
 printData absName functor t labelsRhs = vsep
   [ "trans" <> tName <+> "::" <+>
