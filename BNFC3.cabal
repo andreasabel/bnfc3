@@ -297,6 +297,16 @@ test-suite bnfc3-test-check
     hs-source-dirs:   test/check
     main-is:          Main.hs
 
+test-suite bnfc3-test-dry-run
+    import:           common-test-suite-options
+    type:             exitcode-stdio-1.0
+    hs-source-dirs:   test/dry-run
+    main-is:          Main.hs
+    build-depends:
+        , tasty         ^>= 1.4.2
+        , tasty-hunit   ^>= 0.10.0.3
+        , directory     ^>= 1.3
+
 test-suite bnfc3-test-haskell
     import:           tasty-test-suite
     type:             exitcode-stdio-1.0

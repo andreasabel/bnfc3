@@ -52,3 +52,6 @@ execParser' = customExecParser' defaultPrefs
 customExecParser' :: ParserPrefs -> [String] -> ParserInfo a -> IO a
 customExecParser' pprefs args pinfo =
   handleParseResult $ execParserPure pprefs pinfo args
+
+isDryRun :: Options -> Bool
+isDryRun = optDryRun . globalOptions

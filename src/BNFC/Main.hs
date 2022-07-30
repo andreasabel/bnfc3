@@ -11,7 +11,7 @@ import System.Exit                   (die, exitFailure)
 
 import BNFC.CF
 import BNFC.Check.Run                (checkGrammar)
-import BNFC.Options                  (Options(..), getOptInput, options')
+import BNFC.Options                  (Options(..), getOptInput, options', isDryRun)
 import BNFC.Options.GlobalOptions
 import BNFC.Options.Commands
 import BNFC.Options.Target
@@ -38,29 +38,33 @@ bnfc = bnfcArgs =<< getArgs
 -- | Entrypoint with argument vector.
 
 bnfcArgs :: [String] -> IO ()
-bnfcArgs = execRun <=< runBnfcArgs
+bnfcArgs s = do
+  opts <- options' s
+  execRun opts =<< runBnfcOptions opts
 
 -- | Entrypoint with parsed options.
 
 bnfcOptions :: Options -> IO ()
-bnfcOptions = execRun <=< runBnfcOptions
+bnfcOptions opts = execRun opts =<< runBnfcOptions opts
 
 -- | Entrypoint with parsed options and parsed grammar.
 
 bnfcGrammar :: Options -> Grammar -> IO ()
-bnfcGrammar opts = execRun . runBnfcGrammar opts
+bnfcGrammar opts = execRun opts . runBnfcGrammar opts
 
 -- * Entrypoints that do not 'exitFailure' unless I/O errors or options errors (TODO: also handle option errors).
 
 type Msgs = [String]
 
-execRun :: ((Maybe Result, Maybe FilePath), Msgs) -> IO ()
-execRun (result, msgs) = do
+execRun :: Options -> ((Maybe Result, Maybe FilePath), Msgs) -> IO ()
+execRun opts (result, msgs) = do
   mapM_ putStrLn msgs
   case result of
     (Nothing, _)    -> exitFailure
-    (Just res, dir) -> do
-      writeResult dir res
+    (Just res, dir) ->
+      if isDryRun opts
+      then printResult dir res
+      else writeResult dir res
 
 -- | Entrypoint with argument vector.
 
@@ -126,6 +130,13 @@ writeResult maybePath result = case maybePath of
   Nothing  -> do
     dir <- getCurrentDirectory
     writeFiles dir result
+
+-- | Print result when dry-run option is chosen.
+--   Does not write anything.
+printResult :: Maybe FilePath -> Result -> IO ()
+printResult maybePath result = do
+  dir <- maybe getCurrentDirectory pure maybePath
+  printFiles dir result
 
 -- temporary function to produce abstract syntax
 getAbs :: LBNF -> String
