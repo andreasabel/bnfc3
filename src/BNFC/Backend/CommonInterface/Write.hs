@@ -2,7 +2,7 @@
 --
 -- Defines useful functions to write the backend output to files.
 
-module BNFC.Backend.CommonInterface.Write (writeFiles) where
+module BNFC.Backend.CommonInterface.Write (printFiles, writeFiles) where
 
 import BNFC.Prelude
 
@@ -13,6 +13,31 @@ import System.IO        (pattern ReadMode, hClose, hGetContents, openFile)
 import System.IO.Error
 
 import BNFC.Backend.CommonInterface.Backend
+
+printFiles :: FilePath -> Result -> IO ()
+printFiles root = mapM_ (printFile root)
+
+printFile :: FilePath -> (FilePath, String) -> IO ()
+printFile root (path,content) = printFileRep (root </> path) content
+
+-- | Print what files BNFC would write, without writing anything.
+
+printFileRep :: FilePath -> String -> IO ()
+printFileRep path s =
+  either newFile updateFile =<< tryIOError (readFile' path)
+  where
+    -- Case: file does not exist yet.
+    newFile _ = do
+      putStrLn $ "Would write new file " ++ path
+
+    -- Case: file exists with content @old@.
+    updateFile old = do
+      if s == old  -- test is O(1) space, O(n) time
+         then do
+           putStrLn $ "Would refresh unchanged file " ++ path
+         else do
+           let bak = path ++ ".bak"
+           putStrLn $ "Would write file " ++ path ++ " (saving old file as " ++ bak ++ ")"
 
 writeFiles :: FilePath -> Result -> IO ()
 writeFiles root =
@@ -50,16 +75,16 @@ writeFileRep path s =
            putStrLn $ "writing file " ++ path ++ " (saving old file as " ++ bak ++ ")"
            writeFile bak old
 
-    -- Force reading of contents of files to achieve compatibility with
-    -- Windows IO handling, as combining lazy IO with `readFile` and
-    -- 2x `renameFile` on the open `path` file complains with:
-    --
-    -- "bnfc.exe: Makefile: MoveFileEx "Makefile" "Makefile.bak": permission
-    -- denied (The process cannot access the file because it is being used
-    -- by another process.)"
-    readFile' :: FilePath -> IO String
-    readFile' path' = do
-      inFile   <- openFile path' ReadMode
-      contents <- hGetContents inFile
-      rnf contents `seq` hClose inFile
-      return contents
+-- Force reading of contents of files to achieve compatibility with
+-- Windows IO handling, as combining lazy IO with `readFile` and
+-- 2x `renameFile` on the open `path` file complains with:
+--
+-- "bnfc.exe: Makefile: MoveFileEx "Makefile" "Makefile.bak": permission
+-- denied (The process cannot access the file because it is being used
+-- by another process.)"
+readFile' :: FilePath -> IO String
+readFile' path' = do
+  inFile   <- openFile path' ReadMode
+  contents <- hGetContents inFile
+  rnf contents `seq` hClose inFile
+  return contents
