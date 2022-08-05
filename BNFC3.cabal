@@ -302,6 +302,7 @@ test-suite bnfc3-test-haskell
     type:             exitcode-stdio-1.0
     hs-source-dirs:   test/haskell
     main-is:          Main.hs
+    other-modules:    Utils
 
 test-suite bnfc3-test-haskell-printer
     import:           tasty-test-suite
