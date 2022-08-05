@@ -56,6 +56,7 @@ import Prolog.Print
 
 import Test
 
+import System.FilePath ((</>))
 
 import Data.Text.Lazy (unpack)
 
