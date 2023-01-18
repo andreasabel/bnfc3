@@ -67,6 +67,8 @@ common common-options
                           || ^>= 2.0
 
     default-language: Haskell2010
+    default-extensions:
+      TypeOperators
 
     ghc-options:
       -Wall

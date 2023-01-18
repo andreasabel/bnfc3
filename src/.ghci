@@ -18,6 +18,7 @@
 :set -XRecordWildCards
 :set -XTupleSections
 :set -XTypeSynonymInstances
+:set -XTypeOperators
 
 -- keep in sync with the dependencies in .cabal file
 
