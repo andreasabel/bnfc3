@@ -1,7 +1,16 @@
+GHC_MAJOR_VERSION := $(shell ghc --numeric-version | cut -d. -f1-2)
+SED=gsed
+
 .PHONY: default
 default:
+	cabal build --enable-tests
 	cabal test
-	cabal build
+
+## Testing
+
+.PHONY: accept
+accept:
+	cabal test --test-options=--accept
 
 ## Building
 
@@ -14,8 +23,6 @@ test : build
 	./bnfc3 --help
 	./bnfc3 src/BNFC.cf
 
-GHC_MAJOR_VERSION := $(shell ghc --numeric-version | cut -d. -f1-2)
-SED=gsed
 
 # From agda/agda:/Makefile
 .PHONY: type-check
