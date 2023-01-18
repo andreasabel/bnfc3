@@ -5,8 +5,6 @@ module BNFC.Backend.Txt2Tags.Txt2Tags where
 
 import BNFC.Prelude
 
-import Prettyprinter
-
 import           Data.List       (intercalate, intersperse)
 import           Data.List.Split (chunksOf)
 import qualified Data.Map        as Map

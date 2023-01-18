@@ -18,8 +18,6 @@ import BNFC.Options.GlobalOptions
 import qualified Data.Map        as Map
 import           Data.String     (fromString)
 
-import Prettyprinter
-
 haskellLayout :: LBNF -> State HaskellBackendState Result
 haskellLayout lbnf = do
   st <- get

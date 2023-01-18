@@ -15,7 +15,6 @@ import BNFC.Prelude
 
 import Data.String (fromString)
 
-import Prettyprinter
 import Prettyprinter.Render.String
 
 txt2tagsmakefile :: LBNF -> State Txt2TagsBackendState Result

@@ -15,8 +15,6 @@ import BNFC.Backend.Haskell.Utilities.Utils
 
 import Data.String     (fromString)
 
-import Prettyprinter
-
 agdaIOLib :: State AgdaBackendState Result
 agdaIOLib = do
   st <- get

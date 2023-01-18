@@ -11,8 +11,6 @@ import BNFC.Prelude
 import qualified Data.Map    as Map
 import           Data.String (fromString)
 
-import Prettyprinter
-
 
 tokenName :: Token -> Doc ()
 tokenName (Builtin BString)  = fromString "TL"

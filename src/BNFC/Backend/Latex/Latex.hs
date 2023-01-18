@@ -9,8 +9,6 @@ import           Data.List.Split (chunksOf)
 import qualified Data.Map        as Map
 import           Data.String     (fromString)
 
-import Prettyprinter
-
 import BNFC.CF
 
 import BNFC.Backend.CommonInterface.Backend

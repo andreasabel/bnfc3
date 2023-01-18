@@ -11,7 +11,6 @@ import BNFC.Options.GlobalOptions
 
 import Data.String (fromString)
 
-import Prettyprinter
 import Prettyprinter.Render.String
 
 

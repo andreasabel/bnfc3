@@ -4,7 +4,6 @@ module BNFC.Backend.Agda.Makefile where
 
 import BNFC.Prelude
 
-import Prettyprinter
 import Prettyprinter.Render.String
 
 import BNFC.Backend.CommonInterface.Backend ( Result )

@@ -11,8 +11,6 @@ import qualified Data.Map as Map
 import           Data.String (fromString)
 import           Data.List   (intercalate)
 
-import Prettyprinter
-
 -- | Import the builtin numeric types (content of some token categories)?
 
 data ImportNumeric

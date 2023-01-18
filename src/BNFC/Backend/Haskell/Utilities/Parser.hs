@@ -5,7 +5,6 @@ module BNFC.Backend.Haskell.Utilities.Parser where
 import BNFC.Prelude
 
 import Data.String (fromString)
-import Prettyprinter
 
 import BNFC.CF
 

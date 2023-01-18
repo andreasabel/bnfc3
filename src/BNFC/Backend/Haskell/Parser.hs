@@ -4,8 +4,6 @@ module BNFC.Backend.Haskell.Parser where
 
 import BNFC.Prelude
 
-import Prettyprinter
-
 import           Data.List   (intersperse)
 import qualified Data.Map    as Map
 import           Data.String (fromString)

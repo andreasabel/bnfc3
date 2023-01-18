@@ -17,8 +17,6 @@ import qualified Data.Map        as Map
 import           Data.List       (sortBy)
 import           Data.String     (fromString)
 
-import Prettyprinter
-
 agdaMain :: LBNF -> State AgdaBackendState Result
 agdaMain lbnf = do
   st <- get

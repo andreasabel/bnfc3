@@ -2,7 +2,6 @@ module BNFC.Backend.Common.Utils where
 
 import BNFC.Prelude
 
-import Prettyprinter
 import Prettyprinter.Render.String
 
 -- | The name of a module, e.g. "Foo.Abs", "Foo.Print" etc.

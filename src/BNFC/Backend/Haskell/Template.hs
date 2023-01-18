@@ -19,8 +19,6 @@ import BNFC.Options.GlobalOptions
 import           Data.List   (intersperse)
 import           Data.String (fromString)
 
-import Prettyprinter
-
 haskellTemplate :: LBNF -> State HaskellBackendState Result
 haskellTemplate lbnf = do
   st <- get

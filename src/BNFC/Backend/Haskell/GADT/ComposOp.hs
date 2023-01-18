@@ -8,8 +8,6 @@ import BNFC.Prelude
 
 import Data.String (fromString)
 
-import Prettyprinter
-
 composOp :: ModuleName -> String
 composOp composOpModuleName = docToString defaultLayoutOptions $ composOpDoc composOpModuleName
 

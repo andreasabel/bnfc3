@@ -20,8 +20,6 @@ import qualified Data.Map     as Map
 import           Data.List   (sortBy)
 import           Data.String (fromString)
 
-import Prettyprinter
-
 haskellParserTest :: LBNF -> State HaskellBackendState Result
 haskellParserTest lbnf = do
   st <- get

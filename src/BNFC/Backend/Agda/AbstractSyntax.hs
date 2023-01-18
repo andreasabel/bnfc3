@@ -27,8 +27,6 @@ import           Data.List       (intersperse)
 import qualified BNFC.Utils.List1 as List1
 import           Data.String     (fromString)
 
-import Prettyprinter
-
 agdaAbstractSyntax :: LBNF -> State AgdaBackendState Result
 agdaAbstractSyntax lbnf = do
   st    <- get

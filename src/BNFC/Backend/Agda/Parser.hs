@@ -22,7 +22,6 @@ import BNFC.Backend.Haskell.Utilities.Utils
 import qualified Data.Map as Map
 import           Data.String     (fromString)
 
-import Prettyprinter
 
 agdaParser :: LBNF -> State AgdaBackendState Result
 agdaParser lbnf = do

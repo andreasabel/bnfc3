@@ -9,8 +9,6 @@ import           Control.Arrow (left, (&&&))
 import qualified Data.Map      as Map
 import           Data.String   (fromString)
 
-import Prettyprinter
-
 import BNFC.CF
 import BNFC.Types.Position
 
