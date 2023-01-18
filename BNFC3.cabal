@@ -247,7 +247,7 @@ library
       , microlens-th                ^>= 0.4.3.9
       , microlens-mtl               ^>= 0.2.0.1
       , monad-control               ^>= 1.0.2.3
-      , mtl                         ^>= 2.2.2
+      , mtl                          >= 2.2.2    && < 2.4
       , filepath                    ^>= 1.4
       , optparse-applicative        ^>= 0.17.0.0
       , prettyprinter               ^>= 1.7.0
