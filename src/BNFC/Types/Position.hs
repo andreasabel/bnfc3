@@ -1,19 +1,29 @@
+-- | Source locations (positions).
 
 module BNFC.Types.Position where
 
 import BNFC.Prelude
+
+-- | Decorating something with a 'Position'.
 
 data WithPosition a = WithPosition
   { wpPos   :: !Position
   , wpThing :: a
   } deriving (Eq, Ord, Show, Functor, Foldable, Traversable)
 
+-- | Possibly decorating something with a 'Position'.
+
 data WithPosition' a = WithPosition'
   { wpPos'   :: !Position'
   , wpThing' :: a
   } deriving (Show, Functor, Foldable, Traversable)
 
+-- | A 'Position' or none.
+
 type Position' = Maybe Position
+
+-- | A source location (line, column).
+
 data Position = Position
   { posLine :: !Int  -- ^ Starting at line, counting from 1.  (0 for invalid line.)
   , posCol  :: !Int  -- ^ Starting at column, counting from 1.  (0 for invalid column.)
