@@ -38,7 +38,7 @@ abstractSyntaxFunctor dir = testGroup "Abstract Syntax --functor" $
 
 abstractSyntaxGadt :: FilePath -> TestTree
 abstractSyntaxGadt dir = testGroup "Abstract Syntax --gadt" $
-   map (checkFile dir "absGadt" "Abs" "hs" [ "--gadt" ]) examples
+  map (checkFile dir "absGadt" "Abs" "hs" [ "--gadt" ]) examples
 
 lexer :: FilePath -> TestTree
 lexer dir = testGroup "Lexer" $
