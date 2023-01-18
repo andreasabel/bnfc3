@@ -59,7 +59,14 @@ source-repository head
   type:     git
   location: git://github.com/andreasabel/bnfc3.git
 
-common common-language-options
+common common-options
+    build-depends:
+      , base                  >= 4.9     && < 5
+      , text                 ^>= 1.2.3.1
+                          || ^>= 2.0
+
+    default-language: Haskell2010
+
     ghc-options:
       -Wall
       -Wcompat
@@ -69,10 +76,9 @@ common common-language-options
       ghc-options: -Wmissing-home-modules
     if impl(ghc >= 9.2)
       ghc-options: -Wno-incomplete-uni-patterns
-    default-language: Haskell2010
 
 library
-    import: common-language-options
+    import: common-options
     hs-source-dirs:
         src
     exposed-modules:
@@ -225,7 +231,6 @@ library
 
     -- keep dependencies in sync with src/.ghci file
     build-depends:
-      , base                  >= 4.9 && < 5
       -- Not needed, as (<&>) is also in Lens.Micro
       -- , base-compat          ^>= 0.11.2
       --     -- ^ Version 0.10.0 backports (<&>) to Data.Functor.Compat
@@ -257,25 +262,22 @@ library
       , happy:happy                 >= 1.19  && < 2
 
 executable bnfc3
-    import:           common-language-options
+    import:           common-options
     hs-source-dirs:   main
     main-is:          Main.hs
 
-    build-depends:    base, BNFC3
+    build-depends:    BNFC3
 
 -- * Test suites
 
 common common-test-suite-options
-    import:           common-language-options
+    import:           common-options
     autogen-modules:  Paths_BNFC3
     other-modules:    Paths_BNFC3
 
     build-depends:
-        , base
         , BNFC3
         , filepath
-        , text          ^>= 1.2.3.1
-                     || ^>= 2.0
 
 test-suite bnfc3-test-agda
     import:           common-test-suite-options
