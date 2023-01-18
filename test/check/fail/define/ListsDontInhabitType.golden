@@ -1,3 +1,3 @@
 ======================================================================
 Fatal error:
-WithPosition' {wpPos' = Just (Position {posLine = 6, posCol = 14}), wpThing' = ListsDontInhabitType (BaseType (BaseCat ('E' :| "xp")))}
+/test/check/fail/define/ListsDontInhabitType.cf:6:14: Fatal error: Cannot use type expressions at type Exp

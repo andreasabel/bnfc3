@@ -849,3 +849,29 @@ layoutsAreUsed lbnf =
   isJust (_lbnfLayoutTop lbnf)
   ||
   not (Map.null (_lbnfLayoutStart lbnf))
+
+---------------------------------------------------------------------------
+-- Pretty-printing
+---------------------------------------------------------------------------
+
+instance Pretty BuiltinCat where
+  pretty = \case
+    BChar    -> "Char"
+    BDouble  -> "Double"
+    BInteger -> "Integer"
+    BString  -> "String"
+
+instance Pretty IdentCat where
+  pretty BIdent = "Ident"
+
+instance Pretty BaseCat where
+  pretty = \case
+    BuiltinCat b -> pretty b
+    IdentCat   x -> pretty x
+    TokenCat   c -> pretty c
+    BaseCat    c -> pretty c
+
+instance Pretty Type where
+  pretty = \case
+    BaseType b -> pretty b
+    ListType t -> brackets $ pretty t

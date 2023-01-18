@@ -3,6 +3,7 @@
 -- Responsible for throwing errors and accumulating warnings.
 
 {-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE TypeFamilies #-}  -- for type equality ~
 
 module BNFC.Check.Monad where
@@ -64,9 +65,9 @@ instance MonadCheck m => MonadCheck (StateT s m)
 
 -- | Fatal errors (check cannot continue).
 
-data FatalError  = FatalError
+data FatalError
   --- Type checking expressions
-  | UndefinedLabel LabelName
+  = UndefinedLabel LabelName
       -- ^ The given label isn't contained in the 'Signature'.
   | ListsDontInhabitType Type
       -- ^ A list expression was found at the given type, which isn't a 'ListType'.
@@ -252,6 +253,18 @@ instance MonadCheck Check where
 
   askPosition :: Check Position'
   askPosition = Check ask
+
+-- Pretty instances
+---------------------------------------------------------------------------
+
+instance Pretty FatalError where
+  pretty = ("Fatal error:" <+>) . \case
+
+    UndefinedLabel l ->
+      hsep [ "Undefined rule label:", pretty l ]
+
+    ListsDontInhabitType t ->
+      hsep [ "Cannot use type expressions at type", pretty t ]
 
 
 -- -}

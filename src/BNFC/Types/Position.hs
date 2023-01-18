@@ -1,3 +1,5 @@
+{-# LANGUAGE OverloadedStrings #-}
+
 -- | Source locations (positions).
 
 module BNFC.Types.Position where
@@ -63,6 +65,7 @@ instance ToPosition' (Maybe (Int, Int)) where
   toPosition' = fmap (uncurry Position)
 
 -- Decoration instances
+---------------------------------------------------------------------------
 
 instance Decoration WithPosition where
   traverseF  f (WithPosition pos x) = WithPosition pos <$> f x
@@ -71,3 +74,18 @@ instance Decoration WithPosition where
 instance Decoration WithPosition' where
   traverseF  f (WithPosition' pos x) = WithPosition' pos <$> f x
   traverseF2 f (WithPosition' pos x) = bimap (WithPosition' pos) (WithPosition' pos) $ f x
+
+-- Pretty instances
+---------------------------------------------------------------------------
+
+instance Pretty Position where
+  pretty (Position l c) = hcat [ pretty l, ":", pretty c, ":" ]
+
+-- instance {-# OVERLAPPING #-} Pretty Position' where
+--   pretty = maybe mempty pretty
+
+instance Pretty a => Pretty (WithPosition a) where
+  pretty (WithPosition p a) = pretty p <+> pretty a
+
+instance Pretty a => Pretty (WithPosition' a) where
+  pretty (WithPosition' p a) = pretty p <+> pretty a

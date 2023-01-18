@@ -10,36 +10,42 @@ import Test.Tasty.Silver
 import BNFC.Main   (runBnfcArgs, Msgs)
 import Paths_BNFC3 (getDataDir)
 
+import Data.List (stripPrefix)
 import Data.Text (pack)
 
 main :: IO ()
 main = do
-  dir <- getDataDir
-  defaultMain $ tests $ dir </> "test/check"
+  root <- getDataDir
+  defaultMain $ tests root "test/check"
 
-tests :: FilePath -> TestTree
-tests dir = testGroup "Tests" [checksSucceed dir, checksFail dir]
+tests :: FilePath -> FilePath -> TestTree
+tests root dir = testGroup "Tests" [checksSucceed root dir, checksFail root dir]
 
-checksSucceed :: FilePath -> TestTree
-checksSucceed dir = testGroup "Succeed" $ map (checkFile dir) succeedChecks
+checksSucceed :: FilePath -> FilePath -> TestTree
+checksSucceed root dir = testGroup "Succeed" $ map (checkFile root dir) succeedChecks
 
-checksFail :: FilePath -> TestTree
-checksFail dir = testGroup "Fail" $ map (checkFile dir) failChecks
+checksFail :: FilePath -> FilePath -> TestTree
+checksFail root dir = testGroup "Fail" $ map (checkFile root dir) failChecks
 
 checkFile
-  :: FilePath  -- ^ Data (= base) directory.
+  :: FilePath  -- ^ Data (= root) directory.
+  -> FilePath  -- ^ Testsuite (= base) directory.
   -> FilePath  -- ^ Path to test file, also serving as test name.
   -> TestTree
-checkFile dir file =
-  goldenVsAction file golden action (pack . unlines . drop 1)
+checkFile root dir name =
+  goldenVsAction name golden action (pack . unlines . drop 1)
   where
+    file :: FilePath
+    file = root </> dir </> name
     golden :: FilePath
-    golden = dir </> file <.> "golden"
+    golden = file <.> "golden"
     action :: IO Msgs
     action = do
-      let filename = dir </> file <.> "cf"
+      let filename = file <.> "cf"
       ((_, _), msgs) <- runBnfcArgs [ filename, "check"]
-      return msgs
+      return $ map (strip root) msgs
+    strip :: String -> String -> String
+    strip pref full = fromMaybe full $ stripPrefix pref full
 
 succeedChecks :: [String]
 succeedChecks =

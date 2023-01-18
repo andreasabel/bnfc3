@@ -80,7 +80,7 @@ runBnfcOptions opts = runBnfcGrammar opts <$> parseFile (getOptInput opts)
 
 runBnfcGrammar :: Options -> Grammar -> ((Maybe Result, Maybe FilePath), Msgs)
 runBnfcGrammar opts grammar = runWriter $ do
-  output $ unwords ["Checking", getOptInput opts]
+  output $ unwords [ "Checking", grammarFile ]
   ruler2
   unless (null warns) $ do
     output "Warnings"
@@ -90,7 +90,7 @@ runBnfcGrammar opts grammar = runWriter $ do
   if null errs
   then do
     let result = runExcept $ do
-          lbnf <- withExcept show $ except eitherLBNF
+          lbnf <- withExcept (showError . pretty) $ except eitherLBNF
           case command opts of
             Check                 -> return []
             Agda agdaOpts         -> runBackend @'TargetAgda (globalOptions opts) agdaOpts lbnf
@@ -120,6 +120,8 @@ runBnfcGrammar opts grammar = runWriter $ do
   ruler  = output $ replicate 70 '-'
   ruler2 = output $ replicate 70 '='
   outputDir = optOutDir (globalOptions opts)
+  grammarFile = getOptInput opts
+  showError doc = concat [ grammarFile, ":", show doc ]
 
 -- | Write to files.
 
