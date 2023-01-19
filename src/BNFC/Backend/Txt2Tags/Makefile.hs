@@ -13,8 +13,6 @@ import BNFC.Options.GlobalOptions
 
 import BNFC.Prelude
 
-import Data.String (fromString)
-
 import Prettyprinter.Render.String
 
 txt2tagsmakefile :: LBNF -> State Txt2TagsBackendState Result

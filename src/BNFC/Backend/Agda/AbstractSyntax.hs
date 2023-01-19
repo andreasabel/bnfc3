@@ -25,7 +25,7 @@ import BNFC.Backend.Haskell.Utilities.Utils
 import qualified Data.Map as Map
 import           Data.List       (intersperse)
 import qualified BNFC.Utils.List1 as List1
-import           Data.String     (fromString)
+
 
 agdaAbstractSyntax :: LBNF -> State AgdaBackendState Result
 agdaAbstractSyntax lbnf = do

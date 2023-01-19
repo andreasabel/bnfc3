@@ -7,7 +7,6 @@ import BNFC.Prelude
 import           Data.List       (intercalate, intersperse)
 import           Data.List.Split (chunksOf)
 import qualified Data.Map        as Map
-import           Data.String     (fromString)
 
 import BNFC.CF
 

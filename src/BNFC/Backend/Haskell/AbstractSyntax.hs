@@ -22,7 +22,6 @@ import BNFC.Options.GlobalOptions
 
 import qualified Data.Map        as Map
 import           Data.List       (intersperse)
-import           Data.String     (fromString)
 
 haskellAbstractSyntax :: LBNF -> State HaskellBackendState Result
 haskellAbstractSyntax lbnf = do

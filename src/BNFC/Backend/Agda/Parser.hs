@@ -20,8 +20,6 @@ import BNFC.Backend.Haskell.Utilities.Parser
 import BNFC.Backend.Haskell.Utilities.Utils
 
 import qualified Data.Map as Map
-import           Data.String     (fromString)
-
 
 agdaParser :: LBNF -> State AgdaBackendState Result
 agdaParser lbnf = do

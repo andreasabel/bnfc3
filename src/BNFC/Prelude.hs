@@ -42,6 +42,7 @@ import Data.Functor                 as X
 -- import Data.Functor.Compat          ( (<&>) )
 import Data.Maybe                   as X
 import Data.Semigroup               as X ( Semigroup(..) )
+import Data.String                  as X ( IsString(..) )
 import Data.Tuple                   as X
 
 -- extra: export functions individually

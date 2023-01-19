@@ -18,7 +18,6 @@ import BNFC.Backend.Haskell.Utilities.Utils
 import BNFC.Options.GlobalOptions
 
 import           Data.List   (intersperse)
-import           Data.String (fromString)
 
 haskellGADTTemplate :: LBNF -> State HaskellBackendState Result
 haskellGADTTemplate lbnf = do

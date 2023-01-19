@@ -6,7 +6,6 @@ import BNFC.Prelude
 
 import           Data.List   (intersperse)
 import qualified Data.Map    as Map
-import           Data.String (fromString)
 
 import BNFC.Backend.Common.StringUtils (escapeChars)
 import BNFC.Backend.Common.Utils as Utils

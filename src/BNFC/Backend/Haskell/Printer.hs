@@ -8,7 +8,6 @@ import BNFC.Prelude
 
 import qualified Data.Map                  as Map
 import           Data.List                 (intersperse, sortBy, (\\))
-import           Data.String               (fromString)
 
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.CommonInterface.Backend

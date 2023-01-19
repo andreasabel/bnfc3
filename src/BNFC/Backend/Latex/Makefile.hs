@@ -9,8 +9,6 @@ import BNFC.Backend.Latex.State
 import BNFC.CF
 import BNFC.Options.GlobalOptions
 
-import Data.String (fromString)
-
 import Prettyprinter.Render.String
 
 

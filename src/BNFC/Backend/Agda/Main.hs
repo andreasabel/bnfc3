@@ -15,7 +15,6 @@ import BNFC.Backend.Haskell.Utilities.Utils
 
 import qualified Data.Map        as Map
 import           Data.List       (sortBy)
-import           Data.String     (fromString)
 
 agdaMain :: LBNF -> State AgdaBackendState Result
 agdaMain lbnf = do

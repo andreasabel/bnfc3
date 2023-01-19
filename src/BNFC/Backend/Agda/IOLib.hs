@@ -13,8 +13,6 @@ import BNFC.Backend.Agda.Options
 import BNFC.Backend.Agda.State
 import BNFC.Backend.Haskell.Utilities.Utils
 
-import Data.String     (fromString)
-
 agdaIOLib :: State AgdaBackendState Result
 agdaIOLib = do
   st <- get

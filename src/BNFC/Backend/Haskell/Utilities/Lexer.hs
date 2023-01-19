@@ -9,8 +9,6 @@ import BNFC.CF
 import BNFC.Prelude
 
 import qualified Data.Map    as Map
-import           Data.String (fromString)
-
 
 tokenName :: Token -> Doc ()
 tokenName (Builtin BString)  = fromString "TL"

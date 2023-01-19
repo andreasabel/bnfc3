@@ -16,7 +16,6 @@ import BNFC.Backend.Haskell.Utilities.Utils
 import BNFC.Options.GlobalOptions
 
 import qualified Data.Map        as Map
-import           Data.String     (fromString)
 
 haskellLayout :: LBNF -> State HaskellBackendState Result
 haskellLayout lbnf = do

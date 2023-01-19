@@ -18,7 +18,6 @@ import BNFC.Options.GlobalOptions
 
 import qualified Data.Map     as Map
 import           Data.List   (sortBy)
-import           Data.String (fromString)
 
 haskellParserTest :: LBNF -> State HaskellBackendState Result
 haskellParserTest lbnf = do

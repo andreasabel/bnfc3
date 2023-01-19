@@ -6,8 +6,6 @@ import BNFC.Backend.Common.Utils
 
 import BNFC.Prelude
 
-import Data.String (fromString)
-
 composOp :: ModuleName -> String
 composOp composOpModuleName = docToString defaultLayoutOptions $ composOpDoc composOpModuleName
 

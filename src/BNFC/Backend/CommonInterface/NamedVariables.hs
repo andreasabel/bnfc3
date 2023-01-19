@@ -7,7 +7,6 @@ import BNFC.Prelude
 
 import           Control.Arrow (left, (&&&))
 import qualified Data.Map      as Map
-import           Data.String   (fromString)
 
 import BNFC.CF
 import BNFC.Types.Position

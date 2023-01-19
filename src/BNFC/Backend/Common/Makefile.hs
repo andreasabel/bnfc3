@@ -4,8 +4,6 @@ module BNFC.Backend.Common.Makefile where
 
 import BNFC.Prelude
 
-import Data.String (fromString)
-
 -- | Creates a Makefile rule.
 --
 -- >>> mkRule "main" ["file1","file2"] ["do something"]

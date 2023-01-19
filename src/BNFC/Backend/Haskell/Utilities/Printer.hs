@@ -8,7 +8,6 @@ import BNFC.Prelude
 
 import           Data.List (intersperse)
 import qualified Data.Map    as Map
-import           Data.String (fromString)
 
 import BNFC.Backend.Haskell.Utilities.ReservedWords
 import BNFC.CF
