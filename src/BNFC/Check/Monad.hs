@@ -264,10 +264,10 @@ instance Pretty FatalError where
   pretty = ("Fatal error:" <+>) . \case
 
     UndefinedLabel l ->
-      hsep [ "Undefined rule label:", pretty l ]
+      "Undefined rule label" <+> quote l <> dot
 
     ListsDontInhabitType t ->
-      hsep [ "Cannot use type expressions at type", pretty t ]
+      "Cannot use list expressions at type" <+> quote t <> dot
 
 
 instance Pretty RecoverableError where

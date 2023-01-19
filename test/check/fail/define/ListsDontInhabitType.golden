@@ -1,3 +1,3 @@
 ======================================================================
 Fatal error:
-/test/check/fail/define/ListsDontInhabitType.cf:6:14: Fatal error: Cannot use type expressions at type Exp
+/test/check/fail/define/ListsDontInhabitType.cf:6:14: Fatal error: Cannot use list expressions at type 'Exp'.
