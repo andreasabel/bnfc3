@@ -1,4 +1,4 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-WithPosition' {wpPos' = Just (Position {posLine = 5, posCol = 1}), wpThing' = DuplicateLabel ('F' :| "oo") (Position {posLine = 4, posCol = 1})}
+/test/check/fail/DuplicateLabel.cf:5:1: Error: Rule label 'Foo' has already been defined at 4:1.

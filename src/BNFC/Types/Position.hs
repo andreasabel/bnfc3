@@ -79,13 +79,13 @@ instance Decoration WithPosition' where
 ---------------------------------------------------------------------------
 
 instance Pretty Position where
-  pretty (Position l c) = hcat [ pretty l, ":", pretty c, ":" ]
+  pretty (Position l c) = hcat [ pretty l, ":", pretty c ]
 
 -- instance {-# OVERLAPPING #-} Pretty Position' where
 --   pretty = maybe mempty pretty
 
 instance Pretty a => Pretty (WithPosition a) where
-  pretty (WithPosition p a) = pretty p <+> pretty a
+  pretty (WithPosition p a) = pretty p <> colon <+> pretty a
 
 instance Pretty a => Pretty (WithPosition' a) where
-  pretty (WithPosition' p a) = pretty p <+> pretty a
+  pretty (WithPosition' mp a) = maybe mempty (\ p -> pretty p <> colon) mp <+> pretty a

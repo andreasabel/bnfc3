@@ -1,4 +1,4 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-WithPosition' {wpPos' = Just (Position {posLine = 4, posCol = 13}), wpThing' = UnknownCatName ('F' :| "oo")}
+/test/check/fail/UndefinedEntryPoint.cf:4:13: Error: Undefined category 'Foo'.

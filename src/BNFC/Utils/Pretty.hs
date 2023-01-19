@@ -20,3 +20,8 @@ prettyString1 = pretty . Text.pack . toList
 
 paragraphs :: [Doc ann] -> Doc ann
 paragraphs = vsep . (`interleave` repeat emptyDoc)
+
+-- | Pretty-print in single quotes.
+
+quote :: Pretty a => a -> Doc ann
+quote = squotes . pretty

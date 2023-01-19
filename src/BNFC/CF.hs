@@ -854,6 +854,9 @@ layoutsAreUsed lbnf =
 -- Pretty-printing
 ---------------------------------------------------------------------------
 
+instance Pretty Keyword where
+  pretty = pretty . theKeyword
+
 instance Pretty BuiltinCat where
   pretty = \case
     BChar    -> "Char"
@@ -875,3 +878,7 @@ instance Pretty Type where
   pretty = \case
     BaseType b -> pretty b
     ListType t -> brackets $ pretty t
+
+instance Pretty FunType where
+  pretty (FunType t ts) =
+    parens (hsep $ punctuate comma $ toList $ fmap pretty ts) <+> "->" <+> pretty t

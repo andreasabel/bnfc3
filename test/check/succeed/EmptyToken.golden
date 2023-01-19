@@ -5,4 +5,4 @@ WithPosition' {wpPos' = Just (Position {posLine = 4, posCol = 1}), wpThing' = Em
 ----------------------------------------------------------------------
 Errors
 ----------------------------------------------------------------------
-WithPosition' {wpPos' = Nothing, wpThing' = EmptyGrammar}
+/test/check/succeed/EmptyToken.cf: Error: This grammar has no entry points.

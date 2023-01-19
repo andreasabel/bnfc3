@@ -85,6 +85,11 @@ fromList1 :: List1 a -> List2 a
 fromList1 (a :| b : cs) = List2 a b cs
 fromList1 _             = undefined
 
+-- | Distinguish whether non-empty list is singleton or has at least 2 elements.
+caseList1 :: List1 a -> (a -> c) -> (List2 a -> c) -> c
+caseList1 (a :| []    ) f _ = f a
+caseList1 (a :| b : cs) _ g = g $ List2 a b cs
+
 break :: (a -> Bool) -> List2 a -> ([a],[a])
 break p = List.break p . toList
 

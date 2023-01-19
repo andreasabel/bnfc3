@@ -1,5 +1,5 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-WithPosition' {wpPos' = Just (Position {posLine = 4, posCol = 20}), wpThing' = CoerceBuiltinCat BInteger}
-WithPosition' {wpPos' = Just (Position {posLine = 5, posCol = 7}), wpThing' = CoerceBuiltinCat BInteger}
+/test/check/fail/CoerceBuiltinCat.cf:4:20: Error: Builtin categories (like 'Integer') cannot have a precedence level.
+/test/check/fail/CoerceBuiltinCat.cf:5:7: Error: Builtin categories (like 'Integer') cannot have a precedence level.

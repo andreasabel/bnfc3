@@ -1,5 +1,5 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-WithPosition' {wpPos' = Just (Position {posLine = 6, posCol = 1}), wpThing' = CoercionsOfCoerceCat}
-WithPosition' {wpPos' = Just (Position {posLine = 4, posCol = 7}), wpThing' = UnknownCatName ('E' :| "xp")}
+/test/check/fail/CoercionsOfCoerceCat.cf:6:1: Error: Ignoring 'coercions' pragma: category already has a precedence level.
+/test/check/fail/CoercionsOfCoerceCat.cf:4:7: Error: Undefined category 'Exp'.

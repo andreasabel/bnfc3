@@ -5,4 +5,4 @@ WithPosition' {wpPos' = Just (Position {posLine = 5, posCol = 1}), wpThing' = No
 ----------------------------------------------------------------------
 Errors
 ----------------------------------------------------------------------
-WithPosition' {wpPos' = Just (Position {posLine = 5, posCol = 1}), wpThing' = InvalidLabelCons (FunType {targetType = ListType (BaseType (BaseCat ('F' :| "oo"))), argTypes = [BaseType (BuiltinCat BInteger),ListType (BaseType (BaseCat ('F' :| "oo")))]})}
+/test/check/fail/InvalidLabelCons.cf:5:1: Error: List label '(:)' cannot be used for rule of type '(Integer, [Foo]) -> [Foo]'.

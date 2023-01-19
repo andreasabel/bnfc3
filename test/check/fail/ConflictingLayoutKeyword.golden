@@ -1,4 +1,4 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-WithPosition' {wpPos' = Just (Position {posLine = 7, posCol = 1}), wpThing' = ConflictingUsesOfLayoutKeyword (Data.List.NonEmpty.fromList"bar") (Position {posLine = 6, posCol = 1})}
+/test/check/fail/ConflictingLayoutKeyword.cf:7:1: Error: Ignoring this layout pragma for 'bar' as it conflicts with the one at 6:1.

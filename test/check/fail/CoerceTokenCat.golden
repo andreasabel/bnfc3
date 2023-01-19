@@ -1,5 +1,5 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-WithPosition' {wpPos' = Just (Position {posLine = 4, posCol = 7}), wpThing' = CoerceTokenCat ('I' :| "d")}
-WithPosition' {wpPos' = Just (Position {posLine = 5, posCol = 15}), wpThing' = CoerceTokenCat ('I' :| "d")}
+/test/check/fail/CoerceTokenCat.cf:4:7: Error: Token categories (like 'Id') cannot have a precedence level.
+/test/check/fail/CoerceTokenCat.cf:5:15: Error: Token categories (like 'Id') cannot have a precedence level.

@@ -1,4 +1,4 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-WithPosition' {wpPos' = Just (Position {posLine = 5, posCol = 1}), wpThing' = InvalidLabelNil (FunType {targetType = ListType (BaseType (BaseCat ('F' :| "oo"))), argTypes = [BaseType (BuiltinCat BInteger)]})}
+/test/check/fail/InvalidLabelNil.cf:5:1: Error: Empty-list label '[]' cannot be used for rule of type '(Integer) -> [Foo]'.

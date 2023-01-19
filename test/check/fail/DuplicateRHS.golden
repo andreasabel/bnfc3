@@ -1,4 +1,4 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-WithPosition' {wpPos' = Just (Position {posLine = 5, posCol = 1}), wpThing' = DuplicateRHS (Position {posLine = 4, posCol = 1})}
+/test/check/fail/DuplicateRHS.cf:5:1: Error: This rule has already been given at 4:1.

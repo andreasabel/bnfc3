@@ -1,5 +1,5 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-WithPosition' {wpPos' = Just (Position {posLine = 4, posCol = 1}), wpThing' = DelimitersNotSupported}
-WithPosition' {wpPos' = Nothing, wpThing' = EmptyGrammar}
+/test/check/fail/delimiters.cf:4:1: Error: Ignoring pragma 'delimiters'. It has been removed in BNFC 2.9.
+/test/check/fail/delimiters.cf: Error: This grammar has no entry points.

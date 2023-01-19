@@ -1,4 +1,4 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-WithPosition' {wpPos' = Just (Position {posLine = 6, posCol = 1}), wpThing' = NullableToken ('I' :| "dentifier") (RSeqs (List2 (ROpt (RChar (CMinus {ccYes = CAlt [CLower,CUpper,CChar '_'], ccNo = CAlt []}))) (RStar (RChar (CMinus {ccYes = CAlt [CLower,CUpper,CDigit,CChar '_'], ccNo = CAlt []}))) []))}
+/test/check/fail/NullableToken.cf:6:1: Error: Token 'Identifier' matches the empty string, which might make the lexer loop. Proceeding at your risk.

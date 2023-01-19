@@ -85,7 +85,7 @@ runBnfcGrammar opts grammar = runWriter $ do
   unless (null warns) $ do
     output "Warnings"
     ruler
-    mapM_ (output . show) warns
+    tell $ map show warns
     ruler
   if null errs
   then do
@@ -111,7 +111,7 @@ runBnfcGrammar opts grammar = runWriter $ do
   else do
     output "Errors"
     ruler
-    mapM_ (output . show) errs
+    tell $ map (showError . pretty) errs
     return (Nothing, outputDir)
 
   where

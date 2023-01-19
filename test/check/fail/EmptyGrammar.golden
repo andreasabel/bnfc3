@@ -1,4 +1,4 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-WithPosition' {wpPos' = Nothing, wpThing' = EmptyGrammar}
+/test/check/fail/EmptyGrammar.cf: Error: This grammar has no entry points.

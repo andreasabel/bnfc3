@@ -11,9 +11,12 @@ module BNFC.Check.Monad where
 import BNFC.Prelude
 import BNFC.CF
 import BNFC.Types.Position
-import BNFC.Types.Regex     (Regex)
+import BNFC.Types.Regex           ( Regex )
 
-import qualified BNFC.Abs as A
+import qualified BNFC.Utils.List2 as List2
+
+import qualified BNFC.Abs         as A
+import BNFC.Print                 ( printTree )
 
 -- * Specification
 ---------------------------------------------------------------------------
@@ -157,7 +160,7 @@ data RecoverableError
       -- ^ No entrypoints have been defined.
       --   This is an error that does not block any other checks,
       --   so it is "recoverable".
-      --   But it makes flags failure of the check phase,
+      --   But it flags failure of the check phase,
       --   because later phases (e.g. parser generation) will crash.
   deriving Show
 
@@ -265,6 +268,114 @@ instance Pretty FatalError where
 
     ListsDontInhabitType t ->
       hsep [ "Cannot use type expressions at type", pretty t ]
+
+
+instance Pretty RecoverableError where
+  pretty = ("Error:" <+>) . \case
+
+  --- Parse errors
+    DelimitersNotSupported ->
+      "Ignoring pragma 'delimiters'. It has been removed in BNFC 2.9."
+
+  --- Pass 1 errors
+    IncompatibleDefinition _c p ->
+      "Definition is incompatible with previous one at" <+> pretty p <> dot
+
+    CoercionsOfCoerceCat ->
+      "Ignoring 'coercions' pragma: category already has a precedence level."
+
+  -- Pass 2 errors
+    CoercionsOfBuiltinCat ->
+      "Ignoring 'coercions' pragma applied to builtin category."
+
+    CoercionsOfIdentCat ->
+      "Ignoring 'coercions' pragma applied to builtin category 'Ident'."
+
+    CoercionsOfTokenCat ->
+      "Ignoring 'coercions' pragma applied to token category."
+
+  --- Category resolution
+    UnknownCatName c ->
+      "Undefined category" <+> quote c <> dot
+
+    CoerceBuiltinCat b ->
+      "Builtin categories" <+> parens ("like" <+> quote b) <+> "cannot have a precedence level."
+
+    CoerceIdentCat i ->
+      "Identifier category" <+> quote i <+> "cannot have a precedence level."
+
+    CoerceListCat c ->
+      "List categories" <+> parens ("like for" <+> quote c) <+> "cannot have a precedence level."
+
+    CoerceTokenCat c ->
+      "Token categories" <+> parens ("like" <+> quote c) <+> "cannot have a precedence level."
+
+  --- Rule definition
+    DuplicateLabel l p ->
+      "Rule label" <+> quote l <+> "has already been defined at" <+> pretty p <> dot
+
+    DuplicateRHS p ->
+      "This rule has already been given at" <+> pretty p <> dot
+
+  --- Type checking special labels
+    InvalidListRule l ->
+      "Ordinary labels like" <+> quote l <+> "cannot be used for list categories."
+
+    InvalidListLabel c ->
+      "A list label cannot be used for ordinary categories like" <+> quote c <> dot
+
+    InvalidLabelNil t ->
+      "Empty-list label '[]' cannot be used for rule of type" <+> quote t <> dot
+
+    InvalidLabelCons t ->
+      "List label '(:)' cannot be used for rule of type" <+> quote t <> dot
+
+    InvalidLabelSg t ->
+      "Singleton-list label '(:[])' cannot be used for rule of type" <+> quote t <> dot
+
+    InvalidLabelWild t ->
+      "Coercion label '_' cannot be used for rule of type" <+> quote t <> dot
+
+  --- Type checking expressions
+    IgnoringUndeclaredFunction ->
+      "Ignoring 'define' pragma for unknown label."
+
+    NotEnoughParameters _xs ->
+      "This 'define' needs more parameters."
+
+    DroppingSpuriousParameters xs -> vsep
+      [ "This 'define' has too many parameters."
+      , "Dropping" <+> hsep (punctuate comma $ toList $ fmap (squotes . fromString . printTree) xs) <> dot
+      ]
+
+    MissingArguments l _ts ->
+      "Not enough arguments given to" <+> quote l <> dot
+
+    DroppingSpuriousArguments l es -> vsep
+      [ "Function" <+> pretty l <+> "has too many arguments."
+      , "Dropping the last" <+> List2.caseList1 es (const "argument.") (\ n -> pretty (length n) <+> "arguments.")
+      ]
+
+    ExpectedVsInferredType t1 t2 ->
+      "Mismatch between inferred type" <+> quote t1 <+> "and expected type" <+> quote t2 <> dot
+
+  --- Token definitions
+    NullableToken c _r ->
+      "Token" <+> quote c <+> "matches the empty string, which might make the lexer loop." <+>
+      "Proceeding at your risk."
+
+  --- Comments
+    IllformedBlockComment ->
+      "Ignoring illformed 'comment' pragma.  Both block comment delimiters must be non-empty."
+
+  --- Layout
+    ConflictingUsesOfLayoutKeyword kw p ->
+      "Ignoring this layout pragma for" <+> quote kw <+>
+      "as it conflicts with the one at" <+> pretty p <> dot
+
+  -- Final checks
+    EmptyGrammar ->
+      "This grammar has no entry points."
 
 
 -- -}

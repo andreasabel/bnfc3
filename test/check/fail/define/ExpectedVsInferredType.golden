@@ -1,4 +1,4 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-WithPosition' {wpPos' = Just (Position {posLine = 7, posCol = 20}), wpThing' = ExpectedVsInferredType (BaseType (BuiltinCat BInteger)) (BaseType (BaseCat ('E' :| "xp")))}
+/test/check/fail/define/ExpectedVsInferredType.cf:7:20: Error: Mismatch between inferred type 'Integer' and expected type 'Exp'.

@@ -1,4 +1,4 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-WithPosition' {wpPos' = Just (Position {posLine = 4, posCol = 1}), wpThing' = InvalidListLabel (BaseType (BaseCat ('F' :| "oo")))}
+/test/check/fail/InvalidListLabelCons.cf:4:1: Error: A list label cannot be used for ordinary categories like 'Foo'.

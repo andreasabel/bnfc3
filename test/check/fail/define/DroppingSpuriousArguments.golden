@@ -1,4 +1,5 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-WithPosition' {wpPos' = Just (Position {posLine = 7, posCol = 15}), wpThing' = DroppingSpuriousArguments ('E' :| "Int") (Var (Just (7,22)) (Identifier ((7,22),"e")) :| [])}
+/test/check/fail/define/DroppingSpuriousArguments.cf:7:15: Error: Function EInt has too many arguments.
+Dropping the last argument.

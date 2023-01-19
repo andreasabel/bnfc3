@@ -5,4 +5,4 @@ WithPosition' {wpPos' = Just (Position {posLine = 5, posCol = 1}), wpThing' = No
 ----------------------------------------------------------------------
 Errors
 ----------------------------------------------------------------------
-WithPosition' {wpPos' = Just (Position {posLine = 5, posCol = 1}), wpThing' = InvalidLabelSg (FunType {targetType = ListType (BaseType (BaseCat ('F' :| "oo"))), argTypes = [BaseType (BuiltinCat BInteger)]})}
+/test/check/fail/InvalidLabelSg.cf:5:1: Error: Singleton-list label '(:[])' cannot be used for rule of type '(Integer) -> [Foo]'.

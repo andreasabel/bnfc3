@@ -1,4 +1,4 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-WithPosition' {wpPos' = Just (Position {posLine = 3, posCol = 14}), wpThing' = UnknownCatName ('B' :| "az")}
+/test/check/fail/UnknownCatName.cf:3:14: Error: Undefined category 'Baz'.

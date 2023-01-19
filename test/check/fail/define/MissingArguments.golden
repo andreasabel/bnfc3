@@ -1,4 +1,4 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-WithPosition' {wpPos' = Just (Position {posLine = 7, posCol = 15}), wpThing' = MissingArguments ('E' :| "Int") (BaseType (BuiltinCat BInteger) :| [])}
+/test/check/fail/define/MissingArguments.cf:7:15: Error: Not enough arguments given to 'EInt'.

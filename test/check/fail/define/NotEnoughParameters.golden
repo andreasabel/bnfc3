@@ -5,4 +5,4 @@ WithPosition' {wpPos' = Just (Position {posLine = 7, posCol = 1}), wpThing' = Pa
 ----------------------------------------------------------------------
 Errors
 ----------------------------------------------------------------------
-WithPosition' {wpPos' = Just (Position {posLine = 7, posCol = 1}), wpThing' = NotEnoughParameters (('_' :| "1") :| [])}
+/test/check/fail/define/NotEnoughParameters.cf:7:1: Error: This 'define' needs more parameters.

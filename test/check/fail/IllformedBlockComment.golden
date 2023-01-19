@@ -1,5 +1,5 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-WithPosition' {wpPos' = Just (Position {posLine = 4, posCol = 1}), wpThing' = IllformedBlockComment}
-WithPosition' {wpPos' = Nothing, wpThing' = EmptyGrammar}
+/test/check/fail/IllformedBlockComment.cf:4:1: Error: Ignoring illformed 'comment' pragma.  Both block comment delimiters must be non-empty.
+/test/check/fail/IllformedBlockComment.cf: Error: This grammar has no entry points.

@@ -1,4 +1,4 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-WithPosition' {wpPos' = Just (Position {posLine = 5, posCol = 1}), wpThing' = InvalidListRule ('C' :| "ons")}
+/test/check/fail/InvalidListRule.cf:5:1: Error: Ordinary labels like 'Cons' cannot be used for list categories.

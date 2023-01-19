@@ -1,4 +1,4 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-WithPosition' {wpPos' = Just (Position {posLine = 6, posCol = 1}), wpThing' = IncompatibleDefinition (Cat ('F' :| "oo")) (Position {posLine = 4, posCol = 1})}
+/test/check/fail/MixingTokenAndRules.cf:6:1: Error: Definition is incompatible with previous one at 4:1.
