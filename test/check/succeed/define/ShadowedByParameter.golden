@@ -1,6 +1,6 @@
 ======================================================================
 Warnings
 ----------------------------------------------------------------------
-WithPosition' {wpPos' = Just (Position {posLine = 9, posCol = 13}), wpThing' = ParameterShouldBeLowerCase ('E' :| "Times")}
-WithPosition' {wpPos' = Just (Position {posLine = 9, posCol = 24}), wpThing' = ShadowedByParameter ('E' :| "Times")}
+/test/check/succeed/define/ShadowedByParameter.cf:9:13: Warning: Parameters like 'ETimes' should be lower case.
+/test/check/succeed/define/ShadowedByParameter.cf:9:24: Warning: Label is clashes parameter 'ETimes', which looks confusing.
 ----------------------------------------------------------------------

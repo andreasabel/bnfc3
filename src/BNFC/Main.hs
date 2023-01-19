@@ -85,12 +85,12 @@ runBnfcGrammar opts grammar = runWriter $ do
   unless (null warns) $ do
     output "Warnings"
     ruler
-    tell $ map show warns
+    tell $ map showError warns
     ruler
   if null errs
   then do
     let result = runExcept $ do
-          lbnf <- withExcept (showError . pretty) $ except eitherLBNF
+          lbnf <- withExcept showError $ except eitherLBNF
           case command opts of
             Check                 -> return []
             Agda agdaOpts         -> runBackend @'TargetAgda (globalOptions opts) agdaOpts lbnf
@@ -111,7 +111,7 @@ runBnfcGrammar opts grammar = runWriter $ do
   else do
     output "Errors"
     ruler
-    tell $ map (showError . pretty) errs
+    tell $ map showError errs
     return (Nothing, outputDir)
 
   where
@@ -121,7 +121,7 @@ runBnfcGrammar opts grammar = runWriter $ do
   ruler2 = output $ replicate 70 '='
   outputDir = optOutDir (globalOptions opts)
   grammarFile = getOptInput opts
-  showError doc = concat [ grammarFile, ":", show doc ]
+  showError err = concat [ grammarFile, ":", show $ pretty err ]
 
 -- | Write to files.
 

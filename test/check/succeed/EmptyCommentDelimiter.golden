@@ -1,6 +1,6 @@
 ======================================================================
 Warnings
 ----------------------------------------------------------------------
-WithPosition' {wpPos' = Just (Position {posLine = 6, posCol = 1}), wpThing' = IgnoringEmptyLineComment}
-WithPosition' {wpPos' = Just (Position {posLine = 7, posCol = 1}), wpThing' = IgnoringEmptyBlockComment}
+/test/check/succeed/EmptyCommentDelimiter.cf:6:1: Warning: Ignoring empty line comment definition.
+/test/check/succeed/EmptyCommentDelimiter.cf:7:1: Warning: Ignoring empty block comment definition.
 ----------------------------------------------------------------------

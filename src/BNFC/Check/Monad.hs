@@ -167,9 +167,8 @@ data RecoverableError
 -- | Any of these warnings drops the useless or redundant definition.
 
 data Warning
-  = FooWarning
   --- Error in some backends:
-  | LabelClashesWithCategory LabelName Position
+  = LabelClashesWithCategory LabelName Position
       -- ^ The label 'LabelName' clashes with a category of the same name defined at 'Position'.
   --- Coercions
   | IgnoringNullCoercions
@@ -345,7 +344,7 @@ instance Pretty RecoverableError where
 
     DroppingSpuriousParameters xs -> vsep
       [ "This 'define' has too many parameters."
-      , "Dropping" <+> hsep (punctuate comma $ toList $ fmap (squotes . fromString . printTree) xs) <> dot
+      , "Dropping" <+> commaQuoteList' (fmap (fromString . printTree) xs) <> dot
       ]
 
     MissingArguments l _ts ->
@@ -377,5 +376,56 @@ instance Pretty RecoverableError where
     EmptyGrammar ->
       "This grammar has no entry points."
 
+
+instance Pretty Warning where
+  pretty = ("Warning:" <+>) . \case
+
+  --- Error in some backends:
+    LabelClashesWithCategory l p ->
+      "Label" <+> quote l <+> "clashes with category of the same name defined at" <+> pretty p <> dot
+
+  --- Coercions
+    IgnoringNullCoercions ->
+      "'coercions ... 0' has no effect."
+
+    NonUniformListRule c cs -> vsep
+      [ "List rule uses different precedence levels" <+> parens (commaQuoteList cs) <+>
+        "of the base category" <+> quote c <> dot
+      , "Cannot implement a faithful printer for such rules."
+      ]
+
+  --- Type checking expressions
+    ParameterShouldBeLowerCase x ->
+      "Parameters like" <+> quote x <+> "should be lower case."
+
+    ShadowingParameter x ->
+      "Parameter" <+> quote x <+> "shadows a previous one."
+
+    ShadowedByParameter x ->
+      "Label is clashes parameter" <+> quote x <> comma <+> "which looks confusing."
+
+  --- Token definitions
+    EmptyToken c _r ->
+      "Token" <+> quote c <+> "does not match any input."
+
+  --- Comments
+    IgnoringEmptyLineComment ->
+      "Ignoring empty line comment definition."
+
+    IgnoringEmptyBlockComment ->
+      "Ignoring empty block comment definition."
+
+  --- Layout
+    EmptyLayoutKeyword ->
+      "Ignoring empty layout keyword."
+
+    UndefinedLayoutKeyword kw ->
+      "Ignoring undefined layout keyword" <+> quote kw <> dot
+
+    DuplicateLayoutKeyword kw p ->
+      "Keyword" <+> quote kw <+> "is already defined as layout keyword at" <+> pretty p <> dot
+
+    DuplicateLayoutTop p ->
+      "Toplevel layout already declared at" <+> pretty p <> dot
 
 -- -}

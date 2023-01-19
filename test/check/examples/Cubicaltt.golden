@@ -1,11 +1,11 @@
 ======================================================================
 Warnings
 ----------------------------------------------------------------------
-WithPosition' {wpPos' = Just (Position {posLine = 12, posCol = 1}), wpThing' = LabelClashesWithCategory ('M' :| "odule") (Position {posLine = 12, posCol = 1})}
-WithPosition' {wpPos' = Just (Position {posLine = 64, posCol = 1}), wpThing' = LabelClashesWithCategory ('S' :| "ystem") (Position {posLine = 64, posCol = 1})}
-WithPosition' {wpPos' = Just (Position {posLine = 66, posCol = 1}), wpThing' = LabelClashesWithCategory ('F' :| "ace") (Position {posLine = 66, posCol = 1})}
-WithPosition' {wpPos' = Just (Position {posLine = 69, posCol = 1}), wpThing' = LabelClashesWithCategory ('S' :| "ide") (Position {posLine = 69, posCol = 1})}
-WithPosition' {wpPos' = Just (Position {posLine = 76, posCol = 1}), wpThing' = LabelClashesWithCategory ('D' :| "ir") (Position {posLine = 62, posCol = 1})}
-WithPosition' {wpPos' = Just (Position {posLine = 91, posCol = 1}), wpThing' = LabelClashesWithCategory ('T' :| "ele") (Position {posLine = 91, posCol = 1})}
-WithPosition' {wpPos' = Just (Position {posLine = 96, posCol = 1}), wpThing' = LabelClashesWithCategory ('P' :| "Tele") (Position {posLine = 96, posCol = 1})}
+/test/check/examples/Cubicaltt.cf:12:1: Warning: Label 'Module' clashes with category of the same name defined at 12:1.
+/test/check/examples/Cubicaltt.cf:64:1: Warning: Label 'System' clashes with category of the same name defined at 64:1.
+/test/check/examples/Cubicaltt.cf:66:1: Warning: Label 'Face' clashes with category of the same name defined at 66:1.
+/test/check/examples/Cubicaltt.cf:69:1: Warning: Label 'Side' clashes with category of the same name defined at 69:1.
+/test/check/examples/Cubicaltt.cf:76:1: Warning: Label 'Dir' clashes with category of the same name defined at 62:1.
+/test/check/examples/Cubicaltt.cf:91:1: Warning: Label 'Tele' clashes with category of the same name defined at 91:1.
+/test/check/examples/Cubicaltt.cf:96:1: Warning: Label 'PTele' clashes with category of the same name defined at 96:1.
 ----------------------------------------------------------------------

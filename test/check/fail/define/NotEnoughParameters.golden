@@ -1,7 +1,7 @@
 ======================================================================
 Warnings
 ----------------------------------------------------------------------
-WithPosition' {wpPos' = Just (Position {posLine = 7, posCol = 1}), wpThing' = ParameterShouldBeLowerCase ('_' :| "1")}
+/test/check/fail/define/NotEnoughParameters.cf:7:1: Warning: Parameters like '_1' should be lower case.
 ----------------------------------------------------------------------
 Errors
 ----------------------------------------------------------------------

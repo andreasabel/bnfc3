@@ -1,6 +1,8 @@
 ======================================================================
 Warnings
 ----------------------------------------------------------------------
-WithPosition' {wpPos' = Just (Position {posLine = 237, posCol = 1}), wpThing' = NonUniformListRule (ListCat (Cat (BaseCat ('P' :| "att")))) [CoerceCat ('P' :| "att") 1]}
-WithPosition' {wpPos' = Just (Position {posLine = 238, posCol = 1}), wpThing' = NonUniformListRule (ListCat (Cat (BaseCat ('P' :| "att")))) [CoerceCat ('P' :| "att") 1,ListCat (Cat (BaseCat ('P' :| "att")))]}
+/test/check/examples/GF.cf:237:1: Warning: List rule uses different precedence levels ('Patt1') of the base category '[Patt]'.
+Cannot implement a faithful printer for such rules.
+/test/check/examples/GF.cf:238:1: Warning: List rule uses different precedence levels ('Patt1', '[Patt]') of the base category '[Patt]'.
+Cannot implement a faithful printer for such rules.
 ----------------------------------------------------------------------

@@ -1,7 +1,8 @@
 ======================================================================
 Warnings
 ----------------------------------------------------------------------
-WithPosition' {wpPos' = Just (Position {posLine = 5, posCol = 1}), wpThing' = NonUniformListRule (ListCat (Cat (BaseCat ('F' :| "oo")))) [Cat (BuiltinCat BInteger),ListCat (Cat (BaseCat ('F' :| "oo")))]}
+/test/check/fail/InvalidLabelCons.cf:5:1: Warning: List rule uses different precedence levels ('Integer', '[Foo]') of the base category '[Foo]'.
+Cannot implement a faithful printer for such rules.
 ----------------------------------------------------------------------
 Errors
 ----------------------------------------------------------------------

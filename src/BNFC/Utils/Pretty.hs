@@ -4,7 +4,7 @@ module BNFC.Utils.Pretty ( module BNFC.Utils.Pretty, module Prettyprinter ) wher
 
 import Prelude
 import Prettyprinter       hiding (cat)
-import GHC.Exts            ( IsList(..) )
+import Data.Foldable       ( toList )
 import qualified Data.Text as Text
 
 import BNFC.Utils.List     ( interleave )
@@ -25,3 +25,13 @@ paragraphs = vsep . (`interleave` repeat emptyDoc)
 
 quote :: Pretty a => a -> Doc ann
 quote = squotes . pretty
+
+-- | Put elements in single quotes and separate by commata.
+
+commaQuoteList' :: (Functor t, Foldable t) => t (Doc ann) -> Doc ann
+commaQuoteList' = hsep . punctuate comma . toList . fmap squotes
+
+-- | Pretty-print elements in single quotes and separate by commata.
+
+commaQuoteList :: (Functor t, Foldable t, Pretty a) => t a -> Doc ann
+commaQuoteList = commaQuoteList' . fmap pretty

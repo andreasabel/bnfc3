@@ -1,5 +1,5 @@
 ======================================================================
 Warnings
 ----------------------------------------------------------------------
-WithPosition' {wpPos' = Just (Position {posLine = 6, posCol = 1}), wpThing' = EmptyToken ('I' :| "dentifier") (RChar (CMinus {ccYes = CAlt [], ccNo = CAlt []}))}
+/test/check/fail/EmptyToken.cf:6:1: Warning: Token 'Identifier' does not match any input.
 ----------------------------------------------------------------------

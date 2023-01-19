@@ -874,6 +874,12 @@ instance Pretty BaseCat where
     TokenCat   c -> pretty c
     BaseCat    c -> pretty c
 
+instance Pretty a => Pretty (Cat' a) where
+  pretty = \case
+    Cat a         -> pretty a
+    ListCat c     -> brackets $ pretty c
+    CoerceCat c n -> pretty c <> pretty n
+
 instance Pretty Type where
   pretty = \case
     BaseType b -> pretty b

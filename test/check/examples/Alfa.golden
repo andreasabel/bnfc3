@@ -1,6 +1,6 @@
 ======================================================================
 Warnings
 ----------------------------------------------------------------------
-WithPosition' {wpPos' = Just (Position {posLine = 20, posCol = 1}), wpThing' = LabelClashesWithCategory ('B' :| "inding") (Position {posLine = 109, posCol = 1})}
-WithPosition' {wpPos' = Just (Position {posLine = 126, posCol = 1}), wpThing' = LabelClashesWithCategory ('I' :| "mport") (Position {posLine = 126, posCol = 1})}
+/test/check/examples/Alfa.cf:20:1: Warning: Label 'Binding' clashes with category of the same name defined at 109:1.
+/test/check/examples/Alfa.cf:126:1: Warning: Label 'Import' clashes with category of the same name defined at 126:1.
 ----------------------------------------------------------------------

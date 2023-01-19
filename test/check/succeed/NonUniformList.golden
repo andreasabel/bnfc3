@@ -1,8 +1,12 @@
 ======================================================================
 Warnings
 ----------------------------------------------------------------------
-WithPosition' {wpPos' = Just (Position {posLine = 5, posCol = 1}), wpThing' = NonUniformListRule (ListCat (Cat (BaseCat ('E' :| "xp")))) [CoerceCat ('E' :| "xp") 1]}
-WithPosition' {wpPos' = Just (Position {posLine = 6, posCol = 1}), wpThing' = NonUniformListRule (ListCat (Cat (BaseCat ('E' :| "xp")))) [CoerceCat ('E' :| "xp") 1,ListCat (Cat (BaseCat ('E' :| "xp")))]}
-WithPosition' {wpPos' = Just (Position {posLine = 9, posCol = 1}), wpThing' = NonUniformListRule (ListCat (CoerceCat ('E' :| "xp") 1)) [Cat (BaseCat ('E' :| "xp"))]}
-WithPosition' {wpPos' = Just (Position {posLine = 10, posCol = 1}), wpThing' = NonUniformListRule (ListCat (CoerceCat ('E' :| "xp") 1)) [Cat (BaseCat ('E' :| "xp")),ListCat (CoerceCat ('E' :| "xp") 1)]}
+/test/check/succeed/NonUniformList.cf:5:1: Warning: List rule uses different precedence levels ('Exp1') of the base category '[Exp]'.
+Cannot implement a faithful printer for such rules.
+/test/check/succeed/NonUniformList.cf:6:1: Warning: List rule uses different precedence levels ('Exp1', '[Exp]') of the base category '[Exp]'.
+Cannot implement a faithful printer for such rules.
+/test/check/succeed/NonUniformList.cf:9:1: Warning: List rule uses different precedence levels ('Exp') of the base category '[Exp1]'.
+Cannot implement a faithful printer for such rules.
+/test/check/succeed/NonUniformList.cf:10:1: Warning: List rule uses different precedence levels ('Exp', '[Exp1]') of the base category '[Exp1]'.
+Cannot implement a faithful printer for such rules.
 ----------------------------------------------------------------------
