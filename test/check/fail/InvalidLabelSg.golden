@@ -1,9 +1,4 @@
 ======================================================================
-Warnings
-----------------------------------------------------------------------
-/test/check/fail/InvalidLabelSg.cf:5:1: Warning: List rule uses different precedence levels ('Integer') of the base category '[Foo]'.
-Cannot implement a faithful printer for such rules.
-----------------------------------------------------------------------
 Errors
 ----------------------------------------------------------------------
 /test/check/fail/InvalidLabelSg.cf:5:1: Error: Singleton-list label '(:[])' cannot be used for rule of type '(Integer) -> [Foo]'.

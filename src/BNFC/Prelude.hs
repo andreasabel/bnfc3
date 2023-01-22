@@ -23,6 +23,7 @@ import BNFC.Utils.Panic             as X
 import BNFC.Utils.Pretty            as X
 
 import Control.Monad                as X
+import Control.Monad.Extra          as X ( ifM, whenM, unlessM )
 import Control.Monad.Except         as X ( MonadError(..), Except, runExcept, ExceptT(..), runExceptT )
 import Control.Monad.Trans.Except   as X ( except, withExcept )
 import Control.Monad.Reader         as X ( MonadReader(..), asks, ReaderT(..), mapReaderT, runReaderT )

@@ -215,24 +215,29 @@ checkItem = \case
 --   (2) coercions are have identity type, and
 --   (3) list constructors have their respective types.
 --
-checkLabel :: WithPosition Label -> FunType -> M ()
+--   Flags recoverable error and returns 'False" if label has problems.
+checkLabel :: WithPosition Label -> FunType -> M Bool
 checkLabel (WithPosition p l) ft@(FunType t ts) = atPosition p $ do
   case l of
     LId  f -> notListType f $ addSig f $ WithPosition p ft
     LDef f -> notListType f $ addSig f $ WithPosition p ft
-    LWild  -> unless (ts == [t]) $ recoverableError $ InvalidLabelWild ft
-    LNil   -> elemType $ \ _ -> unless (ts == [])    $ recoverableError $ InvalidLabelNil  ft
-    LCons  -> elemType $ \ s -> unless (ts == [s,t]) $ recoverableError $ InvalidLabelCons ft
-    LSg    -> elemType $ \ s -> unless (ts == [s])   $ recoverableError $ InvalidLabelSg   ft
+    LWild  -> errorUnless (ts == [t]) $ InvalidLabelWild ft
+    LNil   -> elemType $ \ _ -> errorUnless (ts == [])    $ InvalidLabelNil  ft
+    LCons  -> elemType $ \ s -> errorUnless (ts == [s,t]) $ InvalidLabelCons ft
+    LSg    -> elemType $ \ s -> errorUnless (ts == [s])   $ InvalidLabelSg   ft
   where
+  elemType :: (Type -> M Bool) -> M Bool
   elemType k =
     case t of
       ListType s -> k s
-      BaseType{} -> recoverableError $ InvalidListLabel t
+      BaseType{} -> False <$ do recoverableError $ InvalidListLabel t
+  notListType :: LabelName -> M () -> M Bool
   notListType f k =
     case t of
-      ListType{} -> recoverableError $ InvalidListRule f
-      BaseType{} -> k
+      ListType{} -> False <$ do recoverableError $ InvalidListRule f
+      BaseType{} -> True  <$ k
+  errorUnless :: Bool -> RecoverableError -> M Bool
+  errorUnless b err = b <$ do unless b $ recoverableError err
 
 -- | Check list rules for uniform indexing.
 --   This flags rules like @(:).  [Exp] ::= Exp1 [Exp]@.
@@ -293,8 +298,9 @@ checkRule p parseable l0 cat0 rhs0 = do
   -- Check (list, wild) or store (constructor, definition) type.
   let cs = rhsCats items
   let ty = FunType (catToType cat) $ map catToType cs
-  checkLabel l ty
-  checkListLabelForUniformity l cat cs
+  whenM (checkLabel l ty) $
+    -- If the label is illformed, the uniformity check might produce a garbage warning.
+    checkListLabelForUniformity l cat cs
 
   -- Add grammar rule with origin.
   addRule p FromOrdinary parseable  cat (wpThing l) items
