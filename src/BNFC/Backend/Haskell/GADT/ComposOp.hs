@@ -11,13 +11,28 @@ composOp composOpModuleName = docToString defaultLayoutOptions $ composOpDoc com
 
 composOpDoc :: ModuleName -> Doc ()
 composOpDoc composOpModuleName = vsep
-  [ "{-# LANGUAGE Rank2Types, PolyKinds #-}"
-  , "module" <+> fromString composOpModuleName <+> "(Compos(..),composOp,composOpM,composOpM_,composOpMonoid,"
-  , "                 composOpMPlus,composOpFold) where"
+  [ "{-# LANGUAGE NoImplicitPrelude #-}"
+  , "{-# LANGUAGE PolyKinds #-}"
+  , "{-# LANGUAGE Rank2Types #-}"
   , emptyDoc
-  , "import Prelude"
+  , "module" <+> fromString composOpModuleName
+  , "  ( Compos(compos)"
+  , "  , composOp"
+  , "  , composOpM"
+  , "  , composOpM_"
+  , "  , composOpMonoid"
+  , "  , composOpMPlus"
+  , "  , composOpFold"
+  , "  ) where"
   , emptyDoc
-  , "import Control.Monad.Identity"
+  , "import Prelude ( (.) )"
+  , emptyDoc
+  , "import Control.Applicative    ( Applicative, pure, (<*>), (*>) )"
+  , "import Control.Monad          ( MonadPlus, mzero, mplus )"
+  , "import Control.Monad.Identity ( Identity(Identity), runIdentity )"
+  , emptyDoc
+  , "import Data.Function          ( (.) )"
+  , "import Data.Monoid            ( Monoid, mempty, mappend )"
   , emptyDoc
   , "class Compos t where"
   , "  compos :: (forall a. a -> m a) -> (forall a b. m (a -> b) -> m a -> m b)"
@@ -26,11 +41,11 @@ composOpDoc composOpModuleName = vsep
   , "composOp :: Compos t => (forall a. t a -> t a) -> t c -> t c"
   , "composOp f = runIdentity . composOpM (Identity . f)"
   , emptyDoc
-  , "composOpM :: (Compos t, Monad m) => (forall a. t a -> m (t a)) -> t c -> m (t c)"
-  , "composOpM = compos return ap"
+  , "composOpM :: (Compos t, Applicative m) => (forall a. t a -> m (t a)) -> t c -> m (t c)"
+  , "composOpM = compos pure (<*>)"
   , emptyDoc
-  , "composOpM_ :: (Compos t, Monad m) => (forall a. t a -> m ()) -> t c -> m ()"
-  , "composOpM_ = composOpFold (return ()) (>>)"
+  , "composOpM_ :: (Compos t, Applicative m) => (forall a. t a -> m ()) -> t c -> m ()"
+  , "composOpM_ = composOpFold (pure ()) (*>)"
   , emptyDoc
   , "composOpMonoid :: (Compos t, Monoid m) => (forall a. t a -> m) -> t c -> m"
   , "composOpMonoid = composOpFold mempty mappend"
