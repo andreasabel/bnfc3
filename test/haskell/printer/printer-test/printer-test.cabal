@@ -8,19 +8,23 @@ common common
     Haskell2010
 
   build-depends:
-    , array                        ^>= 0.5.4.0
-    , base                          >= 4.8
+    -- By default, use the versions shipped with GHC 8.0
+    , array                         >= 0.5.1.1
+    , base                          >= 4.9.0.0
         -- Data.Functor.Identity since base-4.8 (needed for ComposOp)
-    , containers                    >= 0.6.0.1  && < 0.7
-    , filepath                     ^>= 1.4
-    , pretty-show
-    , prettyprinter                ^>= 1.7.0
-    , prettyprinter-ansi-terminal  ^>= 1.1.2
-    , text                          >= 1.2.3.1  && < 2.1
+    , containers                    >= 0.5.7.1
+    , filepath                      >= 1.4.1.0
+    -- These packages do not come with GHC:
+    , prettyprinter                 >= 1.7.1
+        -- Checked manually that this is the best version as of 2023-01-24
+    , prettyprinter-ansi-terminal   >= 1.1.3
+        -- Checked manually that this is the best version as of 2023-01-24
+    , text                          >= 1.2.3.1
+        -- A version of text that Agda uses.  (So, can't be bad.)
 
   build-tool-depends:
-    , alex:alex    ^>= 3.2.5
-    , happy:happy   >= 1.19  && < 2
+    , alex:alex     >= 3.2.5
+    , happy:happy   >= 1.19
 
 executable printer-test-normal
   import: common

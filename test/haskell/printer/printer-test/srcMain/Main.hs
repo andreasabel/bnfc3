@@ -54,15 +54,12 @@ import Prolog.Par
 import Prolog.Abs
 import Prolog.Print
 
-import Test
+import Test                      ( final )
 
-import System.FilePath ((</>))
-
-import Data.Text.Lazy (unpack)
-
-import Prettyprinter.Render.Text
-
-import System.Exit (exitFailure)
+import Data.Text.Lazy            ( unpack )
+import Prettyprinter.Render.Text ( renderLazy )
+import System.Exit               ( exitFailure )
+import System.FilePath           ( (</>) )
 
 main :: IO ()
 main = do
