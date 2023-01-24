@@ -25,13 +25,11 @@ composOpDoc composOpModuleName = vsep
   , "  , composOpFold"
   , "  ) where"
   , emptyDoc
-  , "import Prelude ( (.) )"
-  , emptyDoc
   , "import Control.Applicative    ( Applicative, pure, (<*>), (*>) )"
   , "import Control.Monad          ( MonadPlus, mzero, mplus )"
-  , "import Control.Monad.Identity ( Identity(Identity), runIdentity )"
   , emptyDoc
   , "import Data.Function          ( (.) )"
+  , "import Data.Functor.Identity  ( Identity(Identity), runIdentity )"
   , "import Data.Monoid            ( Monoid, mempty, mappend )"
   , emptyDoc
   , "class Compos t where"

@@ -8,18 +8,19 @@ common common
     Haskell2010
 
   build-depends:
-    , array                        ^>=0.5.4.0
-    , base
-    , containers                    >= 0.6.0.1 && < 0.7
-    , filepath                     ^>=1.4
+    , array                        ^>= 0.5.4.0
+    , base                          >= 4.8
+        -- Data.Functor.Identity since base-4.8 (needed for ComposOp)
+    , containers                    >= 0.6.0.1  && < 0.7
+    , filepath                     ^>= 1.4
     , pretty-show
-    , prettyprinter                ^>=1.7.0
-    , prettyprinter-ansi-terminal  ^>=1.1.2
-    , text                          >=1.2.3.1  && < 2.1
+    , prettyprinter                ^>= 1.7.0
+    , prettyprinter-ansi-terminal  ^>= 1.1.2
+    , text                          >= 1.2.3.1  && < 2.1
 
   build-tool-depends:
-    , alex:alex    ^>=3.2.5
-    , happy:happy  >=1.19  && <2
+    , alex:alex    ^>= 3.2.5
+    , happy:happy   >= 1.19  && < 2
 
 executable printer-test-normal
   import: common
@@ -164,8 +165,6 @@ executable printer-test-functor
 
 executable printer-test-gadt
   import: common
-  build-depends:
-     mtl >= 2.2.2
 
   hs-source-dirs:     srcGadt srcMain
   main-is:            Main.hs
