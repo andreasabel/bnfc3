@@ -2,8 +2,28 @@ cabal-version: 2.4
 name:          printer-test
 version:       1.0
 
+common common
+
+  default-language:
+    Haskell2010
+
+  build-depends:
+    , array                        ^>=0.5.4.0
+    , base
+    , containers                    >= 0.6.0.1 && < 0.7
+    , filepath                     ^>=1.4
+    , pretty-show
+    , prettyprinter                ^>=1.7.0
+    , prettyprinter-ansi-terminal  ^>=1.1.2
+    , text                          >=1.2.3.1  && < 2.1
+
+  build-tool-depends:
+    , alex:alex    ^>=3.2.5
+    , happy:happy  >=1.19  && <2
+
 executable printer-test-normal
-  default-language:   Haskell2010
+  import: common
+
   hs-source-dirs:     srcNormal srcMain
   main-is:            Main.hs
 
@@ -72,22 +92,9 @@ executable printer-test-normal
     Prolog.Skel
     Test
 
-  build-depends:
-    , array                        ^>=0.5.4.0
-    , base
-    , containers                    >= 0.6.0.1 && < 0.7
-    , filepath                     ^>=1.4
-    , pretty-show
-    , prettyprinter                ^>=1.7.0
-    , prettyprinter-ansi-terminal  ^>=1.1.2
-    , text                         ^>=1.2.3.1
-
-  build-tool-depends:
-    , alex:alex    ^>=3.2.5
-    , happy:happy  >=1.19  && <2
-
 executable printer-test-functor
-  default-language:   Haskell2010
+  import: common
+
   hs-source-dirs:     srcFunctor srcMain
   main-is:            Main.hs
 
@@ -155,22 +162,11 @@ executable printer-test-functor
     Prolog.Skel
     Test
 
-  build-depends:
-    , array                        ^>=0.5.4.0
-    , base
-    , containers                    >= 0.6.0.1 && < 0.7
-    , filepath                     ^>=1.4
-    , pretty-show
-    , prettyprinter                ^>=1.7.0
-    , prettyprinter-ansi-terminal  ^>=1.1.2
-    , text                         ^>=1.2.3.1
-
-  build-tool-depends:
-    , alex:alex    ^>=3.2.5
-    , happy:happy  >=1.19  && <2
-
 executable printer-test-gadt
-  default-language:   Haskell2010
+  import: common
+  build-depends:
+     mtl >= 2.2.2
+
   hs-source-dirs:     srcGadt srcMain
   main-is:            Main.hs
 
@@ -250,18 +246,3 @@ executable printer-test-gadt
     Prolog.Print
     Prolog.Skel
     Test
-
-  build-depends:
-    , array                        ^>=0.5.4.0
-    , base
-    , containers                    >= 0.6.0.1 && < 0.7
-    , filepath                     ^>=1.4
-    , mtl                          ^>=2.2.2
-    , pretty-show
-    , prettyprinter                ^>=1.7.0
-    , prettyprinter-ansi-terminal  ^>=1.1.2
-    , text                         ^>=1.2.3.1
-
-  build-tool-depends:
-    , alex:alex    ^>=3.2.5
-    , happy:happy  >=1.19  && <2
