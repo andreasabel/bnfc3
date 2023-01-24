@@ -886,5 +886,10 @@ instance Pretty Type where
     ListType t -> brackets $ pretty t
 
 instance Pretty FunType where
-  pretty (FunType t ts) =
-    parens (hsep $ punctuate comma $ toList $ fmap pretty ts) <+> "->" <+> pretty t
+  -- Compatibility with BNFC 2 and the user manual:
+  pretty (FunType t ts) = hsep $ map pretty ts ++ [ "->", pretty t ]
+  -- This might be preferable, but there is a tradition to follow:
+  -- pretty = \case
+  --   FunType t [t1] -> pretty t1 <+> "->" <+> pretty t
+  --   FunType t ts   -> parens (hsep $ punctuate comma $ map pretty ts) <+> "->" <+> pretty t
+  --   -- FunType t [] is printed as () -> t

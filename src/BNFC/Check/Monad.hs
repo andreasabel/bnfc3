@@ -360,8 +360,7 @@ instance Pretty RecoverableError where
 
   --- Token definitions
     NullableToken c _r ->
-      "Token" <+> quote c <+> "matches the empty string, which might make the lexer loop." <+>
-      "Proceeding at your risk."
+      "Token" <+> quote c <+> "matches the empty string, which might make the lexer loop."
 
   --- Comments
     IllformedBlockComment ->
@@ -402,7 +401,8 @@ instance Pretty Warning where
       "Parameter" <+> quote x <+> "shadows a previous one."
 
     ShadowedByParameter x ->
-      "Label is clashes parameter" <+> quote x <> comma <+> "which looks confusing."
+      "The function in this application could be mistaken for parameter" <+> quote x <> "." <+>
+      "Suggestion: rename the parameter."
 
   --- Token definitions
     EmptyToken c _r ->

@@ -1,4 +1,4 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-/test/check/fail/InvalidLabelSg.cf:5:1: Error: Singleton-list label '(:[])' cannot be used for rule of type '(Integer) -> [Foo]'.
+/test/check/fail/InvalidLabelSg.cf:5:1: Error: Singleton-list label '(:[])' cannot be used for rule of type 'Integer -> [Foo]'.

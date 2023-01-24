@@ -251,13 +251,13 @@ checkListLabelForUniformity
   -> M ()
 checkListLabelForUniformity (WithPosition p l) c cs = atPosition p $ do
   case l of
-    LCons  -> tr $ elemCat $ \ b -> unless (cs == [b,c]) warning
-    LSg    -> tr $ elemCat $ \ b -> unless (cs == [b])   warning
+    LCons  -> tr $ elemCat $ \ b -> unless (cs == [b,c]) $ warning b
+    LSg    -> tr $ elemCat $ \ b -> unless (cs == [b])   $ warning b
     _      -> return ()
   where
   tr = id
   -- tr = trace (unwords [ "checkListLabelForUniformity", show l, ":", show c, "<-", show cs ])
-  warning   = warn $ NonUniformListRule c cs
+  warning b = warn $ NonUniformListRule b cs
   elemCat k =
     case c of
       ListCat b   -> k b

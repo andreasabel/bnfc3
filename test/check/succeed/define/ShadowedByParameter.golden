@@ -2,5 +2,5 @@
 Warnings
 ----------------------------------------------------------------------
 /test/check/succeed/define/ShadowedByParameter.cf:9:13: Warning: Parameters like 'ETimes' should be lower case.
-/test/check/succeed/define/ShadowedByParameter.cf:9:24: Warning: Label is clashes parameter 'ETimes', which looks confusing.
+/test/check/succeed/define/ShadowedByParameter.cf:9:24: Warning: The function in this application could be mistaken for parameter 'ETimes'. Suggestion: rename the parameter.
 ----------------------------------------------------------------------
