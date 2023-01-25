@@ -124,6 +124,10 @@ checkGrammar :: A.Grammar -> M ()
 checkGrammar (A.Grammar _ defs) = do
   mapM_ checkDef defs
   checkEntryPoints
+  -- Check @define@ pragmas in 3rd pass, so that we have their type signatures already.
+  forM_ defs $ \case
+    A.Function (Just p) x args exp -> checkDefine (toPosition p) x args exp
+    _ -> pure ()
 
 -- | If no entrypoints are given explicitly, take the first non-terminal.
 -- If no non-terminal is defined, raise an error
@@ -162,7 +166,8 @@ checkDef def =
       where
       addEntryPoint (WithPosition p c) = modifying lbnfEntryPoints $ Map.insertWith (<>) c $ singleton p
 
-    A.Function   (Just p) x args exp     -> checkDefine (toPosition p) x args exp
+    -- @define@ pragmas are checked in pass 3.
+    A.Function{} -> return ()
 
     -- Lexer stuff:
     A.Comment  (Just p) s     -> addLineComment  (toPosition p) s
