@@ -275,14 +275,18 @@ checkListLabelForUniformity (WithPosition p l) c cs = atPosition p $ do
 --   Otherwise, throw error.
 
 addSig :: LabelName -> WithPosition FunType -> M ()
-addSig f t = do
+addSig f pt@(WithPosition _ t) = do
   (Map.lookup f <$> use lbnfSignature) >>= \case
 
     -- If not present yet, add to signature.
-    Nothing -> modifying lbnfSignature $ Map.insert f t
+    Nothing ->
+      modifying lbnfSignature $ Map.insert f pt
 
-    -- Otherwise complain about duplicate definition
-    Just (WithPosition p _) -> recoverableError $ DuplicateLabel f p
+    -- If present with a different type, complain about duplicate definition.
+    -- Tolerate duplicate labels with same type, e.g.
+    -- @op@ in @test/check/examples/DefinedRules.cf@.
+    Just (WithPosition p t') ->
+      unless (t == t') $ recoverableError $ DuplicateLabel f p
 
 checkRHS :: A.RHS -> M ARHS
 checkRHS (A.RHS _ items0) = map wpThing . catMaybes <$> mapM checkItem items0

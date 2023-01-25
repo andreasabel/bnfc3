@@ -70,7 +70,7 @@ succeedChecks =
       , "C"
       , "C4"
       , "Calc"
-   -- , "DefinedRules"
+      , "DefinedRules"
       , "GF"
       , "Java"
       , "JavaletteLight"
