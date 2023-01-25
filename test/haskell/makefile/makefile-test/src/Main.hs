@@ -4,7 +4,7 @@ module Main where
 
 import Data.Text       (pack)
 
-import Shelly          hiding ((</>))
+import Shelly          (Sh, shelly, absPath, cd, cmd)
 
 import System.FilePath (takeBaseName, (</>))
 
