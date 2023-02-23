@@ -1,0 +1,2 @@
+# Treat golden values as binary
+*.golden        -text

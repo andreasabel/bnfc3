@@ -4,13 +4,13 @@ module Main where
 
 import BNFC.Prelude
 
+import Data.ByteString.Lazy.UTF8 as BS (ByteString, fromString)
+
 import Test.Tasty
-import Test.Tasty.Silver
+import Test.Tasty.Golden
 
 import BNFC.Main   (runBnfcArgs)
 import Paths_BNFC3 (getDataDir)
-
-import Data.Text (pack)
 
 main :: IO ()
 main = do
@@ -22,16 +22,16 @@ t2tFile dir = testGroup "Latex" $ map (checkT2TFile dir) examples
 
 checkT2TFile :: FilePath -> (String, String) -> TestTree
 checkT2TFile dir (testName, testPath) =
-  goldenVsAction testName golden action pack
+  goldenVsString testName golden action
   where
     golden :: FilePath
     golden = dir </> "test/txt2tags/t2t" </> testName <.> "golden"
-    action :: IO String
+    action :: IO ByteString
     action = do
       let filename = dir </> "examples" </> testPath <.> "cf"
       ((Just result, _), _) <- runBnfcArgs [ filename, "txt2tags" ]
       let (Just file) = lookup (testName <.> "t2t") result
-      return file
+      return $ BS.fromString file
 
 examples :: [(String, String)]
 examples =

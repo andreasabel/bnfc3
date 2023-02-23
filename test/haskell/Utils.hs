@@ -4,10 +4,10 @@ import BNFC.Prelude
 
 import BNFC.Main   (runBnfcArgs)
 
-import Test.Tasty
-import Test.Tasty.Silver
+import Data.ByteString.Lazy.UTF8 as BS (ByteString, fromString)
 
-import Data.Text (pack)
+import Test.Tasty
+import Test.Tasty.Golden
 
 -- | Check file produced by action against golden file.
 checkFile :: FilePath           -- ^ Data (= base) directory.
@@ -18,16 +18,16 @@ checkFile :: FilePath           -- ^ Data (= base) directory.
           -> (String, String)   -- ^ Example grammar name and path.
           -> TestTree
 checkFile dir goldenDir checkName checkExt opts (testName, testPath) =
-  goldenVsAction testName golden action pack
+  goldenVsString testName golden action
   where
     golden :: FilePath
     golden = dir </> "test/haskell" </> goldenDir </> testName <.> "golden"
-    action :: IO String
+    action :: IO ByteString
     action = do
       let grammar = dir </> "examples" </> testPath <.> "cf"
       ((Just result, _), _) <- runBnfcArgs $ [ grammar, "haskell" ] ++ opts
       let (Just file) = lookup (checkName ++ testName <.> checkExt) result
-      return file
+      return $ BS.fromString file
 
 -- Example files: name + path
 examples :: [(String, String)]

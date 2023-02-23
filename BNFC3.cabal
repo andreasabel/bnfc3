@@ -293,8 +293,9 @@ test-suite bnfc3-test-agda
 common tasty-test-suite
     import:           common-test-suite-options
     build-depends:
+        , utf8-string   ^>= 1.0.2
         , tasty         ^>= 1.4.2
-        , tasty-silver   >= 3.2.3
+        , tasty-golden  ^>= 2.3.5
 
 test-suite bnfc3-test-check
     import:           tasty-test-suite

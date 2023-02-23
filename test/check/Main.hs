@@ -4,14 +4,15 @@ module Main where
 
 import BNFC.Prelude
 
-import Test.Tasty
-import Test.Tasty.Silver
+import Data.ByteString.Lazy.UTF8 as BS (ByteString, fromString)
 
-import BNFC.Main   (runBnfcArgs, Msgs)
+import Test.Tasty
+import Test.Tasty.Golden
+
+import BNFC.Main   (runBnfcArgs)
 import Paths_BNFC3 (getDataDir)
 
 import Data.List (stripPrefix)
-import Data.Text (pack)
 
 main :: IO ()
 main = do
@@ -33,17 +34,17 @@ checkFile
   -> FilePath  -- ^ Path to test file, also serving as test name.
   -> TestTree
 checkFile root dir name =
-  goldenVsAction name golden action (pack . unlines . drop 1)
+  goldenVsString name golden action
   where
     file :: FilePath
     file = root </> dir </> name
     golden :: FilePath
     golden = file <.> "golden"
-    action :: IO Msgs
+    action :: IO ByteString
     action = do
       let filename = file <.> "cf"
       ((_, _), msgs) <- runBnfcArgs [ filename, "check"]
-      return $ map (strip root) msgs
+      return $ BS.fromString $ unlines $ map (strip root) $ drop 1 msgs
     strip :: String -> String -> String
     strip pref full = fromMaybe full $ stripPrefix pref full
 
