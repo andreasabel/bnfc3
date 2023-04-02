@@ -280,6 +280,10 @@ printItem :: Item' String1 -> Doc ()
 printItem = \case
   (Terminal s)  -> terminal s
   (NTerminal c) -> nonterminal c
+  (LTerminal t) -> terminal $ case t of 
+    Indent  -> "indent"
+    Dedent  -> "dedent"
+    Newline -> "newline"
 
 printARHS :: ARHS -> Doc ()
 printARHS []   = fromString "{\\emptyP}"
