@@ -47,375 +47,417 @@ prologue layutModule lexModule = vsep
   [ "{-# OPTIONS_GHC -fno-warn-incomplete-patterns #-}"
   , emptyDoc
   , "{-# LANGUAGE LambdaCase #-}"
-  , "{-# LANGUAGE PatternGuards #-}"
-  , "{-# LANGUAGE OverloadedStrings #-}"
+  , "{-# LANGUAGE MultiWayIf #-}"
   , emptyDoc
   , "module" <+> fromString layutModule <+> "where"
   , emptyDoc
   , "import Prelude"
-  , "import Data.Maybe ( fromMaybe, listToMaybe, mapMaybe )"
-  , "import qualified Data.List as List"
+  , "import Data.Maybe (isJust)"
+  , "import Data.List (find)"
+  , "import Data.List.NonEmpty (NonEmpty (..))"
   , emptyDoc
   , "import" <+> fromString lexModule
   , "  ( Posn(..), Tok(..), Token(..), TokSymbol(..)"
-  , "  , prToken, tokenLineCol, tokenPos, tokenPosn"
+  , "  , mkPosToken, prToken, tokenLineCol, tokenPosn, tokenText"
   , "  )"
   ]
 
 restOfLayout :: LBNF -> Doc ()
 restOfLayout lbnf = vsep
-  [ "-- local parameters"
+  [ "-- | Layout tokens"
+  , layoutTokens
   , emptyDoc
-  , "data LayoutDelimiters"
-  , "  = LayoutDelimiters"
-  , "    { delimSep   :: TokSymbol"
-  , "    , delimOpen  :: Maybe TokSymbol  -- ^ Nothing for toplevel layout."
-  , "    , delimClose :: Maybe TokSymbol  -- ^ Nothing for toplevel layout."
-  , "    }"
+  , "-- | Generate layout token at the position after given token"
+  , "indent, dedent, newline :: Token -> Token"
+  , "indent  = posToken indent'  . nextPos"
+  , "dedent  = posToken dedent'  . nextPos"
+  , "newline = posToken newline' . nextPos"
   , emptyDoc
-  , layoutWords
+  , "-- Block delimiters"
   , emptyDoc
-  , layoutStop
+  , "-- | Delimiters"
+  , "data Ds = Ds { "
+  , "    start :: TokSymbol, -- ^ Start token"
+  , "    stop  :: TokSymbol  -- ^ Stop token"
+  , "  }"
   , emptyDoc
-  , "-- layout separators"
+  , "-- | Optional delimiters"
+  , "data OptDs = OptDs {"
+  , "    ostart :: Maybe TokSymbol, -- ^ Optional start token"
+  , "    ostop  :: Maybe TokSymbol  -- ^ Optional stop token"
+  , "  }"
   , emptyDoc
-  , "layoutOpen, layoutClose, layoutSep :: [TokSymbol]"
-  , "layoutOpen  = List.nub $ mapMaybe (delimOpen  . snd) layoutWords"
-  , "layoutClose = List.nub $ mapMaybe (delimClose . snd) layoutWords"
-  , "layoutSep   = List.nub $ TokSymbol \";\"" <+> fromString (show semiColonId) <+>
-    ": map (delimSep . snd) layoutWords"
+  , "-- | Block stack"
   , emptyDoc
-  , "parenOpen, parenClose :: [TokSymbol]"
-  , "parenOpen  = [TokSymbol \"(\"" <+> fromString (show lParenId) <> "]"
-  , "parenClose = [TokSymbol \")\"" <+> fromString (show rParenId) <> "]"
+  , "type Column = Int"
   , emptyDoc
-  , "-- | Replace layout syntax with explicit layout tokens."
-  , "resolveLayout :: Bool    -- ^ Whether to use top-level layout."
-  , "              -> [Token] -> [Token]"
-  , if isJust top
-    then vsep
-      [ "resolveLayout topLayout ="
-      , "  res Nothing [if topLayout then Implicit topDelim Definitive 1 else Explicit]"
-      , "  where"
-      , "  topDelim :: LayoutDelimiters"
-      , "  topDelim = LayoutDelimiters" <+> parens delimiterTokSymbol <+> "Nothing Nothing"
-      ]
-    else vsep
-      [ "resolveLayout _topLayout = res Nothing [Explicit]"
-      , "  where"
-      ]
+  , "data Block"
+  , "  = LBlock Column OptDs -- ^ Layout-sensitive block with its offside line and optional delimiters"
+  , "  | EBlock Ds           -- ^ Layout-escaped block with its delimiters"
+  , emptyDoc
+  , "-- | Non-empty block stack"
+  , "data BlockStack"
+  , "  = LBottom Column          -- ^ Bottom layout block with its offside line"
+  , "  | EBottom                 -- ^ Bottom escaped block"
+  , "  | (:~) Block BlockStack   -- ^ Topmost block of stack and rest of stack"
+  , emptyDoc
+  , "-- | Offside line of current block, i.e. topmost block of block stack."
+  , "--    Nothing if in an escaped block."
+  , "offsideLine :: BlockStack -> Maybe Column"
+  , "offsideLine = \\case"
+  , "  ((LBlock c _) :~ _) -> Just c"
+  , "  (LBottom c)         -> Just c"
+  , "  _                   -> Nothing"
+  , emptyDoc
+  , "-- | Layout block delimiters"
+  , layoutDelimiters
+  , emptyDoc
+  , "-- | Get layout delimiters where given token is start token, if such delimiters exist."
+  , "getLayoutDelimiters :: Token -> Maybe OptDs"
+  , "getLayoutDelimiters t = find (maybe False (t `is`) . ostart) layoutDelimiters"
+  , emptyDoc
+  , "-- | Line joining tokens"
+  , lineJoiners
+  , emptyDoc
+  , "-- | Check if a token is a line joining token"
+  , "isLineJoiner :: Token -> Bool"
+  , "isLineJoiner = isTokenIn lineJoiners"
+  , emptyDoc
+  , "-- | Layout-escaped block delimiters"
+  , escapeDelimiters
+  , emptyDoc
+  , "-- | Get escape delimiters where given token is start token, if such delimiters exist."
+  , "getEscapeDelimiters :: Token -> Maybe Ds"
+  , "getEscapeDelimiters t = find ((t `is`) . start) escapeDelimiters"
   , emptyDoc
   -------------------------------------------
-  , "  res :: Maybe Token -- ^ The previous token, if any."
-  , "      -> [Block]     -- ^ A stack of layout blocks."
-  , "      -> [Token] -> [Token]"
+  , "-- Layout resolution"
   , emptyDoc
-  , "  -- The stack should never be empty."
-  , "  res _ [] ts = error $ \"Layout error: stack empty. Tokens: \" ++ show ts"
-  , emptyDoc
-  , "  -- Handling explicit blocks:"
-  , "  res _ st (t0 : ts)"
-  , "    -- We found an open brace in the input,"
-  , "    -- put an explicit layout block on the stack."
-  , "    -- This is done even if there was no layout word,"
-  , "    -- to keep opening and closing braces."
-  , "    | isLayoutOpen t0 || isParenOpen t0"
-  , "      = t0 : res (Just t0) (Explicit : st) ts"
-  , emptyDoc
-  , "    -- If we encounter a closing brace, exit the first explicit layout block."
-  , "    | isLayoutClose t0 || isParenClose t0"
-  , "      , let (imps, rest) = span isImplicit st"
-  , "      , let st' = drop 1 rest"
-  , "      = if null st'"
-  , "        then error $ unwords"
-  , "          [ \"Layout error: Found\", prToken t0, \"at\" , tokenPos [t0]"
-  , "          , \"without an explicit layout block.\""
-  , "          ]"
-  , "        else map (closingToken (tokenPosn t0)) imps ++ t0 : res (Just t0) st' ts"
-  , emptyDoc
-  , "  -- Ending or confirming implicit layout blocks:"
-  , "  res pt (b@(Implicit delim status col) : bs) (t0 : ts)"
-  , emptyDoc
-  , "      -- End of implicit block by a layout stop word."
-  , "    | isStop t0"
-  , "           -- Exit the current block and all implicit blocks"
-  , "           -- more indented than the current token."
-  , "      , let (ebs, st') = span ((column t0 <) . indentation) bs"
-  , "           -- Insert block-closers after the previous token."
-  , "      = map (closingToken (afterPrev pt)) (b : ebs) ++ t0 : res (Just t0) st' ts"
-  , emptyDoc
-  , "    -- End of an implicit layout block by dedentation."
-  , "    | newLine pt t0"
-  , "      , column t0 < col"
-  , "           -- Insert a block closer after the previous token."
-  , "           -- Repeat, with the current block removed from the stack."
-  , "      , let c = closingToken (afterPrev pt) b"
-  , "      = c : res (Just c) bs (t0 : ts)"
-  , emptyDoc
-  , "    -- If we are on a newline, confirm the last tentative blocks."
-  , "    | newLine pt t0, Tentative{} <- status"
-  , "      = res pt (Implicit delim Definitive col : confirm col bs) (t0 : ts)"
-  , emptyDoc
-  , "  -- Starting and processing implicit layout blocks:"
-  , "  res pt st (t0 : ts)"
-  , "    -- Start a new layout block if the first token is a layout word."
-  , "    | Just delim@(LayoutDelimiters _ mopen _) <- isLayout t0"
-  , "      = maybeInsertSeparator pt t0 st $"
-  , "        case ts of"
-  , "          -- Explicit layout, just move on. The next step"
-  , "          -- will push an explicit layout block."
-  , "          t1 : _ | isLayoutOpen t1 ->"
-  , "            t0 : res (Just t0) st ts"
-  , "          -- Otherwise, insert an open brace after the layout word"
-  , "          _ ->"
-  , "            t0 : b : res (Just b) (addImplicit delim (tokenPosn t0) pos st) ts"
-  , "            where"
-  , "            b   = sToken (nextPos t0) $ fromMaybe undefined mopen"
-  , "            -- At the end of the file, the start column does not matter."
-  , "            -- So if there is no token t1 after t0, just use the position of t0."
-  , "            pos = tokenPosn $ fromMaybe t0 $ listToMaybe ts"
-  , emptyDoc
-  , "    -- Insert separator if necessary."
-  , "    | otherwise"
-  , "      = maybeInsertSeparator pt t0 st $"
-  , "        t0 : res (Just t0) st ts"
-  , emptyDoc
-  , "  -- At EOF: skip explicit blocks."
-  , "  res (Just _) [Explicit]      [] = []"
-  , "  res (Just t) (Explicit : bs) [] = res (Just t) bs []"
-  , emptyDoc
-  , "  -- If we are using top-level layout, insert a semicolon after"
-  , "  -- the last token, if there isn't one already"
-  , "  res (Just t) [Implicit (LayoutDelimiters sep _ _) _ _] []"
-  , "    | isLayoutSep t = []"
-  , "    | otherwise     = [sToken (nextPos t) sep]"
-  , emptyDoc
-  , "  -- At EOF in an implicit, non-top-level block: close the block"
-  , "  res (Just t) (Implicit (LayoutDelimiters _ _ (Just close)) _ _ : bs) []"
-  , "      = b : res (Just b) bs []"
-  , "        where b = sToken (nextPos t) close"
-  , emptyDoc
-  , "  -- This should only happen if the input is empty."
-  , "  res Nothing _st []"
-  , "      = []"
-  , emptyDoc
-  , "  -- | Insert a 'layoutSep' if we are on a new line on the current"
-  , "  --   implicit layout column."
-  , "  maybeInsertSeparator"
-  , "    :: Maybe Token  -- ^ The previous token."
-  , "    -> Token        -- ^ The current token."
-  , "    -> [Block]      -- ^ The layout stack."
-  , "    -> [Token]      -- ^ The result token stream."
-  , "    -> [Token]      -- ^ Maybe prepended with a 'layoutSep'."
-  , "  maybeInsertSeparator pt t0 = \\case"
-  , "    Implicit (LayoutDelimiters sep _ _) _ n : _"
-  , "      | newLine pt t0"
-  , "      , column t0 == n"
-  , "      , maybe False (not . isTokenIn (layoutSep ++ layoutOpen)) pt"
-  , "       -- Insert a semicolon after the previous token"
-  , "       -- unless we are the beginning of the file,"
-  , "       -- or the previous token is a semicolon or open brace."
-  , "      -> (sToken (afterPrev pt) sep :)"
-  , "    _ -> id"
-  , emptyDoc
-  , "  closingToken :: Position -> Block -> Token"
-  , "  closingToken pos = sToken pos . \\case"
-  , "    Implicit (LayoutDelimiters _ _ (Just sy)) _ _ -> sy"
-  , "    _ -> error \"Trying to close a top level block.\""
-  , emptyDoc
-  , "type Position = Posn"
-  , "type Line     = Int"
-  , "type Column   = Int"
-  , emptyDoc
-  , "-- | Entry of the layout stack."
-  , "data Block"
-  , "   = Implicit LayoutDelimiters Status Column"
-  , "       -- ^ An implicit layout block with its start column."
-  , "   | Explicit"
-  , emptyDoc
-  , "-- | Get current indentation.  0 if we are in an explicit block."
-  , "indentation :: Block -> Column"
-  , "indentation = \\case"
-  , "  Implicit _ _ n -> n"
-  , "  Explicit -> 0"
-  , emptyDoc
-  , "-- | Check if s block is implicit."
-  , "isImplicit :: Block -> Bool"
-  , "isImplicit = \\case"
-  , "  Implicit{} -> True"
-  , "  Explicit{} -> False"
-  , emptyDoc
-  , "data Status"
-  , "  = Tentative   -- ^ A layout column that has not been confirmed by a line break"
-  , "  | Definitive  -- ^ A layout column that has been confirmed by a line break."
-  , emptyDoc
-  , "-- | Add a new implicit layout block."
-  , "addImplicit"
-  , "  :: LayoutDelimiters -- ^ Delimiters of the new block."
-  , "  -> Position         -- ^ Position of the layout keyword."
-  , "  -> Position         -- ^ Position of the token following the layout keword."
-  , "  -> [Block]"
-  , "  -> [Block]"
-  , "addImplicit delim (Pn _ l0 _) (Pn _ l1 c1) st"
-  , "    -- Case: layout keyword was at the end of the line:"
-  , "    -- New implicit block is definitive."
-  , "    | l1 > l0   = Implicit delim Definitive (col st') : st'"
-  , "    -- Case: staying on the same line:"
-  , "    -- New implicit block is tentative."
-  , "    | otherwise = Implicit delim Tentative (col st) : st"
+  , "-- | Insert layout tokens in token stream representing the layout syntax."
+  , "resolveLayout"
+  , "  :: [Token]    -- ^ Token stream before layout resolution"
+  , "  -> [Token]    -- ^ Token stream after layout resolution"
+  , if _lbnfLayoutTop lbnf
+    then vsep
+      [ "resolveLayout ts = resolve Nothing ts EBottom" ]
+    else vsep
+      [ "resolveLayout ts = resolve Nothing ts $ LBottom 1" ]
   , "  where"
-  , "  st' = confirm c1 st"
-  , "  col bs = max c1 $ 1 + definiteIndentation bs"
-  , "    -- The column of the next token determines the starting column"
-  , "    -- of the implicit layout block."
-  , "    -- However, the next block needs to be strictly more indented"
-  , "    -- than the previous block."
+  , "    -- | Insert layout tokens in token stream representing the layout syntax"
+  , "    --   based on the currently inspected token, the token following it and the block stack."
+  , "    resolve "
+  , "      :: Maybe Token    -- ^ Inspected token in token stream"
+  , "      -> [Token]        -- ^ Remaining token stream"
+  , "      -> BlockStack     -- ^ Block stack"
+  , "      -> [Token]        -- ^ Resulting token stream"
   , emptyDoc
-  , "  -- | Get the current confirmed indentation level."
-  , "  definiteIndentation :: [Block] -> Int"
-  , "  definiteIndentation bs ="
-  , "    case dropWhile isTentative bs of"
-  , "      Implicit _ Definitive n : _ -> n"
-  , "      _ -> 0  -- 0 enables a first unindented block, see 194_layout/good05.in"
+  , "    -- Empty token stream"
+  , "    resolve Nothing [] _ = []"
   , emptyDoc
-  , "  isTentative :: Block -> Bool"
-  , "  isTentative = \\case"
-  , "    Implicit _ Tentative _ -> True"
-  , "    _ -> False"
+  , "    -- End of token stream"
+  , "    resolve (Just t) [] bls"
+  , "      | isJust $ getLayoutDelimiters t ="
+  , "          t : newline t : indent t : dedent t : (fst $ closeAll t bls)"
+  , "      | otherwise ="
+  , "          case bls of"
+  , "            (LBottom _)          -> t : [newline t]"
+  , "            ((LBlock c _) :~ bs) -> t : newline t : (fst $ closeAll t bls)"
+  , "            _                    -> t : (fst $ closeAll t bls)"
   , emptyDoc
-  , "-- | Confirm tentative blocks that are not more indented than @col@."
-  , "confirm :: Column -> [Block] -> [Block]"
-  , "confirm c0 = loop"
-  , "  where"
-  , "  loop = \\case"
-  , "    Implicit delim Tentative c : bs"
-  , "      | c <= c0 -> Implicit delim Definitive c : loop bs"
-  , "    bs -> bs"
+  , "    -- Beginning of token stream"
+  , "    resolve Nothing (t' : ts) bls = resolve (Just t') ts bls"
+  , emptyDoc
+  , "    -- Arbitrary token in token stream"
+  , "    resolve (Just t) tks@(t' : ts) bls ="
+  , "        "
+  , "      case stopToken t bls of"
+  , "        -- t is a stop token, insert layout tokens before t and resolve remaining token stream"
+  , "        Just (lts, bls') -> lts"
+  , "                            ++ t"
+  , "                            : resolve (Just t') ts bls'"
+  , emptyDoc
+  , "        _ -> case startToken t t' bls of"
+  , "          -- t is a start token, insert layout tokens after t and resolve remaining token stream"
+  , "          Just (lts, bls') -> t"
+  , "                              : lts"
+  , "                              ++ resolve (Just t') ts bls'"
+  , emptyDoc
+  , "          -- Resolve for layout block-specific syntax"
+  , "          _ -> resolveL t (t' :| ts) bls"
+  , emptyDoc
+  , "    -- | Insert layout tokens in token stream representing layout block-specific syntax."
+  , "    resolveL "
+  , "      :: Token          -- ^ Inspected token in token stream"
+  , "      -> NonEmpty Token -- ^ Remaining token stream"
+  , "      -> BlockStack     -- ^ Block stack"
+  , "      -> [Token]        -- ^ Resulting token stream"
+  , emptyDoc
+  , "    -- In escaped block, resolve remaining token stream"
+  , "    resolveL t (t' :| ts) bls@(EBottom)          = t : resolve (Just t') ts bls"
+  , "    resolveL t (t' :| ts) bls@((EBlock _) :~ bs) = t : resolve (Just t') ts bls"
+  , emptyDoc
+  , "    -- In layout block"
+  , "    resolveL t (t' :| ts) bls"
+  , emptyDoc
+  , "      -- Last token on line"
+  , "      -- t is line joining token, omit t from token stream and resolve remaining token stream"
+  , "      | line t < line t', isLineJoiner t ="
+  , "          resolve (Just t') ts bls"
+  , "      -- Insert layout tokens after t and resolve remaining token stream with possibly updated block stack"
+  , "      | line t < line t' ="
+  , "          let (lts, bls') = lineBreak t t' bls"
+  , "           in t : lts ++ resolve (Just t') ts bls'"
+  , emptyDoc
+  , "      | otherwise ="
+  , "          case upcomingStopToken t t' bls of"
+  , "            -- Upcoming stop token, insert layout tokens after t and resolve remaining token stream"
+  , "            Just (lts, _) -> t : lts ++ resolve (Just t') ts bls"
+  , "            -- No layout action on token, resolve remaining token stream"
+  , "            _ -> t : resolve (Just t') ts bls"
+  , emptyDoc
+  , "-- | Close block(s) if t is a stop token for the uppermost escaped block on the stack,"
+  , "--   or a layout block above it."
+  , "stopToken"
+  , "  :: Token                       -- ^ Inspected token"
+  , "  -> BlockStack                  -- ^ Block stack"
+  , "  -> Maybe ([Token], BlockStack) -- ^ Layout tokens and updated block stack, if any"
+  , "-- In escape block, close block if t is the stop token for current block"
+  , "stopToken t ((EBlock ds) :~ bs)"
+  , "  | t `is` stop ds = Just ([], bs)"
+  , "  | otherwise      = Nothing"
+  , "-- In layout block, close block if t is the stop token for current block"
+  , "-- Otherwise, recursively check if t is the stop token for blocks below it in the block stack "
+  , "stopToken t ((LBlock _ ds) :~ bs) ="
+  , "  case ostop ds of"
+  , "    Just stop ->"
+  , "      if t `is` stop"
+  , "        then Just ([dedent t], bs)"
+  , "        else propagate"
+  , "    _ -> propagate"
+  , "    where propagate = stopToken t bs >>= (\\(lts, bls) -> Just (lts ++ [dedent t], bls))"
+  , "-- Bottom block, can't be closed "
+  , "stopToken _ _ = Nothing"
+  , emptyDoc
+  , "-- | Mark end of preceding constituent with newline token if the upcoming token, t', is a stop token."
+  , "upcomingStopToken"
+  , "  :: Token                       -- ^ Inspected token"
+  , "  -> Token                       -- ^ Upcoming token"
+  , "  -> BlockStack                  -- ^ Block stack"
+  , "  -> Maybe ([Token], BlockStack) -- ^ Layout tokens and updated block stack, if any"
+  , "upcomingStopToken t t' bls ="
+  , "  stopToken t' bls >>= (\\_ -> Just ([newline t], bls))"
+  , emptyDoc
+  , "-- | Open a block if t is a start token."
+  , "startToken "
+  , "  :: Token                       -- ^ Inspected token"
+  , "  -> Token                       -- ^ Upcoming token"
+  , "  -> BlockStack                  -- ^ Block stack"
+  , "  -> Maybe ([Token], BlockStack) -- ^ Layout tokens and updated block stack, if any"
+  , "startToken t t' bls ="
+  , "  case openEBlockToken t bls of"
+  , "    -- Open escaped block"
+  , "    Just (lts, bls') -> Just (lts, bls')"
+  , "    _ -> openLBlockToken t t' bls"
+  , "        -- Open layout block"
+  , "        >>= \\(lts, bls') ->"
+  , "          if line t == line t'"
+  , "            then Just (lts, bls')"
+  , "            -- t' on new line may close the newly opened block and layout blocks below it on the stack"
+  , "            else let (dedents, bls'') = closeBlocks t' bls'"
+  , "                 in Just (newline t : lts ++ dedents, bls'')"
+  , emptyDoc
+  , "-- | Take approapriate action on line break, if in a layout block."
+  , "lineBreak"
+  , "  :: Token                       -- ^ Inspected token"
+  , "  -> Token                       -- ^ Upcoming token"
+  , "  -> BlockStack                  -- ^ Block stack"
+  , "  -> ([Token], BlockStack)       -- ^ Layout tokens and updated block stack"
+  , "lineBreak t t' bls ="
+  , "  case offsideLine bls of"
+  , "    -- In escaped block, don't act on line break"
+  , "    Nothing -> ([], bls)"
+  , "    -- In layout block, compare t''s column to the block's offside line and take approapriate action"
+  , "    Just c -> if"
+  , if _lbnfLayoutOffside lbnf
+    then vsep 
+      [ "        -- Continue constituent on previous line by the offside rule"
+      , "        | c < col t' -> ([], bls)"
+      ]
+    else vsep 
+      [ "        -- Open new layout block without delimiters"
+      , "        | c < col t' -> openLBlockIndent t t' bls"
+      ]
+  , "        -- End constituent on previous line"
+  , "        | c == col t' -> ([newline t], bls)"
+  , "        -- End constituent on previous line and close blocks"
+  , "        | otherwise -> (newline t : lts, bls')"
+  , "          where (lts, bls') = closeBlocks t' bls"
+  , emptyDoc
+  , "-- Block stack operations"
+  , emptyDoc
+  , "-- | Open a layout block with t''s column as offside line."
+  , "--   The block is opened by indentation and has no delimiters."
+  , "openLBlockIndent"
+  , "  :: Token                 -- ^ Inspected token"
+  , "  -> Token                 -- ^ Upcoming token"
+  , "  -> BlockStack            -- ^ Block stack"
+  , "  -> ([Token], BlockStack) -- ^ Layout tokens and updated block stack, if any"
+  , "openLBlockIndent t t' bls = ([newline t, indent t], LBlock (col t') (OptDs Nothing Nothing) :~ bls)"
+  , emptyDoc
+  , "-- | Open a layout block with t''s column as offside line if t is a layout start token"
+  , "--   and t' is not a start token."
+  , "openLBlockToken"
+  , "  :: Token                       -- ^ Inspected token"
+  , "  -> Token                       -- ^ Upcoming token"
+  , "  -> BlockStack                  -- ^ Block stack"
+  , "  -> Maybe ([Token], BlockStack) -- ^ Layout tokens and updated block stack, if any"
+  , "openLBlockToken t t' bls ="
+  , "  getLayoutDelimiters t"
+  , "    >>= ( \\ds -> case (getLayoutDelimiters t', getEscapeDelimiters t') of"
+  , "            (Nothing, Nothing) ->"
+  , "              if maybe True (< col t') (offsideLine bls)"
+  , "                -- New layout block"
+  , "                then Just ([indent t], LBlock (col t') ds :~ bls)"
+  , "                -- Empty block"
+  , "                else Just ([indent t, dedent t], bls)"
+  , "            -- Stacked start tokens, the last of them will open a block"
+  , "            _ -> Just ([], bls)"
+  , "        )"
+  , emptyDoc
+  , "-- | Open an escaped layout block if t is an escape start token."
+  , "openEBlockToken"
+  , "  :: Token                       -- ^ Inspected token"
+  , "  -> BlockStack                  -- ^ Block stack"
+  , "  -> Maybe ([Token], BlockStack) -- ^ Layout tokens and updated block stack, if any"
+  , "openEBlockToken t bls = getEscapeDelimiters t >>= (\\ds -> Just ([], EBlock ds :~ bls))"
+  , emptyDoc
+  , "-- | Close blocks whose offside line is to the right of t's column."
+  , "closeBlocks"
+  , "  :: Token                 -- ^ Inspected token"
+  , "  -> BlockStack            -- ^ Block stack"
+  , "  -> ([Token], BlockStack) -- ^ Layout tokens and updated block stack, if any"
+  , "-- In layout block"
+  , "closeBlocks t bls@((LBlock c _) :~ bs)"
+  , "  -- t is offside, close current block"
+  , "  -- Recursively close the layout blocks in block stack whose offside lines are to the right of t's column"
+  , "  | col t < c = (dedent t : dedents, bls')"
+  , "  | otherwise = ([], bls)"
+  , "                where (dedents, bls') = closeBlocks t bs"
+  , "-- In escaped block, cannot be closed by layout"
+  , "closeBlocks _ bls = ([], bls)"
+  , emptyDoc
+  , "-- | Close all blocks except toplevel block."
+  , "closeAll"
+  , "  :: Token                 -- ^ Inspected token"
+  , "  -> BlockStack            -- ^ Block stack"
+  , "  -> ([Token], BlockStack) -- ^ Layout tokens and updated block stack, if any"
+  , "closeAll t bls@((LBlock c _) :~ bs) = (dedent t : dedents, bls')"
+  , "                                    where (dedents, bls') = closeAll t bs"
+  , "closeAll t bls@((EBlock _) :~ bs) = closeAll t bs"
+  , "-- Bottom block, can't be closed"
+  , "closeAll _ bls = ([], bls)"
+  , emptyDoc
+  , "-- Token information and generation"
+  , emptyDoc
+  , "-- | Get the line number of a token."
+  , "line :: Token -> Int"
+  , "line = fst . tokenLineCol"
+  , emptyDoc
+  , "-- | Get the column number of a token."
+  , "col :: Token -> Int"
+  , "col = snd . tokenLineCol"
+  , emptyDoc
+  , "-- | Equality between token and toksymbol w.r.t. token text."
+  , "is :: Token -> TokSymbol -> Bool"
+  , "is t s = tokenText t == tsText s"
+  , emptyDoc
+  , "-- | Check if token is one of the given toksymbols."
+  , "isTokenIn :: [TokSymbol] -> Token -> Bool"
+  , "isTokenIn ts = \\case"
+  , "  PT _ (TK t) -> t `elem` ts"
+  , "  _ -> False"
   , emptyDoc
   , "-- | Get the position immediately to the right of the given token."
   , "--   If no token is given, gets the first position in the file."
-  , "afterPrev :: Maybe Token -> Position"
+  , "afterPrev :: Maybe Token -> Posn"
   , "afterPrev = maybe (Pn 0 1 1) nextPos"
   , emptyDoc
   , "-- | Get the position immediately to the right of the given token."
-  , "nextPos :: Token -> Position"
+  , "nextPos :: Token -> Posn"
   , "nextPos t = Pn (g + s) l (c + s + 1)"
   , "  where"
-  , "  Pn g l c = tokenPosn t"
-  , "  s        = tokenLength t"
+  , "    Pn g l c = tokenPosn t"
+  , "    s = tokenLength t"
   , emptyDoc
   , "-- | Get the number of characters in the token."
   , "tokenLength :: Token -> Int"
   , "tokenLength = length . prToken"
   , emptyDoc
   , "-- | Create a position symbol token."
-  , "sToken :: Position -> TokSymbol -> Token"
-  , "sToken p t = PT p $ TK t"
-  , emptyDoc
-  , "-- | Get the line number of a token."
-  , "line :: Token -> Line"
-  , "line = fst . tokenLineCol"
-  , emptyDoc
-  , "-- | Get the column number of a token."
-  , "column :: Token -> Column"
-  , "column = snd . tokenLineCol"
-  , emptyDoc
-  , "-- | Is the following token on a new line?"
-  , "newLine :: Maybe Token -> Token -> Bool"
-  , "newLine pt t0 = maybe True ((line t0 >) . line) pt"
-  , emptyDoc
-  , "-- | Check if a word is a layout start token."
-  , "isLayout :: Token -> Maybe LayoutDelimiters"
-  , "isLayout = \\case"
-  , "  PT _ (TK t) -> lookup t layoutWords"
-  , "  _ -> Nothing"
-  , emptyDoc
-  , "-- | Check if a token is one of the given symbols."
-  , "isTokenIn :: [TokSymbol] -> Token -> Bool"
-  , "isTokenIn ts = \\case"
-  , "  PT _ (TK t) -> t `elem` ts"
-  , "  _ -> False"
-  , emptyDoc
-  , "-- | Check if a token is a layout stop token."
-  , "isStop :: Token -> Bool"
-  , "isStop = isTokenIn layoutStopWords"
-  , emptyDoc
-  , "-- | Check if a token is the layout open token."
-  , "isLayoutOpen :: Token -> Bool"
-  , "isLayoutOpen = isTokenIn layoutOpen"
-  , emptyDoc
-  , "-- | Check if a token is the layout separator token."
-  , "isLayoutSep :: Token -> Bool"
-  , "isLayoutSep = isTokenIn layoutSep"
-  , emptyDoc
-  , "-- | Check if a token is the layout close token."
-  , "isLayoutClose :: Token -> Bool"
-  , "isLayoutClose = isTokenIn layoutClose"
-  , emptyDoc
-  , "-- | Check if a token is an opening parenthesis."
-  , "isParenOpen :: Token -> Bool"
-  , "isParenOpen = isTokenIn parenOpen"
-  , emptyDoc
-  , "-- | Check if a token is a closing parenthesis."
-  , "isParenClose :: Token -> Bool"
-  , "isParenClose = isTokenIn parenClose"
+  , "posToken :: TokSymbol -> Posn -> Token"
+  , "posToken t p = PT p $ TK t"
   ]
-
   where
 
-    symbolsAndKeywords = _lbnfSymbolsKeywords lbnf
-
-    semiColonId = fromJust $ Map.lookup ";" symbolsAndKeywords
-    lBraceId    = fromJust $ Map.lookup "{" symbolsAndKeywords
-    rBraceId    = fromJust $ Map.lookup "}" symbolsAndKeywords
-    lParenId    = fromJust $ Map.lookup "(" symbolsAndKeywords
-    rParenId    = fromJust $ Map.lookup ")" symbolsAndKeywords
-
-    delimiterTokSymbol = printTokSymbol (";", semiColonId)
-
-    startNames = theKeyword <$> Map.keys (_lbnfLayoutStart lbnf)
-    startIds = snd <$>
-      Map.toList (
-      Map.filterWithKey
-      (\ k _ -> k `elem` startNames)
-      (_lbnfSymbolsKeywords lbnf) )
-    startSymbols = zip (toList <$> startNames) startIds
-
-    stopNames = theKeyword <$> Map.keys (_lbnfLayoutStop lbnf)
-    stopIds = snd <$>
-      Map.toList (
-      Map.filterWithKey
-      (\ k _ -> k `elem` stopNames)
-      (_lbnfSymbolsKeywords lbnf) )
-    stopSymbols = zip (toList <$> stopNames) stopIds
-
-    top = _lbnfLayoutTop lbnf
-
-    layoutWords :: Doc ()
-    layoutWords = vsep
-      [ "layoutWords :: [(TokSymbol, LayoutDelimiters)]"
-      , "layoutWords = ["
-      , indent 2 $
-        vsep (punctuate comma $ printTuple <$> startSymbols) <+> rbracket
+    layoutTokens :: Doc ()
+    layoutTokens = vsep
+      [ "indent', dedent', newline' :: TokSymbol"
+        , "indent'  = " <+> printTokSymbol ("indent", indentId)
+        , "dedent'  = " <+> printTokSymbol ("dedent", dedentId)
+        , "newline' = " <+> printTokSymbol ("newline", newlineId)
       ]
-      where
-        printTuple :: (String, Int) -> Doc ()
-        printTuple s@(_, _) = vsep
-          [ lparen <+> printTokSymbol s
-          , ", LayoutDelimiters" <+>
-            parens (printTokSymbol (";", semiColonId)) <+>
-            parens ("Just" <+> parens (printTokSymbol ("{", lBraceId))) <+>
-            parens ("Just" <+> parens (printTokSymbol ("}", rBraceId)))
-          , rparen
-          ]
 
-    layoutStop :: Doc ()
-    layoutStop = vsep
-      [ "layoutStopWords :: [TokSymbol]"
-      , "layoutStopWords =" <+>
-        brackets (hsep ( punctuate comma (printTokSymbol <$> stopSymbols)))
+    layoutDelimiters :: Doc ()
+    layoutDelimiters = vsep
+      [ "layoutDelimiters :: [OptDs]"
+        , "layoutDelimiters = ["
+        , indent 2 $ 
+          vsep (punctuate comma $ printTuple <$> layoutSymbols) <+> rbracket
+      ]
+      where 
+        printTuple :: ((String, Int), Maybe (String, Int)) -> Doc ()
+        printTuple (start, optStop) = vsep
+          [ "OptDs" <+> parens ("Just" <+> parens (printTokSymbol start)) <+> 
+            case optStop of 
+              Nothing   -> "Nothing"
+              Just stop -> "$ Just" <+> parens (printTokSymbol stop)
+          ]
+          
+    escapeDelimiters :: Doc ()
+    escapeDelimiters = vsep 
+      [ "escapeDelimiters :: [Ds] "
+      , "escapeDelimiters = [" 
+      , indent 2 $
+        vsep (punctuate comma $ printTuple <$> escLayoutSymbols) <+> rbracket
+      ]
+      where 
+        printTuple :: ((String, Int), (String, Int)) -> Doc ()
+        printTuple (start, stop) = vsep 
+          [ "Ds" <+> parens (printTokSymbol start) <+> parens (printTokSymbol stop)]
+
+    lineJoiners :: Doc ()
+    lineJoiners = vsep 
+      [ "lineJoiners :: [TokSymbol]"
+        , "lineJoiners = ["
+        , indent 2 $
+          vsep (punctuate comma $ printTokSymbol <$> lineJoinSymbols)
+          <+> rbracket
       ]
 
     printTokSymbol :: (String, Int) -> Doc ()
     printTokSymbol  (tokName, tokId) =
       "TokSymbol" <+> dquotes (fromString tokName) <+> fromString (show tokId)
+
+    symbolsAndKeywords = _lbnfSymbolsKeywords lbnf
+
+    indentId    = fromJust $ Map.lookup "indent" symbolsAndKeywords
+    dedentId    = fromJust $ Map.lookup "dedent" symbolsAndKeywords
+    newlineId   = fromJust $ Map.lookup "newline" symbolsAndKeywords
+
+    layoutSymbols = (\(start, (optStop, _)) -> (withId start, withId <$> optStop)) <$> Map.toList (_lbnfLayoutKeywords lbnf)
+    escLayoutSymbols = (\(start, (stop, _)) -> (withId start, withId stop)) <$> Map.toList (_lbnfLayoutEscKeywords lbnf)
+    lineJoinSymbols = withId <$> Map.keys (_lbnfLayoutLineJoins lbnf)
+
+    withId keyword = let  symbol = theKeyword keyword
+                          id = fromJust $ Map.lookup symbol symbolsAndKeywords in 
+                          (toList symbol, id)

@@ -125,6 +125,7 @@ annotations items = ann <$> items
   where
     ann :: Item' String1 -> String
     ann (Terminal _) = "keyword"
+    ann (LTerminal _) = "keyword"
     ann (NTerminal category) = case category of
       Cat bc -> case bc of
         BuiltinCat _ -> ""
