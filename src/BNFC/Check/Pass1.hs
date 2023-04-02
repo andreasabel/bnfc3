@@ -104,14 +104,20 @@ checkDef def =
     A.Rules      (Just p) x rhs     -> may (useCats rhs >> addKeywords rhs) =<< do
                                        addCat p (ruleKind RRules) $ identifierToCat x
     A.Entryp     _        cats      -> useCats cats >> nop
+    A.LBlock     (Just p) _ _ cats  -> mapM_ (addListCat p) cats >> useCats cats >> nop
+
     -- Ignore these definitions forms in pass 1:
-    A.Function{}   -> nop
+    A.Function{}    -> nop
     -- Lexer stuff:
-    A.Comment{}    -> nop
-    A.Comments{}   -> nop
-    A.Layout{}     -> nop
-    A.LayoutStop{} -> nop
-    A.LayoutTop{}  -> nop
+    A.Comment{}     -> nop
+    A.Comments{}    -> nop
+    A.LStart{}      -> nop
+    A.LStartStop{}  -> nop
+    A.LEStart{}     -> nop
+    A.LEStartStop{} -> nop
+    A.LEToplevel{}  -> nop
+    A.LOffside{}    -> nop
+    A.LLineJoin{}   -> nop
     A.Rule       Nothing _ _ _     -> panic panicStr
     A.Internal   Nothing _ _ _     -> panic panicStr
     A.Token      Nothing _ _       -> panic panicStr
@@ -121,6 +127,7 @@ checkDef def =
     A.Delimiters Nothing _ _ _ _ _ -> panic panicStr
     A.Coercions  Nothing _ _       -> panic panicStr
     A.Rules      Nothing _ _       -> panic panicStr
+    A.LBlock     Nothing _ _ _     -> panic panicStr
 
   where
   nop = return $ Just def
@@ -203,6 +210,7 @@ instance AddCategories A.Item where
   addCategories = \case
     A.NTerminal _ c -> addCategories c
     A.Terminal  _ _ -> return ()
+    A.LTerminal _ _ -> return ()
 
 -- * Collecting keywords
 ---------------------------------------------------------------------------
@@ -222,11 +230,22 @@ instance AddKeywords a => AddKeywords [a] where
 instance AddKeywords A.RHS where
   addKeywords (A.RHS _ rhs) = addKeywords rhs
 
+instance ToPosition p => AddKeywords (p, A.Separator) where 
+  addKeywords (p, s) = case s of  
+    A.SSeparator _ str -> addKeywords (p, str)
+    A.LSeparator _     -> addKeywords (p, "newline")
+
 instance AddKeywords A.Item where
   addKeywords = \case
     A.Terminal (Just p) s -> addKeywords (p, s)
     A.Terminal Nothing  _ -> panic "postion cannot be Nothing"
     A.NTerminal{}  -> return ()
+    A.LTerminal (Just p) l -> 
+      case l of 
+        (A.Indent _)  -> addKeywords (p, "indent")
+        (A.Dedent _)  -> addKeywords (p, "dedent")
+        (A.Newline _) -> addKeywords (p, "newline")
+    A.LTerminal Nothing  _ -> panic "postion cannot be Nothing"
 
 -- * Utilities
 ---------------------------------------------------------------------------

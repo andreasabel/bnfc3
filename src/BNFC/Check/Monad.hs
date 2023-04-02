@@ -125,6 +125,8 @@ data RecoverableError
       -- ^ Invalid type for label @(:)@.
   | InvalidLabelSg   FunType
       -- ^ Invalid type for label @(:[])@.
+  | InvalidLabelBlock FunType 
+      -- ^ Invalid type for label @block@.
   | InvalidLabelWild FunType
       -- ^ Invalid type for label @_@.
   --- Type checking expressions
@@ -333,6 +335,9 @@ instance Pretty RecoverableError where
 
     InvalidLabelWild t ->
       "Coercion label '_' cannot be used for rule of type" <+> quote t <> dot
+
+    InvalidLabelBlock t -> 
+        "Layout block label 'block' cannot be used for rule of type" <+> quote t <> dot
 
   --- Type checking expressions
     IgnoringUndeclaredFunction ->

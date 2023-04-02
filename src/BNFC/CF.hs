@@ -80,52 +80,64 @@ data LBNF = LBNF
        -- ^ Line comment pragmas by position, e.g. @comment "--"@.
   , _lbnfBlockComments  :: BlockComments
        -- ^ Block comment pragmas by position, e.g. @comment "{-" "-}"@.
-  , _lbnfLayoutStart    :: LayoutKeywords
-       -- ^ @layout@ start keywords with the pragma position.
+  --- layout components
+  , _lbnfLayoutKeywords :: LayoutKeywords
+       -- ^ @layout start@, and possibly @stop@, keywords with the pragma position.
        --   Keywords are members of '_lbnfKeywords'.
-  , _lbnfLayoutStop     :: LayoutKeywords
-       -- ^ @layout stop@ keywords with the pragma position.
-       --   Disjoint from '_lbnfLayout'.
+  , _lbnfLayoutEscKeywords :: LayoutEscKeywords
+       -- ^ @layout escape start@, and possibly @stop@, keywords with the pragma position.
+       --   Disjoint from '_lbnfLayoutKeywords'.
        --   Keywords are members of '_lbnfKeywords'.
-  , _lbnfLayoutTop      :: Maybe Position
-       -- ^ 'Position' of @layout toplevel@, if present.
+  , _lbnfLayoutLineJoins :: LayoutLineJoins
+       -- ^ @layout linejoin@ keywords with the pragma position.
+       --   Keywords are members of '_lbnfKeywords'.
+  , _lbnfLayoutOffside  :: Bool
+       -- ^ The offside rule applies if @layout offside@ is present.
+  , _lbnfLayoutTop      :: Bool
+       -- ^ The toplevel block is an escaped block if @layout escape toplevel@ is present.
   }
   deriving Show
 
-type Signature       = Map LabelName (WithPosition FunType)
-type Functions       = Map LabelName (WithPosition Function)
-type ASTRules        = Map Cat (Map Label (WithPosition ARuleRHS))
-type ASTRulesAP      = Map Type (Map Label ([Type], (Integer, WithPosition ARHS)))
-type ParserRules     = Map Cat (Map RHS (WithPosition RuleLabel))
-type EntryPoints     = Map Cat (List1 Position)
-type UsedBuiltins    = Map BuiltinCat (List1 Position)
-type TokenDefs       = Map CatName (WithPosition TokenDef)
-type KeywordUses     = Map Keyword (List1 Position)
-type SymbolUses      = Map Symbol (List1 Position)
-type SymbolsKeywords = Map String1 Int
-type LineComments    = Map Position LineComment
-type BlockComments   = Map Position BlockComment
-type LayoutKeywords  = Map Keyword Position
+type Signature          = Map LabelName (WithPosition FunType)
+type Functions          = Map LabelName (WithPosition Function)
+type ASTRules           = Map Cat (Map Label (WithPosition ARuleRHS))
+type ASTRulesAP         = Map Type (Map Label ([Type], (Integer, WithPosition ARHS)))
+type ParserRules        = Map Cat (Map RHS (WithPosition RuleLabel))
+type EntryPoints        = Map Cat (List1 Position)
+type UsedBuiltins       = Map BuiltinCat (List1 Position)
+type TokenDefs          = Map CatName (WithPosition TokenDef)
+type KeywordUses        = Map Keyword (List1 Position)
+type SymbolUses         = Map Symbol (List1 Position)
+type SymbolsKeywords    = Map String1 Int
+type LineComments       = Map Position LineComment
+type BlockComments      = Map Position BlockComment
+type LayoutKeywords     = Map Keyword (Maybe Keyword, Position)
+type LayoutEscKeywords  = Map Keyword (Keyword, Position)
+type LayoutLineJoins    = Map Keyword Position
+
+type LayoutStop = Maybe Keyword
 
 initLBNF :: LBNF
 initLBNF = LBNF
-  { _lbnfSignature          = mempty
-  , _lbnfFunctions          = mempty
-  , _lbnfASTRules           = mempty
-  , _lbnfASTRulesAP         = mempty
-  , _lbnfASTBuiltins        = mempty
-  , _lbnfParserRules        = mempty
-  , _lbnfParserBuiltins     = mempty
-  , _lbnfEntryPoints        = mempty
-  , _lbnfTokenDefs          = mempty
-  , _lbnfKeywords           = mempty
-  , _lbnfSymbols            = mempty
-  , _lbnfSymbolsKeywords    = mempty
-  , _lbnfLineComments       = mempty
-  , _lbnfBlockComments      = mempty
-  , _lbnfLayoutStart        = mempty
-  , _lbnfLayoutStop         = mempty
-  , _lbnfLayoutTop          = Nothing
+  { _lbnfSignature           = mempty
+  , _lbnfFunctions           = mempty
+  , _lbnfASTRules            = mempty
+  , _lbnfASTRulesAP          = mempty
+  , _lbnfASTBuiltins         = mempty
+  , _lbnfParserRules         = mempty
+  , _lbnfParserBuiltins      = mempty
+  , _lbnfEntryPoints         = mempty
+  , _lbnfTokenDefs           = mempty
+  , _lbnfKeywords            = mempty
+  , _lbnfSymbols             = mempty
+  , _lbnfSymbolsKeywords     = mempty
+  , _lbnfLineComments        = mempty
+  , _lbnfBlockComments       = mempty
+  , _lbnfLayoutKeywords      = mempty
+  , _lbnfLayoutEscKeywords   = mempty
+  , _lbnfLayoutLineJoins     = mempty
+  , _lbnfLayoutOffside       = False
+  , _lbnfLayoutTop           = False
   }
 
 -- -- | A (non-token) category is defined by one or more rules.
@@ -168,9 +180,6 @@ newtype LineComment = LineComment String1
   deriving (Show)
 data BlockComment = BlockComment String1 String1
   deriving (Show)
-
--- newtype LayoutKeyword = LayoutKeyword String
--- newtype LayoutStop    = LayoutStop String
 
 -- * Categories
 ---------------------------------------------------------------------------
@@ -292,6 +301,19 @@ data Label
   | LCons          -- ^ list constructor @(:)@
   deriving (Eq, Ord, Show)
 
+-- * Layout terminals 
+---------------------------------------------------------------------------
+data LTerminal'
+  = Indent
+  | Dedent
+  | Newline
+  deriving (Eq, Ord)
+
+instance Show LTerminal' where
+  show Indent = "indent"
+  show Dedent = "dedent"
+  show Newline = "newline"
+
 -- * Rule definition
 ---------------------------------------------------------------------------
 
@@ -302,6 +324,8 @@ data Item' a
       -- ^ Keyword or symbol (not represented in AST).
   | NTerminal Cat
       -- ^ Category (represented in AST).
+  | LTerminal LTerminal'
+      -- ^ Layout keyword or symbol (not represented in AST)
   deriving (Eq, Ord, Show, Functor, Foldable, Traversable)
 
 type AItem = Item' String1  -- ^ AST/printer flavor.
@@ -672,8 +696,8 @@ printRhsCats :: [Item' a] -> [String]
 printRhsCats = mapMaybe printItemCat
   where
     printItemCat :: Item' a -> Maybe String
-    printItemCat (Terminal _)    = Nothing
     printItemCat (NTerminal cat) = Just $ printCatName cat
+    printItemCat _               = Nothing
 
 -- | Print rhs @Item@s, both non terminals and terminals.
 printRHS :: [Item' Keyword] -> [String]
@@ -682,42 +706,47 @@ printRHS items = printItem <$> items
   printItem :: Item' Keyword -> String
   printItem (Terminal k)    = "'" ++ (escapeChars . toList . theKeyword) k ++ "'"
   printItem (NTerminal cat) = printCatNamePrec' cat
-
+  printItem (LTerminal t)   = case t of 
+                                Indent  -> "indent"
+                                Dedent  -> "dedent"
+                                Newline -> "newline"
 
 -- | Get @Cat@s in a rhs.
 getRhsCats :: [Item' a] -> [Cat]
 getRhsCats = mapMaybe getItemCat
   where
     getItemCat :: Item' a -> Maybe Cat
-    getItemCat (Terminal _)    = Nothing
     getItemCat (NTerminal cat) = Just cat
+    getItemCat _               = Nothing
 
 
 printItemName :: Item' String1 -> String
 printItemName (Terminal s1)   = '"' : (escapeChars . toList) s1 ++ ['"']
 printItemName (NTerminal cat) = printCatNamePrec cat
+printItemName (LTerminal t)   = show t
 
 isNTerminal :: Item' a -> Bool
-isNTerminal (Terminal _)  = False
 isNTerminal (NTerminal _) = True
+isNTerminal _             = False
 
 isItemListCat :: Item' a -> Bool
-isItemListCat (Terminal _)  = False
 isItemListCat (NTerminal cat) = case cat of
   (Cat _)         -> False
   (ListCat _)     -> True
   (CoerceCat _ _) -> False
+isItemListCat _    = False
 
 isItemBuiltin :: Item' a -> Bool
-isItemBuiltin (Terminal _)  = False
 isItemBuiltin (NTerminal cat) = isCatBuiltin cat
+isItemBuiltin _               = False
 
 -- | Get the non-terminals of a rhs in left-to-right order.
 --
 rhsCats :: RHS' a -> [Cat]
 rhsCats = mapMaybe $ \case
-    Terminal{}  -> Nothing
     NTerminal c -> Just c
+    Terminal{}  -> Nothing
+    LTerminal{} -> Nothing
 
 -- | Get the types of a rhs.
 --
@@ -840,14 +869,21 @@ lookupRHS cat rhs = Map.lookup rhs <=< Map.lookup cat
 -- ** Layouts.
 ---------------------------------------------------------------------------
 
--- This function doesn't check for layout stop since a layout stop can not
--- occur without a layout start. This is checked in the checks performed before
--- the state initialization.
+-- This function doesn't check for layout escape keywords since they only 
+-- have an escaping effect if the language is declared layout senstitive by 
+-- some of the other layout pragmas. This is checked before the state 
+-- initialization.
 layoutsAreUsed :: LBNF -> Bool
 layoutsAreUsed lbnf =
-  isJust (_lbnfLayoutTop lbnf)
+  all (flip Map.member $ _lbnfSymbolsKeywords lbnf) ["indent", "dedent", "newline"]
   ||
-  not (Map.null (_lbnfLayoutStart lbnf))
+  _lbnfLayoutOffside lbnf
+  ||
+  _lbnfLayoutTop lbnf
+  ||
+  not (Map.null (_lbnfLayoutLineJoins lbnf))
+  || 
+  not (Map.null (_lbnfLayoutKeywords lbnf))
 
 ---------------------------------------------------------------------------
 -- Pretty-printing
