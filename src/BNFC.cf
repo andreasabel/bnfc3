@@ -22,6 +22,7 @@ Rule .    Def ::= Label "." Cat "::=" RHS ;
 -- Items
 Terminal  . Item ::= String ;
 NTerminal . Item ::= Cat ;
+LTerminal . Item ::= LTerminal ; -- Layout terminal
 
 terminator Item "" ;
 
@@ -45,12 +46,15 @@ Internal .  Def ::= "internal" Label "." Cat "::=" RHS    ; -- No parsing, AST a
 Token.      Def ::=            "token" Identifier Reg     ; -- Lexer token
 PosToken.   Def ::= "position" "token" Identifier Reg     ; -- Lexer token with position info
 Entryp.     Def ::= "entrypoints" [Cat]                   ; -- Names of parsers
-Separator.  Def ::= "separator"   MinimumSize Cat String  ; -- List
-Terminator. Def ::= "terminator"  MinimumSize Cat String  ; -- List
+Separator.  Def ::= "separator"   MinimumSize Cat Separator  ; -- List
+Terminator. Def ::= "terminator"  MinimumSize Cat Separator  ; -- List
 Delimiters. Def ::= "delimiters"  Cat String String Separation MinimumSize;
 Coercions.  Def ::= "coercions"   Identifier Integer      ; -- Embeddings and parenthesized exprs.
 Rules.      Def ::= "rules"       Identifier "::=" [RHS]  ; -- Automatically generated lables (e.g. enums)
 Function.   Def ::= "define"      Identifier [Arg] "=" Exp;
+
+SSeparator. Separator ::= String                          ; 
+LSeparator. Separator ::= "newline"                       ;
 
 Arg.        Arg ::= Identifier ;
 separator   Arg "" ;
@@ -61,9 +65,21 @@ SepTerm.    Separation ::= "terminator" String;
 SepSepar.   Separation ::= "separator"  String;
 
 -- Layout
-Layout.     Def ::= "layout" [String]        ; -- Layout start keywords
-LayoutStop. Def ::= "layout" "stop" [String] ; -- Layout stop keywords
-LayoutTop.  Def ::= "layout" "toplevel"      ; -- Should the toplevel be a block?
+Indent.     LTerminal ::= "indent"  ; -- Indent terminal
+Dedent.     LTerminal ::= "dedent"  ; -- Dedent terminal
+Newline.    LTerminal ::= "newline" ; -- Newline terminal
+
+LStart.         Def ::= "layout" "start" String                         ; -- Layout start delimiter
+LStartStop.     Def ::= "layout" "start" String "stop" String           ; -- Layout start and stop delimiters
+LEStart.        Def ::= "layout" "escape" "start" String                ; -- Layout escape delimiters
+LEStartStop.    Def ::= "layout" "escape" "start" String "stop" String  ; -- Layout escape delimiters
+LEToplevel.     Def ::= "layout" "toplevel"                             ; -- Toplevel block is an escaped block
+LOffside.       Def ::= "layout" "offside"                              ; -- Offside rule rules
+LLineJoin.      Def ::= "layout" "linejoin" [String]                    ; -- Line joining tokens
+LBlock.         Def ::= "layout" "block" PfenningSafe MinimumSize [Cat] ; -- Layout block macro
+
+Safe.   PfenningSafe ::= "safe"                                         ; 
+Unsafe. PfenningSafe ::= ""                                             ;
 
 separator nonempty String "," ;
 

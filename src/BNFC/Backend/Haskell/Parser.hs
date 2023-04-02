@@ -322,6 +322,7 @@ constructRule functor absName (rhs, label) =
     actionPos = case rhs of
       []                -> fromString $ absName ++ "." ++ noPosConstr
       (NTerminal _) : _ -> "fst $1"
+      (LTerminal _) : _ -> "fst $1"
       (Terminal _) : _  -> "uncurry" <+> qualified posConstr <+> "(tokenLineCol $1)"
 
     actionValue :: Doc ()
