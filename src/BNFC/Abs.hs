@@ -42,7 +42,7 @@ data Def' a
     | LEToplevel a
     | LOffside a
     | LLineJoin a [String]
-    | LBlock a (PfenningSafe' a) (MinimumSize' a) [Cat' a]
+    | LBlock a (Cat' a) (Cat' a) (MinimumSize' a)
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Item = Item' BNFC'Position
@@ -76,10 +76,6 @@ data Separation' a
 
 type LTerminal = LTerminal' BNFC'Position
 data LTerminal' a = Indent a | Dedent a | Newline a
-  deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
-
-type PfenningSafe = PfenningSafe' BNFC'Position
-data PfenningSafe' a = Safe a | Unsafe a
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Exp = Exp' BNFC'Position
@@ -206,11 +202,6 @@ instance HasPosition LTerminal where
     Indent p -> p
     Dedent p -> p
     Newline p -> p
-
-instance HasPosition PfenningSafe where
-  hasPosition = \case
-    Safe p -> p
-    Unsafe p -> p
 
 instance HasPosition Exp where
   hasPosition = \case

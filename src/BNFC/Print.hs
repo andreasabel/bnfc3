@@ -49,7 +49,7 @@ render d = rend 0 False (map ($ "") $ d []) ""
       [";"]        -> char ';'
       ";"      :ts -> char ';' . new i ts
       t  : ts@(s:_) | closingOrPunctuation s
-                   -> pending . showString t . rend i False ts
+                    -> pending . showString t . rend i False ts
       t        :ts -> pending . space t      . rend i False ts
       []           -> id
     where
@@ -170,7 +170,7 @@ instance Print (BNFC.Abs.Def' a) where
     BNFC.Abs.LEToplevel _ -> prPrec i 0 (concatD [doc (showString "layout"), doc (showString "toplevel")])
     BNFC.Abs.LOffside _ -> prPrec i 0 (concatD [doc (showString "layout"), doc (showString "offside")])
     BNFC.Abs.LLineJoin _ strs -> prPrec i 0 (concatD [doc (showString "layout"), doc (showString "linejoin"), prt 0 strs])
-    BNFC.Abs.LBlock _ pfenningsafe minimumsize cats -> prPrec i 0 (concatD [doc (showString "layout"), doc (showString "block"), prt 0 pfenningsafe, prt 0 minimumsize, prt 0 cats])
+    BNFC.Abs.LBlock _ cat1 cat2 minimumsize -> prPrec i 0 (concatD [doc (showString "layout"), doc (showString "block"), prt 0 cat1, prt 0 cat2, prt 0 minimumsize])
 
 instance Print (BNFC.Abs.Item' a) where
   prt i = \case
@@ -224,11 +224,6 @@ instance Print (BNFC.Abs.LTerminal' a) where
     BNFC.Abs.Indent _ -> prPrec i 0 (concatD [doc (showString "indent")])
     BNFC.Abs.Dedent _ -> prPrec i 0 (concatD [doc (showString "dedent")])
     BNFC.Abs.Newline _ -> prPrec i 0 (concatD [doc (showString "newline")])
-
-instance Print (BNFC.Abs.PfenningSafe' a) where
-  prt i = \case
-    BNFC.Abs.Safe _ -> prPrec i 0 (concatD [doc (showString "safe")])
-    BNFC.Abs.Unsafe _ -> prPrec i 0 (concatD [])
 
 instance Print [String] where
   prt _ [] = concatD []

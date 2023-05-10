@@ -76,10 +76,7 @@ LEStartStop.    Def ::= "layout" "escape" "start" String "stop" String  ; -- Lay
 LEToplevel.     Def ::= "layout" "toplevel"                             ; -- Toplevel block is an escaped block
 LOffside.       Def ::= "layout" "offside"                              ; -- Offside rule rules
 LLineJoin.      Def ::= "layout" "linejoin" [String]                    ; -- Line joining tokens
-LBlock.         Def ::= "layout" "block" PfenningSafe MinimumSize [Cat] ; -- Layout block macro
-
-Safe.   PfenningSafe ::= "safe"                                         ; 
-Unsafe. PfenningSafe ::= ""                                             ;
+LBlock.         Def ::= "layout" "block" Cat Cat MinimumSize            ; -- Layout block macro
 
 separator nonempty String "," ;
 

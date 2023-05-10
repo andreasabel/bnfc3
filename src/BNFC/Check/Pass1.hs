@@ -91,21 +91,25 @@ checkGrammar (A.Grammar p defs) = A.Grammar p . catMaybes <$> mapM checkDef defs
 checkDef :: A.Def -> M (Maybe A.Def)
 checkDef def =
   case def of
-    A.Rule       (Just p) _ cat rhs -> may (useCats rhs >> addKeywords rhs) =<< do
-                                       addCat p (ruleKind $ ROrdinary Parseable) cat
-    A.Internal   (Just p) _ cat rhs -> may (useCatsInternal rhs) =<< do   -- no keywords when 'internal'!
-                                       addCat p (ruleKind $ ROrdinary Internal ) cat
-    A.Token      (Just p) x _       -> addCat p (KToken NoPositionToken) $ identifierToCat x
-    A.PosToken   (Just p) x _       -> addCat p (KToken   PositionToken) $ identifierToCat x
-    A.Separator  (Just p) _ cat s   -> may (useCats cat >> addKeywords (p, s)) =<< addListCat p cat
-    A.Terminator (Just p) _ cat s   -> may (useCats cat >> addKeywords (p, s)) =<< addListCat p cat
-    A.Delimiters (Just p) _ _ _ _ _ -> failure p DelimitersNotSupported
-    A.Coercions  (Just p) x n       -> may (addKeywords [(p, "("), (p, ")")]) =<< addCoercions p x n
-    A.Rules      (Just p) x rhs     -> may (useCats rhs >> addKeywords rhs) =<< do
-                                       addCat p (ruleKind RRules) $ identifierToCat x
-    A.Entryp     _        cats      -> useCats cats >> nop
-    A.LBlock     (Just p) _ _ cats  -> mapM_ (addListCat p) cats >> useCats cats >> nop
-
+    A.Rule       (Just p) _ cat rhs     -> checkRule p cat rhs
+    A.Internal   (Just p) _ cat rhs     -> may (useCatsInternal rhs) =<< do   -- no keywords when 'internal'!
+                                           addCat p (ruleKind $ ROrdinary Internal ) cat
+    A.Token      (Just p) x _           -> addCat p (KToken NoPositionToken) $ identifierToCat x
+    A.PosToken   (Just p) x _           -> addCat p (KToken   PositionToken) $ identifierToCat x
+    A.Separator  (Just p) _ cat s       -> checkList p cat s
+    A.Terminator (Just p) _ cat s       -> checkList p cat s
+    A.Delimiters (Just p) _ _ _ _ _     -> failure p DelimitersNotSupported
+    A.Coercions  (Just p) x n           -> may (addKeywords [(p, "("), (p, ")")]) =<< addCoercions p x n
+    A.Rules      (Just p) x rhs         -> may (useCats rhs >> addKeywords rhs) =<< do
+                                           addCat p (ruleKind RRules) $ identifierToCat x
+    A.Entryp     _        cats          -> useCats cats >> nop
+    A.LLineJoin  (Just p) ss          -> may (addKeywords [(p, s) | s <- ss]) $ Just (A.LLineJoin (Just p) ss)
+    A.LBlock  p'@(Just p) bcat cat _    -> do
+                                            _    <- checkList p cat (A.LSeparator p')
+                                            bdef <- checkRule p bcat (A.RHS p' [(A.LTerminal p' $ A.Indent p'), 
+                                                                                (A.NTerminal p' $ A.ListCat p' cat), 
+                                                                                (A.LTerminal p' $ A.Dedent p')])
+                                            return $ bdef
     -- Ignore these definitions forms in pass 1:
     A.Function{}    -> nop
     -- Lexer stuff:
@@ -117,7 +121,6 @@ checkDef def =
     A.LEStartStop{} -> nop
     A.LEToplevel{}  -> nop
     A.LOffside{}    -> nop
-    A.LLineJoin{}   -> nop
     A.Rule       Nothing _ _ _     -> panic panicStr
     A.Internal   Nothing _ _ _     -> panic panicStr
     A.Token      Nothing _ _       -> panic panicStr
@@ -127,6 +130,7 @@ checkDef def =
     A.Delimiters Nothing _ _ _ _ _ -> panic panicStr
     A.Coercions  Nothing _ _       -> panic panicStr
     A.Rules      Nothing _ _       -> panic panicStr
+    A.LLineJoin  Nothing _         -> panic panicStr
     A.LBlock     Nothing _ _ _     -> panic panicStr
 
   where
@@ -135,6 +139,10 @@ checkDef def =
   skip = (Nothing <$)
   failure p err = skip $ atPosition p $ recoverableError err
   panicStr = "position cannot be Nothing"
+
+  checkRule p cat rhs = may (useCats rhs >> addKeywords rhs) =<< do
+                        addCat p (ruleKind $ ROrdinary Parseable) cat
+  checkList p cat s = may (useCats cat >> addKeywords (p, s)) =<< addListCat p cat
 
   -- Run a computation if definition wasn't dropped.
   may :: M () -> Maybe A.Def -> M (Maybe A.Def)

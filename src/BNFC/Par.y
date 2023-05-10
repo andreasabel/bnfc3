@@ -21,7 +21,6 @@ module BNFC.Par
   , pListArg
   , pSeparation
   , pLTerminal
-  , pPfenningSafe
   , pListString
   , pExp
   , pExp1
@@ -57,7 +56,6 @@ import BNFC.Lex
 %name pListArg_internal ListArg
 %name pSeparation_internal Separation
 %name pLTerminal_internal LTerminal
-%name pPfenningSafe_internal PfenningSafe
 %name pListString_internal ListString
 %name pExp_internal Exp
 %name pExp1_internal Exp1
@@ -112,17 +110,16 @@ import BNFC.Lex
   'offside'     { PT _ (TS _ 35)        }
   'position'    { PT _ (TS _ 36)        }
   'rules'       { PT _ (TS _ 37)        }
-  'safe'        { PT _ (TS _ 38)        }
-  'separator'   { PT _ (TS _ 39)        }
-  'start'       { PT _ (TS _ 40)        }
-  'stop'        { PT _ (TS _ 41)        }
-  'terminator'  { PT _ (TS _ 42)        }
-  'token'       { PT _ (TS _ 43)        }
-  'toplevel'    { PT _ (TS _ 44)        }
-  'upper'       { PT _ (TS _ 45)        }
-  '{'           { PT _ (TS _ 46)        }
-  '|'           { PT _ (TS _ 47)        }
-  '}'           { PT _ (TS _ 48)        }
+  'separator'   { PT _ (TS _ 38)        }
+  'start'       { PT _ (TS _ 39)        }
+  'stop'        { PT _ (TS _ 40)        }
+  'terminator'  { PT _ (TS _ 41)        }
+  'token'       { PT _ (TS _ 42)        }
+  'toplevel'    { PT _ (TS _ 43)        }
+  'upper'       { PT _ (TS _ 44)        }
+  '{'           { PT _ (TS _ 45)        }
+  '|'           { PT _ (TS _ 46)        }
+  '}'           { PT _ (TS _ 47)        }
   L_charac      { PT _ (TC _)           }
   L_doubl       { PT _ (TD _)           }
   L_integ       { PT _ (TI _)           }
@@ -178,7 +175,7 @@ Def
   | 'layout' 'toplevel' { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.LEToplevel (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1))) }
   | 'layout' 'offside' { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.LOffside (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1))) }
   | 'layout' 'linejoin' ListString { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.LLineJoin (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1)) (snd $3)) }
-  | 'layout' 'block' PfenningSafe MinimumSize ListCat { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.LBlock (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1)) (snd $3) (snd $4) (snd $5)) }
+  | 'layout' 'block' Cat Cat MinimumSize { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.LBlock (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1)) (snd $3) (snd $4) (snd $5)) }
 
 Item :: { (BNFC.Abs.BNFC'Position, BNFC.Abs.Item) }
 Item
@@ -234,11 +231,6 @@ LTerminal
   : 'indent' { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.Indent (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1))) }
   | 'dedent' { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.Dedent (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1))) }
   | 'newline' { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.Newline (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1))) }
-
-PfenningSafe :: { (BNFC.Abs.BNFC'Position, BNFC.Abs.PfenningSafe) }
-PfenningSafe
-  : 'safe' { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.Safe (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1))) }
-  | {- empty -} { (BNFC.Abs.BNFC'NoPosition, BNFC.Abs.Unsafe BNFC.Abs.BNFC'NoPosition) }
 
 ListString :: { (BNFC.Abs.BNFC'Position, [String]) }
 ListString
@@ -375,9 +367,6 @@ pSeparation = fmap snd . pSeparation_internal
 
 pLTerminal :: [Token] -> Err BNFC.Abs.LTerminal
 pLTerminal = fmap snd . pLTerminal_internal
-
-pPfenningSafe :: [Token] -> Err BNFC.Abs.PfenningSafe
-pPfenningSafe = fmap snd . pPfenningSafe_internal
 
 pListString :: [Token] -> Err [String]
 pListString = fmap snd . pListString_internal

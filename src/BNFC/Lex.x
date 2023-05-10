@@ -172,33 +172,32 @@ eitherResIdent tv s = treeFind resWords
 -- | The keywords and symbols of the language organized as binary search tree.
 resWords :: BTree
 resWords =
-  b "eps" 25
-    (b "[" 13
-       (b "." 7
-          (b "+" 4
-             (b ")" 2 (b "(" 1 N N) (b "*" 3 N N)) (b "-" 6 (b "," 5 N N) N))
-          (b ";" 10 (b "::=" 9 (b ":" 8 N N) N) (b "?" 12 (b "=" 11 N N) N)))
-       (b "comment" 19
-          (b "block" 16
-             (b "_" 15 (b "]" 14 N N) N) (b "coercions" 18 (b "char" 17 N N) N))
-          (b "delimiters" 22
-             (b "define" 21 (b "dedent" 20 N N) N)
-             (b "entrypoints" 24 (b "digit" 23 N N) N))))
-    (b "rules" 37
-       (b "linejoin" 31
-          (b "internal" 28
-             (b "indent" 27 (b "escape" 26 N N) N)
-             (b "letter" 30 (b "layout" 29 N N) N))
-          (b "nonempty" 34
-             (b "newline" 33 (b "lower" 32 N N) N)
-             (b "position" 36 (b "offside" 35 N N) N)))
-       (b "token" 43
-          (b "start" 40
-             (b "separator" 39 (b "safe" 38 N N) N)
-             (b "terminator" 42 (b "stop" 41 N N) N))
-          (b "{" 46
-             (b "upper" 45 (b "toplevel" 44 N N) N)
-             (b "}" 48 (b "|" 47 N N) N))))
+  b "entrypoints" 24
+    (b "?" 12
+       (b "-" 6
+          (b "*" 3 (b ")" 2 (b "(" 1 N N) N) (b "," 5 (b "+" 4 N N) N))
+          (b "::=" 9 (b ":" 8 (b "." 7 N N) N) (b "=" 11 (b ";" 10 N N) N)))
+       (b "coercions" 18
+          (b "_" 15
+             (b "]" 14 (b "[" 13 N N) N) (b "char" 17 (b "block" 16 N N) N))
+          (b "define" 21
+             (b "dedent" 20 (b "comment" 19 N N) N)
+             (b "digit" 23 (b "delimiters" 22 N N) N))))
+    (b "position" 36
+       (b "letter" 30
+          (b "indent" 27
+             (b "escape" 26 (b "eps" 25 N N) N)
+             (b "layout" 29 (b "internal" 28 N N) N))
+          (b "newline" 33
+             (b "lower" 32 (b "linejoin" 31 N N) N)
+             (b "offside" 35 (b "nonempty" 34 N N) N)))
+       (b "token" 42
+          (b "start" 39
+             (b "separator" 38 (b "rules" 37 N N) N)
+             (b "terminator" 41 (b "stop" 40 N N) N))
+          (b "{" 45
+             (b "upper" 44 (b "toplevel" 43 N N) N)
+             (b "}" 47 (b "|" 46 N N) N))))
   where
   b s n = B bs (TS bs n)
     where

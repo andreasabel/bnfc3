@@ -1,4 +1,5 @@
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE TemplateHaskell #-}
 
 -- | Second pass of processing a LBNF file.
@@ -168,7 +169,17 @@ checkDef def =
     A.Delimiters (Just _) _ _ _ _ _           -> panic "Delimiters should have been filtered in Pass1"
     A.Coercions  (Just p) x n                 -> checkCoercions (toPosition p) x n
     A.Rules      (Just p) x rhss              -> checkRules (toPosition p) x rhss
-    A.LBlock     (Just p) safe nonempty cats  -> mapM_ (checkLayoutBlock (toPosition p) safe nonempty) cats
+    A.LBlock  p'@(Just p) bcat cat nonempty   -> do 
+                                                  let 
+                                                    l = (A.Id p' (A.Identifier (p, (catName bcat))))
+                                                  checkList (toPosition p) nonempty cat (Terminator "newline")
+                                                  checkRule (toPosition p) Parseable l bcat (A.RHS p' [(A.LTerminal p' $ A.Indent p'), 
+                                                                                                       (A.NTerminal p' $ A.ListCat p' cat), 
+                                                                                                       (A.LTerminal p' $ A.Dedent p')])  -- undefined -- mapM_ (checkLayoutBlock (toPosition p) safe nonempty) cats
+                                                  where 
+                                                    catName = \case 
+                                                      A.IdCat _ (A.Identifier (_, name)) -> name
+                                                      A.ListCat _ cat -> catName cat 
     A.Entryp     (Just _) cats                -> mapM_ (addEntryPoint <=< checkCat) cats
       where
       addEntryPoint (WithPosition p c) = modifying lbnfEntryPoints $ Map.insertWith (<>) c $ singleton p
@@ -470,44 +481,6 @@ checkRules p (A.Identifier (_, x0)) rhss = do
         _             -> '_' :| show k
     addRule p FromRules Parseable cat (LId $ x <> l) arhs
 
--- | Add rules from the layout block pragma
-checkLayoutBlock :: Position -> A.PfenningSafe -> A.MinimumSize -> A.Cat -> M ()
-checkLayoutBlock p safe size cat0 = atPosition p $ do
-  WithPosition _ cat <- checkCat cat0
-  let
-    list = ListCat cat
-    block = Cat $ BaseCat $ (catToIdentifier cat) <> "s"
-    -- @asep@ is the separator including whitespace (Nothing for "")
-    -- Only one of these two is not null:
-    newline = [ LTerminal Newline ]
-    indent  = [ LTerminal Indent ]
-    dedent  = [ LTerminal Dedent ]
-    inl   = "Inl"   <> (catToIdentifier cat) <> "s"
-    nextl = "Nextl" <> (catToIdentifier cat) <> "s"
-    arules = concat
-      [ [ (LNil , []                  ) | mayEmpty ]
-        -- If either the list is required to be @nonempty@
-        -- or its is @separator@ which isn't just whitespace,
-        -- then we need an extra rule for the singleton list (that may have a terminator):
-      , [ (LSg  , NTerminal cat : newline) | not mayEmpty ]
-      , [ (LCons, concat [ [NTerminal cat], newline, [NTerminal list] ]) ]
-      ]
-    brules = concat
-      [ [ (LId inl  , concat [indent , [NTerminal list], dedent] ) ]
-      , [ (LId nextl, concat [newline, indent , [NTerminal list], dedent] ) | mayUnsafe ]  
-      ]
-  mapM_ (uncurry $ addRule p FromList Parseable list) arules
-  mapM_ (uncurry $ addRule p FromList Parseable block) brules
-  
-  where
-  -- Are empty lists allowed?
-  mayEmpty = case size of
-    A.MEmpty    _ -> True
-    A.MNonEmpty _ -> False
-  -- Are Pfenning unsafe blocks allowed? 
-  mayUnsafe = case safe of 
-    A.Unsafe _ -> True
-    A.Safe   _ -> False
 
 checkDefine :: Position -> A.Identifier -> [A.Arg] -> A.Exp -> M ()
 checkDefine p (A.Identifier (_, x0)) args exp = atPosition p $ do
@@ -670,7 +643,7 @@ checkUnique kw = do
                 Just pold -> conflicting kw pold
                 Nothing -> 
                   Map.lookup kw <$> use lbnfLayoutLineJoins >>= \case
-                    Just pold -> conflicting kw  pold
+                    Just pold -> conflicting kw pold
                     Nothing -> return ()
 
 -- | If layouts are used, ensure that indent, dedent and newline are among the symbols and keywords
