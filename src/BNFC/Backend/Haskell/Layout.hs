@@ -52,7 +52,7 @@ prologue layutModule lexModule = vsep
   , "module" <+> fromString layutModule <+> "where"
   , emptyDoc
   , "import Prelude"
-  , "import Data.Maybe (isJust)"
+  , "import Data.Maybe (isJust, fromMaybe)"
   , "import Data.List (find)"
   , "import Data.List.NonEmpty (NonEmpty (..))"
   , emptyDoc
@@ -100,6 +100,13 @@ restOfLayout lbnf = vsep
   , "  = LBottom Column          -- ^ Bottom layout block with its offside line"
   , "  | EBottom                 -- ^ Bottom escaped block"
   , "  | (:~) Block BlockStack   -- ^ Topmost block of stack and rest of stack"
+  , emptyDoc
+  , "-- | Check if the current block is an escaped block."
+  , "inEscaped :: BlockStack -> Bool "
+  , "inEscaped = \\case"
+  , "  (EBottom)         -> True"
+  , "  ((EBlock _) :~ _) -> True"
+  , "  _                 -> False"
   , emptyDoc
   , "-- | Offside line of current block, i.e. topmost block of block stack."
   , "--    Nothing if in an escaped block."
@@ -159,28 +166,29 @@ restOfLayout lbnf = vsep
   , "      | isJust $ getLayoutDelimiters t ="
   , "          t : newline t : indent t : dedent t : (fst $ closeAll t bls)"
   , "      | otherwise ="
-  , "          case bls of"
-  , "            (LBottom _)          -> t : [newline t]"
-  , "            ((LBlock c _) :~ bs) -> t : newline t : (fst $ closeAll t bls)"
-  , "            _                    -> t : (fst $ closeAll t bls)"
+  , "          let (lts, bls') = fromMaybe ([], bls) (stopToken t bls) in"
+  , "          if inEscaped bls'"
+  , "            then lts ++ t : (fst $ closeAll t bls')"
+  , "            else lts ++ t : newline t : (fst $ closeAll t bls')"
   , emptyDoc
   , "    -- Beginning of token stream"
-  , "    resolve Nothing (t' : ts) bls = resolve (Just t') ts bls"
+  , "    resolve Nothing (t' : ts) bls ="
+  , "      if maybe False (< col t') (offsideLine bls)"
+  , "        then let bls' = (LBlock (col t') (OptDs Nothing Nothing) :~ bls) in"
+  , "             indent t' : resolve (Just t') ts bls'"
+  , "        else resolve (Just t') ts bls"
   , emptyDoc
   , "    -- Arbitrary token in token stream"
   , "    resolve (Just t) tks@(t' : ts) bls ="
   , "        "
   , "      case stopToken t bls of"
-  , "        -- t is a stop token, insert layout tokens before t and resolve remaining token stream"
-  , "        Just (lts, bls') -> lts"
-  , "                            ++ t"
-  , "                            : resolve (Just t') ts bls'"
+  , "        -- t is a stop token"
+  , "        -- insert layout tokens and resolve t for layout block-specific syntax with updated block stack"
+  , "        Just (lts, bls') -> lts ++ resolveL t (t' :| ts) bls'"
   , emptyDoc
   , "        _ -> case startToken t t' bls of"
   , "          -- t is a start token, insert layout tokens after t and resolve remaining token stream"
-  , "          Just (lts, bls') -> t"
-  , "                              : lts"
-  , "                              ++ resolve (Just t') ts bls'"
+  , "          Just (lts, bls') -> t : lts ++ resolve (Just t') ts bls'"
   , emptyDoc
   , "          -- Resolve for layout block-specific syntax"
   , "          _ -> resolveL t (t' :| ts) bls"
@@ -192,12 +200,10 @@ restOfLayout lbnf = vsep
   , "      -> BlockStack     -- ^ Block stack"
   , "      -> [Token]        -- ^ Resulting token stream"
   , emptyDoc
-  , "    -- In escaped block, resolve remaining token stream"
-  , "    resolveL t (t' :| ts) bls@(EBottom)          = t : resolve (Just t') ts bls"
-  , "    resolveL t (t' :| ts) bls@((EBlock _) :~ bs) = t : resolve (Just t') ts bls"
-  , emptyDoc
-  , "    -- In layout block"
   , "    resolveL t (t' :| ts) bls"
+  , emptyDoc
+  , "      -- In escaped block, resolve remaining token stream"
+  , "      | inEscaped bls = t : resolve (Just t') ts bls"
   , emptyDoc
   , "      -- Last token on line"
   , "      -- t is line joining token, omit t from token stream and resolve remaining token stream"
@@ -445,8 +451,7 @@ restOfLayout lbnf = vsep
       ]
 
     printTokSymbol :: (String, Int) -> Doc ()
-    printTokSymbol  (tokName, tokId) =
-      "TokSymbol" <+> dquotes (fromString tokName) <+> fromString (show tokId)
+    printTokSymbol (tokName, tokId) = "TokSymbol" <+> viaShow tokName <+> fromString (show tokId)
 
     symbolsAndKeywords = _lbnfSymbolsKeywords lbnf
 
@@ -459,5 +464,8 @@ restOfLayout lbnf = vsep
     lineJoinSymbols = withId <$> Map.keys (_lbnfLayoutLineJoins lbnf)
 
     withId keyword = let  symbol = theKeyword keyword
-                          id = fromJust $ Map.lookup symbol symbolsAndKeywords in 
+                          id = case Map.lookup symbol symbolsAndKeywords of 
+                            Just id0 -> id0
+                            Nothing  -> error $ (show keyword) ++ " is not a terminal in the language and will be ignored"
+                            in 
                           (toList symbol, id)
