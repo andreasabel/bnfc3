@@ -53,7 +53,7 @@ Coercions.  Def ::= "coercions"   Identifier Integer      ; -- Embeddings and pa
 Rules.      Def ::= "rules"       Identifier "::=" [RHS]  ; -- Automatically generated lables (e.g. enums)
 Function.   Def ::= "define"      Identifier [Arg] "=" Exp;
 
-SSeparator. Separator ::= String                          ; 
+SSeparator. Separator ::= String                          ;
 LSeparator. Separator ::= "newline"                       ;
 
 Arg.        Arg ::= Identifier ;

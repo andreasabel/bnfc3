@@ -11,7 +11,7 @@ import BNFC.Backend.Haskell.Utilities.InitState
 import BNFC.Options.GlobalOptions
 
 haskellInitState :: LBNF -> GlobalOptions -> HaskellBackendOptions -> Except String HaskellBackendState
-haskellInitState lbnf globalOpts hsOpts = 
+haskellInitState lbnf globalOpts hsOpts =
   return $
     HaskellSt
       globalOpts

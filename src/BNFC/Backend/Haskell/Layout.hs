@@ -285,11 +285,11 @@ restOfLayout lbnf = vsep
   , "    -- In layout block, compare t''s column to the block's offside line and take approapriate action"
   , "    Just c -> if"
   , if _lbnfLayoutOffside lbnf
-    then vsep 
+    then vsep
       [ "        -- Continue constituent on previous line by the offside rule"
       , "        | c < col t' -> ([], bls)"
       ]
-    else vsep 
+    else vsep
       [ "        -- Open new layout block without delimiters"
       , "        | c < col t' -> openLBlockIndent t t' bls"
       ]
@@ -417,32 +417,32 @@ restOfLayout lbnf = vsep
     layoutDelimiters = vsep
       [ "layoutDelimiters :: [OptDs]"
         , "layoutDelimiters = ["
-        , indent 2 $ 
+        , indent 2 $
           vsep (punctuate comma $ printTuple <$> layoutSymbols) <+> rbracket
       ]
-      where 
+      where
         printTuple :: ((String, Int), Maybe (String, Int)) -> Doc ()
         printTuple (start, optStop) = vsep
-          [ "OptDs" <+> parens ("Just" <+> parens (printTokSymbol start)) <+> 
-            case optStop of 
+          [ "OptDs" <+> parens ("Just" <+> parens (printTokSymbol start)) <+>
+            case optStop of
               Nothing   -> "Nothing"
               Just stop -> "$ Just" <+> parens (printTokSymbol stop)
           ]
-          
+
     escapeDelimiters :: Doc ()
-    escapeDelimiters = vsep 
+    escapeDelimiters = vsep
       [ "escapeDelimiters :: [Ds] "
-      , "escapeDelimiters = [" 
+      , "escapeDelimiters = ["
       , indent 2 $
         vsep (punctuate comma $ printTuple <$> escLayoutSymbols) <+> rbracket
       ]
-      where 
+      where
         printTuple :: ((String, Int), (String, Int)) -> Doc ()
-        printTuple (start, stop) = vsep 
+        printTuple (start, stop) = vsep
           [ "Ds" <+> parens (printTokSymbol start) <+> parens (printTokSymbol stop)]
 
     lineJoiners :: Doc ()
-    lineJoiners = vsep 
+    lineJoiners = vsep
       [ "lineJoiners :: [TokSymbol]"
         , "lineJoiners = ["
         , indent 2 $
@@ -464,8 +464,8 @@ restOfLayout lbnf = vsep
     lineJoinSymbols = withId <$> Map.keys (_lbnfLayoutLineJoins lbnf)
 
     withId keyword = let  symbol = theKeyword keyword
-                          id = case Map.lookup symbol symbolsAndKeywords of 
+                          id = case Map.lookup symbol symbolsAndKeywords of
                             Just id0 -> id0
                             Nothing  -> error $ (show keyword) ++ " is not a terminal in the language and will be ignored"
-                            in 
+                            in
                           (toList symbol, id)

@@ -158,28 +158,28 @@ checkDef def =
     A.Internal   (Just p) l cat rhs           -> checkRule (toPosition p) Internal  l cat rhs
     A.Token      (Just p) x re                -> addTokenDef (toPosition p) x NoPositionToken re
     A.PosToken   (Just p) x re                -> addTokenDef (toPosition p) x   PositionToken re
-    A.Separator  (Just p) nonempty cat s      -> checkList (toPosition p) nonempty cat 
-                                                 (Separator $ case s of 
+    A.Separator  (Just p) nonempty cat s      -> checkList (toPosition p) nonempty cat
+                                                 (Separator $ case s of
                                                    A.SSeparator _ str  -> str
                                                    A.LSeparator _      -> "newline")
-    A.Terminator (Just p) nonempty cat s      -> checkList (toPosition p) nonempty cat 
-                                                 (Terminator $ case s of 
+    A.Terminator (Just p) nonempty cat s      -> checkList (toPosition p) nonempty cat
+                                                 (Terminator $ case s of
                                                    A.SSeparator _ str  -> str
                                                    A.LSeparator _      -> "newline")
     A.Delimiters (Just _) _ _ _ _ _           -> panic "Delimiters should have been filtered in Pass1"
     A.Coercions  (Just p) x n                 -> checkCoercions (toPosition p) x n
     A.Rules      (Just p) x rhss              -> checkRules (toPosition p) x rhss
-    A.LBlock  p'@(Just p) bcat cat nonempty   -> do 
-                                                  let 
+    A.LBlock  p'@(Just p) bcat cat nonempty   -> do
+                                                  let
                                                     l = (A.Id p' (A.Identifier (p, (catName bcat))))
                                                   checkList (toPosition p) nonempty cat (Terminator "newline")
-                                                  checkRule (toPosition p) Parseable l bcat (A.RHS p' [(A.LTerminal p' $ A.Indent p'), 
-                                                                                                       (A.NTerminal p' $ A.ListCat p' cat), 
+                                                  checkRule (toPosition p) Parseable l bcat (A.RHS p' [(A.LTerminal p' $ A.Indent p'),
+                                                                                                       (A.NTerminal p' $ A.ListCat p' cat),
                                                                                                        (A.LTerminal p' $ A.Dedent p')])  -- undefined -- mapM_ (checkLayoutBlock (toPosition p) safe nonempty) cats
-                                                  where 
-                                                    catName = \case 
+                                                  where
+                                                    catName = \case
                                                       A.IdCat _ (A.Identifier (_, name)) -> name
-                                                      A.ListCat _ cat -> catName cat 
+                                                      A.ListCat _ cat -> catName cat
     A.Entryp     (Just _) cats                -> mapM_ (addEntryPoint <=< checkCat) cats
       where
       addEntryPoint (WithPosition p c) = modifying lbnfEntryPoints $ Map.insertWith (<>) c $ singleton p
@@ -234,8 +234,8 @@ checkItem = \case
   A.Terminal p0 (c:s) -> return . Just . WithPosition p . Terminal $ c :| s
     where p = maybe panicPositionNothing toPosition p0
   A.NTerminal _ cat   -> Just . fmap NTerminal <$> checkCat cat
-  A.LTerminal p0 lterm -> return . Just . WithPosition p . Terminal $ 
-    case lterm of 
+  A.LTerminal p0 lterm -> return . Just . WithPosition p . Terminal $
+    case lterm of
       A.Indent  _ -> "indent"
       A.Dedent  _ -> "dedent"
       A.Newline _ -> "newline"
@@ -541,7 +541,7 @@ addLayoutKeywords
 addLayoutKeywords p s1 s2 = atPosition p $ do
   case parseKeyword s1 of
     Nothing -> warn EmptyLayoutKeyword
-    Just start -> do 
+    Just start -> do
       checkUnique start
       case s2 of
         Nothing  ->
@@ -550,12 +550,12 @@ addLayoutKeywords p s1 s2 = atPosition p $ do
         Just s2 ->
           case parseKeyword s2 of
             Nothing -> warn EmptyLayoutKeyword
-            Just stop -> do 
+            Just stop -> do
               checkLayoutStop
               -- Store start and stop keyword
               modifying lbnfLayoutKeywords $ Map.insert start (Just stop, p)
               where
-                -- Verify that stop keyword isn't the same as start keyword, 
+                -- Verify that stop keyword isn't the same as start keyword,
                 -- or among existing layout start keywords, escape start or stop keywords, or linejoiners.
                 -- If it is, store the start keyword but ignore the stop keyword with a recoverable error.
                 checkLayoutStop = do
@@ -571,21 +571,21 @@ addLayoutKeywords p s1 s2 = atPosition p $ do
                             Nothing ->
                               Map.lookup stop . Map.fromList . Map.elems <$> use lbnfLayoutEscKeywords >>= \case
                                 Just pold -> store start >> conflicting stop pold
-                                Nothing -> 
+                                Nothing ->
                                   Map.lookup stop <$> use lbnfLayoutLineJoins >>= \case
                                     Just pold -> store start >> conflicting stop pold
                                     Nothing -> return ()
 
 -- | Add keywords that starts and stops layout escaping.
 
-addEscKeywords 
+addEscKeywords
   :: Position
   -> String             -- ^ start keyword
   -> String             -- ^ stop keyword
   -> M ()
-addEscKeywords p s1 s2 = do 
+addEscKeywords p s1 s2 = do
   case (parseKeyword s1, parseKeyword s2) of
-    (Just start, Just stop) -> do 
+    (Just start, Just stop) -> do
       checkUnique start
       checkUnique stop
       -- Store start and stop keyword
@@ -595,15 +595,15 @@ addEscKeywords p s1 s2 = do
 -- | Add line joining keyword.
 
 addLineJoin :: Position -> String -> M ()
-addLineJoin p s = do 
+addLineJoin p s = do
   case parseKeyword s of
     Nothing -> warn EmptyLayoutKeyword
-    Just lineJoin -> do 
+    Just lineJoin -> do
       checkUnique lineJoin
-      modifying lbnfLayoutLineJoins $ Map.insert lineJoin p 
+      modifying lbnfLayoutLineJoins $ Map.insert lineJoin p
 
 -- | Lookup the value at a key matching the predicate.
---   The function will return the corresponding value as (Just value), 
+--   The function will return the corresponding value as (Just value),
 --   or Nothing if no key in the map matches the predicate.
 
 lookup' :: (k -> Bool) -> Map k a -> Maybe a
@@ -623,8 +623,8 @@ matchFst kw (kw1, _) = kw1 == kw
 
 conflicting :: Keyword -> Position -> M ()
 conflicting kw = recoverableError . ConflictingUsesOfLayoutKeyword kw
-  
--- | Verify that keyword isn't among existing layout start or stop keywords, 
+
+-- | Verify that keyword isn't among existing layout start or stop keywords,
 --   escape start or stop keywords, or linejoiners.
 --   If it is, ignore it with a recoverable error.
 
@@ -635,13 +635,13 @@ checkUnique kw = do
     Nothing ->
       Map.lookup (Just kw) . Map.fromList . Map.elems <$> use lbnfLayoutKeywords >>= \case
         Just pold -> conflicting kw pold
-        Nothing -> 
+        Nothing ->
           Map.lookup kw <$> use lbnfLayoutEscKeywords >>= \case
             Just (_, pold) -> conflicting kw pold
             Nothing ->
               Map.lookup kw . Map.fromList . Map.elems <$> use lbnfLayoutEscKeywords >>= \case
                 Just pold -> conflicting kw pold
-                Nothing -> 
+                Nothing ->
                   Map.lookup kw <$> use lbnfLayoutLineJoins >>= \case
                     Just pold -> conflicting kw pold
                     Nothing -> return ()
@@ -653,14 +653,13 @@ checkBuiltinLayoutKeywords = do
   lbnf <- get
   when (layoutsAreUsed lbnf) $ do
     symbolsAndKeywords <- use lbnfSymbolsKeywords
-    let 
+    let
       insert :: [String1] -> Int -> M ()
       insert []     _ = return ()
       insert (k:ks) i = (modifying lbnfSymbolsKeywords $ Map.insert k i)
                         >> insert ks (i + 1)
       freeId = let ids = Map.elems $ symbolsAndKeywords in if null ids then 0 else 1 + maximum ids
-    insert 
+    insert
       (filter (isNothing . (flip Map.lookup) symbolsAndKeywords) ["indent", "dedent", "newline"])
       freeId
-    
-    
+

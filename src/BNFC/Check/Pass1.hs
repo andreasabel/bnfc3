@@ -106,8 +106,8 @@ checkDef def =
     A.LLineJoin  (Just p) ss          -> may (addKeywords [(p, s) | s <- ss]) $ Just (A.LLineJoin (Just p) ss)
     A.LBlock  p'@(Just p) bcat cat _    -> do
                                             _    <- checkList p cat (A.LSeparator p')
-                                            bdef <- checkRule p bcat (A.RHS p' [(A.LTerminal p' $ A.Indent p'), 
-                                                                                (A.NTerminal p' $ A.ListCat p' cat), 
+                                            bdef <- checkRule p bcat (A.RHS p' [(A.LTerminal p' $ A.Indent p'),
+                                                                                (A.NTerminal p' $ A.ListCat p' cat),
                                                                                 (A.LTerminal p' $ A.Dedent p')])
                                             return $ bdef
     -- Ignore these definitions forms in pass 1:
@@ -238,8 +238,8 @@ instance AddKeywords a => AddKeywords [a] where
 instance AddKeywords A.RHS where
   addKeywords (A.RHS _ rhs) = addKeywords rhs
 
-instance ToPosition p => AddKeywords (p, A.Separator) where 
-  addKeywords (p, s) = case s of  
+instance ToPosition p => AddKeywords (p, A.Separator) where
+  addKeywords (p, s) = case s of
     A.SSeparator _ str -> addKeywords (p, str)
     A.LSeparator _     -> addKeywords (p, "newline")
 
@@ -248,8 +248,8 @@ instance AddKeywords A.Item where
     A.Terminal (Just p) s -> addKeywords (p, s)
     A.Terminal Nothing  _ -> panic "postion cannot be Nothing"
     A.NTerminal{}  -> return ()
-    A.LTerminal (Just p) l -> 
-      case l of 
+    A.LTerminal (Just p) l ->
+      case l of
         (A.Indent _)  -> addKeywords (p, "indent")
         (A.Dedent _)  -> addKeywords (p, "dedent")
         (A.Newline _) -> addKeywords (p, "newline")

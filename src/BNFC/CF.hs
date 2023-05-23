@@ -301,7 +301,7 @@ data Label
   | LCons          -- ^ list constructor @(:)@
   deriving (Eq, Ord, Show)
 
--- * Layout terminals 
+-- * Layout terminals
 ---------------------------------------------------------------------------
 data LTerminal'
   = Indent
@@ -706,7 +706,7 @@ printRHS items = printItem <$> items
   printItem :: Item' Keyword -> String
   printItem (Terminal k)    = "'" ++ (escapeChars . toList . theKeyword) k ++ "'"
   printItem (NTerminal cat) = printCatNamePrec' cat
-  printItem (LTerminal t)   = case t of 
+  printItem (LTerminal t)   = case t of
                                 Indent  -> "indent"
                                 Dedent  -> "dedent"
                                 Newline -> "newline"
@@ -869,9 +869,9 @@ lookupRHS cat rhs = Map.lookup rhs <=< Map.lookup cat
 -- ** Layouts.
 ---------------------------------------------------------------------------
 
--- This function doesn't check for layout escape keywords since they only 
--- have an escaping effect if the language is declared layout senstitive by 
--- some of the other layout pragmas. This is checked before the state 
+-- This function doesn't check for layout escape keywords since they only
+-- have an escaping effect if the language is declared layout senstitive by
+-- some of the other layout pragmas. This is checked before the state
 -- initialization.
 layoutsAreUsed :: LBNF -> Bool
 layoutsAreUsed lbnf =
@@ -882,7 +882,7 @@ layoutsAreUsed lbnf =
   _lbnfLayoutTop lbnf
   ||
   not (Map.null (_lbnfLayoutLineJoins lbnf))
-  || 
+  ||
   not (Map.null (_lbnfLayoutKeywords lbnf))
 
 ---------------------------------------------------------------------------
