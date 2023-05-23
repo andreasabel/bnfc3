@@ -103,13 +103,14 @@ checkDef def =
     A.Rules      (Just p) x rhs         -> may (useCats rhs >> addKeywords rhs) =<< do
                                            addCat p (ruleKind RRules) $ identifierToCat x
     A.Entryp     _        cats          -> useCats cats >> nop
-    A.LLineJoin  (Just p) ss          -> may (addKeywords [(p, s) | s <- ss]) $ Just (A.LLineJoin (Just p) ss)
+    A.LLineJoin  (Just p) ss            -> may (addKeywords [(p, s) | s <- ss]) $ Just (A.LLineJoin (Just p) ss)
     A.LBlock  p'@(Just p) bcat cat _    -> do
-                                            _    <- checkList p cat (A.LSeparator p')
-                                            bdef <- checkRule p bcat (A.RHS p' [(A.LTerminal p' $ A.Indent p'),
-                                                                                (A.NTerminal p' $ A.ListCat p' cat),
-                                                                                (A.LTerminal p' $ A.Dedent p')])
-                                            return $ bdef
+                                            _ <- checkList p cat (A.LSeparator p')
+                                            checkRule p bcat $ A.RHS p'
+                                              [ (A.LTerminal p' $ A.Indent p')
+                                              , (A.NTerminal p' $ A.ListCat p' cat)
+                                              , (A.LTerminal p' $ A.Dedent p')
+                                              ]
     -- Ignore these definitions forms in pass 1:
     A.Function{}    -> nop
     -- Lexer stuff:
@@ -140,8 +141,10 @@ checkDef def =
   failure p err = skip $ atPosition p $ recoverableError err
   panicStr = "position cannot be Nothing"
 
+  checkRule :: (Int, Int) -> A.Cat -> A.RHS -> M (Maybe A.Def)
   checkRule p cat rhs = may (useCats rhs >> addKeywords rhs) =<< do
                         addCat p (ruleKind $ ROrdinary Parseable) cat
+  checkList :: (Int, Int) -> A.Cat -> A.Separator -> M (Maybe A.Def)
   checkList p cat s = may (useCats cat >> addKeywords (p, s)) =<< addListCat p cat
 
   -- Run a computation if definition wasn't dropped.
@@ -150,6 +153,8 @@ checkDef def =
 
   addListCat apos acat  = addCat' (toPosition apos) KList (ListCat $ parseCat acat)
   addCat apos kind acat = addCat' (toPosition apos) kind (parseCat acat)
+
+  addCat' :: Position -> CatKind -> ICat -> M (Maybe A.Def)
   addCat' p kind cat = do
     lookupCat cat >>= \case
       Nothing -> storeCat kind
@@ -158,6 +163,7 @@ checkDef def =
           Right new -> storeCat new
           Left ()   -> failure p $ IncompatibleDefinition cat pold
     where
+    storeCat :: CatKind -> M (Maybe A.Def)
     storeCat k = keep $ modifying stDefinedCats $ Map.insert cat $ WithPosition p k
 
   addCoercions p (A.Identifier (_, x)) n = do
@@ -246,14 +252,14 @@ instance ToPosition p => AddKeywords (p, A.Separator) where
 instance AddKeywords A.Item where
   addKeywords = \case
     A.Terminal (Just p) s -> addKeywords (p, s)
-    A.Terminal Nothing  _ -> panic "postion cannot be Nothing"
+    A.Terminal Nothing  _ -> panic "position cannot be Nothing"
     A.NTerminal{}  -> return ()
     A.LTerminal (Just p) l ->
       case l of
         (A.Indent _)  -> addKeywords (p, "indent")
         (A.Dedent _)  -> addKeywords (p, "dedent")
         (A.Newline _) -> addKeywords (p, "newline")
-    A.LTerminal Nothing  _ -> panic "postion cannot be Nothing"
+    A.LTerminal Nothing  _ -> panic "position cannot be Nothing"
 
 -- * Utilities
 ---------------------------------------------------------------------------
