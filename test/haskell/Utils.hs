@@ -26,8 +26,10 @@ checkFile dir goldenDir checkName checkExt opts (testName, testPath) =
     action = do
       let grammar = dir </> "examples" </> testPath <.> "cf"
       ((Just result, _), _) <- runBnfcArgs $ [ grammar, "haskell" ] ++ opts
-      let (Just file) = lookup (checkName ++ testName <.> checkExt) result
-      return $ BS.fromString file
+      -- If no file was generated (e.g. when no layout is used no Layout.hs is generated)
+      -- we return the empty golden value.
+      return $ maybe mempty BS.fromString $
+        lookup (checkName ++ testName <.> checkExt) result
 
 -- Example files: name + path
 examples :: [(String, String)]

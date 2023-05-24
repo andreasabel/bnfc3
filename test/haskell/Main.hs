@@ -20,6 +20,7 @@ tests dir = testGroup "Tests"
   [ abstractSyntax dir
   , abstractSyntaxFunctor dir
   , abstractSyntaxGadt dir
+  , layout dir
   , lexer dir
   , parser dir
   , parserFunctor dir
@@ -39,6 +40,10 @@ abstractSyntaxFunctor dir = testGroup "Abstract Syntax --functor" $
 abstractSyntaxGadt :: FilePath -> TestTree
 abstractSyntaxGadt dir = testGroup "Abstract Syntax --gadt" $
   map (checkFile dir "absGadt" "Abs" "hs" [ "--gadt" ]) examples
+
+layout :: FilePath -> TestTree
+layout dir = testGroup "Layout" $
+  map (checkFile dir "layout" "Layout" "hs" []) examples
 
 lexer :: FilePath -> TestTree
 lexer dir = testGroup "Lexer" $
