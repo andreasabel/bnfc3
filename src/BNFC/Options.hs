@@ -7,7 +7,7 @@ import BNFC.Options.GlobalOptions
 import BNFC.Options.InfoOptions
 
 import Options.Applicative
-import qualified Options.Applicative.Help.Pretty as P (vcat, text)
+import qualified Options.Applicative.Help.Pretty as P (vcat, pretty)
 
 import System.Environment (getArgs)
 
@@ -35,7 +35,7 @@ options' args =
          (header "The BNF Converter"
           <> footerDoc (Just foot))
   where
-    foot = P.vcat $ map P.text $ concat
+    foot = P.vcat $ map P.pretty $ concat
       [ [ ""
         ]
       ]
