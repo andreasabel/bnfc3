@@ -49,7 +49,7 @@ render d = rend 0 False (map ($ "") $ d []) ""
       [";"]        -> char ';'
       ";"      :ts -> char ';' . new i ts
       t  : ts@(s:_) | closingOrPunctuation s
-                    -> pending . showString t . rend i False ts
+                   -> pending . showString t . rend i False ts
       t        :ts -> pending . space t      . rend i False ts
       []           -> id
     where
@@ -170,7 +170,7 @@ instance Print (BNFC.Abs.Def' a) where
     BNFC.Abs.LEToplevel _ -> prPrec i 0 (concatD [doc (showString "layout"), doc (showString "toplevel")])
     BNFC.Abs.LOffside _ -> prPrec i 0 (concatD [doc (showString "layout"), doc (showString "offside")])
     BNFC.Abs.LLineJoin _ strs -> prPrec i 0 (concatD [doc (showString "layout"), doc (showString "linejoin"), prt 0 strs])
-    BNFC.Abs.LBlock _ cat1 cat2 minimumsize -> prPrec i 0 (concatD [doc (showString "layout"), doc (showString "block"), prt 0 cat1, prt 0 cat2, prt 0 minimumsize])
+    BNFC.Abs.LBlock _ label cat1 cat2 minimumsize -> prPrec i 0 (concatD [prt 0 label, doc (showString "."), prt 0 cat1, doc (showString "::="), doc (showString "layout"), doc (showString "block"), prt 0 cat2, prt 0 minimumsize])
 
 instance Print (BNFC.Abs.Item' a) where
   prt i = \case

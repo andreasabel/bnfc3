@@ -125,8 +125,6 @@ data RecoverableError
       -- ^ Invalid type for label @(:)@.
   | InvalidLabelSg   FunType
       -- ^ Invalid type for label @(:[])@.
-  | InvalidLabelBlock FunType
-      -- ^ Invalid type for label @block@.
   | InvalidLabelWild FunType
       -- ^ Invalid type for label @_@.
   --- Type checking expressions
@@ -154,7 +152,7 @@ data RecoverableError
       -- ^ One of the delimiters of a block comment is empty.
   --- Layout
   | ConflictingUsesOfLayoutKeyword Keyword Position
-      -- ^ A keyword appears both in @layout@ and @layout stop@.
+      -- ^ A keyword appears in multiple layout pragmas.
       --   The redefinition is ignored.
   -- Final checks
   | EmptyGrammar
@@ -196,8 +194,9 @@ data Warning
   --- Layout
   | EmptyLayoutKeyword
       -- ^ @layout [stop] ""@ is simply ignored
-  | UndefinedLayoutKeyword Keyword
-      -- ^ @layout [stop] kw@ but @kw@ is not mentioned in the grammar.
+  | LayoutEscapeWithoutLayout 
+      -- ^ @layout escape@ is used in a grammar without layout syntax. 
+      --   The declaration is simply ignored.
   | DuplicateLayoutKeyword Keyword Position
       -- ^ This layout keyword already occurred in a pragma of the same kind.
   | DuplicateLayoutTop Position
@@ -336,9 +335,6 @@ instance Pretty RecoverableError where
     InvalidLabelWild t ->
       "Coercion label '_' cannot be used for rule of type" <+> quote t <> dot
 
-    InvalidLabelBlock t ->
-        "Layout block label 'block' cannot be used for rule of type" <+> quote t <> dot
-
   --- Type checking expressions
     IgnoringUndeclaredFunction ->
       "Ignoring 'define' pragma for unknown label."
@@ -423,8 +419,8 @@ instance Pretty Warning where
     EmptyLayoutKeyword ->
       "Ignoring empty layout keyword."
 
-    UndefinedLayoutKeyword kw ->
-      "Ignoring undefined layout keyword" <+> quote kw <> dot
+    LayoutEscapeWithoutLayout ->
+      "Ignoring layout escape declaration since the grammar has no layout syntax."
 
     DuplicateLayoutKeyword kw p ->
       "Keyword" <+> quote kw <+> "is already defined as layout keyword at" <+> pretty p <> dot

@@ -74,6 +74,8 @@ data LBNF = LBNF
        -- ^ Keywords and their occurrences in rhss. Computed by pass 1.
   , _lbnfSymbols        :: SymbolUses
        -- ^ Symbols and their occurrences in rhss. Computed by pass 1.
+  , _lbnfLayoutSymbols  :: LayoutSymbolUses
+       -- ^ Layout terminals and their occurrences in rhss. Computed by pass 1.
   , _lbnfSymbolsKeywords :: SymbolsKeywords
        -- ^ Symbols and keywords used in lexer and parser specifications
   , _lbnfLineComments   :: LineComments
@@ -91,9 +93,9 @@ data LBNF = LBNF
   , _lbnfLayoutLineJoins :: LayoutLineJoins
        -- ^ @layout linejoin@ keywords with the pragma position.
        --   Keywords are members of '_lbnfKeywords'.
-  , _lbnfLayoutOffside  :: Bool
+  , _lbnfLayoutOffside  :: Maybe Position
        -- ^ The offside rule applies if @layout offside@ is present.
-  , _lbnfLayoutTop      :: Bool
+  , _lbnfLayoutTop      :: Maybe Position
        -- ^ The toplevel block is an escaped block if @layout escape toplevel@ is present.
   }
   deriving Show
@@ -108,14 +110,13 @@ type UsedBuiltins       = Map BuiltinCat (List1 Position)
 type TokenDefs          = Map CatName (WithPosition TokenDef)
 type KeywordUses        = Map Keyword (List1 Position)
 type SymbolUses         = Map Symbol (List1 Position)
+type LayoutSymbolUses   = Map LTerminal' [Position]
 type SymbolsKeywords    = Map String1 Int
 type LineComments       = Map Position LineComment
 type BlockComments      = Map Position BlockComment
-type LayoutKeywords     = Map Keyword (Maybe Keyword, Position)
-type LayoutEscKeywords  = Map Keyword (Keyword, Position)
+type LayoutKeywords     = Map Keyword (WithPosition (Maybe Keyword))
+type LayoutEscKeywords  = Map Keyword (WithPosition Keyword)
 type LayoutLineJoins    = Map Keyword Position
-
-type LayoutStop = Maybe Keyword
 
 initLBNF :: LBNF
 initLBNF = LBNF
@@ -130,14 +131,15 @@ initLBNF = LBNF
   , _lbnfTokenDefs           = mempty
   , _lbnfKeywords            = mempty
   , _lbnfSymbols             = mempty
+  , _lbnfLayoutSymbols       = mempty
   , _lbnfSymbolsKeywords     = mempty
   , _lbnfLineComments        = mempty
   , _lbnfBlockComments       = mempty
   , _lbnfLayoutKeywords      = mempty
   , _lbnfLayoutEscKeywords   = mempty
   , _lbnfLayoutLineJoins     = mempty
-  , _lbnfLayoutOffside       = False
-  , _lbnfLayoutTop           = False
+  , _lbnfLayoutOffside       = Nothing
+  , _lbnfLayoutTop           = Nothing
   }
 
 -- -- | A (non-token) category is defined by one or more rules.
@@ -313,6 +315,11 @@ instance Show LTerminal' where
   show Indent = "indent"
   show Dedent = "dedent"
   show Newline = "newline"
+
+theLayoutSymbol :: LTerminal' -> String1
+theLayoutSymbol (Indent)  = 'i' :| "ndent"
+theLayoutSymbol (Dedent)  = 'd' :| "edent"
+theLayoutSymbol (Newline) = 'n' :| "ewline"
 
 -- * Rule definition
 ---------------------------------------------------------------------------
@@ -697,7 +704,8 @@ printRhsCats = mapMaybe printItemCat
   where
     printItemCat :: Item' a -> Maybe String
     printItemCat (NTerminal cat) = Just $ printCatName cat
-    printItemCat _               = Nothing
+    printItemCat (Terminal  _)   = Nothing
+    printItemCat (LTerminal  _)  = Nothing
 
 -- | Print rhs @Item@s, both non terminals and terminals.
 printRHS :: [Item' Keyword] -> [String]
@@ -717,7 +725,8 @@ getRhsCats = mapMaybe getItemCat
   where
     getItemCat :: Item' a -> Maybe Cat
     getItemCat (NTerminal cat) = Just cat
-    getItemCat _               = Nothing
+    getItemCat (Terminal _)    = Nothing
+    getItemCat (LTerminal _)   = Nothing
 
 
 printItemName :: Item' String1 -> String
@@ -727,18 +736,21 @@ printItemName (LTerminal t)   = show t
 
 isNTerminal :: Item' a -> Bool
 isNTerminal (NTerminal _) = True
-isNTerminal _             = False
+isNTerminal (Terminal _)  = False
+isNTerminal (LTerminal _) = False
 
 isItemListCat :: Item' a -> Bool
 isItemListCat (NTerminal cat) = case cat of
   (Cat _)         -> False
   (ListCat _)     -> True
   (CoerceCat _ _) -> False
-isItemListCat _    = False
+isItemListCat (Terminal _)    = False
+isItemListCat (LTerminal _)   = False
 
 isItemBuiltin :: Item' a -> Bool
 isItemBuiltin (NTerminal cat) = isCatBuiltin cat
-isItemBuiltin _               = False
+isItemBuiltin (Terminal _)    = False
+isItemBuiltin (LTerminal _)   = True
 
 -- | Get the non-terminals of a rhs in left-to-right order.
 --
@@ -875,15 +887,15 @@ lookupRHS cat rhs = Map.lookup rhs <=< Map.lookup cat
 -- initialization.
 layoutsAreUsed :: LBNF -> Bool
 layoutsAreUsed lbnf =
-  all (flip Map.member $ _lbnfSymbolsKeywords lbnf) ["indent", "dedent", "newline"]
+  (not . Map.null) (_lbnfLayoutSymbols lbnf)
   ||
-  _lbnfLayoutOffside lbnf
+  isJust (_lbnfLayoutOffside lbnf)
   ||
-  _lbnfLayoutTop lbnf
+  isJust (_lbnfLayoutTop lbnf)
   ||
-  not (Map.null (_lbnfLayoutLineJoins lbnf))
+  (not . null) (_lbnfLayoutLineJoins lbnf)
   ||
-  not (Map.null (_lbnfLayoutKeywords lbnf))
+  (not . Map.null) (_lbnfLayoutKeywords lbnf)
 
 ---------------------------------------------------------------------------
 -- Pretty-printing

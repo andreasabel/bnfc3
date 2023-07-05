@@ -42,7 +42,7 @@ data Def' a
     | LEToplevel a
     | LOffside a
     | LLineJoin a [String]
-    | LBlock a (Cat' a) (Cat' a) (MinimumSize' a)
+    | LBlock a (Label' a) (Cat' a) (Cat' a) (MinimumSize' a)
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Item = Item' BNFC'Position
@@ -161,7 +161,7 @@ instance HasPosition Def where
     LEToplevel p -> p
     LOffside p -> p
     LLineJoin p _ -> p
-    LBlock p _ _ _ -> p
+    LBlock p _ _ _ _ -> p
 
 instance HasPosition Item where
   hasPosition = \case

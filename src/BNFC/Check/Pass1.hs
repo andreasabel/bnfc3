@@ -34,13 +34,15 @@ import BNFC.Check.Monad
 
 -- | The state and result of pass1.
 data Pass1 = Pass1
-  { _stDefinedCats :: DefinedICats
+  { _stDefinedCats   :: DefinedICats
       -- ^ The categories defined by the grammar.
-  , _stUsedCats    :: Map ICat    (List1 (WithPosition Parseable))
+  , _stUsedCats      :: Map ICat    (List1 (WithPosition Parseable))
       -- ^ The categories referenced (used) in the grammar.
       --   Occurrences in @internal@ rules will be labeled 'Internal'.
-  , _stKeywords    :: Map Keyword (List1 Position)
+  , _stKeywords      :: Map Keyword (List1 Position)
       -- ^ The keywords used in the grammar.
+  , _stLayoutSymbols :: Map LTerminal' (List1 Position)
+      -- ^ The layout symbols used in the grammar.
   }
   deriving Show
 
@@ -70,9 +72,10 @@ makeLenses ''Pass1
 
 checkLBNF :: A.Grammar -> Check (A.Grammar, Pass1)
 checkLBNF grammar = runStateT (checkGrammar grammar) $ Pass1
-  { _stDefinedCats = mempty
-  , _stUsedCats    = mempty
-  , _stKeywords    = mempty
+  { _stDefinedCats   = mempty
+  , _stUsedCats      = mempty
+  , _stKeywords      = mempty
+  , _stLayoutSymbols = mempty
   }
 
 -- * Pass 1 checker
@@ -104,13 +107,9 @@ checkDef def =
                                            addCat p (ruleKind RRules) $ identifierToCat x
     A.Entryp     _        cats          -> useCats cats >> nop
     A.LLineJoin  (Just p) ss            -> may (addKeywords [(p, s) | s <- ss]) $ Just (A.LLineJoin (Just p) ss)
-    A.LBlock  p'@(Just p) bcat cat _    -> do
+    A.LBlock  p'@(Just p) _ bcat cat _  -> do
                                             _ <- checkList p cat (A.LSeparator p')
-                                            checkRule p bcat $ A.RHS p'
-                                              [ (A.LTerminal p' $ A.Indent p')
-                                              , (A.NTerminal p' $ A.ListCat p' cat)
-                                              , (A.LTerminal p' $ A.Dedent p')
-                                              ]
+                                            checkRule p bcat (layoutBlockRHS p' cat)
     -- Ignore these definitions forms in pass 1:
     A.Function{}    -> nop
     -- Lexer stuff:
@@ -132,7 +131,7 @@ checkDef def =
     A.Coercions  Nothing _ _       -> panic panicStr
     A.Rules      Nothing _ _       -> panic panicStr
     A.LLineJoin  Nothing _         -> panic panicStr
-    A.LBlock     Nothing _ _ _     -> panic panicStr
+    A.LBlock     Nothing _ _ _ _   -> panic panicStr
 
   where
   nop = return $ Just def
@@ -238,6 +237,14 @@ instance ToPosition p => AddKeywords (p, String) where
     forM_ (parseKeyword s) $ \ kw -> do
       modifying stKeywords $ Map.insertWith (<>) kw $ singleton $ toPosition p
 
+instance ToPosition p => AddKeywords (p, A.LTerminal) where
+  addKeywords (p, l) = 
+    let lterm = case l of 
+          A.Indent  _ -> Indent
+          A.Dedent  _ -> Dedent
+          A.Newline _ -> Newline
+    in modifying stLayoutSymbols $ Map.insertWith (<>) lterm $ singleton $ toPosition p
+
 instance AddKeywords a => AddKeywords [a] where
   addKeywords = mapM_ addKeywords
 
@@ -247,7 +254,7 @@ instance AddKeywords A.RHS where
 instance ToPosition p => AddKeywords (p, A.Separator) where
   addKeywords (p, s) = case s of
     A.SSeparator _ str -> addKeywords (p, str)
-    A.LSeparator _     -> addKeywords (p, "newline")
+    A.LSeparator p'    -> addKeywords (p, A.Newline p')
 
 instance AddKeywords A.Item where
   addKeywords = \case
@@ -315,6 +322,11 @@ parseICat = \case
             recoverableError $ UnknownCatName x
             return $ BaseCat x  -- fallback
 
+layoutBlockRHS :: Maybe (Int, Int) -> A.Cat -> A.RHS
+layoutBlockRHS p' cat = A.RHS p' [ (A.LTerminal p' $ A.Indent p')
+                                 , (A.NTerminal p' $ A.ListCat p' cat)
+                                 , (A.LTerminal p' $ A.Dedent p')
+                                 ]
 
 -- * Trash
 ---------------------------------------------------------------------------

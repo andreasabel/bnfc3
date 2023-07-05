@@ -69,14 +69,14 @@ Indent.     LTerminal ::= "indent"  ; -- Indent terminal
 Dedent.     LTerminal ::= "dedent"  ; -- Dedent terminal
 Newline.    LTerminal ::= "newline" ; -- Newline terminal
 
-LStart.         Def ::= "layout" "start" String                         ; -- Layout start delimiter
-LStartStop.     Def ::= "layout" "start" String "stop" String           ; -- Layout start and stop delimiters
+LStart.         Def ::= "layout"          "start" String                ; -- Layout start delimiter
+LStartStop.     Def ::= "layout"          "start" String "stop" String  ; -- Layout start and stop delimiters
 LEStart.        Def ::= "layout" "escape" "start" String                ; -- Layout escape delimiters
 LEStartStop.    Def ::= "layout" "escape" "start" String "stop" String  ; -- Layout escape delimiters
 LEToplevel.     Def ::= "layout" "toplevel"                             ; -- Toplevel block is an escaped block
 LOffside.       Def ::= "layout" "offside"                              ; -- Offside rule rules
 LLineJoin.      Def ::= "layout" "linejoin" [String]                    ; -- Line joining tokens
-LBlock.         Def ::= "layout" "block" Cat Cat MinimumSize            ; -- Layout block macro
+LBlock.         Def ::= Label "." Cat "::=" "layout" "block" Cat MinimumSize ; -- Layout block rule
 
 separator nonempty String "," ;
 

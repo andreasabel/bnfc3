@@ -8,7 +8,7 @@
 module BNFC.Check.Pass2 where
 
 import BNFC.Prelude
-import           Data.List        (sort)
+import           Data.List        (sort, find)
 import qualified Data.Map         as Map
 
 import qualified BNFC.Utils.List1 as List1
@@ -24,7 +24,7 @@ import BNFC.Check.Expressions
 import BNFC.Check.Monad
 import BNFC.Check.Pass1
   ( Pass1(..), stDefinedCats, stUsedCats
-  , parseCat, parseCoerceCat
+  , parseCat, parseCoerceCat, layoutBlockRHS
   )
 import qualified BNFC.Check.Pass1 as Pass1
 import BNFC.Check.Regex
@@ -32,7 +32,7 @@ import BNFC.Check.Regex
 -- | Entry point for pass 2.
 
 checkLBNF :: A.Grammar -> Pass1 -> Check LBNF
-checkLBNF grammar pass1@Pass1{ _stDefinedCats, _stUsedCats, _stKeywords } =
+checkLBNF grammar pass1@Pass1{ _stDefinedCats, _stUsedCats, _stKeywords, _stLayoutSymbols } =
   checkGrammar grammar `runReaderT` pass1 `execStateT` st
   where
   st = initLBNF
@@ -44,6 +44,7 @@ checkLBNF grammar pass1@Pass1{ _stDefinedCats, _stUsedCats, _stKeywords } =
          ]
     , _lbnfKeywords        = keywords
     , _lbnfSymbols         = Map.mapKeys (Symbol . theKeyword) symbols
+    , _lbnfLayoutSymbols   = Map.map toList _stLayoutSymbols
     , _lbnfSymbolsKeywords = symbolsKeywords
     , _lbnfTokenDefs       =
         case identPositions of
@@ -60,6 +61,8 @@ checkLBNF grammar pass1@Pass1{ _stDefinedCats, _stUsedCats, _stKeywords } =
       (theKeyword <$> Map.keys symbols)
       ++
       (theKeyword <$> Map.keys keywords)
+      ++ 
+      (theLayoutSymbol <$> Map.keys _stLayoutSymbols)
     )
     [1..]
 
@@ -125,7 +128,12 @@ checkGrammar :: A.Grammar -> M ()
 checkGrammar (A.Grammar _ defs) = do
   mapM_ checkDef defs
   checkEntryPoints
-  checkBuiltinLayoutKeywords
+  lbnf <- get
+  layoutEscKeywords <- use lbnfLayoutEscKeywords
+  if (layoutsAreUsed lbnf) 
+    then checkBuiltinLayoutSymbols
+    -- Raise warning if no layouts are used except for the layout escape pragma
+    else when (not $ Map.null layoutEscKeywords) $ warn LayoutEscapeWithoutLayout
   -- Check @define@ pragmas in 3rd pass, so that we have their type signatures already.
   forM_ defs $ \case
     A.Function (Just p) x args exp -> checkDefine (toPosition p) x args exp
@@ -169,17 +177,9 @@ checkDef def =
     A.Delimiters (Just _) _ _ _ _ _           -> panic "Delimiters should have been filtered in Pass1"
     A.Coercions  (Just p) x n                 -> checkCoercions (toPosition p) x n
     A.Rules      (Just p) x rhss              -> checkRules (toPosition p) x rhss
-    A.LBlock  p'@(Just p) bcat cat nonempty   -> do
-                                                  let
-                                                    l = (A.Id p' (A.Identifier (p, (catName bcat))))
+    A.LBlock  p'@(Just p) l bcat cat nonempty -> do
                                                   checkList (toPosition p) nonempty cat (Terminator "newline")
-                                                  checkRule (toPosition p) Parseable l bcat (A.RHS p' [(A.LTerminal p' $ A.Indent p'),
-                                                                                                       (A.NTerminal p' $ A.ListCat p' cat),
-                                                                                                       (A.LTerminal p' $ A.Dedent p')])  -- undefined -- mapM_ (checkLayoutBlock (toPosition p) safe nonempty) cats
-                                                  where
-                                                    catName = \case
-                                                      A.IdCat _ (A.Identifier (_, name)) -> name
-                                                      A.ListCat _ cat -> catName cat
+                                                  checkRule (toPosition p) Parseable l bcat (layoutBlockRHS p' cat)
     A.Entryp     (Just _) cats                -> mapM_ (addEntryPoint <=< checkCat) cats
       where
       addEntryPoint (WithPosition p c) = modifying lbnfEntryPoints $ Map.insertWith (<>) c $ singleton p
@@ -195,9 +195,9 @@ checkDef def =
     A.LStartStop (Just p) s1 s2   -> addLayoutKeywords (toPosition p) s1 (Just s2)
     A.LEStart (Just p) s          -> addEscKeywords (toPosition p) s s
     A.LEStartStop (Just p) s1 s2  -> addEscKeywords (toPosition p) s1 s2
-    A.LLineJoin (Just p) ss       -> mapM_ (addLineJoin $ toPosition p ) ss
-    A.LEToplevel (Just _)         -> modifying lbnfLayoutTop (\_ -> True)
-    A.LOffside (Just _)           -> modifying lbnfLayoutOffside (\_ -> True)
+    A.LLineJoin (Just p) ss       -> mapM_ (addLineJoin $ toPosition p) ss
+    A.LEToplevel (Just p)         -> modifying lbnfLayoutTop (\_ -> Just $ toPosition p)
+    A.LOffside (Just p)           -> modifying lbnfLayoutOffside (\_ -> Just $ toPosition p)
 
     _ -> panicPositionNothing
 
@@ -531,6 +531,7 @@ addBlockComment p s1 s2 = atPosition p $
     -- we opt for an error here instead of a warning.
     _                  -> recoverableError $ IllformedBlockComment
 
+
 -- | Add keywords that starts and, if supplied, stops layout.
 
 addLayoutKeywords
@@ -539,42 +540,34 @@ addLayoutKeywords
   -> Maybe String       -- ^ stop keyword
   -> M ()
 addLayoutKeywords p s1 s2 = atPosition p $ do
+  let
+    store1 start      = modifying lbnfLayoutKeywords $ Map.insert start (WithPosition (toPosition p) Nothing)
+    store2 start stop = modifying lbnfLayoutKeywords $ Map.insert start (WithPosition (toPosition p) (Just stop))
   case parseKeyword s1 of
     Nothing -> warn EmptyLayoutKeyword
     Just start -> do
       checkUnique start
       case s2 of
         Nothing  ->
-          -- Store layout start keyword
-          modifying lbnfLayoutKeywords $ Map.insert start (Nothing, p)
+          -- No stop keyword, store start keyword
+          store1 start
         Just s2 ->
           case parseKeyword s2 of
             Nothing -> warn EmptyLayoutKeyword
             Just stop -> do
-              checkLayoutStop
-              -- Store start and stop keyword
-              modifying lbnfLayoutKeywords $ Map.insert start (Just stop, p)
-              where
-                -- Verify that stop keyword isn't the same as start keyword,
-                -- or among existing layout start keywords, escape start or stop keywords, or linejoiners.
-                -- If it is, store the start keyword but ignore the stop keyword with a recoverable error.
-                checkLayoutStop = do
-                  let store kw = modifying lbnfLayoutKeywords $ Map.insert kw (Nothing, p)
-                  if start == stop
-                    then store start >> conflicting stop p
-                    else
-                      Map.lookup stop <$> use lbnfLayoutKeywords >>= \case
-                        (Just (_, pold)) -> store start >> conflicting stop pold
-                        Nothing ->
-                          Map.lookup stop <$> use lbnfLayoutEscKeywords >>= \case
-                            Just (_, pold) -> store start >> conflicting stop pold
-                            Nothing ->
-                              Map.lookup stop . Map.fromList . Map.elems <$> use lbnfLayoutEscKeywords >>= \case
-                                Just pold -> store start >> conflicting stop pold
-                                Nothing ->
-                                  Map.lookup stop <$> use lbnfLayoutLineJoins >>= \case
-                                    Just pold -> store start >> conflicting stop pold
-                                    Nothing -> return ()
+              when (start == stop) $
+                -- Stop keyword collides with start keyword,
+                -- store the start keyword but ignore the stop keyword with a recoverable error.
+                store1 start >> conflicting stop p
+              matches <- mapM ($ stop) [existingLayoutStart, existingEscStart, existingEscStart, existingLineJoin]
+              case listToMaybe $ catMaybes matches of
+                Just pold ->
+                  -- Stop keyword collides with existing layout start keywords, escape start or stop keywords, or linejoiners,
+                  -- store the start keyword but ignore the stop keyword with a recoverable error.
+                  store1 start >> conflicting stop pold
+                Nothing ->
+                  -- Store layout start and stop keywords
+                  store2 start stop
 
 -- | Add keywords that starts and stops layout escaping.
 
@@ -589,7 +582,7 @@ addEscKeywords p s1 s2 = do
       checkUnique start
       checkUnique stop
       -- Store start and stop keyword
-      modifying lbnfLayoutEscKeywords $ Map.insert start (stop, p)
+      modifying lbnfLayoutEscKeywords $ Map.insert start (WithPosition (toPosition p) stop)
     _ -> warn EmptyLayoutKeyword
 
 -- | Add line joining keyword.
@@ -602,22 +595,27 @@ addLineJoin p s = do
       checkUnique lineJoin
       modifying lbnfLayoutLineJoins $ Map.insert lineJoin p
 
--- | Lookup the value at a key matching the predicate.
---   The function will return the corresponding value as (Just value),
---   or Nothing if no key in the map matches the predicate.
 
-lookup' :: (k -> Bool) -> Map k a -> Maybe a
-lookup' f = fst . Map.mapAccumWithKey (\pold k v -> if f k then (Just v, v) else (pold, v)) Nothing
+existingLayoutStart :: Keyword -> M (Maybe Position)
+existingLayoutStart kw =
+  Map.lookup kw <$> use lbnfLayoutKeywords >>= return . fmap wpPos
 
-matchAny1 :: Keyword -> (Keyword, Keyword) -> Bool
-matchAny1 kw (kw1, kw2) = kw1 == kw || kw2 == kw
+existingLayoutStop :: Keyword -> M (Maybe Position)
+existingLayoutStop kw =
+  find ((Just kw ==) . wpThing) . Map.elems <$> use lbnfLayoutKeywords >>= return . fmap wpPos
 
-matchAny2 :: Keyword -> (Keyword, Maybe Keyword) -> Bool
-matchAny2 kw (kw1, Nothing)  = kw1 == kw
-matchAny2 kw (kw1, Just kw2) = kw1 == kw || kw2 == kw
+existingEscStart :: Keyword -> M (Maybe Position)
+existingEscStart kw =
+  Map.lookup kw <$> use lbnfLayoutEscKeywords >>= return . fmap wpPos
 
-matchFst :: Keyword -> (Keyword, a) -> Bool
-matchFst kw (kw1, _) = kw1 == kw
+existingEscStop :: Keyword -> M (Maybe Position)
+existingEscStop kw =
+  find ((kw ==) . wpThing) . Map.elems <$> use lbnfLayoutEscKeywords >>= return . fmap wpPos
+
+existingLineJoin :: Keyword -> M (Maybe Position)
+existingLineJoin kw =
+  Map.lookup kw <$> use lbnfLayoutLineJoins >>= return
+
 
 -- | Raise recoverable error for conflicting layout keyword
 
@@ -629,37 +627,26 @@ conflicting kw = recoverableError . ConflictingUsesOfLayoutKeyword kw
 --   If it is, ignore it with a recoverable error.
 
 checkUnique :: Keyword -> M ()
-checkUnique kw = do
-  Map.lookup kw <$> use lbnfLayoutKeywords >>= \case
-    Just (_, pold) -> conflicting kw pold
-    Nothing ->
-      Map.lookup (Just kw) . Map.fromList . Map.elems <$> use lbnfLayoutKeywords >>= \case
-        Just pold -> conflicting kw pold
-        Nothing ->
-          Map.lookup kw <$> use lbnfLayoutEscKeywords >>= \case
-            Just (_, pold) -> conflicting kw pold
-            Nothing ->
-              Map.lookup kw . Map.fromList . Map.elems <$> use lbnfLayoutEscKeywords >>= \case
-                Just pold -> conflicting kw pold
-                Nothing ->
-                  Map.lookup kw <$> use lbnfLayoutLineJoins >>= \case
-                    Just pold -> conflicting kw pold
-                    Nothing -> return ()
+checkUnique kw = do 
+  matches <- mapM ($ kw) [existingLayoutStart, existingLayoutStop, existingEscStart, existingEscStart, existingLineJoin]
+  case listToMaybe $ catMaybes matches of
+    Just pold -> conflicting kw pold
+    Nothing   -> return ()
 
 -- | If layouts are used, ensure that indent, dedent and newline are among the symbols and keywords
 
-checkBuiltinLayoutKeywords :: M ()
-checkBuiltinLayoutKeywords = do
-  lbnf <- get
-  when (layoutsAreUsed lbnf) $ do
-    symbolsAndKeywords <- use lbnfSymbolsKeywords
-    let
-      insert :: [String1] -> Int -> M ()
-      insert []     _ = return ()
-      insert (k:ks) i = (modifying lbnfSymbolsKeywords $ Map.insert k i)
-                        >> insert ks (i + 1)
-      freeId = let ids = Map.elems $ symbolsAndKeywords in if null ids then 0 else 1 + maximum ids
-    insert
-      (filter (isNothing . (flip Map.lookup) symbolsAndKeywords) ["indent", "dedent", "newline"])
-      freeId
-
+checkBuiltinLayoutSymbols :: M ()
+checkBuiltinLayoutSymbols = do
+  layoutSymbols <- use lbnfLayoutSymbols
+  symbolsAndKeywords <- use lbnfSymbolsKeywords
+  let
+    missingLayoutSymbols = filter (isNothing . (flip Map.lookup) layoutSymbols) [Indent, Dedent, Newline]
+    freeId = if null ids then 0 else 1 + maximum ids
+      where ids = Map.elems $ symbolsAndKeywords
+    insert :: [LTerminal'] -> Int -> M ()
+    insert []     _ = return ()
+    insert (lterm:lterms) i = 
+      (modifying lbnfLayoutSymbols $ Map.insert lterm []) >>
+      (modifying lbnfSymbolsKeywords $ Map.insert (theLayoutSymbol lterm) i) >>
+      insert lterms (i + 1)
+  insert missingLayoutSymbols freeId

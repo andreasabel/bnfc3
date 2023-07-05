@@ -175,7 +175,7 @@ Def
   | 'layout' 'toplevel' { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.LEToplevel (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1))) }
   | 'layout' 'offside' { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.LOffside (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1))) }
   | 'layout' 'linejoin' ListString { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.LLineJoin (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1)) (snd $3)) }
-  | 'layout' 'block' Cat Cat MinimumSize { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.LBlock (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1)) (snd $3) (snd $4) (snd $5)) }
+  | Label '.' Cat '::=' 'layout' 'block' Cat MinimumSize { (fst $1, BNFC.Abs.LBlock (fst $1) (snd $1) (snd $3) (snd $7) (snd $8)) }
 
 Item :: { (BNFC.Abs.BNFC'Position, BNFC.Abs.Item) }
 Item

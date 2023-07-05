@@ -5,6 +5,8 @@ module BNFC.Backend.Haskell.Layout (cf2layout, haskellLayout) where
 import BNFC.Prelude
 
 import BNFC.CF
+import BNFC.Types.Position
+    ( WithPosition(..) )
 
 import BNFC.Backend.CommonInterface.Backend
 import BNFC.Backend.Common.Utils as Utils
@@ -65,7 +67,7 @@ prologue layutModule lexModule = vsep
 restOfLayout :: LBNF -> Doc ()
 restOfLayout lbnf = vsep
   [ "-- | Layout tokens"
-  , layoutTokens
+  , layoutSymbols
   , emptyDoc
   , "-- | Generate layout token at the position after given token"
   , "indent, dedent, newline :: Token -> Token"
@@ -83,8 +85,8 @@ restOfLayout lbnf = vsep
   , emptyDoc
   , "-- | Optional delimiters"
   , "data OptDs = OptDs {"
-  , "    ostart :: Maybe TokSymbol, -- ^ Optional start token"
-  , "    ostop  :: Maybe TokSymbol  -- ^ Optional stop token"
+  , "    optStart :: Maybe TokSymbol, -- ^ Optional start token"
+  , "    optStop  :: Maybe TokSymbol  -- ^ Optional stop token"
   , "  }"
   , emptyDoc
   , "-- | Block stack"
@@ -101,7 +103,7 @@ restOfLayout lbnf = vsep
   , "  | EBottom                 -- ^ Bottom escaped block"
   , "  | (:~) Block BlockStack   -- ^ Topmost block of stack and rest of stack"
   , emptyDoc
-  , "-- | Check if the current block is an escaped block."
+  , "-- | Check if the current block, i.e. topmost block of block stack, is an escaped block."
   , "inEscaped :: BlockStack -> Bool "
   , "inEscaped = \\case"
   , "  (EBottom)         -> True"
@@ -121,7 +123,7 @@ restOfLayout lbnf = vsep
   , emptyDoc
   , "-- | Get layout delimiters where given token is start token, if such delimiters exist."
   , "getLayoutDelimiters :: Token -> Maybe OptDs"
-  , "getLayoutDelimiters t = find (maybe False (t `is`) . ostart) layoutDelimiters"
+  , "getLayoutDelimiters t = find (maybe False (t `is`) . optStart) layoutDelimiters"
   , emptyDoc
   , "-- | Line joining tokens"
   , lineJoiners
@@ -144,7 +146,7 @@ restOfLayout lbnf = vsep
   , "resolveLayout"
   , "  :: [Token]    -- ^ Token stream before layout resolution"
   , "  -> [Token]    -- ^ Token stream after layout resolution"
-  , if _lbnfLayoutTop lbnf
+  , if isJust $ _lbnfLayoutTop lbnf
     then vsep
       [ "resolveLayout ts = resolve Nothing ts EBottom" ]
     else vsep
@@ -163,26 +165,35 @@ restOfLayout lbnf = vsep
   , emptyDoc
   , "    -- End of token stream"
   , "    resolve (Just t) [] bls"
+  , "      -- t is a layout start token, insert layout tokens representing an empty block"
   , "      | isJust $ getLayoutDelimiters t ="
   , "          t : newline t : indent t : dedent t : (fst $ closeAll t bls)"
   , "      | otherwise ="
   , "          let (lts, bls') = fromMaybe ([], bls) (stopToken t bls) in"
   , "          if inEscaped bls'"
+  , "            -- if t is a stop token for a block on the stack, close blocks and insert dedents"
+  , "            -- before t for closed layout blocks. Then, close remaining blocks and insert dedents"
+  , "            -- after t for closed layout blocks."
   , "            then lts ++ t : (fst $ closeAll t bls')"
+  , "            -- if t is a stop token for a block on the stack, close blocks and insert dedents"
+  , "            -- before t for closed layout blocks. Insert a newline token after t marking the" 
+  , "            -- end of the constituent. Then, close remaining blocks and insert dedents for"
+  , "            -- closed layout blocks."
   , "            else lts ++ t : newline t : (fst $ closeAll t bls')"
   , emptyDoc
   , "    -- Beginning of token stream"
   , "    resolve Nothing (t' : ts) bls ="
   , "      if maybe False (< col t') (offsideLine bls)"
+  , "        -- In layout block and t' is indented past the offside line,"
+  , "        -- open new layout block without delimiters"
   , "        then let bls' = (LBlock (col t') (OptDs Nothing Nothing) :~ bls) in"
   , "             indent t' : resolve (Just t') ts bls'"
   , "        else resolve (Just t') ts bls"
   , emptyDoc
   , "    -- Arbitrary token in token stream"
   , "    resolve (Just t) tks@(t' : ts) bls ="
-  , "        "
   , "      case stopToken t bls of"
-  , "        -- t is a stop token"
+  , "        -- t is a stop token,"
   , "        -- insert layout tokens and resolve t for layout block-specific syntax with updated block stack"
   , "        Just (lts, bls') -> lts ++ resolveL t (t' :| ts) bls'"
   , emptyDoc
@@ -228,20 +239,21 @@ restOfLayout lbnf = vsep
   , "  -> BlockStack                  -- ^ Block stack"
   , "  -> Maybe ([Token], BlockStack) -- ^ Layout tokens and updated block stack, if any"
   , "-- In escape block, close block if t is the stop token for current block"
+  , "-- Otherwise, return Nothing since an escaped block must be closed by its stop token"
   , "stopToken t ((EBlock ds) :~ bs)"
   , "  | t `is` stop ds = Just ([], bs)"
   , "  | otherwise      = Nothing"
   , "-- In layout block, close block if t is the stop token for current block"
-  , "-- Otherwise, recursively check if t is the stop token for blocks below it in the block stack "
+  , "-- Otherwise, recursively check if t is the stop token for blocks below it in the block stack"
   , "stopToken t ((LBlock _ ds) :~ bs) ="
-  , "  case ostop ds of"
+  , "  case optStop ds of"
   , "    Just stop ->"
   , "      if t `is` stop"
   , "        then Just ([dedent t], bs)"
   , "        else propagate"
   , "    _ -> propagate"
   , "    where propagate = stopToken t bs >>= (\\(lts, bls) -> Just (lts ++ [dedent t], bls))"
-  , "-- Bottom block, can't be closed "
+  , "-- Bottom block, can't be closed"
   , "stopToken _ _ = Nothing"
   , emptyDoc
   , "-- | Mark end of preceding constituent with newline token if the upcoming token, t', is a stop token."
@@ -284,7 +296,7 @@ restOfLayout lbnf = vsep
   , "    Nothing -> ([], bls)"
   , "    -- In layout block, compare t''s column to the block's offside line and take approapriate action"
   , "    Just c -> if"
-  , if _lbnfLayoutOffside lbnf
+  , if isJust $ _lbnfLayoutOffside lbnf
     then vsep
       [ "        -- Continue constituent on previous line by the offside rule"
       , "        | c < col t' -> ([], bls)"
@@ -320,14 +332,14 @@ restOfLayout lbnf = vsep
   , "openLBlockToken t t' bls ="
   , "  getLayoutDelimiters t"
   , "    >>= ( \\ds -> case (getLayoutDelimiters t', getEscapeDelimiters t') of"
-  , "            (Nothing, Nothing) ->"
-  , "              if maybe True (< col t') (offsideLine bls)"
-  , "                -- New layout block"
-  , "                then Just ([indent t], LBlock (col t') ds :~ bls)"
-  , "                -- Empty block"
-  , "                else Just ([indent t, dedent t], bls)"
-  , "            -- Stacked start tokens, the last of them will open a block"
-  , "            _ -> Just ([], bls)"
+  , "      (Nothing, Nothing) ->"
+  , "        if maybe True (< col t') (offsideLine bls)"
+  , "          -- New layout block"
+  , "          then Just ([indent t], LBlock (col t') ds :~ bls)"
+  , "          -- Empty block"
+  , "          else Just ([indent t, dedent t], bls)"
+  , "      -- Stacked start tokens, the last of them will open a block"
+  , "      _ -> Just ([], bls)"
   , "        )"
   , emptyDoc
   , "-- | Open an escaped layout block if t is an escape start token."
@@ -405,12 +417,12 @@ restOfLayout lbnf = vsep
   ]
   where
 
-    layoutTokens :: Doc ()
-    layoutTokens = vsep
+    layoutSymbols :: Doc ()
+    layoutSymbols = vsep
       [ "indent', dedent', newline' :: TokSymbol"
-        , "indent'  = " <+> printTokSymbol ("indent", indentId)
-        , "dedent'  = " <+> printTokSymbol ("dedent", dedentId)
-        , "newline' = " <+> printTokSymbol ("newline", newlineId)
+        , "indent'  =" <+> printTokSymbol ("indent", indentId)
+        , "dedent'  =" <+> printTokSymbol ("dedent", dedentId)
+        , "newline' =" <+> printTokSymbol ("newline", newlineId)
       ]
 
     layoutDelimiters :: Doc ()
@@ -418,7 +430,7 @@ restOfLayout lbnf = vsep
       [ "layoutDelimiters :: [OptDs]"
         , "layoutDelimiters = ["
         , indent 2 $
-          vsep (punctuate comma $ printTuple <$> layoutSymbols) <+> rbracket
+          vsep (punctuate comma $ printTuple <$> layoutKeywords) <+> rbracket
       ]
       where
         printTuple :: ((String, Int), Maybe (String, Int)) -> Doc ()
@@ -434,7 +446,7 @@ restOfLayout lbnf = vsep
       [ "escapeDelimiters :: [Ds] "
       , "escapeDelimiters = ["
       , indent 2 $
-        vsep (punctuate comma $ printTuple <$> escLayoutSymbols) <+> rbracket
+        vsep (punctuate comma $ printTuple <$> escLayoutKeywords) <+> rbracket
       ]
       where
         printTuple :: ((String, Int), (String, Int)) -> Doc ()
@@ -446,7 +458,7 @@ restOfLayout lbnf = vsep
       [ "lineJoiners :: [TokSymbol]"
         , "lineJoiners = ["
         , indent 2 $
-          vsep (punctuate comma $ printTokSymbol <$> lineJoinSymbols)
+          vsep (punctuate comma $ printTokSymbol <$> layoutLineJoins)
           <+> rbracket
       ]
 
@@ -459,9 +471,9 @@ restOfLayout lbnf = vsep
     dedentId    = fromJust $ Map.lookup "dedent" symbolsAndKeywords
     newlineId   = fromJust $ Map.lookup "newline" symbolsAndKeywords
 
-    layoutSymbols = (\(start, (optStop, _)) -> (withId start, withId <$> optStop)) <$> Map.toList (_lbnfLayoutKeywords lbnf)
-    escLayoutSymbols = (\(start, (stop, _)) -> (withId start, withId stop)) <$> Map.toList (_lbnfLayoutEscKeywords lbnf)
-    lineJoinSymbols = withId <$> Map.keys (_lbnfLayoutLineJoins lbnf)
+    layoutKeywords = (\(start, optStop) -> (withId start, withId <$> optStop)) <$> Map.toList (Map.map wpThing (_lbnfLayoutKeywords lbnf))
+    escLayoutKeywords = (\(start, stop) -> (withId start, withId stop))        <$> Map.toList (Map.map wpThing (_lbnfLayoutEscKeywords lbnf))
+    layoutLineJoins = withId <$> Map.keys (_lbnfLayoutLineJoins lbnf)
 
     withId keyword = let  symbol = theKeyword keyword
                           id = case Map.lookup symbol symbolsAndKeywords of
