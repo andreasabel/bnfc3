@@ -1,0 +1,11 @@
+def factorial(n): 
+    if n == 0:
+        return 1 
+    else:
+        return n * factorial (n - 1)
+        
+x = int (input ("What is 5! ?"))
+if x == factorial (5):
+    print ("You're right!")
+else:
+    print ("You're wrong!")
