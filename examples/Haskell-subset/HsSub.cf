@@ -1,0 +1,93 @@
+-- Untyped Haskell subset
+
+layout offside                                                                                  ;
+layout start "where"                                                                            ;
+layout start "let" stop "in"                                                                    ;
+layout start "of"                                                                               ;
+layout start "do"                                                                               ;
+layout escape start "{" stop "}"                                                                ;
+
+-- entrypoints     ModuleDecl, TopDecls                                                            ;
+ModuleInl.      ModuleDecl       ::= "module" Ident "where" indent TopDecls dedent              ;
+ModuleNextl.    ModuleDecl       ::= "module" Ident "where" newline indent TopDecls dedent      ;
+TDNil.          TopDecls         ::=                                                            ;
+TDCons.         TopDecls         ::= Decl TopDecls                                              ;
+
+-- declarations
+Decl.           Decl             ::= Lhs Rhs                                                    ;
+EDecl.          EscDecl          ::= Lhs EscRhs                                                 ;
+
+-- function LHS
+Lhs.            Lhs              ::= Ident [Ident]                                              ;
+separator Ident ""                                                                              ;
+
+-- function RHS
+
+-- layout-sensitive
+RhsExp.         Rhs              ::= "=" Exp                                                    ;
+RhsWhere.       Rhs              ::= "=" ExpWhere                                               ;
+
+EWInl.          ExpWhere         ::= PlainExp Where                                             ;
+EWNextl.        ExpWhere         ::= Exp Where                                                  ;
+
+PExp.           Exp              ::= PlainExp newline                                           ;
+BExp.           Exp              ::= BlockExp                                                   ;
+
+Where.          Where            ::= "where" Decls                                              ;
+
+-- layout-escaped
+EscRhs.         EscRhs           ::= "=" PlainExp ";"                                           ;
+EscRhsWhere.    EscRhs           ::= "=" PlainExp Where                                         ;
+
+EscWhere.       Where            ::= "where" EscDecls                                           ;
+
+-- expressions
+PEVar.          PlainExp2        ::= Ident                                                      ;
+PEString.       PlainExp2        ::= String                                                     ;
+PEInt.          PlainExp2        ::= Integer                                                    ;
+PEEq.           PlainExp1        ::= PlainExp1 "==" PlainExp2                                   ;
+PETimes.        PlainExp1        ::= PlainExp1 "*" PlainExp2                                    ;
+PEPlus.         PlainExp         ::= PlainExp  "+" PlainExp1                                    ;
+PEMinus.        PlainExp         ::= PlainExp  "-" PlainExp1                                    ;
+PEApp.          PlainExp         ::= PlainExp PlainExp1                                         ; 
+coercions PlainExp 2 ; 
+
+BELet.          BlockExp         ::= "let" Decls "in" Exp                                       ; -- let expression
+BELetEsc.       BlockExp         ::= "let" EscDecls "in" Exp                                    ; -- layout-escaped let expression
+BEIf.           BlockExp         ::= "if" PlainExp "then" PlainExp "else" Exp                   ; -- conditional
+BECaseInl.      BlockExp         ::= "case" PlainExp "of" Alts                                  ; -- case expression
+BECase.         BlockExp         ::= "case" Exp "of" Alts                                       ; -- case expression
+BEDo.           BlockExp         ::= "do" StmtsExp                                              ; -- do expression
+BELambda.       BlockExp         ::= "\\" [Ident] "->" Exp                                      ; -- lambda abstraction
+
+DeclsInl.       Decls            ::= indent [Decl] dedent                                       ;
+DeclsNextl.     Decls            ::= newline indent [Decl] dedent                               ;
+terminator Decl ""                                                                              ;
+
+EscDecls.       EscDecls         ::= "{" [EscDecl] "}"                                          ;
+terminator EscDecl ""                                                                           ;
+
+AltsInl.        Alts             ::= indent [Alt] dedent                                        ;
+AltsNextl.      Alts             ::= newline indent [Alt] dedent                                ;
+terminator nonempty Alt ""                                                                      ;
+
+-- snoc list to allow group of statements followed by an expression
+SNil.           Stmts            ::=                                                        ;
+SSnoc.          Stmts            ::= Stmts Stmt                                                 ;
+
+SsExpInl.       StmtsExp         ::= indent Stmts Exp dedent                                    ;
+SsExpNextl.     StmtsExp         ::= newline indent Stmts Exp dedent                            ;
+
+Alt.            Alt              ::= Ident "->" Exp                                             ;
+AltWhere.       Alt              ::= Ident "->" ExpWhere                                        ;
+
+-- statements
+
+SExp.           Stmt            ::= Exp                                                         ;
+SBind.          Stmt            ::= Ident "<-" Exp                                              ;
+SLet.           Stmt            ::= "let" Decls                                                 ;
+
+-- comments
+
+comment "--"                                                                                    ;
+comment "{-" "-}"                                                                               ;
