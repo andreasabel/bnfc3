@@ -30,9 +30,10 @@ maintainer:         bnfc-dev@googlegroups.com
 -- copyright:
 
 tested-with:
-    GHC == 9.6.1
-    GHC == 9.4.5
-    GHC == 9.2.7
+    GHC == 9.8.1
+    GHC == 9.6.3
+    GHC == 9.4.7
+    GHC == 9.2.8
     GHC == 9.0.2
     GHC == 8.10.7
     GHC == 8.8.4
@@ -63,8 +64,7 @@ source-repository head
 common common-options
     build-depends:
       , base                  >= 4.9     && < 5
-      , text                 ^>= 1.2.3.1
-                          || ^>= 2.0
+      , text                  >= 1.2.3.1 && < 2.2
 
     default-language: Haskell2010
     default-extensions:
@@ -238,12 +238,12 @@ library
       -- , base-compat          ^>= 0.11.2
       --     -- ^ Version 0.10.0 backports (<&>) to Data.Functor.Compat
       , array                ^>= 0.5
-      , containers            >= 0.6.0.1 && < 0.7
+      , containers            >= 0.6.0.1 && < 0.8
           -- ^ Data.Containers.ListUtils.nubOrd requires >= 0.6.0.1
           --   containers-0.6 comes first with ghc-8.6.
           --   So to allow this newer version on Haskell CI with e.g. ghc-8.0,
           --   flag it negatively at `installed` in `cabal.haskell-ci`.
-      , deepseq                     ^>= 1.4.2.0
+      , deepseq                      >= 1.4.2.0 && < 1.6
       , directory                   ^>= 1.3
       , extra                       ^>= 1.7.9
       , microlens                   ^>= 0.4.12
@@ -256,7 +256,7 @@ library
       , prettyprinter               ^>= 1.7.0
       , prettyprinter-ansi-terminal ^>= 1.1.2
       , pretty-show
-      , split                       ^>= 0.2.3.4
+      , split                       ^>= 0.2.4
       , string-qq                   ^>= 0.0.4
       , transformers                 >= 0.5.2
 
@@ -294,7 +294,7 @@ common tasty-test-suite
     import:           common-test-suite-options
     build-depends:
         , utf8-string   ^>= 1.0.2
-        , tasty         ^>= 1.4.2
+        , tasty          >= 1.4.2   && < 1.6
         , tasty-golden  ^>= 2.3.5
 
 test-suite bnfc3-test-check
@@ -309,7 +309,7 @@ test-suite bnfc3-test-dry-run
     hs-source-dirs:   test/dry-run
     main-is:          Main.hs
     build-depends:
-        , tasty         ^>= 1.4.2
+        , tasty          >= 1.4.2     && < 1.6
         , tasty-hunit   ^>= 0.10.0.3
         , directory     ^>= 1.3
 
