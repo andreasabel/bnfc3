@@ -6,15 +6,15 @@
 
 module BNFC.Check.Pass2 where
 
-import BNFC.Prelude
-import           Data.List        (sort)
-import qualified Data.Map         as Map
--- import           Debug.Trace
+import BNFC.Prelude     hiding (list, sep)
+import Data.List        (sort)
+import Data.Map         qualified as Map
+-- import Debug.Trace
 
-import qualified BNFC.Utils.List1 as List1
+import BNFC.Utils.List1 qualified as List1
 
-import qualified BNFC.Abs         as A
-import BNFC.Abs (HasPosition(..))
+import BNFC.Abs         qualified as A
+import BNFC.Abs         (HasPosition(..))
 import BNFC.CF
 import BNFC.Types.Position
 import BNFC.Types.Regex
