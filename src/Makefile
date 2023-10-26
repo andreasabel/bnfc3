@@ -12,6 +12,7 @@ all: lbnf license
 gen = BNFC/Abs.hs BNFC/Doc.txt ErrM.hs BNFC/Lex.x BNFC/Par.y BNFC/Print.hs BNFC/Skel.hs BNFC/Test.hs
 
 .PHONY: lbnf
+.PRECIOUS: BNFC/Abs.hs BNFC/Lex.x BNFC/Par.y BNFC/Print.hs
 
 lbnf : BNFC/Abs.hs BNFC/Lex.hs BNFC/Par.hs BNFC/Print.hs
 
