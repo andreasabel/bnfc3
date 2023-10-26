@@ -49,8 +49,8 @@ PEEq.           PlainExp1        ::= PlainExp1 "==" PlainExp2                   
 PETimes.        PlainExp1        ::= PlainExp1 "*" PlainExp2                                    ;
 PEPlus.         PlainExp         ::= PlainExp  "+" PlainExp1                                    ;
 PEMinus.        PlainExp         ::= PlainExp  "-" PlainExp1                                    ;
-PEApp.          PlainExp         ::= PlainExp PlainExp1                                         ; 
-coercions PlainExp 2 ; 
+PEApp.          PlainExp         ::= PlainExp PlainExp1                                         ;
+coercions PlainExp 2 ;
 
 BELet.          BlockExp         ::= "let" Decls "in" Exp                                       ; -- let expression
 BELetEsc.       BlockExp         ::= "let" EscDecls "in" Exp                                    ; -- layout-escaped let expression

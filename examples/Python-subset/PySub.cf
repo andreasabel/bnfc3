@@ -1,4 +1,4 @@
-layout linejoin "\\"                                                        ; 
+layout linejoin "\\"                                                        ;
 layout escape start "(" stop ")"                                            ;
 
 entrypoints Body                                                            ;
@@ -17,7 +17,7 @@ CSifElif.       CompoundStmt    ::= "if" Exp ":" Stmts Elif                 ;
 CSifElifElse.   CompoundStmt    ::= "if" Exp ":" Stmts Elif Else            ;
 CSifElse.       CompoundStmt    ::= "if" Exp ":" Stmts Else                 ;
 
-ElifNil.        Elif            ::= "elif" ":" Stmts ; 
+ElifNil.        Elif            ::= "elif" ":" Stmts ;
 ElifCons.       Elif            ::= "elif" ":" Stmts Elif ;
 Else.           Else            ::= "else" ":" Stmts ;
 
@@ -48,19 +48,19 @@ SGlobal.        Stmt            ::= "global" [Ident]                        ; --
 SNonLocal.      Stmt            ::= "nonlocal" [Ident]                      ; -- nonlocal_stmt
 separator nonempty Ident ","                                                ;
 separator Exp ","                                                           ;
-coercions Stmt 1                                                            ; 
+coercions Stmt 1                                                            ;
 
 EId.            Exp3            ::= Ident                                   ;
 EStr.           Exp3            ::= String                                  ;
 EInt.           Exp3            ::= Integer                                 ;
 ECall.          Exp3            ::= Ident "(" [Exp] ")"                     ;
-EEq.            Exp2            ::= Exp2 "==" Exp3                          ; 
-ENeq.           Exp2            ::= Exp2 "!=" Exp3                          ; 
+EEq.            Exp2            ::= Exp2 "==" Exp3                          ;
+ENeq.           Exp2            ::= Exp2 "!=" Exp3                          ;
 EAdd.           Exp1            ::= Exp1 "+" Exp2                           ;
 ESub.           Exp1            ::= Exp1 "-" Exp2                           ;
-EMul.           Exp             ::= Exp "*" Exp1                            ; 
+EMul.           Exp             ::= Exp "*" Exp1                            ;
 EDiv.           Exp             ::= Exp "/" Exp1                            ;
-coercions Exp 3                                                             ; 
+coercions Exp 3                                                             ;
 
 -- comments
 comment "#"                                                                 ;

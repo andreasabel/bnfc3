@@ -61,7 +61,7 @@ checkLBNF grammar pass1@Pass1{ _stDefinedCats, _stUsedCats, _stKeywords, _stLayo
       (theKeyword <$> Map.keys symbols)
       ++
       (theKeyword <$> Map.keys keywords)
-      ++ 
+      ++
       (theLayoutSymbol <$> Map.keys _stLayoutSymbols)
     )
     [1..]
@@ -130,7 +130,7 @@ checkGrammar (A.Grammar _ defs) = do
   checkEntryPoints
   lbnf <- get
   layoutEscKeywords <- use lbnfLayoutEscKeywords
-  if (layoutsAreUsed lbnf) 
+  if (layoutsAreUsed lbnf)
     then checkBuiltinLayoutSymbols
     -- Raise warning if no layouts are used except for the layout escape pragma
     else when (not $ Map.null layoutEscKeywords) $ warn LayoutEscapeWithoutLayout
@@ -627,7 +627,7 @@ conflicting kw = recoverableError . ConflictingUsesOfLayoutKeyword kw
 --   If it is, ignore it with a recoverable error.
 
 checkUnique :: Keyword -> M ()
-checkUnique kw = do 
+checkUnique kw = do
   matches <- mapM ($ kw) [existingLayoutStart, existingLayoutStop, existingEscStart, existingEscStart, existingLineJoin]
   case listToMaybe $ catMaybes matches of
     Just pold -> conflicting kw pold
@@ -645,7 +645,7 @@ checkBuiltinLayoutSymbols = do
       where ids = Map.elems $ symbolsAndKeywords
     insert :: [LTerminal'] -> Int -> M ()
     insert []     _ = return ()
-    insert (lterm:lterms) i = 
+    insert (lterm:lterms) i =
       (modifying lbnfLayoutSymbols $ Map.insert lterm []) >>
       (modifying lbnfSymbolsKeywords $ Map.insert (theLayoutSymbol lterm) i) >>
       insert lterms (i + 1)

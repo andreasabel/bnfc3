@@ -194,8 +194,8 @@ data Warning
   --- Layout
   | EmptyLayoutKeyword
       -- ^ @layout [stop] ""@ is simply ignored
-  | LayoutEscapeWithoutLayout 
-      -- ^ @layout escape@ is used in a grammar without layout syntax. 
+  | LayoutEscapeWithoutLayout
+      -- ^ @layout escape@ is used in a grammar without layout syntax.
       --   The declaration is simply ignored.
   | DuplicateLayoutKeyword Keyword Position
       -- ^ This layout keyword already occurred in a pragma of the same kind.

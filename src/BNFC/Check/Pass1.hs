@@ -238,8 +238,8 @@ instance ToPosition p => AddKeywords (p, String) where
       modifying stKeywords $ Map.insertWith (<>) kw $ singleton $ toPosition p
 
 instance ToPosition p => AddKeywords (p, A.LTerminal) where
-  addKeywords (p, l) = 
-    let lterm = case l of 
+  addKeywords (p, l) =
+    let lterm = case l of
           A.Indent  _ -> Indent
           A.Dedent  _ -> Dedent
           A.Newline _ -> Newline

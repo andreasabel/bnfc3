@@ -176,7 +176,7 @@ restOfLayout lbnf = vsep
   , "            -- after t for closed layout blocks."
   , "            then lts ++ t : (fst $ closeAll t bls')"
   , "            -- if t is a stop token for a block on the stack, close blocks and insert dedents"
-  , "            -- before t for closed layout blocks. Insert a newline token after t marking the" 
+  , "            -- before t for closed layout blocks. Insert a newline token after t marking the"
   , "            -- end of the constituent. Then, close remaining blocks and insert dedents for"
   , "            -- closed layout blocks."
   , "            else lts ++ t : newline t : (fst $ closeAll t bls')"
