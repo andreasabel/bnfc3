@@ -16,9 +16,11 @@ module BNFC.Par
   , pCat
   , pListCat
   , pLabel
+  , pSeparator
   , pArg
   , pListArg
   , pSeparation
+  , pLTerminal
   , pListString
   , pExp
   , pExp1
@@ -49,9 +51,11 @@ import BNFC.Lex
 %name pCat_internal Cat
 %name pListCat_internal ListCat
 %name pLabel_internal Label
+%name pSeparator_internal Separator
 %name pArg_internal Arg
 %name pListArg_internal ListArg
 %name pSeparation_internal Separation
+%name pLTerminal_internal LTerminal
 %name pListString_internal ListString
 %name pExp_internal Exp
 %name pExp1_internal Exp1
@@ -84,30 +88,38 @@ import BNFC.Lex
   '['           { PT _ (TS _ 13)        }
   ']'           { PT _ (TS _ 14)        }
   '_'           { PT _ (TS _ 15)        }
-  'char'        { PT _ (TS _ 16)        }
-  'coercions'   { PT _ (TS _ 17)        }
-  'comment'     { PT _ (TS _ 18)        }
-  'define'      { PT _ (TS _ 19)        }
-  'delimiters'  { PT _ (TS _ 20)        }
-  'digit'       { PT _ (TS _ 21)        }
-  'entrypoints' { PT _ (TS _ 22)        }
-  'eps'         { PT _ (TS _ 23)        }
-  'internal'    { PT _ (TS _ 24)        }
-  'layout'      { PT _ (TS _ 25)        }
-  'letter'      { PT _ (TS _ 26)        }
-  'lower'       { PT _ (TS _ 27)        }
-  'nonempty'    { PT _ (TS _ 28)        }
-  'position'    { PT _ (TS _ 29)        }
-  'rules'       { PT _ (TS _ 30)        }
-  'separator'   { PT _ (TS _ 31)        }
-  'stop'        { PT _ (TS _ 32)        }
-  'terminator'  { PT _ (TS _ 33)        }
-  'token'       { PT _ (TS _ 34)        }
-  'toplevel'    { PT _ (TS _ 35)        }
-  'upper'       { PT _ (TS _ 36)        }
-  '{'           { PT _ (TS _ 37)        }
-  '|'           { PT _ (TS _ 38)        }
-  '}'           { PT _ (TS _ 39)        }
+  'block'       { PT _ (TS _ 16)        }
+  'char'        { PT _ (TS _ 17)        }
+  'coercions'   { PT _ (TS _ 18)        }
+  'comment'     { PT _ (TS _ 19)        }
+  'dedent'      { PT _ (TS _ 20)        }
+  'define'      { PT _ (TS _ 21)        }
+  'delimiters'  { PT _ (TS _ 22)        }
+  'digit'       { PT _ (TS _ 23)        }
+  'entrypoints' { PT _ (TS _ 24)        }
+  'eps'         { PT _ (TS _ 25)        }
+  'escape'      { PT _ (TS _ 26)        }
+  'indent'      { PT _ (TS _ 27)        }
+  'internal'    { PT _ (TS _ 28)        }
+  'layout'      { PT _ (TS _ 29)        }
+  'letter'      { PT _ (TS _ 30)        }
+  'linejoin'    { PT _ (TS _ 31)        }
+  'lower'       { PT _ (TS _ 32)        }
+  'newline'     { PT _ (TS _ 33)        }
+  'nonempty'    { PT _ (TS _ 34)        }
+  'offside'     { PT _ (TS _ 35)        }
+  'position'    { PT _ (TS _ 36)        }
+  'rules'       { PT _ (TS _ 37)        }
+  'separator'   { PT _ (TS _ 38)        }
+  'start'       { PT _ (TS _ 39)        }
+  'stop'        { PT _ (TS _ 40)        }
+  'terminator'  { PT _ (TS _ 41)        }
+  'token'       { PT _ (TS _ 42)        }
+  'toplevel'    { PT _ (TS _ 43)        }
+  'upper'       { PT _ (TS _ 44)        }
+  '{'           { PT _ (TS _ 45)        }
+  '|'           { PT _ (TS _ 46)        }
+  '}'           { PT _ (TS _ 47)        }
   L_charac      { PT _ (TC _)           }
   L_doubl       { PT _ (TD _)           }
   L_integ       { PT _ (TI _)           }
@@ -150,20 +162,26 @@ Def
   | 'token' Identifier Reg { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.Token (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
   | 'position' 'token' Identifier Reg { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.PosToken (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1)) (snd $3) (snd $4)) }
   | 'entrypoints' ListCat { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.Entryp (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | 'separator' MinimumSize Cat String { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.Separator (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $4)) }
-  | 'terminator' MinimumSize Cat String { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.Terminator (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $4)) }
+  | 'separator' MinimumSize Cat Separator { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.Separator (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $4)) }
+  | 'terminator' MinimumSize Cat Separator { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.Terminator (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $4)) }
   | 'delimiters' Cat String String Separation MinimumSize { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.Delimiters (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $4) (snd $5) (snd $6)) }
   | 'coercions' Identifier Integer { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.Coercions (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3)) }
   | 'rules' Identifier '::=' ListRHS { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.Rules (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $4)) }
   | 'define' Identifier ListArg '=' Exp { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.Function (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1)) (snd $2) (snd $3) (snd $5)) }
-  | 'layout' ListString { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.Layout (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1)) (snd $2)) }
-  | 'layout' 'stop' ListString { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.LayoutStop (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1)) (snd $3)) }
-  | 'layout' 'toplevel' { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.LayoutTop (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1))) }
+  | 'layout' 'start' String { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.LStart (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1)) (snd $3)) }
+  | 'layout' 'start' String 'stop' String { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.LStartStop (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1)) (snd $3) (snd $5)) }
+  | 'layout' 'escape' 'start' String { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.LEStart (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1)) (snd $4)) }
+  | 'layout' 'escape' 'start' String 'stop' String { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.LEStartStop (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1)) (snd $4) (snd $6)) }
+  | 'layout' 'toplevel' { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.LEToplevel (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1))) }
+  | 'layout' 'offside' { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.LOffside (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1))) }
+  | 'layout' 'linejoin' ListString { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.LLineJoin (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1)) (snd $3)) }
+  | Label '.' Cat '::=' 'layout' 'block' Cat MinimumSize { (fst $1, BNFC.Abs.LBlock (fst $1) (snd $1) (snd $3) (snd $7) (snd $8)) }
 
 Item :: { (BNFC.Abs.BNFC'Position, BNFC.Abs.Item) }
 Item
   : String { (fst $1, BNFC.Abs.Terminal (fst $1) (snd $1)) }
   | Cat { (fst $1, BNFC.Abs.NTerminal (fst $1) (snd $1)) }
+  | LTerminal { (fst $1, BNFC.Abs.LTerminal (fst $1) (snd $1)) }
 
 ListItem :: { (BNFC.Abs.BNFC'Position, [BNFC.Abs.Item]) }
 ListItem
@@ -189,6 +207,11 @@ Label
   | '(' ':' ')' { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.ListCons (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1))) }
   | '(' ':' '[' ']' ')' { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.ListOne (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1))) }
 
+Separator :: { (BNFC.Abs.BNFC'Position, BNFC.Abs.Separator) }
+Separator
+  : String { (fst $1, BNFC.Abs.SSeparator (fst $1) (snd $1)) }
+  | 'newline' { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.LSeparator (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1))) }
+
 Arg :: { (BNFC.Abs.BNFC'Position, BNFC.Abs.Arg) }
 Arg : Identifier { (fst $1, BNFC.Abs.Arg (fst $1) (snd $1)) }
 
@@ -202,6 +225,12 @@ Separation
   : {- empty -} { (BNFC.Abs.BNFC'NoPosition, BNFC.Abs.SepNone BNFC.Abs.BNFC'NoPosition) }
   | 'terminator' String { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.SepTerm (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1)) (snd $2)) }
   | 'separator' String { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.SepSepar (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1)) (snd $2)) }
+
+LTerminal :: { (BNFC.Abs.BNFC'Position, BNFC.Abs.LTerminal) }
+LTerminal
+  : 'indent' { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.Indent (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1))) }
+  | 'dedent' { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.Dedent (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1))) }
+  | 'newline' { (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1), BNFC.Abs.Newline (uncurry BNFC.Abs.BNFC'Position (tokenLineCol $1))) }
 
 ListString :: { (BNFC.Abs.BNFC'Position, [String]) }
 ListString
@@ -324,6 +353,9 @@ pListCat = fmap snd . pListCat_internal
 pLabel :: [Token] -> Err BNFC.Abs.Label
 pLabel = fmap snd . pLabel_internal
 
+pSeparator :: [Token] -> Err BNFC.Abs.Separator
+pSeparator = fmap snd . pSeparator_internal
+
 pArg :: [Token] -> Err BNFC.Abs.Arg
 pArg = fmap snd . pArg_internal
 
@@ -332,6 +364,9 @@ pListArg = fmap snd . pListArg_internal
 
 pSeparation :: [Token] -> Err BNFC.Abs.Separation
 pSeparation = fmap snd . pSeparation_internal
+
+pLTerminal :: [Token] -> Err BNFC.Abs.LTerminal
+pLTerminal = fmap snd . pLTerminal_internal
 
 pListString :: [Token] -> Err [String]
 pListString = fmap snd . pListString_internal
@@ -372,4 +407,3 @@ pReg2 = fmap snd . pReg2_internal
 pReg3 :: [Token] -> Err BNFC.Abs.Reg
 pReg3 = fmap snd . pReg3_internal
 }
-

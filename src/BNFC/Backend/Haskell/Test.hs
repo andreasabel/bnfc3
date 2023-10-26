@@ -69,9 +69,7 @@ cf2doc lbnf cfName tokenText inDir nameSpace = paragraphs $
     , "  where"
     , if layouts
       then
-        if topLevelLayout
-        then "  ts = resolveLayout True $ myLexer s"
-        else "  ts = resolveLayout False $ myLexer s"
+        "  ts = resolveLayout $ myLexer s"
       else "  ts = myLexer s"
     , "  showPosToken ((l,c),t) = concat [ show l, \":\", show c, \"\\t\", show t ]"
     , emptyDoc
@@ -105,9 +103,6 @@ cf2doc lbnf cfName tokenText inDir nameSpace = paragraphs $
 
   layouts :: Bool
   layouts = layoutsAreUsed lbnf
-
-  topLevelLayout :: Bool
-  topLevelLayout = isJust $ _lbnfLayoutTop lbnf
 
   imports :: Doc ()
   imports = vsep $

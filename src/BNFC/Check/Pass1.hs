@@ -34,13 +34,15 @@ import BNFC.Check.Monad
 
 -- | The state and result of pass1.
 data Pass1 = Pass1
-  { _stDefinedCats :: DefinedICats
+  { _stDefinedCats   :: DefinedICats
       -- ^ The categories defined by the grammar.
-  , _stUsedCats    :: Map ICat    (List1 (WithPosition Parseable))
+  , _stUsedCats      :: Map ICat    (List1 (WithPosition Parseable))
       -- ^ The categories referenced (used) in the grammar.
       --   Occurrences in @internal@ rules will be labeled 'Internal'.
-  , _stKeywords    :: Map Keyword (List1 Position)
+  , _stKeywords      :: Map Keyword (List1 Position)
       -- ^ The keywords used in the grammar.
+  , _stLayoutSymbols :: Map LTerminal' (List1 Position)
+      -- ^ The layout symbols used in the grammar.
   }
   deriving Show
 
@@ -70,9 +72,10 @@ makeLenses ''Pass1
 
 checkLBNF :: A.Grammar -> Check (A.Grammar, Pass1)
 checkLBNF grammar = runStateT (checkGrammar grammar) $ Pass1
-  { _stDefinedCats = mempty
-  , _stUsedCats    = mempty
-  , _stKeywords    = mempty
+  { _stDefinedCats   = mempty
+  , _stUsedCats      = mempty
+  , _stKeywords      = mempty
+  , _stLayoutSymbols = mempty
   }
 
 -- * Pass 1 checker
@@ -91,27 +94,33 @@ checkGrammar (A.Grammar p defs) = A.Grammar p . catMaybes <$> mapM checkDef defs
 checkDef :: A.Def -> M (Maybe A.Def)
 checkDef def =
   case def of
-    A.Rule       (Just p) _ cat rhs -> may (useCats rhs >> addKeywords rhs) =<< do
-                                       addCat p (ruleKind $ ROrdinary Parseable) cat
-    A.Internal   (Just p) _ cat rhs -> may (useCatsInternal rhs) =<< do   -- no keywords when 'internal'!
-                                       addCat p (ruleKind $ ROrdinary Internal ) cat
-    A.Token      (Just p) x _       -> addCat p (KToken NoPositionToken) $ identifierToCat x
-    A.PosToken   (Just p) x _       -> addCat p (KToken   PositionToken) $ identifierToCat x
-    A.Separator  (Just p) _ cat s   -> may (useCats cat >> addKeywords (p, s)) =<< addListCat p cat
-    A.Terminator (Just p) _ cat s   -> may (useCats cat >> addKeywords (p, s)) =<< addListCat p cat
-    A.Delimiters (Just p) _ _ _ _ _ -> failure p DelimitersNotSupported
-    A.Coercions  (Just p) x n       -> may (addKeywords [(p, "("), (p, ")")]) =<< addCoercions p x n
-    A.Rules      (Just p) x rhs     -> may (useCats rhs >> addKeywords rhs) =<< do
-                                       addCat p (ruleKind RRules) $ identifierToCat x
-    A.Entryp     _        cats      -> useCats cats >> nop
+    A.Rule       (Just p) _ cat rhs     -> checkRule p cat rhs
+    A.Internal   (Just p) _ cat rhs     -> may (useCatsInternal rhs) =<< do   -- no keywords when 'internal'!
+                                           addCat p (ruleKind $ ROrdinary Internal ) cat
+    A.Token      (Just p) x _           -> addCat p (KToken NoPositionToken) $ identifierToCat x
+    A.PosToken   (Just p) x _           -> addCat p (KToken   PositionToken) $ identifierToCat x
+    A.Separator  (Just p) _ cat s       -> checkList p cat s
+    A.Terminator (Just p) _ cat s       -> checkList p cat s
+    A.Delimiters (Just p) _ _ _ _ _     -> failure p DelimitersNotSupported
+    A.Coercions  (Just p) x n           -> may (addKeywords [(p, "("), (p, ")")]) =<< addCoercions p x n
+    A.Rules      (Just p) x rhs         -> may (useCats rhs >> addKeywords rhs) =<< do
+                                           addCat p (ruleKind RRules) $ identifierToCat x
+    A.Entryp     _        cats          -> useCats cats >> nop
+    A.LLineJoin  (Just p) ss            -> may (addKeywords [(p, s) | s <- ss]) $ Just (A.LLineJoin (Just p) ss)
+    A.LBlock  p'@(Just p) _ bcat cat _  -> do
+                                            _ <- checkList p cat (A.LSeparator p')
+                                            checkRule p bcat (layoutBlockRHS p' cat)
     -- Ignore these definitions forms in pass 1:
-    A.Function{}   -> nop
+    A.Function{}    -> nop
     -- Lexer stuff:
-    A.Comment{}    -> nop
-    A.Comments{}   -> nop
-    A.Layout{}     -> nop
-    A.LayoutStop{} -> nop
-    A.LayoutTop{}  -> nop
+    A.Comment{}     -> nop
+    A.Comments{}    -> nop
+    A.LStart{}      -> nop
+    A.LStartStop{}  -> nop
+    A.LEStart{}     -> nop
+    A.LEStartStop{} -> nop
+    A.LEToplevel{}  -> nop
+    A.LOffside{}    -> nop
     A.Rule       Nothing _ _ _     -> panic panicStr
     A.Internal   Nothing _ _ _     -> panic panicStr
     A.Token      Nothing _ _       -> panic panicStr
@@ -121,6 +130,8 @@ checkDef def =
     A.Delimiters Nothing _ _ _ _ _ -> panic panicStr
     A.Coercions  Nothing _ _       -> panic panicStr
     A.Rules      Nothing _ _       -> panic panicStr
+    A.LLineJoin  Nothing _         -> panic panicStr
+    A.LBlock     Nothing _ _ _ _   -> panic panicStr
 
   where
   nop = return $ Just def
@@ -129,12 +140,20 @@ checkDef def =
   failure p err = skip $ atPosition p $ recoverableError err
   panicStr = "position cannot be Nothing"
 
+  checkRule :: (Int, Int) -> A.Cat -> A.RHS -> M (Maybe A.Def)
+  checkRule p cat rhs = may (useCats rhs >> addKeywords rhs) =<< do
+                        addCat p (ruleKind $ ROrdinary Parseable) cat
+  checkList :: (Int, Int) -> A.Cat -> A.Separator -> M (Maybe A.Def)
+  checkList p cat s = may (useCats cat >> addKeywords (p, s)) =<< addListCat p cat
+
   -- Run a computation if definition wasn't dropped.
   may :: M () -> Maybe A.Def -> M (Maybe A.Def)
   may m = traverse (<$ m)
 
   addListCat apos acat  = addCat' (toPosition apos) KList (ListCat $ parseCat acat)
   addCat apos kind acat = addCat' (toPosition apos) kind (parseCat acat)
+
+  addCat' :: Position -> CatKind -> ICat -> M (Maybe A.Def)
   addCat' p kind cat = do
     lookupCat cat >>= \case
       Nothing -> storeCat kind
@@ -143,6 +162,7 @@ checkDef def =
           Right new -> storeCat new
           Left ()   -> failure p $ IncompatibleDefinition cat pold
     where
+    storeCat :: CatKind -> M (Maybe A.Def)
     storeCat k = keep $ modifying stDefinedCats $ Map.insert cat $ WithPosition p k
 
   addCoercions p (A.Identifier (_, x)) n = do
@@ -203,6 +223,7 @@ instance AddCategories A.Item where
   addCategories = \case
     A.NTerminal _ c -> addCategories c
     A.Terminal  _ _ -> return ()
+    A.LTerminal _ _ -> return ()
 
 -- * Collecting keywords
 ---------------------------------------------------------------------------
@@ -216,17 +237,36 @@ instance ToPosition p => AddKeywords (p, String) where
     forM_ (parseKeyword s) $ \ kw -> do
       modifying stKeywords $ Map.insertWith (<>) kw $ singleton $ toPosition p
 
+instance ToPosition p => AddKeywords (p, A.LTerminal) where
+  addKeywords (p, l) =
+    let lterm = case l of
+          A.Indent  _ -> Indent
+          A.Dedent  _ -> Dedent
+          A.Newline _ -> Newline
+    in modifying stLayoutSymbols $ Map.insertWith (<>) lterm $ singleton $ toPosition p
+
 instance AddKeywords a => AddKeywords [a] where
   addKeywords = mapM_ addKeywords
 
 instance AddKeywords A.RHS where
   addKeywords (A.RHS _ rhs) = addKeywords rhs
 
+instance ToPosition p => AddKeywords (p, A.Separator) where
+  addKeywords (p, s) = case s of
+    A.SSeparator _ str -> addKeywords (p, str)
+    A.LSeparator p'    -> addKeywords (p, A.Newline p')
+
 instance AddKeywords A.Item where
   addKeywords = \case
     A.Terminal (Just p) s -> addKeywords (p, s)
-    A.Terminal Nothing  _ -> panic "postion cannot be Nothing"
+    A.Terminal Nothing  _ -> panic "position cannot be Nothing"
     A.NTerminal{}  -> return ()
+    A.LTerminal (Just p) l ->
+      case l of
+        (A.Indent _)  -> addKeywords (p, "indent")
+        (A.Dedent _)  -> addKeywords (p, "dedent")
+        (A.Newline _) -> addKeywords (p, "newline")
+    A.LTerminal Nothing  _ -> panic "position cannot be Nothing"
 
 -- * Utilities
 ---------------------------------------------------------------------------
@@ -282,6 +322,11 @@ parseICat = \case
             recoverableError $ UnknownCatName x
             return $ BaseCat x  -- fallback
 
+layoutBlockRHS :: Maybe (Int, Int) -> A.Cat -> A.RHS
+layoutBlockRHS p' cat = A.RHS p' [ (A.LTerminal p' $ A.Indent p')
+                                 , (A.NTerminal p' $ A.ListCat p' cat)
+                                 , (A.LTerminal p' $ A.Dedent p')
+                                 ]
 
 -- * Trash
 ---------------------------------------------------------------------------

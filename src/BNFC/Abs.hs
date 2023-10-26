@@ -29,19 +29,27 @@ data Def' a
     | Token a Identifier (Reg' a)
     | PosToken a Identifier (Reg' a)
     | Entryp a [Cat' a]
-    | Separator a (MinimumSize' a) (Cat' a) String
-    | Terminator a (MinimumSize' a) (Cat' a) String
+    | Separator a (MinimumSize' a) (Cat' a) (Separator' a)
+    | Terminator a (MinimumSize' a) (Cat' a) (Separator' a)
     | Delimiters a (Cat' a) String String (Separation' a) (MinimumSize' a)
     | Coercions a Identifier Integer
     | Rules a Identifier [RHS' a]
     | Function a Identifier [Arg' a] (Exp' a)
-    | Layout a [String]
-    | LayoutStop a [String]
-    | LayoutTop a
+    | LStart a String
+    | LStartStop a String String
+    | LEStart a String
+    | LEStartStop a String String
+    | LEToplevel a
+    | LOffside a
+    | LLineJoin a [String]
+    | LBlock a (Label' a) (Cat' a) (Cat' a) (MinimumSize' a)
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Item = Item' BNFC'Position
-data Item' a = Terminal a String | NTerminal a (Cat' a)
+data Item' a
+    = Terminal a String
+    | NTerminal a (Cat' a)
+    | LTerminal a (LTerminal' a)
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Cat = Cat' BNFC'Position
@@ -53,6 +61,10 @@ data Label' a
     = Id a Identifier | Wild a | ListEmpty a | ListCons a | ListOne a
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
+type Separator = Separator' BNFC'Position
+data Separator' a = SSeparator a String | LSeparator a
+  deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
+
 type Arg = Arg' BNFC'Position
 data Arg' a = Arg a Identifier
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
@@ -60,6 +72,10 @@ data Arg' a = Arg a Identifier
 type Separation = Separation' BNFC'Position
 data Separation' a
     = SepNone a | SepTerm a String | SepSepar a String
+  deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
+
+type LTerminal = LTerminal' BNFC'Position
+data LTerminal' a = Indent a | Dedent a | Newline a
   deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
 
 type Exp = Exp' BNFC'Position
@@ -138,14 +154,20 @@ instance HasPosition Def where
     Coercions p _ _ -> p
     Rules p _ _ -> p
     Function p _ _ _ -> p
-    Layout p _ -> p
-    LayoutStop p _ -> p
-    LayoutTop p -> p
+    LStart p _ -> p
+    LStartStop p _ _ -> p
+    LEStart p _ -> p
+    LEStartStop p _ _ -> p
+    LEToplevel p -> p
+    LOffside p -> p
+    LLineJoin p _ -> p
+    LBlock p _ _ _ _ -> p
 
 instance HasPosition Item where
   hasPosition = \case
     Terminal p _ -> p
     NTerminal p _ -> p
+    LTerminal p _ -> p
 
 instance HasPosition Cat where
   hasPosition = \case
@@ -160,6 +182,11 @@ instance HasPosition Label where
     ListCons p -> p
     ListOne p -> p
 
+instance HasPosition Separator where
+  hasPosition = \case
+    SSeparator p _ -> p
+    LSeparator p -> p
+
 instance HasPosition Arg where
   hasPosition = \case
     Arg p _ -> p
@@ -169,6 +196,12 @@ instance HasPosition Separation where
     SepNone p -> p
     SepTerm p _ -> p
     SepSepar p _ -> p
+
+instance HasPosition LTerminal where
+  hasPosition = \case
+    Indent p -> p
+    Dedent p -> p
+    Newline p -> p
 
 instance HasPosition Exp where
   hasPosition = \case
@@ -210,4 +243,3 @@ instance HasPosition Reg where
 
 instance HasPosition Identifier where
   hasPosition (Identifier (p, _)) = C.Just p
-

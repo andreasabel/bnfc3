@@ -172,25 +172,32 @@ eitherResIdent tv s = treeFind resWords
 -- | The keywords and symbols of the language organized as binary search tree.
 resWords :: BTree
 resWords =
-  b "delimiters" 20
-    (b ";" 10
-       (b "," 5
-          (b "*" 3 (b ")" 2 (b "(" 1 N N) N) (b "+" 4 N N))
-          (b ":" 8 (b "." 7 (b "-" 6 N N) N) (b "::=" 9 N N)))
-       (b "_" 15
-          (b "[" 13 (b "?" 12 (b "=" 11 N N) N) (b "]" 14 N N))
-          (b "comment" 18
-             (b "coercions" 17 (b "char" 16 N N) N) (b "define" 19 N N))))
-    (b "rules" 30
-       (b "layout" 25
-          (b "eps" 23
-             (b "entrypoints" 22 (b "digit" 21 N N) N) (b "internal" 24 N N))
-          (b "nonempty" 28
-             (b "lower" 27 (b "letter" 26 N N) N) (b "position" 29 N N)))
-       (b "toplevel" 35
-          (b "terminator" 33
-             (b "stop" 32 (b "separator" 31 N N) N) (b "token" 34 N N))
-          (b "|" 38 (b "{" 37 (b "upper" 36 N N) N) (b "}" 39 N N))))
+  b "entrypoints" 24
+    (b "?" 12
+       (b "-" 6
+          (b "*" 3 (b ")" 2 (b "(" 1 N N) N) (b "," 5 (b "+" 4 N N) N))
+          (b "::=" 9 (b ":" 8 (b "." 7 N N) N) (b "=" 11 (b ";" 10 N N) N)))
+       (b "coercions" 18
+          (b "_" 15
+             (b "]" 14 (b "[" 13 N N) N) (b "char" 17 (b "block" 16 N N) N))
+          (b "define" 21
+             (b "dedent" 20 (b "comment" 19 N N) N)
+             (b "digit" 23 (b "delimiters" 22 N N) N))))
+    (b "position" 36
+       (b "letter" 30
+          (b "indent" 27
+             (b "escape" 26 (b "eps" 25 N N) N)
+             (b "layout" 29 (b "internal" 28 N N) N))
+          (b "newline" 33
+             (b "lower" 32 (b "linejoin" 31 N N) N)
+             (b "offside" 35 (b "nonempty" 34 N N) N)))
+       (b "token" 42
+          (b "start" 39
+             (b "separator" 38 (b "rules" 37 N N) N)
+             (b "terminator" 41 (b "stop" 40 N N) N))
+          (b "{" 45
+             (b "upper" 44 (b "toplevel" 43 N N) N)
+             (b "}" 47 (b "|" 46 N N) N))))
   where
   b s n = B bs (TS bs n)
     where

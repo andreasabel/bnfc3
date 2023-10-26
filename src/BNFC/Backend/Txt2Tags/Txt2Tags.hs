@@ -211,6 +211,7 @@ printARHS arhs =
 
 printItem :: Item' String1 -> Doc ()
 printItem (Terminal s)  = "``" <> fromString (toList s) <> "``"
+printItem (LTerminal t) = "``" <> fromString (show t) <> "``"
 printItem (NTerminal c) = "//" <> fromString (printCat c) <> "//"
 
 printCat :: Cat -> String

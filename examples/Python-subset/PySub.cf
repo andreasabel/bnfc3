@@ -1,0 +1,66 @@
+layout linejoin "\\"                                                        ;
+layout escape start "(" stop ")"                                            ;
+
+entrypoints Body                                                            ;
+Body.       Body ::= StmtsBlock                                             ;
+
+-- compound statements
+-- a list of parameters can be empty, whereas a list of identifiers cannot
+CSdef.          CompoundStmt    ::= "def" Ident "(" [Param] ")" ":" Stmts   ;
+P.              Param           ::= Ident                                   ;
+separator Param ","                                                         ;
+
+CSfor.          CompoundStmt    ::= "for" Ident "in" Exp ":" Stmts          ;
+
+CSif.           CompoundStmt    ::= "if" Exp ":" Stmts                      ;
+CSifElif.       CompoundStmt    ::= "if" Exp ":" Stmts Elif                 ;
+CSifElifElse.   CompoundStmt    ::= "if" Exp ":" Stmts Elif Else            ;
+CSifElse.       CompoundStmt    ::= "if" Exp ":" Stmts Else                 ;
+
+ElifNil.        Elif            ::= "elif" ":" Stmts ;
+ElifCons.       Elif            ::= "elif" ":" Stmts Elif ;
+Else.           Else            ::= "else" ":" Stmts ;
+
+StmtsInl.       Stmts           ::= StmtsLine1 newline                      ;
+StmtsMultil.    Stmts           ::= newline indent StmtsBlock dedent        ;
+
+SBl1.           StmtsBlock      ::= StmtsLine1 newline                      ;
+SBl2.           StmtsBlock      ::= StmtsLine1 newline StmtsBlock           ;
+SBl3.           StmtsBlock      ::= CompoundStmt                            ;
+SBl4.           StmtsBlock      ::= CompoundStmt StmtsBlock                 ;
+
+-- snoc list to allow optional trailing semicolon
+SL1Nil.         StmtsLine1      ::= Stmt                                    ;
+SL2Nil.         StmtsLine2      ::= Stmt ";"                                ;
+SL2Snoc.        StmtsLine2      ::= StmtsLine2 Stmt                         ;
+SL2CSnoc.       StmtsLine2      ::= StmtsLine2 Stmt ";"                     ;
+coercions StmtsLine 2                                                       ;
+
+-- simple statements
+SExp.           Stmt1           ::= Exp                                     ; -- expression_stmt
+SAss.           Stmt1           ::= Ident "=" Stmt1                         ;
+SPass.          Stmt            ::= "pass"                                  ; -- pass_stmt
+SDel.           Stmt            ::= "del" [Ident]                           ; -- del_stmt
+SReturn.        Stmt            ::= "return" [Exp]                          ; -- return_stmt
+SBreak.         Stmt            ::= "break"                                 ; -- break_stmt
+SContinue.      Stmt            ::= "continue"                              ; -- continue_stmt
+SGlobal.        Stmt            ::= "global" [Ident]                        ; -- global_stmt
+SNonLocal.      Stmt            ::= "nonlocal" [Ident]                      ; -- nonlocal_stmt
+separator nonempty Ident ","                                                ;
+separator Exp ","                                                           ;
+coercions Stmt 1                                                            ;
+
+EId.            Exp3            ::= Ident                                   ;
+EStr.           Exp3            ::= String                                  ;
+EInt.           Exp3            ::= Integer                                 ;
+ECall.          Exp3            ::= Ident "(" [Exp] ")"                     ;
+EEq.            Exp2            ::= Exp2 "==" Exp3                          ;
+ENeq.           Exp2            ::= Exp2 "!=" Exp3                          ;
+EAdd.           Exp1            ::= Exp1 "+" Exp2                           ;
+ESub.           Exp1            ::= Exp1 "-" Exp2                           ;
+EMul.           Exp             ::= Exp "*" Exp1                            ;
+EDiv.           Exp             ::= Exp "/" Exp1                            ;
+coercions Exp 3                                                             ;
+
+-- comments
+comment "#"                                                                 ;

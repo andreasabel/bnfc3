@@ -22,7 +22,6 @@ agdaInitState lbnf globalOpts agdaOpts = do
       hsFunctions   = processFunctions $ _lbnfFunctions  lbnf
       agdaFunctions = processFunctionsAgda hsFunctions
       tokens        = sortTokens $ _lbnfTokenDefs lbnf
-  hsChecks lbnf
   return $
     AgdaSt
       globalOpts

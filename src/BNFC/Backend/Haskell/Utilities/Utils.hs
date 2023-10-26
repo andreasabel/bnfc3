@@ -100,6 +100,7 @@ indexVars arhs = reverse $ removeIndexes withIndex
     itemToVar :: Item' String1 -> (Bool, String, Integer)
     itemToVar (Terminal  s1)       = (True, '"' : escapeChars (toList s1) ++ ['"'], 0)
     itemToVar (NTerminal category) = (False, catToVarName category, getCatPrec category)
+    itemToVar (LTerminal t)        = (True, show t, 0)
 
     nTerminals :: [String]
     nTerminals =  (\(_,s,_) -> s) <$> filter (\(b,_,_) -> not b) items
