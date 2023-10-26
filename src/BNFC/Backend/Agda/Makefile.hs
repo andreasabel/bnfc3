@@ -111,7 +111,7 @@ makefileDoc lbnf agdaOpts force cfName outDir pathToGrammar =
     where
       target = unwords [ absSintax, lexerSpec, parserSpec, parserTest , printer ]
 
-      recipe = "bnfc " ++ (if force then "-f " else "") ++
+      recipe = bnfc ++ (if force then " -f " else " ") ++
         pathToGrammar ++ " agda" ++ printAgdaOptions agdaOpts
 
   -- | Rule to invoke @happy@.

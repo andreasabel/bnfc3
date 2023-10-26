@@ -13,9 +13,6 @@ import Options.Applicative
 
 -- info options
 
-self :: String
-self = "bnfc"
-
 versionOption :: Parser (a -> a)
 versionOption =
   infoOption (unwords versionWords)
@@ -23,7 +20,7 @@ versionOption =
     <> help "Show version info."
 
 versionWords :: [String]
-versionWords = [ self, "version", version ]
+versionWords = [ bnfc, "version", version ]
 
 numericVersionOption :: Parser (a -> a)
 numericVersionOption =
@@ -35,4 +32,4 @@ licenseOption :: Parser (a -> a)
 licenseOption =
   infoOption license
     $  long "license"
-    <> help (unwords ["Show", self, "license text."])
+    <> help (unwords ["Show", bnfc, "license text."])

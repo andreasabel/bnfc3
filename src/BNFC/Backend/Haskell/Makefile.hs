@@ -106,10 +106,15 @@ makefileDoc lbnf hsOpts force cfName outDir pathToGrammar =
   bnfcRule :: Doc ()
   bnfcRule = mkRule target [ pathToGrammar ] recipe
     where
-      target = unwords [ absSintax, lexerSpec, parserSpec, parserTest , printer ]
+      target = unwords [ absSintax, lexerSpec, parserSpec, parserTest, printer ]
 
-      recipe = "bnfc " ++ (if force then "-f " else "") ++
-        pathToGrammar ++ " haskell" ++ printHaskellOptions hsOpts
+      recipe = unwords $ concat
+        [ [ bnfc          ]
+        , [ "-f" | force  ]
+        , [ pathToGrammar ]
+        , [ "haskell"     ]
+        , printHaskellOptions hsOpts
+        ]
 
   -- | Rule to invoke @happy@.
   happyRule :: Doc ()

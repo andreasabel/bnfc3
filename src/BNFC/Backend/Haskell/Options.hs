@@ -113,28 +113,16 @@ isTextToken = \case
   StringToken -> False
   TextToken   -> True
 
-printHaskellOptions :: HaskellBackendOptions -> String
-printHaskellOptions opts = unwords $ filter (not . null)
-  [ nSpace, dir, tt, funct, gen, xml', xmlt', gadt' ]
-
-  where
-
-    nSpace = case nameSpace opts of
-      Just n -> "-p " ++ n
-      Nothing -> ""
-
-    dir = if inDir opts then "-d" else ""
-
-    tt = case tokenText opts of
-      StringToken -> ""
-      TextToken -> "--token-text text"
-
-    funct = if functor opts then "--functor" else ""
-
-    gen = if generic opts then "--generic" else ""
-
-    xml' = if xml opts then "--xml" else ""
-
-    xmlt' = if xml opts then "--xmlt" else ""
-
-    gadt' = if gadt opts then "--gadt" else ""
+printHaskellOptions :: HaskellBackendOptions -> [String]
+printHaskellOptions opts = concat
+  [ [ "-p " ++ n  | n <- maybeToList $ nameSpace opts ]
+  , [ "-d"        | inDir   opts ]
+  , case tokenText opts of
+      StringToken -> []
+      TextToken   -> [ "--token-text text" ]
+  , [ "--functor" | functor opts ]
+  , [ "--generic" | generic opts ]
+  , [ "--xml"     | xml     opts ]
+  , [ "--xmlt"    | xmlt    opts ]
+  , [ "--gadt"    | gadt    opts ]
+  ]

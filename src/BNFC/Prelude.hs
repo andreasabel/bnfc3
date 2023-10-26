@@ -3,6 +3,7 @@
 module BNFC.Prelude
   ( module Prelude
   , module X
+  , bnfc
   , spanEnd
   , forMM_
   )
@@ -80,3 +81,10 @@ spanEnd p l = go l [] [] l
 
 forMM_ :: (Monad m, Foldable t) => m (t a) -> (a -> m ()) -> m ()
 forMM_ m f = mapM_ f =<< m
+
+-- * Global constants
+
+-- | Name of the BNFC executable.
+
+bnfc :: String
+bnfc = "bnfc3"
