@@ -3,6 +3,7 @@ module BNFC.Backend.Agda.InitState where
 import BNFC.Prelude
 
 import BNFC.CF
+import BNFC.Backend.Common.CF
 
 import BNFC.Backend.Agda.Options
 import BNFC.Backend.Agda.State

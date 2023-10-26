@@ -4,8 +4,9 @@ module BNFC.Backend.Common.AbstractSyntax where
 
 import BNFC.Prelude
 import BNFC.CF
+import BNFC.Backend.Common.CF
 
-import qualified Data.Map        as Map
+import Data.Map qualified as Map
 
 
 -- | The abstract syntax is given by a list of types and their 'Constructor's.

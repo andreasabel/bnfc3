@@ -5,6 +5,9 @@ module BNFC.Backend.Haskell.Utilities.Parser where
 import BNFC.Prelude
 
 import BNFC.CF
+import BNFC.Backend.Common.CF
+import BNFC.Backend.Common.StringUtils (escapeChars)
+-- import BNFC.Backend.Haskell.CF
 
 tokenName :: Doc ()
 tokenName = "Token"
@@ -40,3 +43,11 @@ generatePatterns functor rhs =
       then "(snd $" ++ show i ++ ")"
       else '$' : show i
       | (i, _) <- filter (isNTerminal . snd) (zip [1 :: Int ..] rhs) ] )
+
+-- | Print rhs @Item@s, both non terminals and terminals.
+printRHS :: [Item' Keyword] -> [String]
+printRHS items = printItem <$> items
+  where
+  printItem :: Item' Keyword -> String
+  printItem (Terminal k)    = "'" ++ (escapeChars . toList . theKeyword) k ++ "'"
+  printItem (NTerminal cat) = printCatNamePrec' cat
