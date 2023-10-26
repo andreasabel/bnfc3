@@ -17,7 +17,7 @@ import Prelude hiding (exp)
 import BNFC.Utils.Decoration        as X
 import BNFC.Utils.Function          as X
 import BNFC.Utils.List              as X
-import BNFC.Utils.List1             as X ( List1, pattern (:|), (<|), nonEmpty, String1, trim1 )
+import BNFC.Utils.List1             as X ( List1, pattern (:|), (<|), nonEmpty, inits, tails, String1, trim1 )
 import BNFC.Utils.List2             as X ( List2(..) )
 import BNFC.Utils.Singleton         as X
 import BNFC.Utils.Panic             as X

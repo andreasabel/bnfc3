@@ -52,8 +52,8 @@ checkLBNF grammar pass1@Pass1{ _stDefinedCats, _stUsedCats, _stKeywords } =
               WithPosition (minimum ps) (TokenDef NoPositionToken identRegex True))]
           Nothing -> mempty
     }
-  -- partion keywords and symbols.
-  (symbols, keywords) = Map.partitionWithKey (\k _ -> notIdentifier k) _stKeywords
+  -- Partition keywords and symbols.
+  (symbols, keywords) = Map.partitionWithKey (\ k _ -> not . isIdentifier . theKeyword $ k) _stKeywords
 
   symbolsKeywords = Map.fromList $ zip
     ( sort $
@@ -63,10 +63,11 @@ checkLBNF grammar pass1@Pass1{ _stDefinedCats, _stUsedCats, _stKeywords } =
     )
     [1..]
 
-  notIdentifier :: Keyword -> Bool
-  notIdentifier (Keyword k) = notIdent $ toList k
+  -- | Recognizer for identifiers (@Ident@), needs to match 'identRegex'.
+  --
+  isIdentifier :: String1 -> Bool
+  isIdentifier s = isAlpha (List1.head s) && all isIdentRest s
     where
-    notIdent s = null s || not (isAlpha (head s)) || (not . all isIdentRest) s
     isIdentRest c = isAlphaNum c || c == '_' || c == '\''
 
   identRegex :: Regex

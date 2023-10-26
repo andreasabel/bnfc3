@@ -3,8 +3,7 @@ module BNFC.Lexing where
 import BNFC.Types.Regex
 
 import BNFC.Prelude
-
-import Data.List     ( inits, tails )
+import qualified BNFC.Utils.List1 as List1
 
 -- -- | Create regex for multiline comments.
 -- --
@@ -150,7 +149,7 @@ mkRegMultilineComment begin end = joinSteps (rSeqs (RChar . cChar <$> begin)) al
       --   * falling back to the start.
       -- The reason is that falling back further than necessary is not allowed.
       possibilities :: [(Char,Regex)]
-      possibilities = foldl addPoss [] (zip3 ys conds $ inits steps)
+      possibilities = foldl addPoss [] (zip3 ys conds $ List1.toList $ inits steps)
       -- Fall back to the beginning and come back to the present state.
       toStart :: Regex
       toStart = joinSteps
@@ -177,4 +176,4 @@ mkRegMultilineComment begin end = joinSteps (rSeqs (RChar . cChar <$> begin)) al
       -- If we are in state a(1..i), the possibility of falling back to a(1..j)
       -- is constrained on a(1..j-1) = a(i-j+2..i).
       conds :: [Bool]
-      conds = zipWith (==) (tail $ reverse $ inits ys) (tail $ tails ys)
+      conds = zipWith (==) (List1.tail $ List1.reverse $ inits ys) (List1.tail $ tails ys)
