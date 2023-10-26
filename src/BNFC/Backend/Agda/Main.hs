@@ -7,6 +7,7 @@ import BNFC.CF
 import BNFC.Options.GlobalOptions
 
 import BNFC.Backend.CommonInterface.Backend
+import BNFC.Backend.Common.CF
 import BNFC.Backend.Common.Utils as Utils
 
 import BNFC.Backend.Agda.Options

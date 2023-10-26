@@ -4,13 +4,15 @@ module BNFC.Backend.Haskell.Printer where
 
 import BNFC.Prelude
 
-import qualified Data.Map                  as Map
-import           Data.List                 (intersperse, sortBy, (\\))
+import Data.Map  qualified as Map
+import Data.List (intersperse, sortBy, (\\))
 
+import BNFC.Backend.Common.CF
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.CommonInterface.Backend
 import BNFC.Backend.Common.AbstractSyntax
 
+import BNFC.Backend.Haskell.CF
 import BNFC.Backend.Haskell.Utilities.Printer
 import BNFC.Backend.Haskell.Utilities.Utils
 import BNFC.Backend.Haskell.Options

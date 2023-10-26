@@ -13,15 +13,16 @@ module BNFC.Backend.Haskell.Utilities.InitState
 
 import BNFC.Prelude
 
-import           Data.List (sortOn)
-import qualified Data.Map as Map
-
-import BNFC.Backend.Common.AbstractSyntax
-import BNFC.Backend.Haskell.Utilities.ReservedWords
-import BNFC.Backend.Haskell.Utilities.Utils
+import Data.List (sortOn)
+import Data.Map qualified as Map
 
 import BNFC.CF
 import BNFC.Types.Position
+
+import BNFC.Backend.Common.AbstractSyntax
+import BNFC.Backend.Haskell.CF
+import BNFC.Backend.Haskell.Utilities.ReservedWords
+import BNFC.Backend.Haskell.Utilities.Utils
 
 -- | 'Constructor' with 'Position' information.
 

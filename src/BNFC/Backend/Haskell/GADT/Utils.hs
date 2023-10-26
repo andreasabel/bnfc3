@@ -3,9 +3,10 @@
 module BNFC.Backend.Haskell.GADT.Utils where
 
 import BNFC.Prelude
-
-import BNFC.Backend.Haskell.Utilities.Utils
 import BNFC.CF
+
+import BNFC.Backend.Common.CF
+import BNFC.Backend.Haskell.Utilities.Utils
 
 
 isTreeType :: (Label, ARHS) -> Bool

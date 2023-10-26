@@ -13,10 +13,13 @@ import BNFC.Backend.Agda.State
 import BNFC.Backend.Agda.Utilities.ReservedWords
 import BNFC.Backend.Agda.Utilities.Utils
 
+import BNFC.Backend.Common.CF
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.CommonInterface.Backend
+import BNFC.Backend.CommonInterface.NamedVariables
 import BNFC.Backend.Common.AbstractSyntax
 
+import BNFC.Backend.Haskell.CF
 import BNFC.Backend.Haskell.AbstractSyntax (cf2abs)
 import BNFC.Backend.Haskell.Options (TokenText (..))
 import BNFC.Backend.Haskell.Template (cf2template)
@@ -450,9 +453,9 @@ prPrinterPragmas :: [(Doc (), (Doc (), Doc()))] -> Doc ()
 prPrinterPragmas names = vsep $ map prPrinterPragma names
 
 prPrinterPragma :: (Doc (), (Doc (), Doc())) -> Doc ()
-prPrinterPragma (agdaPrinter, (hsType, varName)) = hsep
+prPrinterPragma (agdaPrinter, (hsType, var)) = hsep
   [ "{-# COMPILE GHC"
   , agdaPrinter <+> "="
-  , backslash <+> varName <+> "->" <+> "Data.Text.pack"
-  , parens $ "printTree" <+> parens (varName <+> "::" <+> hsType)
+  , backslash <+> var <+> "->" <+> "Data.Text.pack"
+  , parens $ "printTree" <+> parens (var <+> "::" <+> hsType)
   , "#-}"]

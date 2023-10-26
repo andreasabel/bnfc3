@@ -8,12 +8,15 @@ import BNFC.CF
 import BNFC.Options.GlobalOptions
 
 import BNFC.Backend.CommonInterface.Backend
+import BNFC.Backend.Common.CF
 import BNFC.Backend.Common.Utils as Utils
 
 import BNFC.Backend.Agda.Options
 import BNFC.Backend.Agda.State
 import BNFC.Backend.Agda.Utilities.ReservedWords
 import BNFC.Backend.Agda.Utilities.Utils
+
+import BNFC.Backend.Haskell.CF
 import BNFC.Backend.Haskell.Options (TokenText (..))
 import BNFC.Backend.Haskell.Parser (cf2parser)
 import BNFC.Backend.Haskell.Utilities.Parser
