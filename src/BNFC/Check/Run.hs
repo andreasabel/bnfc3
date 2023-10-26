@@ -1,7 +1,5 @@
 -- | Entrypoint for the LBNF checker.
 
-{-# LANGUAGE NoImplicitPrelude #-}
-
 module BNFC.Check.Run where
 
 import BNFC.Prelude

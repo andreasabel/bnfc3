@@ -1,9 +1,6 @@
 -- BNFC 3
 -- (C) 2021 Andreas Abel
 
-{-# LANGUAGE LambdaCase #-}
-{-# LANGUAGE PatternGuards #-}
-
 -- | Tools to manipulate regular expressions.
 
 module BNFC.Types.Regex where

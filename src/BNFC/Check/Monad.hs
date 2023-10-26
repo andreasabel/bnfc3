@@ -2,7 +2,6 @@
 --
 -- Responsible for throwing errors and accumulating warnings.
 
-{-# LANGUAGE NoImplicitPrelude #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE TypeFamilies #-}  -- for type equality ~
 

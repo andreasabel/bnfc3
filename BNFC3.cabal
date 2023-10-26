@@ -1,4 +1,4 @@
-cabal-version:      2.4
+cabal-version:      3.0
 name:               BNFC3
 version:            0.0.0.0
 
@@ -34,13 +34,6 @@ tested-with:
     GHC == 9.6.3
     GHC == 9.4.7
     GHC == 9.2.8
-    GHC == 9.0.2
-    GHC == 8.10.7
-    GHC == 8.8.4
-    GHC == 8.6.5
-    GHC == 8.4.4
-    GHC == 8.2.2
-    GHC == 8.0.2
 
 extra-source-files:
     CHANGELOG.md
@@ -59,26 +52,42 @@ data-files:
 
 source-repository head
   type:     git
-  location: git://github.com/andreasabel/bnfc3.git
+  location: https://github.com/andreasabel/bnfc3.git
+
 
 common common-options
     build-depends:
-      , base                  >= 4.9     && < 5
+      , base                  >= 4.16    && < 5
       , text                  >= 1.2.3.1 && < 2.2
 
-    default-language: Haskell2010
+    default-language:
+      GHC2021
+
     default-extensions:
-      TypeOperators
+      DefaultSignatures
+      FunctionalDependencies
+      LambdaCase
+      NoImplicitPrelude
+      PatternSynonyms
+
+    other-extensions:
+      CPP
+      DataKinds
+      MagicHash
+      OverlappingInstances
+      QuasiQuotes
+      TemplateHaskell
+      TypeFamilies
 
     ghc-options:
       -Wall
       -Wcompat
       -- -Wno-unused-imports
       -Wno-orphans
-    if impl(ghc >= 8.2)
-      ghc-options: -Wmissing-home-modules
+      -Wmissing-home-modules
     if impl(ghc >= 9.2)
       ghc-options: -Wno-incomplete-uni-patterns
+
 
 library
     import: common-options
@@ -199,39 +208,6 @@ library
         BNFC.Backend.OCaml
         BNFC.Backend.Txt2Tags
 
-
-    default-extensions:
-      -- keep in sync with src/.ghci
-        DefaultSignatures
-        -- DeriveFunctor   -- implied by DeriveTraversable
-        -- DeriveFoldable  -- implied by DeriveTraversable
-        DeriveTraversable
-        FlexibleContexts
-        FlexibleInstances
-        FunctionalDependencies
-        GeneralizedNewtypeDeriving
-        InstanceSigs
-        LambdaCase
-        MultiParamTypeClasses
-        MultiWayIf
-        NamedFieldPuns
-        NoImplicitPrelude
-        PatternSynonyms
-        RankNTypes
-        RecordWildCards
-        TupleSections
-        -- TypeSynonymInstances -- implied by FlexibleInstances
-
-    other-extensions:
-        CPP
-        DataKinds
-        MagicHash
-        OverlappingInstances
-        QuasiQuotes
-        TemplateHaskell
-        TypeApplications
-        TypeFamilies
-
     -- keep dependencies in sync with src/.ghci file
     build-depends:
       -- Not needed, as (<&>) is also in Lens.Micro
@@ -239,10 +215,7 @@ library
       --     -- ^ Version 0.10.0 backports (<&>) to Data.Functor.Compat
       , array                ^>= 0.5
       , containers            >= 0.6.0.1 && < 0.8
-          -- ^ Data.Containers.ListUtils.nubOrd requires >= 0.6.0.1
-          --   containers-0.6 comes first with ghc-8.6.
-          --   So to allow this newer version on Haskell CI with e.g. ghc-8.0,
-          --   flag it negatively at `installed` in `cabal.haskell-ci`.
+          -- ^ Data.Containers.ListUtils.nubOrd requires >= 0.6.0.1 (shipped with GHC 8.6).
       , deepseq                      >= 1.4.2.0 && < 1.6
       , directory                   ^>= 1.3
       , extra                       ^>= 1.7.9
