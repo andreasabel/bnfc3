@@ -234,7 +234,7 @@ library
       , transformers                 >= 0.5.2
 
     build-tool-depends:
-      , alex:alex                   ^>= 3.2.5
+      , alex:alex                   >= 3.2.5 && < 4
       , happy:happy                 >= 1.19  && < 2
 
 executable bnfc3
