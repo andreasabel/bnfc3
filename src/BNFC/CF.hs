@@ -30,6 +30,7 @@ module BNFC.CF
     , CatName
     , Cat'(..)
     , Cat
+    , IsParseable(..)
     , BlockComment(..)
     , LineComment(..)
     , Symbol(..)
@@ -465,6 +466,31 @@ makeLenses ''LBNF
 ---------------------------------------------------------------------------
 -- * Utilities
 ---------------------------------------------------------------------------
+
+-- ** Parseable
+---------------------------------------------------------------------------
+
+-- | A category is parseable if it appears in at least one non-internal rule.
+
+instance Semigroup Parseable where
+  (<>) = max
+
+instance Monoid Parseable where
+  mempty = Internal
+
+class IsParseable a where
+  isParseable :: a -> Parseable
+
+  default isParseable :: (Foldable t, IsParseable b, t b ~ a) => a -> Parseable
+  isParseable = foldMap isParseable
+
+instance IsParseable Parseable where
+  isParseable = id
+
+instance IsParseable a => IsParseable [a]
+instance IsParseable a => IsParseable (List1 a)
+instance IsParseable a => IsParseable (Maybe a)
+instance IsParseable a => IsParseable (WithPosition a)
 
 -- ** Categories
 ---------------------------------------------------------------------------

@@ -1,0 +1,4 @@
+======================================================================
+Errors
+----------------------------------------------------------------------
+/test/check/fail/InternalCatInParseableRule.cf:3:22: Error: [InternalCatInParseableRule] An internal category cannot appear in a parseable rule.

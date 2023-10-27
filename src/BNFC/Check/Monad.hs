@@ -61,6 +61,7 @@ class Monad m => MonadCheck m where
 instance MonadCheck m => MonadCheck (ExceptT e m)
 instance MonadCheck m => MonadCheck (ReaderT r m)
 instance MonadCheck m => MonadCheck (StateT s m)
+instance (MonadCheck m, Monoid w) => MonadCheck (WriterT w m)
 
 -- * Warnings and errors
 ---------------------------------------------------------------------------
@@ -114,6 +115,12 @@ data RecoverableError
       -- ^ The label 'LabelName' has been defined already, at 'Position'.
   | DuplicateRHS Position
       -- ^ The same BNF rule already exists, at 'Position'.
+  | InternalCatEntryPoint
+      -- ^ An internal category cannot be an entry point.
+  | InternalCatInParseableRule
+      -- ^ A category only defined by @internal@ rules appears in a parseable rule.
+  | ListCatOfInternalCat
+      -- ^ Trying to form a list category from an internal element category.
   --- Type checking special labels
   | InvalidListRule LabelName
       -- ^ Cannot use ordinary or defined labels to construct a list category.
@@ -315,6 +322,15 @@ instance Pretty RecoverableError where
 
     DuplicateRHS p ->
       "This rule has already been given at" <+> pretty p <> dot
+
+    InternalCatEntryPoint ->
+      "An internal category cannot be an entrypoint into the parser."
+
+    InternalCatInParseableRule ->
+      "An internal category cannot appear in a parseable rule."
+
+    ListCatOfInternalCat ->
+      "Cannot make a list category from an internal category."
 
   --- Type checking special labels
     InvalidListRule l ->

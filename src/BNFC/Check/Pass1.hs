@@ -56,6 +56,14 @@ data CatKind
 
 type PCatKind = WithPosition CatKind
 
+instance IsParseable CatKind where
+  isParseable = \case
+    KRules rs -> isParseable rs
+    KList     -> Parseable
+      -- We only allow parseable lists.
+    KToken _  -> Parseable
+      -- @token@ categories are only given for the sake of parsing!
+
 -- | The kind of a rule definition.
 
 data RuleKind
@@ -63,6 +71,13 @@ data RuleKind
   | RRules               -- ^ @rules@ pragma
   | RCoercion            -- ^ @coercion@ pragma
   deriving (Show)
+
+instance IsParseable RuleKind where
+  isParseable = \case
+    ROrdinary p -> p
+    RRules      -> Parseable
+    RCoercion   -> Parseable
+      -- @coercion@ pragmas are only given for the sake of parsing!
 
 makeLenses ''Pass1
 
@@ -254,10 +269,28 @@ identifierToCat :: A.Identifier -> A.Cat
 identifierToCat x = A.IdCat (hasPosition x) x
 
 -- | Resolve category.
-parseICat :: ICat -> ReaderT DefinedICats Check Cat
+parseICat :: ICat -> ReaderT DefinedICats (WriterT Parseable Check) Cat
 parseICat = \case
-  ListCat c -> ListCat <$> parseICat c
-  CoerceCat x n -> do
+  ListCat c     -> ListCat <$> parseICat c
+  CoerceCat x n -> tell Parseable >> CoerceCat x n <$ checkCoerceCat x
+  c@(Cat x)     -> Cat <$> do
+    asks (fmap wpThing . Map.lookup c) >>= \case
+      Just (KRules rs) -> BaseCat  x <$ tell (isParseable rs)
+      Just (KToken _ ) -> TokenCat x <$ tell Parseable
+      Just KList    -> panic "base category cannot have KList kind"
+      Nothing       -> do
+        tell Parseable
+        case parseBuiltinCat x of
+          Just (Left  i) -> return $ IdentCat i
+          Just (Right b) -> return $ BuiltinCat b
+          Nothing -> do
+            recoverableError $ UnknownCatName x
+            return $ BaseCat x  -- fallback
+
+-- | Check that a precedence variant ('CoerceCat') is only made of an ordinary category
+--   (and not a builtin, token, or list category).
+checkCoerceCat :: (MonadCheck m, MonadReader DefinedICats m) => CatName -> m ()
+checkCoerceCat x = do
     asks (fmap wpThing . Map.lookup (Cat x)) >>= \case
       Nothing       -> do
         case parseBuiltinCat x of
@@ -267,20 +300,6 @@ parseICat = \case
       Just KToken{} -> recoverableError $ CoerceTokenCat x
       Just KList{}  -> recoverableError $ CoerceListCat x
       Just KRules{} -> return ()
-    return $ CoerceCat x n
-  c@(Cat x) -> Cat <$> do
-    asks (fmap wpThing . Map.lookup c) >>= \case
-      Just KRules{} -> return $ BaseCat x
-      Just KToken{} -> return $ TokenCat x
-      Just KList    -> panic "base category cannot have KList kind"
-      Nothing       -> do
-        case parseBuiltinCat x of
-          Just (Left  i) -> return $ IdentCat i
-          Just (Right b) -> return $ BuiltinCat b
-          Nothing -> do
-            recoverableError $ UnknownCatName x
-            return $ BaseCat x  -- fallback
-
 
 -- * Trash
 ---------------------------------------------------------------------------

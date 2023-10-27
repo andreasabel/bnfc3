@@ -1,0 +1,4 @@
+======================================================================
+Errors
+----------------------------------------------------------------------
+/test/check/fail/ListCatOfInternalCat.cf:3:1: Error: [ListCatOfInternalCat] Cannot make a list category from an internal category.

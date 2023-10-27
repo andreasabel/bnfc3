@@ -1,0 +1,4 @@
+======================================================================
+Errors
+----------------------------------------------------------------------
+/test/check/fail/InternalCatEntryPoint.cf:3:13: Error: [InternalCatEntryPoint] An internal category cannot be an entrypoint into the parser.
