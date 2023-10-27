@@ -10,19 +10,29 @@ default:
 
 .PHONY: accept
 accept:
-	cabal test --test-options=--accept
+	cabal test --test-options=--accept \
+          bnfc3-test-check \
+          bnfc3-test-haskell \
+          bnfc3-test-haskell-printer \
+          bnfc3-test-haskell-makefile \
+          bnfc3-test-agda \
+          bnfc3-test-latex \
+          bnfc3-test-txt2tags \
+
+.PHONY: test
+test :
+	cabal test
+	./bnfc3 src/BNFC.cf
+
+.PHONY: check
+check :
+	cabal test bnfc3-test-check
 
 ## Building
 
 .PHONY: build
 build :
 	cabal build
-
-.PHONY: test
-test : build
-	./bnfc3 --help
-	./bnfc3 src/BNFC.cf
-
 
 # From agda/agda:/Makefile
 .PHONY: type-check

@@ -61,6 +61,7 @@ class Monad m => MonadCheck m where
 instance MonadCheck m => MonadCheck (ExceptT e m)
 instance MonadCheck m => MonadCheck (ReaderT r m)
 instance MonadCheck m => MonadCheck (StateT s m)
+instance (MonadCheck m, Monoid w) => MonadCheck (WriterT w m)
 
 -- * Warnings and errors
 ---------------------------------------------------------------------------
@@ -114,6 +115,12 @@ data RecoverableError
       -- ^ The label 'LabelName' has been defined already, at 'Position'.
   | DuplicateRHS Position
       -- ^ The same BNF rule already exists, at 'Position'.
+  | InternalCatEntryPoint
+      -- ^ An internal category cannot be an entry point.
+  | InternalCatInParseableRule
+      -- ^ A category only defined by @internal@ rules appears in a parseable rule.
+  | ListCatOfInternalCat
+      -- ^ Trying to form a list category from an internal element category.
   --- Type checking special labels
   | InvalidListRule LabelName
       -- ^ Cannot use ordinary or defined labels to construct a list category.
@@ -259,7 +266,8 @@ instance MonadCheck Check where
 ---------------------------------------------------------------------------
 
 instance Pretty FatalError where
-  pretty = ("Fatal error:" <+>) . \case
+  pretty :: FatalError -> Doc ann
+  pretty = prettyError "Fatal error:" \case
 
     UndefinedLabel l ->
       "Undefined rule label" <+> quote l <> dot
@@ -269,7 +277,7 @@ instance Pretty FatalError where
 
 
 instance Pretty RecoverableError where
-  pretty = ("Error:" <+>) . \case
+  pretty = prettyError "Error:" \case
 
   --- Parse errors
     DelimitersNotSupported ->
@@ -314,6 +322,15 @@ instance Pretty RecoverableError where
 
     DuplicateRHS p ->
       "This rule has already been given at" <+> pretty p <> dot
+
+    InternalCatEntryPoint ->
+      "An internal category cannot be an entrypoint into the parser."
+
+    InternalCatInParseableRule ->
+      "An internal category cannot appear in a parseable rule."
+
+    ListCatOfInternalCat ->
+      "Cannot make a list category from an internal category."
 
   --- Type checking special labels
     InvalidListRule l ->
@@ -376,7 +393,7 @@ instance Pretty RecoverableError where
 
 
 instance Pretty Warning where
-  pretty = ("Warning:" <+>) . \case
+  pretty = prettyError "Warning:" \case
 
   --- Error in some backends:
     LabelClashesWithCategory l p ->
@@ -427,4 +444,19 @@ instance Pretty Warning where
     DuplicateLayoutTop p ->
       "Toplevel layout already declared at" <+> pretty p <> dot
 
--- -}
+-- * Utilities
+---------------------------------------------------------------------------
+
+prettyError :: Show err => Doc ann -> (err -> Doc ann) -> err -> Doc ann
+prettyError heading pr err = heading <+> brackets (errorName err) <+> pr err
+
+-- Showing the name of an error
+-- https://stackoverflow.com/questions/18297285/haskell-get-data-constructor-name-as-string
+
+-- HACK
+errorName :: (Show err, IsString text) => err -> text
+errorName = fromString . headWithDefault undefined . words . show
+
+-- -- CLEAN, but needs "deriving Data" everywhere (for error types and all their field types)
+-- errorName :: Data err => err -> String
+-- errorName = show . Data.Data.toConstr

@@ -1,5 +1,5 @@
 ======================================================================
 Warnings
 ----------------------------------------------------------------------
-/test/check/fail/EmptyToken.cf:6:1: Warning: Token 'Identifier' does not match any input.
+/test/check/fail/EmptyToken.cf:6:1: Warning: [EmptyToken] Token 'Identifier' does not match any input.
 ----------------------------------------------------------------------

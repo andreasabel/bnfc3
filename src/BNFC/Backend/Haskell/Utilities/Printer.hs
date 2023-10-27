@@ -9,8 +9,10 @@ import BNFC.Prelude
 import           Data.List (intersperse)
 import qualified Data.Map    as Map
 
-import BNFC.Backend.Haskell.Utilities.ReservedWords
 import BNFC.CF
+import BNFC.Backend.Common.CF
+import BNFC.Backend.Haskell.CF
+import BNFC.Backend.Haskell.Utilities.ReservedWords
 
 ---------------------------------------------------------------------------
 -- Annotations utilities

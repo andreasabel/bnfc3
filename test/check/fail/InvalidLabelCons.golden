@@ -1,4 +1,4 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-/test/check/fail/InvalidLabelCons.cf:5:1: Error: List label '(:)' cannot be used for rule of type 'Integer [Foo] -> [Foo]'.
+/test/check/fail/InvalidLabelCons.cf:5:1: Error: [InvalidLabelCons] List label '(:)' cannot be used for rule of type 'Integer [Foo] -> [Foo]'.

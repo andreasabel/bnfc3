@@ -113,6 +113,9 @@ failChecks = map ("fail" </>) $
   , "InvalidLabelCons"
   , "InvalidLabelSg"
   , "InvalidLabelWild"
+  , "InternalCatEntryPoint"
+  , "InternalCatInParseableRule"
+  , "ListCatOfInternalCat"
   ]
   ++
   map ("define" </>)

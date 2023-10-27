@@ -1,5 +1,5 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-/test/check/fail/CoercionsOfCoerceCat.cf:6:1: Error: Ignoring 'coercions' pragma: category already has a precedence level.
-/test/check/fail/CoercionsOfCoerceCat.cf:4:7: Error: Undefined category 'Exp'.
+/test/check/fail/CoercionsOfCoerceCat.cf:6:1: Error: [CoercionsOfCoerceCat] Ignoring 'coercions' pragma: category already has a precedence level.
+/test/check/fail/CoercionsOfCoerceCat.cf:4:7: Error: [UnknownCatName] Undefined category 'Exp'.

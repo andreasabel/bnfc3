@@ -1,4 +1,4 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-/test/check/fail/UnknownCatName.cf:3:14: Error: Undefined category 'Baz'.
+/test/check/fail/UnknownCatName.cf:3:14: Error: [UnknownCatName] Undefined category 'Baz'.

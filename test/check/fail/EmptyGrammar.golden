@@ -1,4 +1,4 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-/test/check/fail/EmptyGrammar.cf: Error: This grammar has no entry points.
+/test/check/fail/EmptyGrammar.cf: Error: [EmptyGrammar] This grammar has no entry points.

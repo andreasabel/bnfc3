@@ -4,13 +4,14 @@ module BNFC.Backend.Latex.Latex where
 
 import BNFC.Prelude
 
-import           Data.List       (intercalate, intersperse)
-import           Data.List.Split (chunksOf)
-import qualified Data.Map        as Map
+import Data.List       (intercalate, intersperse)
+import Data.List.Split (chunksOf)
+import Data.Map        qualified as Map
 
 import BNFC.CF
 
 import BNFC.Backend.CommonInterface.Backend
+import BNFC.Backend.Common.CF
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.Latex.State
 

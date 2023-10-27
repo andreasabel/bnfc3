@@ -1,4 +1,4 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-/test/check/fail/InvalidLabelNil.cf:5:1: Error: Empty-list label '[]' cannot be used for rule of type 'Integer -> [Foo]'.
+/test/check/fail/InvalidLabelNil.cf:5:1: Error: [InvalidLabelNil] Empty-list label '[]' cannot be used for rule of type 'Integer -> [Foo]'.

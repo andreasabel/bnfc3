@@ -108,9 +108,9 @@ checkLBNF grammar pass1@Pass1{ _stDefinedCats, _stUsedCats, _stKeywords } =
 
 -- Keep only the non-@internal@ uses.
 filterParseable :: List1 (WithPosition Parseable) -> Maybe (List1 Position)
-filterParseable = nonEmpty . mapMaybe isParseable . toList
+filterParseable = nonEmpty . mapMaybe parseable . toList
   where
-  isParseable (WithPosition pos p) =
+  parseable (WithPosition pos p) =
     case p of
       Parseable -> Just pos
       Internal  -> Nothing
@@ -164,7 +164,9 @@ checkDef def =
 
     A.Entryp     (Just _) cats           -> mapM_ (addEntryPoint <=< checkCat) cats
       where
-      addEntryPoint (WithPosition p c) = modifying lbnfEntryPoints $ Map.insertWith (<>) c $ singleton p
+      addEntryPoint (WithPosition p (c, parseable)) = do
+        when (parseable < Parseable) $ atPosition p $ recoverableError InternalCatEntryPoint
+        modifying lbnfEntryPoints $ Map.insertWith (<>) c $ singleton p
 
     -- @define@ pragmas are checked in pass 3.
     A.Function{} -> return ()
@@ -181,12 +183,12 @@ checkDef def =
 
     _ -> panicPositionNothing
 
-parseICat :: ICat -> M Cat
+parseICat :: ICat -> M (Cat, Parseable)
 parseICat cat = ReaderT $ \ Pass1{ _stDefinedCats } -> do
-  lift $ Pass1.parseICat cat `runReaderT` _stDefinedCats
+  lift $ runWriterT $ Pass1.parseICat cat `runReaderT` _stDefinedCats
 
 -- | Check that a category is defined and convert it into internal representation
-checkCat :: A.Cat -> M (WithPosition Cat)
+checkCat :: A.Cat -> M (WithPosition (Cat, Parseable))
 checkCat c = atPosition p $ WithPosition p <$> do
   parseICat $ parseCat c
   where
@@ -206,14 +208,20 @@ parseLabel l0 = case l0 of
   p = maybe panicPositionNothing toPosition $ hasPosition l0
 
 -- | Convert an LBNF item (terminal or non-terminal) to internal representation.
-
-checkItem :: A.Item -> M (Maybe (WithPosition AItem))
+--
+-- As context, we have whether we are looking at an @internal@ rule or not.
+--
+checkItem :: A.Item -> ReaderT Parseable M (Maybe (WithPosition AItem))
 checkItem = \case
   -- Empty keywords are immediately dropped:
   A.Terminal _ []     -> return Nothing
   A.Terminal p0 (c:s) -> return . Just . WithPosition p . Terminal $ c :| s
     where p = maybe panicPositionNothing toPosition p0
-  A.NTerminal _ cat -> Just . fmap NTerminal <$> checkCat cat
+  A.NTerminal _ cat -> do
+    WithPosition p (nt, parseable) <- lift $ checkCat cat
+    -- The parseablity of the rhs NT must not be smaller than the parseablity of the rule:
+    whenM ((parseable <) <$> ask) $ atPosition p $ recoverableError InternalCatInParseableRule
+    return $ Just $ WithPosition p $ NTerminal nt
 
 -- | Check that
 --   (1) ordinary labels define ordinary types (not list types),
@@ -288,7 +296,7 @@ addSig f pt@(WithPosition _ t) = do
     Just (WithPosition p t') ->
       unless (t == t') $ recoverableError $ DuplicateLabel f p
 
-checkRHS :: A.RHS -> M ARHS
+checkRHS :: A.RHS -> ReaderT Parseable M ARHS
 checkRHS (A.RHS _ items0) = map wpThing . catMaybes <$> mapM checkItem items0
 
 trimRHS :: ARHS -> RHS
@@ -301,8 +309,8 @@ checkRule p parseable l0 cat0 rhs0 = do
 
   -- Convert rule to internal format.
   let l = parseLabel l0
-  WithPosition _ cat <- checkCat cat0
-  items <- checkRHS rhs0
+  WithPosition _ (cat, _) <- checkCat cat0
+  items <- checkRHS rhs0 `runReaderT` parseable
 
   -- Check (list, wild) or store (constructor, definition) type.
   let cs = rhsCats items
@@ -312,7 +320,7 @@ checkRule p parseable l0 cat0 rhs0 = do
     checkListLabelForUniformity l cat cs
 
   -- Add grammar rule with origin.
-  addRule p FromOrdinary parseable  cat (wpThing l) items
+  addRule p FromOrdinary parseable cat (wpThing l) items
 
 -- | Add a well-typed rule to 'lnbfASTRules', 'lbnfASTRulesAP'
 --   and, if it is 'Parseable', to 'lbnfParserRules'.
@@ -375,10 +383,23 @@ addRule p origin parseable cat l items = atPosition p $ do
 
 -- | Add rules from list pragma.
 --
---
-checkList :: Position -> A.MinimumSize -> A.Cat -> Separator' String -> M ()
+checkList ::
+     Position           -- ^ Position of the list pragma.
+  -> A.MinimumSize      -- ^ @nonempty@ ?
+  -> A.Cat              -- ^ The element category.
+  -> Separator' String  -- ^ @terminator@ / @separator@.
+  -> M ()
 checkList p size cat0 sep0 = atPosition p $ do
-  WithPosition _ cat <- checkCat cat0
+  -- -- If the element category has a non-internal rule,
+  -- -- the list category can be non-internal too.
+  -- We treat all list categories as parseable,
+  -- so the element category must be parseable, too.
+  WithPosition _ (cat, parseable) <- checkCat cat0
+  when (parseable < Parseable) $ recoverableError ListCatOfInternalCat
+  -- -- If the list category turns out to be internal, but has an occurrence
+  -- -- in a non-internal rule, that's an error.
+  -- parseableList <- isParseable . Map.lookup (A.ListCat cat0) <$> view stUsedCats
+  -- when (parseableList < parseable) $ recoverableError $ InternalListCatInParseableRule
   let
     list = ListCat cat
     -- @asep@ is the separator including whitespace (Nothing for "")
@@ -421,7 +442,7 @@ checkCoercions :: Position -> A.Identifier -> Integer -> M ()
 -- @coercions _ 0@ is ignored.
 checkCoercions p _ n | n <= 0 = atPosition p $ warn IgnoringNullCoercions
 checkCoercions p (A.Identifier (_, x)) n = atPosition p $ do
-  c0 <- parseICat $ parseCoerceCat x
+  (c0, parseable) <- parseICat $ parseCoerceCat x
   case c0 of
     ListCat{}           -> panic "Identifier cannot resolve to ListCat"
     CoerceCat{}         -> return ()  -- this has been flagged already in pass 1
@@ -430,7 +451,7 @@ checkCoercions p (A.Identifier (_, x)) n = atPosition p $ do
     Cat TokenCat  {}    -> recoverableError CoercionsOfTokenCat
     Cat (BaseCat ident) -> do
       let c = CoerceCat ident
-      mapM_ (\ (cat, rhs) -> addRule p FromCoercions Parseable cat LWild rhs) $ concat
+      mapM_ (\ (cat, rhs) -> addRule p FromCoercions parseable cat LWild rhs) $ concat
         [ [ (c0     , [ NTerminal (c 1) ])                                        ]
         , [ (c (i-1), [ NTerminal (c i) ])                          | i <- [2..n] ]
         , [ (c n    , [ Terminal "(", NTerminal c0, Terminal ")" ])               ]
@@ -441,8 +462,8 @@ checkCoercions p (A.Identifier (_, x)) n = atPosition p $ do
 checkRules :: Position -> A.Identifier -> [A.RHS] -> M ()
 checkRules p (A.Identifier (_, x0)) rhss = do
   let x = fromMaybe panicEmptyIdentifier $ nonEmpty x0
-  cat   <- parseICat $ parseCoerceCat x0
-  arhss <- mapM checkRHS rhss
+  (cat, _) <- parseICat $ parseCoerceCat x0
+  arhss <- mapM checkRHS rhss `runReaderT` Parseable
   forM_ (zip [1 :: Int ..] arhss) $ \ (k, arhs) -> do
     let
       l = case trimRHS arhs of

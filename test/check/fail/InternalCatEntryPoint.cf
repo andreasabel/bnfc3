@@ -1,0 +1,6 @@
+-- Andreas, 2023-10-27
+
+entrypoints Val;
+
+         EInt. Exp ::= Integer ;
+internal VInt. Val ::= Integer ;

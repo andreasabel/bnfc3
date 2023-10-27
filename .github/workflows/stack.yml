@@ -1,0 +1,107 @@
+name: stack
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest, macos-latest, windows-latest ]
+
+    steps:
+    - uses: actions/checkout@v4
+
+    ## Setup stack
+    ########################################################################
+
+    - name: Setup stack, determine stack and resolver version
+      ## Instruct stack to use the preinstalled ghc if its version matches the resolver
+      run: |
+        stack config set system-ghc --global true
+        cat >> "${GITHUB_ENV}" <<EOF
+        STACK_VERSION=$(stack --numeric-version)
+        STACK_RESOLVER=$(yq .resolver stack.yaml)
+        EOF
+
+    ## Installing GHC via Stack
+    ########################################################################
+    ##
+    ## The GHC version is determined by the resolver as specified in stack.yaml.
+    ## Thus, we let Stack install GHC here,
+    ## but we cache it separately so it does not get duplicated over caches.
+
+    - name: Restore cached GHC and pantry
+      uses: actions/cache/restore@v3
+      id:   cache-ghc
+      with:
+        path: |
+          ~/.stack/pantry
+          ~/.stack/programs
+          ~/.stack/stack.sqlite3
+        key:  ${{ runner.os }}-stack-${{ env.STACK_VERSION }}-resolver-${{ env.STACK_RESOLVER }}-ghc+pantry
+
+    - name: Setup GHC via stack
+      run: |
+        stack setup
+        GHC_VERSION="$(stack ghc -- --numeric-version)"
+        echo "GHC_VERSION=${GHC_VERSION}" >> "${GITHUB_ENV}"
+        # Remove tarball
+        find ~/.stack -name "ghc*.tar.bz2" -delete
+
+    - name: Cache GHC and pantry
+      if:   steps.cache-ghc.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v3
+      with:
+        path: ~/.stack/programs
+        key:  ${{ steps.cache-ghc.outputs.cache-primary-key }}
+
+    ## Building the dependencies
+    ########################################################################
+
+    - name: Stack build plan
+      run: |
+        stack test --dry-run 2> .plan.txt
+        cat .plan.txt
+
+    - name: Restore cached dependencies
+      uses: actions/cache/restore@v3
+      id:   cache-deps
+      env:
+        key: ${{ runner.os }}-stack-${{ env.STACK_VERSION }}-ghc-${{ env.GHC_VERSION }}-deps
+      with:
+        path: |
+          ~/.stack/snapshots
+          ~/.stack/stack.sqlite3
+        key: ${{ env.key }}-resolver-${{ env.STACK_RESOLVER }}-plan-${{ hashfiles('stack.yaml', '.plan.txt') }}
+        restore-keys: |
+             ${{ env.key }}-resolver-${{ env.STACK_RESOLVER }}-
+             ${{ env.key }}-
+
+    - name: Build dependencies
+      if:   steps.cache-deps.outputs.cache-hit != 'true'
+      run: |
+        stack build --test --only-dependencies
+
+    - name: Cache dependencies
+      if:   steps.cache-deps.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v3
+      with:
+        path: |
+          ~/.stack/snapshots
+          ~/.stack/stack.sqlite3
+        key:  ${{ steps.cache-deps.outputs.cache-primary-key }}
+
+    ## Build and test the project
+    ########################################################################
+
+    - run: stack test

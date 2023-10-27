@@ -1,11 +1,11 @@
 ======================================================================
 Warnings
 ----------------------------------------------------------------------
-/test/check/examples/Cubicaltt.cf:12:1: Warning: Label 'Module' clashes with category of the same name defined at 12:1.
-/test/check/examples/Cubicaltt.cf:64:1: Warning: Label 'System' clashes with category of the same name defined at 64:1.
-/test/check/examples/Cubicaltt.cf:66:1: Warning: Label 'Face' clashes with category of the same name defined at 66:1.
-/test/check/examples/Cubicaltt.cf:69:1: Warning: Label 'Side' clashes with category of the same name defined at 69:1.
-/test/check/examples/Cubicaltt.cf:76:1: Warning: Label 'Dir' clashes with category of the same name defined at 62:1.
-/test/check/examples/Cubicaltt.cf:91:1: Warning: Label 'Tele' clashes with category of the same name defined at 91:1.
-/test/check/examples/Cubicaltt.cf:96:1: Warning: Label 'PTele' clashes with category of the same name defined at 96:1.
+/test/check/examples/Cubicaltt.cf:12:1: Warning: [LabelClashesWithCategory] Label 'Module' clashes with category of the same name defined at 12:1.
+/test/check/examples/Cubicaltt.cf:64:1: Warning: [LabelClashesWithCategory] Label 'System' clashes with category of the same name defined at 64:1.
+/test/check/examples/Cubicaltt.cf:66:1: Warning: [LabelClashesWithCategory] Label 'Face' clashes with category of the same name defined at 66:1.
+/test/check/examples/Cubicaltt.cf:69:1: Warning: [LabelClashesWithCategory] Label 'Side' clashes with category of the same name defined at 69:1.
+/test/check/examples/Cubicaltt.cf:76:1: Warning: [LabelClashesWithCategory] Label 'Dir' clashes with category of the same name defined at 62:1.
+/test/check/examples/Cubicaltt.cf:91:1: Warning: [LabelClashesWithCategory] Label 'Tele' clashes with category of the same name defined at 91:1.
+/test/check/examples/Cubicaltt.cf:96:1: Warning: [LabelClashesWithCategory] Label 'PTele' clashes with category of the same name defined at 96:1.
 ----------------------------------------------------------------------

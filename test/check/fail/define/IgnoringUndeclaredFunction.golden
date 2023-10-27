@@ -1,4 +1,4 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-/test/check/fail/define/IgnoringUndeclaredFunction.cf:6:1: Error: Ignoring 'define' pragma for unknown label.
+/test/check/fail/define/IgnoringUndeclaredFunction.cf:6:1: Error: [IgnoringUndeclaredFunction] Ignoring 'define' pragma for unknown label.

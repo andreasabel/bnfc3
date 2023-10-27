@@ -1,5 +1,5 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-/test/check/fail/InvalidListDef.cf:5:1: Error: Ordinary labels like 'cons' cannot be used for list categories.
-/test/check/fail/InvalidListDef.cf:7:1: Error: Ignoring 'define' pragma for unknown label.
+/test/check/fail/InvalidListDef.cf:5:1: Error: [InvalidListRule] Ordinary labels like 'cons' cannot be used for list categories.
+/test/check/fail/InvalidListDef.cf:7:1: Error: [IgnoringUndeclaredFunction] Ignoring 'define' pragma for unknown label.

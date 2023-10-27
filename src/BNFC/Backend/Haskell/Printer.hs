@@ -4,13 +4,15 @@ module BNFC.Backend.Haskell.Printer where
 
 import BNFC.Prelude
 
-import qualified Data.Map                  as Map
-import           Data.List                 (intersperse, sortBy, (\\))
+import Data.Map  qualified as Map
+import Data.List (intersperse, sortBy, (\\))
 
+import BNFC.Backend.Common.CF
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.CommonInterface.Backend
 import BNFC.Backend.Common.AbstractSyntax
 
+import BNFC.Backend.Haskell.CF
 import BNFC.Backend.Haskell.Utilities.Printer
 import BNFC.Backend.Haskell.Utilities.Utils
 import BNFC.Backend.Haskell.Options
@@ -336,10 +338,10 @@ printCase absModule functor (label, (p, arhs)) = case label of
   LDef _ -> panic "LDef labels should have been filtered out"
   LWild  -> panic "LWild labels should have been filtered out"
   LNil   -> (p, "prt" <+> "_" <+> "[]" <+> "=" <+> "emptyDoc")
-  LCons  -> (p, "prt" <+> "_" <+> lcons <+> "="
+  LCons  -> (p, "prt" <+> "_" <+> parens (hsep [hd, ":", tl]) <+> "="
       <+> "hsep" <+> brackets (hsep (rhsToPrint arhs)))
     where
-      lcons = parens $ head (printArgs arhs) <> ":" <> head (tail (printArgs arhs))
+      [hd, tl] = printArgs arhs
   LSg -> (p, "prt" <+> "_" <+> brackets (hsep (printArgs arhs))
       <+> "=" <+> "hsep" <+> brackets (hsep (rhsToPrint arhs)))
 

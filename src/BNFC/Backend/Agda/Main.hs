@@ -7,6 +7,7 @@ import BNFC.CF
 import BNFC.Options.GlobalOptions
 
 import BNFC.Backend.CommonInterface.Backend
+import BNFC.Backend.Common.CF
 import BNFC.Backend.Common.Utils as Utils
 
 import BNFC.Backend.Agda.Options
@@ -75,7 +76,7 @@ cf2doc lbnf cfName inDir nameSpace = vsep $ concat
 
     -- Top parser.
     firstCat :: Cat
-    firstCat = head entrypoints
+    firstCat = headWithDefault undefined entrypoints
 
     -- Entrypoints sorted according to their declaration order in the grammar file.
     entrypoints :: [Cat]

@@ -1,0 +1,4 @@
+-- Andreas, 2023-10-27
+
+separator Val ",";
+internal VInt. Val ::= Integer;

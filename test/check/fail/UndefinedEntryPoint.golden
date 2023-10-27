@@ -1,4 +1,4 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-/test/check/fail/UndefinedEntryPoint.cf:4:13: Error: Undefined category 'Foo'.
+/test/check/fail/UndefinedEntryPoint.cf:4:13: Error: [UnknownCatName] Undefined category 'Foo'.
