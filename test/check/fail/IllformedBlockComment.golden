@@ -1,5 +1,5 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-/test/check/fail/IllformedBlockComment.cf:4:1: Error: Ignoring illformed 'comment' pragma.  Both block comment delimiters must be non-empty.
-/test/check/fail/IllformedBlockComment.cf: Error: This grammar has no entry points.
+/test/check/fail/IllformedBlockComment.cf:4:1: Error: [IllformedBlockComment] Ignoring illformed 'comment' pragma.  Both block comment delimiters must be non-empty.
+/test/check/fail/IllformedBlockComment.cf: Error: [EmptyGrammar] This grammar has no entry points.

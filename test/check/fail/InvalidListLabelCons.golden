@@ -1,4 +1,4 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-/test/check/fail/InvalidListLabelCons.cf:4:1: Error: A list label cannot be used for ordinary categories like 'Foo'.
+/test/check/fail/InvalidListLabelCons.cf:4:1: Error: [InvalidListLabel] A list label cannot be used for ordinary categories like 'Foo'.

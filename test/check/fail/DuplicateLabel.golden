@@ -1,4 +1,4 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-/test/check/fail/DuplicateLabel.cf:5:1: Error: Rule label 'Foo' has already been defined at 4:1.
+/test/check/fail/DuplicateLabel.cf:5:1: Error: [DuplicateLabel] Rule label 'Foo' has already been defined at 4:1.

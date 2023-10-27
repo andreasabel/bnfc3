@@ -1,8 +1,8 @@
 ======================================================================
 Warnings
 ----------------------------------------------------------------------
-/test/check/fail/define/NotEnoughParameters.cf:7:1: Warning: Parameters like '_1' should be lower case.
+/test/check/fail/define/NotEnoughParameters.cf:7:1: Warning: [ParameterShouldBeLowerCase] Parameters like '_1' should be lower case.
 ----------------------------------------------------------------------
 Errors
 ----------------------------------------------------------------------
-/test/check/fail/define/NotEnoughParameters.cf:7:1: Error: This 'define' needs more parameters.
+/test/check/fail/define/NotEnoughParameters.cf:7:1: Error: [NotEnoughParameters] This 'define' needs more parameters.

@@ -1,4 +1,4 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-/test/check/fail/DuplicateRHS.cf:5:1: Error: This rule has already been given at 4:1.
+/test/check/fail/DuplicateRHS.cf:5:1: Error: [DuplicateRHS] This rule has already been given at 4:1.

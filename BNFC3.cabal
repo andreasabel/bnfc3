@@ -64,6 +64,7 @@ common common-options
       GHC2021
 
     default-extensions:
+      BlockArguments
       DefaultSignatures
       FunctionalDependencies
       LambdaCase

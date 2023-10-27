@@ -259,7 +259,8 @@ instance MonadCheck Check where
 ---------------------------------------------------------------------------
 
 instance Pretty FatalError where
-  pretty = ("Fatal error:" <+>) . \case
+  pretty :: FatalError -> Doc ann
+  pretty = prettyError "Fatal error:" \case
 
     UndefinedLabel l ->
       "Undefined rule label" <+> quote l <> dot
@@ -269,7 +270,7 @@ instance Pretty FatalError where
 
 
 instance Pretty RecoverableError where
-  pretty = ("Error:" <+>) . \case
+  pretty = prettyError "Error:" \case
 
   --- Parse errors
     DelimitersNotSupported ->
@@ -376,7 +377,7 @@ instance Pretty RecoverableError where
 
 
 instance Pretty Warning where
-  pretty = ("Warning:" <+>) . \case
+  pretty = prettyError "Warning:" \case
 
   --- Error in some backends:
     LabelClashesWithCategory l p ->
@@ -427,4 +428,19 @@ instance Pretty Warning where
     DuplicateLayoutTop p ->
       "Toplevel layout already declared at" <+> pretty p <> dot
 
--- -}
+-- * Utilities
+---------------------------------------------------------------------------
+
+prettyError :: Show err => Doc ann -> (err -> Doc ann) -> err -> Doc ann
+prettyError heading pr err = heading <+> brackets (errorName err) <+> pr err
+
+-- Showing the name of an error
+-- https://stackoverflow.com/questions/18297285/haskell-get-data-constructor-name-as-string
+
+-- HACK
+errorName :: (Show err, IsString text) => err -> text
+errorName = fromString . headWithDefault undefined . words . show
+
+-- -- CLEAN, but needs "deriving Data" everywhere (for error types and all their field types)
+-- errorName :: Data err => err -> String
+-- errorName = show . Data.Data.toConstr

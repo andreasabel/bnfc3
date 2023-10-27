@@ -1,5 +1,5 @@
 ======================================================================
 Warnings
 ----------------------------------------------------------------------
-/test/check/succeed/define/ShadowingParameter.cf:9:19: Warning: Parameter 'x' shadows a previous one.
+/test/check/succeed/define/ShadowingParameter.cf:9:19: Warning: [ShadowingParameter] Parameter 'x' shadows a previous one.
 ----------------------------------------------------------------------

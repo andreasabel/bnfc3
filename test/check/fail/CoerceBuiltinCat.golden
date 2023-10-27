@@ -1,5 +1,5 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-/test/check/fail/CoerceBuiltinCat.cf:4:20: Error: Builtin categories (like 'Integer') cannot have a precedence level.
-/test/check/fail/CoerceBuiltinCat.cf:5:7: Error: Builtin categories (like 'Integer') cannot have a precedence level.
+/test/check/fail/CoerceBuiltinCat.cf:4:20: Error: [CoerceBuiltinCat] Builtin categories (like 'Integer') cannot have a precedence level.
+/test/check/fail/CoerceBuiltinCat.cf:5:7: Error: [CoerceBuiltinCat] Builtin categories (like 'Integer') cannot have a precedence level.

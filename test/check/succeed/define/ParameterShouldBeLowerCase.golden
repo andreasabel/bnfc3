@@ -1,5 +1,5 @@
 ======================================================================
 Warnings
 ----------------------------------------------------------------------
-/test/check/succeed/define/ParameterShouldBeLowerCase.cf:9:14: Warning: Parameters like 'X' should be lower case.
+/test/check/succeed/define/ParameterShouldBeLowerCase.cf:9:14: Warning: [ParameterShouldBeLowerCase] Parameters like 'X' should be lower case.
 ----------------------------------------------------------------------

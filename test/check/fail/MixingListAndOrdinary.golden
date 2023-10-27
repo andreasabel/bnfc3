@@ -1,4 +1,4 @@
 ======================================================================
 Errors
 ----------------------------------------------------------------------
-/test/check/fail/MixingListAndOrdinary.cf:5:1: Error: Definition is incompatible with previous one at 4:1.
+/test/check/fail/MixingListAndOrdinary.cf:5:1: Error: [IncompatibleDefinition] Definition is incompatible with previous one at 4:1.
