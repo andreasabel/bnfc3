@@ -113,7 +113,7 @@ nameSuggestion = \case
 -- ["s","a","s"]
 --
 nameFor :: String1 -> String
-nameFor d = [ toLower $ head $ dropWhile (== '#') $ toList d ]
+nameFor d = [ toLower $ headWithDefault undefined $ dropWhile (== '#') $ toList d ]
 
 -- | Number duplicate elements in a list consecutively, starting with 1.
 --

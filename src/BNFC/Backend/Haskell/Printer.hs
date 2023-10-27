@@ -338,10 +338,10 @@ printCase absModule functor (label, (p, arhs)) = case label of
   LDef _ -> panic "LDef labels should have been filtered out"
   LWild  -> panic "LWild labels should have been filtered out"
   LNil   -> (p, "prt" <+> "_" <+> "[]" <+> "=" <+> "emptyDoc")
-  LCons  -> (p, "prt" <+> "_" <+> lcons <+> "="
+  LCons  -> (p, "prt" <+> "_" <+> parens (hsep [hd, ":", tl]) <+> "="
       <+> "hsep" <+> brackets (hsep (rhsToPrint arhs)))
     where
-      lcons = parens $ head (printArgs arhs) <> ":" <> head (tail (printArgs arhs))
+      [hd, tl] = printArgs arhs
   LSg -> (p, "prt" <+> "_" <+> brackets (hsep (printArgs arhs))
       <+> "=" <+> "hsep" <+> brackets (hsep (rhsToPrint arhs)))
 

@@ -1,18 +1,15 @@
 -- | Extension to the ''Prelude''.
 
 module BNFC.Prelude
-  ( module Prelude
+  ( module BNFC.Prelude
   , module X
-  , bnfc
-  , spanEnd
-  , forMM_
   )
   where
 
 -- Keep in order!
 -- By default, in alphabetical order.
 
-import Prelude hiding (exp)
+import Prelude                      as X hiding (exp, head, tail)
 
 import BNFC.Utils.Decoration        as X
 import BNFC.Utils.Function          as X
@@ -37,7 +34,7 @@ import Data.Bifunctor               as X
 import Data.Char                    as X
 import Data.Containers.ListUtils    as X ( nubOrd )
 import Data.Either                  as X
-import Data.Foldable                as X ( all, fold, toList )
+import Data.Foldable                as X ( fold, toList )
 import Data.Function                as X ( on )
 import Data.Functor                 as X hiding ( unzip )
 -- (<&>) is also exported by Lens.Micro
@@ -60,6 +57,14 @@ import Lens.Micro                   as X
 import Lens.Micro.Mtl               as X
 
 -- * List utilities
+
+headWithDefault :: a -> [a] -> a
+headWithDefault a []    = a
+headWithDefault _ (a:_) = a
+
+tailWithDefault :: [a] -> [a] -> [a]
+tailWithDefault as [] = as
+tailWithDefault _  as = as
 
 -- Note: there is also spanEnd in Data.List.Extra, but this implementation
 -- seems more efficient.

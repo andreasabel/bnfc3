@@ -76,7 +76,7 @@ cf2doc lbnf cfName inDir nameSpace = vsep $ concat
 
     -- Top parser.
     firstCat :: Cat
-    firstCat = head entrypoints
+    firstCat = headWithDefault undefined entrypoints
 
     -- Entrypoints sorted according to their declaration order in the grammar file.
     entrypoints :: [Cat]

@@ -91,19 +91,21 @@ checkGrammar (A.Grammar p defs) = A.Grammar p . catMaybes <$> mapM checkDef defs
 checkDef :: A.Def -> M (Maybe A.Def)
 checkDef def =
   case def of
-    A.Rule       (Just p) _ cat rhs -> may (useCats rhs >> addKeywords rhs) =<< do
+    A.Rule       (Just p) _ cat rhs -> may (useCats Parseable rhs >> addKeywords rhs) =<< do
                                        addCat p (ruleKind $ ROrdinary Parseable) cat
-    A.Internal   (Just p) _ cat rhs -> may (useCatsInternal rhs) =<< do   -- no keywords when 'internal'!
+    A.Internal   (Just p) _ cat rhs -> may (useCats Internal rhs) =<< do   -- no keywords when 'internal'!
                                        addCat p (ruleKind $ ROrdinary Internal ) cat
     A.Token      (Just p) x _       -> addCat p (KToken NoPositionToken) $ identifierToCat x
     A.PosToken   (Just p) x _       -> addCat p (KToken   PositionToken) $ identifierToCat x
-    A.Separator  (Just p) _ cat s   -> may (useCats cat >> addKeywords (p, s)) =<< addListCat p cat
-    A.Terminator (Just p) _ cat s   -> may (useCats cat >> addKeywords (p, s)) =<< addListCat p cat
+    -- Uses in list pragmas do not force 'Parseable'.  The element category could be 'Internal'.
+    A.Separator  (Just p) _ cat s   -> may (useCats Internal cat >> addKeywords (p, s)) =<< addListCat p cat
+    A.Terminator (Just p) _ cat s   -> may (useCats Internal cat >> addKeywords (p, s)) =<< addListCat p cat
     A.Delimiters (Just p) _ _ _ _ _ -> failure p DelimitersNotSupported
     A.Coercions  (Just p) x n       -> may (addKeywords [(p, "("), (p, ")")]) =<< addCoercions p x n
-    A.Rules      (Just p) x rhs     -> may (useCats rhs >> addKeywords rhs) =<< do
+    A.Rules      (Just p) x rhs     -> may (useCats Parseable rhs >> addKeywords rhs) =<< do
                                        addCat p (ruleKind RRules) $ identifierToCat x
-    A.Entryp     _        cats      -> useCats cats >> nop
+    -- Entrypoints must be parseable!
+    A.Entryp     _        cats      -> useCats Parseable cats >> nop
     -- Ignore these definitions forms in pass 1:
     A.Function{}   -> nop
     -- Lexer stuff:
@@ -162,11 +164,8 @@ checkDef def =
 -- * Collecting categories
 ---------------------------------------------------------------------------
 
-useCats :: AddCategories a => a -> M ()
-useCats a = addCategories a `runReaderT` Parseable
-
-useCatsInternal :: AddCategories a => a -> M ()
-useCatsInternal a = addCategories a `runReaderT` Internal
+useCats :: AddCategories a => Parseable -> a -> M ()
+useCats parseable a = addCategories a `runReaderT` parseable
 
 -- | Collect categories used in something.
 class AddCategories a where
@@ -304,9 +303,9 @@ type PDCatKind = WithPosition (WithDefinition CatKind)
 
 
 data CatInfo = CatInfo
-  { _catParsable :: Parseable
+  { _catParseable :: Parseable
       -- ^ Does this category have at least one parseable rule?
-  , _catOrigins  :: [PCatOrigin]
+  , _catOrigins   :: [PCatOrigin]
       -- ^ Where is this category defined?
       --   For ordinary categories, list of definitions that populate the category.
   } deriving Show

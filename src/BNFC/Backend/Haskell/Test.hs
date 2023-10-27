@@ -171,7 +171,7 @@ cf2doc lbnf cfName tokenText inDir nameSpace = paragraphs $
   firstParser = parserCatName firstCat
 
   firstCat :: Cat
-  firstCat = head entrypoints
+  firstCat = headWithDefault undefined entrypoints
 
   -- Entrypoints sorted according to their declaration order in the grammar file.
   entrypoints :: [Cat]
