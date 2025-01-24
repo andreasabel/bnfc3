@@ -22,7 +22,7 @@ homepage:           https://bnfc.digitalgrammars.com
 bug-reports:        https://github.com/BNFC/bnfc3/issues
 
 license:            BSD-3-Clause
-license-file:       LICENSE
+license-file:       ../LICENSE
 author:             Andreas Abel and Beatrice Vergani
 maintainer:         bnfc-dev@googlegroups.com
 

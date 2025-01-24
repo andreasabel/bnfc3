@@ -3,20 +3,20 @@ SED=gsed
 
 .PHONY: default
 default:
-	cabal build --enable-tests
-	cabal test
+	cabal build --enable-tests all
+	cabal test all
 
 ## Testing
 
 .PHONY: accept
 accept:
-	cabal test --test-options=--accept
+	cabal test --test-options=--accept all
 
 ## Building
 
 .PHONY: build
 build :
-	cabal build
+	cabal build all
 
 .PHONY: test
 test : build
