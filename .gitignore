@@ -13,6 +13,9 @@ cabal.project.local
 tmp
 .DS_Store
 
+# Editor configs
+.zed
+
 /dist-*
 /src/inferior-haskell-find-project-root.cabal
 
