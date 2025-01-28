@@ -1,9 +1,12 @@
 {-# LANGUAGE AllowAmbiguousTypes #-}
 {-# LANGUAGE DataKinds #-}
+{-# LANGUAGE GeneralizedNewtypeDeriving #-}
 {-# LANGUAGE TypeFamilies #-}
+{-# LANGUAGE UndecidableInstances #-}
 
-module BNFC.Backend.CommonInterface.Backend where
+module BNFC.Backend.CommonInterface.Backend (Result, Backend, BackendExecT, runBackendExecT, BackendExec, runBackendExec) where
 
+import BNFC.Backend.CommonInterface.Manifest (Manifest)
 import BNFC.CF
 import BNFC.Options.GlobalOptions
 import BNFC.Prelude
@@ -19,9 +22,12 @@ type Log = Writer String
 type Output = WriterT Result Log ()
 
 -- | Backend typeclass.
+-- class Backend target state opts | target -> state, target -> opts  where
 class Backend target where
   type BackendOptions target
   type BackendState target
+  manifest :: Manifest
+
   parseOpts :: Parser (BackendOptions target)
   initState ::
     LBNF ->
@@ -39,26 +45,8 @@ class Backend target where
 
 -- renameLabel :: RunInfo -> String -> Maybe String
 -- renameType :: String -> Maybe String
--- manifest :: BackendManifest
 
 {-
-data Manifest = Manifest {
-    nameOfTheBackend :: String,
-    descriptionOfTheBackend :: String,
-    backendType :: BackendType,
-}
-
-data BackendType = Documentation | Parser | Lexer | LexerAndParser
-
-newtype RunInfo a = RunInfo ReaderT (State BackendState) (GlobalOpts, BackendOpts) a
-
-readGlobalOpts = read <&> fst
-
-readBackendOpts = read <&> snd
-
-getState = lift get
-
-putState = lift put
 
 blacklist :: [String] -> String -> Maybe String
 blacklist bl x = if x `elem` bl then Nothing else Just x
@@ -93,44 +81,43 @@ runBackend globalOpts backendOpts cf = do
         else return []
     return $ concat [lexSpec, parSpec, parTest, absSpec, printSpec, mkfile]
 
-type RunInfo tl a = ReaderT (GlobalOptions, BackendOptions tl) (State (BackendState tl)) a
+-- BackendExec
 
-data FeatureEn tl = Supported | Unsupported | Dependent (RunInfo tl Bool) String
+newtype BackendExecT backend m a = BackendExecT {unBackendExecT :: RWST (BackendEnv backend) [String] (BackendState backend) m a}
+  deriving (MonadTrans, MonadWriter [String], Functor, Monad, Applicative)
 
-instance Semigroup (FeatureEn tl) where
-  (<>) Supported _ = Supported
-  (<>) _ Supported = Supported
-  (<>) d@(Dependent _ _) _ = d
-  (<>) _ d@(Dependent _ _) = d
-  (<>) Unsupported Unsupported = Unsupported
+deriving instance (Backend backend, r ~ BackendOptions backend, Monad m) => MonadReader (GlobalOptions, r) (BackendExecT backend m)
 
-checkFeature :: FeatureEn tl -> RunInfo tl Bool
+deriving instance (Backend backend, s ~ BackendState backend, Monad m) => MonadState s (BackendExecT backend m)
+
+type BackendExec backend a = BackendExecT backend Identity a
+
+runBackendExecT :: BackendExecT backend m a -> BackendEnv backend -> BackendState backend -> m (a, BackendState backend, [String])
+runBackendExecT = runRWST . unBackendExecT
+
+-- type BackendExec' backend = BackendExec (BackendOptions backend) (BackendState backend)
+
+runBackendExec :: BackendExec backend a -> BackendEnv backend -> BackendState backend -> (a, BackendState backend, [String])
+runBackendExec m e s = runIdentity $ runBackendExecT m e s
+
+type BackendEnv backend = (GlobalOptions, BackendOptions backend)
+
+-- globalOptions :: (Backend backend, Monad m) => BackendExecT backend m GlobalOptions
+-- globalOptions = reader fst
+
+-- backendOptions :: (Backend backend, Monad m) => BackendExecT backend m (BackendOptions backend)
+-- backendOptions = reader snd
+
+-- FEATURES
+
+data FeatureSupport backend = Supported | Unsupported | Dependent (BackendExec backend Bool) String
+
+data Features backend = Features
+  { duplicateNames :: FeatureSupport backend,
+    layoutSyntax :: FeatureSupport backend
+  }
+
+checkFeature :: FeatureSupport backend -> BackendExec backend Bool
 checkFeature Supported = return True
 checkFeature Unsupported = return False
 checkFeature (Dependent d _) = d
-
-instance Monoid (FeatureEn tl) where
-  mempty = Unsupported
-
-data Features tl = Features
-  { duplicateNames :: FeatureEn tl,
-    layoutSyntax :: FeatureEn tl
-  }
-
-instance Semigroup (Features tl) where
-  (<>) (Features a1 b1) (Features a2 b2) = Features (a1 <> a2) (b1 <> b2)
-
-instance Monoid (Features tl) where
-  mempty = Features mempty mempty
-
-supportsDuplicateNames :: Features tl
-supportsDuplicateNames = mempty {duplicateNames = Supported}
-
-duplicateNamesIf :: RunInfo tl Bool -> String -> Features tl
-duplicateNamesIf c d = mempty {duplicateNames = Dependent c d}
-
-supportsLayoutSyntax :: Features tl
-supportsLayoutSyntax = mempty {layoutSyntax = Supported}
-
-layoutSyntaxIf :: RunInfo tl Bool -> String -> Features tl
-layoutSyntaxIf c d = mempty {layoutSyntax = Dependent c d}

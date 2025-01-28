@@ -144,8 +144,10 @@ library
         -- Backend common interface
         BNFC.Backend.CommonInterface.Backend
         BNFC.Backend.CommonInterface.Makefile
+        BNFC.Backend.CommonInterface.Manifest
         BNFC.Backend.CommonInterface.NamedVariables
         BNFC.Backend.CommonInterface.OOAbstractSyntax
+        BNFC.Backend.CommonInterface.Rename
         BNFC.Backend.CommonInterface.Write
         BNFC.Backend.CommonInterface.Types
         -- Latex backend

@@ -1,63 +1,59 @@
 -- | Extension to the ''Prelude''.
-
 module BNFC.Prelude
-  ( module Prelude
-  , module X
-  , bnfc
-  , spanEnd
-  , forMM_
+  ( module Prelude,
+    module X,
+    bnfc,
+    spanEnd,
+    forMM_,
   )
-  where
+where
 
 -- Keep in order!
 -- By default, in alphabetical order.
 
-import Prelude hiding (exp)
-
-import BNFC.Utils.Decoration        as X
-import BNFC.Utils.Function          as X
-import BNFC.Utils.List              as X
-import BNFC.Utils.List1             as X ( List1, pattern (:|), (<|), nonEmpty, inits, tails, String1, trim1 )
-import BNFC.Utils.List2             as X ( List2(..) )
-import BNFC.Utils.Singleton         as X
-import BNFC.Utils.Panic             as X
-import BNFC.Utils.Pretty            as X
-
-import Control.Monad                as X
-import Control.Monad.Extra          as X ( ifM, whenM, unlessM )
-import Control.Monad.Except         as X ( MonadError(..), Except, runExcept, ExceptT(..), runExceptT )
-import Control.Monad.Trans.Except   as X ( except, withExcept )
-import Control.Monad.Reader         as X ( MonadReader(..), asks, ReaderT(..), mapReaderT, runReaderT )
-import Control.Monad.State          as X ( MonadState(..), gets, modify, State, evalState, StateT(..), evalStateT, execStateT )
-import Control.Monad.Trans          as X ( MonadTrans(..), lift )
-import Control.Monad.Trans.Control  as X ( MonadTransControl(..), liftThrough )
-import Control.Monad.Writer         as X ( MonadWriter(..), WriterT(..), Writer, runWriter )
-
-import Data.Bifunctor               as X
-import Data.Char                    as X
-import Data.Containers.ListUtils    as X ( nubOrd )
-import Data.Either                  as X
-import Data.Foldable                as X ( all, fold, toList )
-import Data.Function                as X ( on )
-import Data.Functor                 as X hiding ( unzip )
+import BNFC.Utils.Decoration as X
+import BNFC.Utils.Function as X
+import BNFC.Utils.List as X
+import BNFC.Utils.List1 as X (List1, String1, inits, nonEmpty, tails, trim1, (<|), pattern (:|))
+import BNFC.Utils.List2 as X (List2 (..))
+import BNFC.Utils.Panic as X
+import BNFC.Utils.Pretty as X
+import BNFC.Utils.Singleton as X
+import Control.Monad as X
+import Control.Monad.Except as X (Except, ExceptT (..), MonadError (..), runExcept, runExceptT)
+import Control.Monad.Extra as X (ifM, unlessM, whenM)
+import Control.Monad.Identity as X (Identity (runIdentity))
+import Control.Monad.RWS.Strict as X (RWST (..), runRWST)
+import Control.Monad.Reader as X (MonadReader (..), ReaderT (..), asks, mapReaderT, runReaderT)
+import Control.Monad.State as X (MonadState (..), State, StateT (..), evalState, evalStateT, execStateT, gets, modify)
+import Control.Monad.Trans as X (MonadTrans (..), lift)
+import Control.Monad.Trans.Control as X (MonadTransControl (..), liftThrough)
+import Control.Monad.Trans.Except as X (except, withExcept)
+import Control.Monad.Writer as X (MonadWriter (..), Writer, WriterT (..), runWriter)
+import Data.Bifunctor as X
+import Data.Char as X
+import Data.Containers.ListUtils as X (nubOrd)
+import Data.Either as X
+import Data.Foldable as X (all, fold, toList)
+import Data.Function as X (on)
+import Data.Functor as X hiding (unzip)
 -- (<&>) is also exported by Lens.Micro
 -- import Data.Functor.Compat          ( (<&>) )
-import Data.Maybe                   as X
-import Data.Semigroup               as X ( Semigroup(..) )
-import Data.String                  as X ( IsString(..) )
-import Data.Tuple                   as X
 
 -- extra: export functions individually
 -- import Data.List.Extra              ( trim )
 
 -- containers: only export types and operators
-import Data.Map                     as X ( Map )
-import Data.Set                     as X ( Set )
-
-import System.FilePath              as X
-
-import Lens.Micro                   as X
-import Lens.Micro.Mtl               as X
+import Data.Map as X (Map)
+import Data.Maybe as X
+import Data.Semigroup as X (Semigroup (..))
+import Data.Set as X (Set)
+import Data.String as X (IsString (..))
+import Data.Tuple as X
+import Lens.Micro as X
+import Lens.Micro.Mtl as X
+import System.FilePath as X
+import Prelude hiding (exp)
 
 -- * List utilities
 
@@ -72,10 +68,10 @@ import Lens.Micro.Mtl               as X
 spanEnd :: (a -> Bool) -> [a] -> ([a], [a])
 spanEnd p l = go l [] [] l
   where
-  go yes _        rev_no [] = (yes, reverse rev_no)
-  go yes rev_yes  rev_no (x:xs)
-    | p x       = go yes (x : rev_yes) rev_no                  xs
-    | otherwise = go xs  []            (x : rev_yes ++ rev_no) xs
+    go yes _ rev_no [] = (yes, reverse rev_no)
+    go yes rev_yes rev_no (x : xs)
+      | p x = go yes (x : rev_yes) rev_no xs
+      | otherwise = go xs [] (x : rev_yes ++ rev_no) xs
 
 -- * Monad utilities
 
@@ -85,6 +81,5 @@ forMM_ m f = mapM_ f =<< m
 -- * Global constants
 
 -- | Name of the BNFC executable.
-
 bnfc :: String
 bnfc = "bnfc3"
