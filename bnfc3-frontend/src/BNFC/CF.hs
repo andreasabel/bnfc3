@@ -317,6 +317,7 @@ data Item' a
 type AItem =
   Item' String1
   -- ^ AST/printer flavor.
+
 type Item =
   Item' Keyword
   -- ^ Parser flavor.
