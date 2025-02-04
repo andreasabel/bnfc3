@@ -7,15 +7,13 @@
 -- Responsible for throwing errors and accumulating warnings.
 module BNFC.Check.Monad where
 
+import BNFC.Abs qualified as A
 import BNFC.CF
 import BNFC.Prelude
+import BNFC.Print (printTree)
 import BNFC.Types.Position
 import BNFC.Types.Regex (Regex)
-
 import BNFC.Utils.List2 qualified as List2
-
-import BNFC.Abs qualified as A
-import BNFC.Print (printTree)
 
 -- * Specification
 
@@ -67,7 +65,9 @@ class Monad m => MonadCheck m where
   askPosition = lift askPosition
 
 instance MonadCheck m => MonadCheck (ExceptT e m)
+
 instance MonadCheck m => MonadCheck (ReaderT r m)
+
 instance MonadCheck m => MonadCheck (StateT s m)
 
 -- * Warnings and errors
@@ -82,6 +82,12 @@ data FatalError
     UndefinedLabel LabelName
   | -- | A list expression was found at the given type, which isn't a 'ListType'.
     ListsDontInhabitType Type
+  | -- | A renaming was attempted but the new name collides with an already-existing name.
+    -- First argument is the original place and name, second is the new name and the collision place
+    RenamingCollides (WithPosition LabelName) (WithPosition LabelName)
+  | DuplicateRenamings (WithPosition LabelName) (WithPosition LabelName)
+  | -- | A name was rejected
+    RejectedName (WithPosition LabelName)
   deriving Show
 
 -- | Any of these errors allows to continue BNFC, but may result in undesired/illformed output.
@@ -221,6 +227,10 @@ data Warning
     DuplicateLayoutKeyword Keyword Position
   | -- | @layout toplevel@ already appeared at 'Position'.
     DuplicateLayoutTop Position
+  | -- | A category was renamed
+    CategoryRename String String
+  | -- | A label was renamed
+    LabelRename String String
   deriving Show
 
 -- * Types used only in the checker
@@ -235,12 +245,17 @@ type ICat = Cat' CatName
 ---------------------------------------------------------------------------
 
 type PFatalError = WithPosition' FatalError
+
 type PRecoverableError = WithPosition' RecoverableError
+
 type PWarning = WithPosition' Warning
+
 type PWarnErr = WithPosition' (Either RecoverableError Warning)
 
 type RecoverableErrors = [PRecoverableError]
+
 type Warnings = [PWarning]
+
 type WarnErrs = [PWarnErr]
 
 -- NB: We could choose a more efficient monoid, like difference lists.

@@ -4,9 +4,10 @@
 {-# LANGUAGE TypeFamilies #-}
 {-# LANGUAGE UndecidableInstances #-}
 
-module BNFC.Backend.CommonInterface.Backend (Result, Backend, BackendExecT, runBackendExecT, BackendExec, runBackendExec) where
+module BNFC.Backend.CommonInterface.Backend (Result, Backend (..), runBackend, BackendExecT, runBackendExecT, BackendExec, runBackendExec) where
 
 import BNFC.Backend.CommonInterface.Manifest (Manifest)
+import BNFC.Backend.CommonInterface.Rename (Rule)
 import BNFC.CF
 import BNFC.Options.GlobalOptions
 import BNFC.Prelude
@@ -27,6 +28,8 @@ class Backend target where
   type BackendOptions target
   type BackendState target
   manifest :: Manifest
+  renameLabel :: Rule
+  renameCategory :: Rule
 
   parseOpts :: Parser (BackendOptions target)
   initState

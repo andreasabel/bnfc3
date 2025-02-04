@@ -37,8 +37,8 @@ generatePatterns _ [] = ("{- empty -}", [])
 generatePatterns functor rhs =
   ( unwords $ printRHS rhs
   , [ if functor
-      then "(snd $" ++ show i ++ ")"
-      else '$' : show i
+        then "(snd $" ++ show i ++ ")"
+        else '$' : show i
     | (i, _) <- filter (isNTerminal . snd) (zip [1 :: Int ..] rhs)
     ]
   )

@@ -121,6 +121,7 @@ library
         BNFC.Check.Monad
         BNFC.Check.Pass1
         BNFC.Check.Pass2
+        BNFC.Check.Backend
         BNFC.Check.Regex
         BNFC.Check.Run
         BNFC.Types.Position
