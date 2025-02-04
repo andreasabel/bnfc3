@@ -9,4 +9,3 @@ jobs:
       - uses: haskell-actions/run-fourmolu@v9
         with:
           version: "0.15.0.0"
-          extra-args: "-i"
