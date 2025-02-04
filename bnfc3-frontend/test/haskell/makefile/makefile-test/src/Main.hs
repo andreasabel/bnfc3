@@ -3,9 +3,7 @@
 module Main where
 
 import Data.Text (pack)
-
 import Shelly (Sh, absPath, cd, cmd, shelly)
-
 import System.FilePath (takeBaseName, (</>))
 
 main :: IO ()

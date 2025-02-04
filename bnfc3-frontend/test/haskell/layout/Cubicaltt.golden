@@ -7,8 +7,6 @@ module LayoutCubicaltt where
 
 import qualified Data.List as List
 import Data.Maybe (fromMaybe, listToMaybe, mapMaybe)
-import Prelude
-
 import LexCubicaltt
   ( Posn (..)
   , Tok (..)
@@ -19,6 +17,7 @@ import LexCubicaltt
   , tokenPos
   , tokenPosn
   )
+import Prelude
 
 -- local parameters
 
@@ -101,8 +100,8 @@ resolveLayout _topLayout = res Nothing [Explicit]
     , let st' = drop 1 rest =
         if null st'
           then
-            error $
-              unwords
+            error
+              $ unwords
                 [ "Layout error: Found"
                 , prToken t0
                 , "at"
@@ -134,8 +133,8 @@ resolveLayout _topLayout = res Nothing [Explicit]
   res pt st (t0 : ts)
     -- Start a new layout block if the first token is a layout word.
     | Just delim@(LayoutDelimiters _ mopen _) <- isLayout t0 =
-        maybeInsertSeparator pt t0 st $
-          case ts of
+        maybeInsertSeparator pt t0 st
+          $ case ts of
             -- Explicit layout, just move on. The next step
             -- will push an explicit layout block.
             t1 : _
@@ -152,8 +151,8 @@ resolveLayout _topLayout = res Nothing [Explicit]
 
     -- Insert separator if necessary.
     | otherwise =
-        maybeInsertSeparator pt t0 st $
-          t0 : res (Just t0) st ts
+        maybeInsertSeparator pt t0 st
+          $ t0 : res (Just t0) st ts
   -- At EOF: skip explicit blocks.
   res (Just _) [Explicit] [] = []
   res (Just t) (Explicit : bs) [] = res (Just t) bs []

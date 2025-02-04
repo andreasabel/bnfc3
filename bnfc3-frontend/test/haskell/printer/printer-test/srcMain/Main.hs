@@ -4,62 +4,50 @@
 
 module Main where
 
-import Alfa.Abs
-import Alfa.Layout
-import Alfa.Par
-import Alfa.Print
-
-import C.Abs
-import C.Par
-import C.Print
-
-import C4.Abs
-import C4.Par
-import C4.Print
-
-import Calc.Abs
-import Calc.Par
-import Calc.Print
-
-import Core.Abs
-import Core.Par
-import Core.Print
-
-import Cpp.Abs
-import Cpp.Par
-import Cpp.Print
-
-import Cubicaltt.Abs
-import Cubicaltt.Layout
-import Cubicaltt.Par
-import Cubicaltt.Print
-
-import GF.Abs
-import GF.Par
-import GF.Print
-
-import JavaletteLight.Abs
-import JavaletteLight.Par
-import JavaletteLight.Print
-
-import LBNF.Abs
-import LBNF.Par
-import LBNF.Print
-
-import OCL.Abs
-import OCL.Par
-import OCL.Print
-
-import Prolog.Abs
-import Prolog.Par
-import Prolog.Print
-
-import Test (final)
-
 import Data.Text.Lazy (unpack)
 import Prettyprinter.Render.Text (renderLazy)
 import System.Exit (exitFailure)
 import System.FilePath ((</>))
+
+import Alfa.Abs
+import Alfa.Layout
+import Alfa.Par
+import Alfa.Print
+import C.Abs
+import C.Par
+import C.Print
+import C4.Abs
+import C4.Par
+import C4.Print
+import Calc.Abs
+import Calc.Par
+import Calc.Print
+import Core.Abs
+import Core.Par
+import Core.Print
+import Cpp.Abs
+import Cpp.Par
+import Cpp.Print
+import Cubicaltt.Abs
+import Cubicaltt.Layout
+import Cubicaltt.Par
+import Cubicaltt.Print
+import GF.Abs
+import GF.Par
+import GF.Print
+import JavaletteLight.Abs
+import JavaletteLight.Par
+import JavaletteLight.Print
+import LBNF.Abs
+import LBNF.Par
+import LBNF.Print
+import OCL.Abs
+import OCL.Par
+import OCL.Print
+import Prolog.Abs
+import Prolog.Par
+import Prolog.Print
+import Test (final)
 
 main :: IO ()
 main = do

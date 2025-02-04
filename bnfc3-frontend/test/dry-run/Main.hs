@@ -1,14 +1,12 @@
 module Main where
 
-import BNFC.Prelude
-
-import BNFC.Main (runBnfcArgs)
-import Paths_BNFC3 (getDataDir)
-
 import System.Directory (doesFileExist)
-
 import Test.Tasty
 import Test.Tasty.HUnit
+
+import BNFC.Main (runBnfcArgs)
+import BNFC.Prelude
+import Paths_BNFC3 (getDataDir)
 
 main :: IO ()
 main = do

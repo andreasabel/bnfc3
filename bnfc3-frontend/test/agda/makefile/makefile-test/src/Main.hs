@@ -3,7 +3,6 @@
 module Main where
 
 import Data.Text (pack)
-
 import Shelly hiding ((</>))
 
 main :: IO ()

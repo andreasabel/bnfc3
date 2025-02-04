@@ -2,9 +2,8 @@
 
 module Main where
 
-import BNFC.Prelude
-
 import BNFC.Main (bnfcArgs)
+import BNFC.Prelude
 import Paths_BNFC3 (getDataDir)
 
 main :: IO ()
