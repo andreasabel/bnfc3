@@ -86,10 +86,9 @@ data FatalError
     ListsDontInhabitType Type
   | -- | A renaming was attempted but the new name collides with an already-existing name.
     -- First argument is the original place and name, second is the new name and the collision place
-    RenamingCollides (WithPosition LabelName) (WithPosition LabelName)
-  | DuplicateRenamings (WithPosition LabelName) (WithPosition LabelName) -- maybe remove?
+    RenamingCollides (WithPosition Text1) (WithPosition Text1)
   | -- | A name was rejected
-    RejectedName (WithPosition LabelName)
+    RejectedName (WithPosition Text1)
   deriving Show
 
 -- | Any of these errors allows to continue BNFC, but may result in undesired/illformed output.
@@ -230,11 +229,11 @@ data Warning
   | -- | @layout toplevel@ already appeared at 'Position'.
     DuplicateLayoutTop Position
   | -- | A category was renamed
-    CategoryRename LabelName LabelName
+    CategoryRename Text1 Text1
   | -- | A label was renamed
-    LabelRename LabelName LabelName
+    LabelRename Text1 Text1
   | -- | A category was renamed
-    DefineRename LabelName LabelName
+    DefineRename Text1 Text1
   deriving Show
 
 -- * Types used only in the checker

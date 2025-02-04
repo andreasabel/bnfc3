@@ -132,6 +132,7 @@ library
         BNFC.Utils.List
         BNFC.Utils.List1
         BNFC.Utils.List2
+        BNFC.Utils.Text1
         BNFC.Utils.Singleton
         BNFC.Utils.Panic
         BNFC.Utils.Pretty

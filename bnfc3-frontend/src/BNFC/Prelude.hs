@@ -50,6 +50,7 @@ import Data.Maybe as X
 import Data.Semigroup as X (Semigroup (..))
 import Data.Set as X (Set)
 import Data.String as X (IsString (..))
+import Data.Text as X (Text, pack, unpack)
 import Data.Tuple as X
 import Lens.Micro as X
 import Lens.Micro.Mtl as X
@@ -64,6 +65,7 @@ import BNFC.Utils.List2 as X (List2 (..))
 import BNFC.Utils.Panic as X
 import BNFC.Utils.Pretty as X
 import BNFC.Utils.Singleton as X
+import BNFC.Utils.Text1 as X hiding (fromString, head)
 
 -- * List utilities
 

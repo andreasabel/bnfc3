@@ -64,22 +64,24 @@ data LabelAndDefineRenamingConfig = LADRC
 renameLabels :: Rule -> LBNF -> Check LBNF
 renameLabels rule lbnf = toRename >>= (foldM folder lbnf)
  where
-  labels :: [WithPosition LabelName]
+  labels :: [WithPosition Text1]
   labels = mapMaybe (extractLabel ordinary) (concatMap Map.elems (Map.elems (_lbnfParserRules lbnf)))
    where
-    ordinary :: Label -> Maybe LabelName
-    ordinary (LId n) = Just n
+    ordinary :: Label -> Maybe Text1
+    ordinary (LId n) = Just (fromString1 n)
     ordinary _ = Nothing
 
-  toRename :: Check [(WithPosition LabelName, LabelName)]
-  toRename = (flip mapMaybeM) labels $ \label -> case runRule rule (wpThing label) of
+  toRename :: Check [(WithPosition Text1, Text1)]
+  toRename = (flip mapMaybeM) labels $ \label -> case decide rule (wpThing label) of
     Unchanged -> pure Nothing
-    Changed new -> atPosition (wpPos label) (warn (LabelRename (wpThing label) new)) >> (pure $ Just (label, new))
+    Changed new ->
+      atPosition (wpPos label) (warn (LabelRename (wpThing label) new))
+        >> (pure $ Just (label, new))
     Rejected -> (atPosition (wpPos label)) (fatalError (RejectedName label))
 
-  folder :: LBNF -> (WithPosition LabelName, LabelName) -> Check LBNF
+  folder :: LBNF -> (WithPosition Text1, Text1) -> Check LBNF
   folder bnf (oldName, newName) = do
-    case Map.lookup newName (_lbnfSignature bnf) of
+    case Map.lookup (toString1 newName) (_lbnfSignature bnf) of
       Just (WithPosition pos _) -> fatalError (RenamingCollides oldName (WithPosition pos newName))
       Nothing -> pure ()
     pure $ renameLabelAndDefine (wpThing oldName) newName bnf
@@ -87,30 +89,30 @@ renameLabels rule lbnf = toRename >>= (foldM folder lbnf)
 renameDefines :: Rule -> LBNF -> Check LBNF
 renameDefines rule lbnf = toRename >>= (foldM folder lbnf)
  where
-  defines :: [WithPosition LabelName]
+  defines :: [WithPosition Text1]
   defines = mapMaybe (extractLabel define) (concatMap Map.elems (Map.elems (_lbnfParserRules lbnf)))
    where
-    define :: Label -> Maybe LabelName
-    define (LDef n) = Just n
+    define :: Label -> Maybe Text1
+    define (LDef n) = Just (fromString1 n)
     define _ = Nothing
 
-  toRename :: Check [(WithPosition LabelName, LabelName)]
-  toRename = (flip mapMaybeM) defines $ \define -> case runRule rule (wpThing define) of
+  toRename :: Check [(WithPosition Text1, Text1)]
+  toRename = (flip mapMaybeM) defines $ \define -> case decide rule (wpThing define) of
     Unchanged -> pure Nothing
     Changed new ->
       atPosition (wpPos define) (warn (DefineRename (wpThing define) new))
         >> (pure $ Just (define, new))
     Rejected -> ((atPosition (wpPos define)) (fatalError (RejectedName define)))
 
-  folder :: LBNF -> (WithPosition LabelName, LabelName) -> Check LBNF
+  folder :: LBNF -> (WithPosition Text1, Text1) -> Check LBNF
   folder bnf (oldName, newName) = do
-    case Map.lookup newName (_lbnfSignature bnf) of
+    case Map.lookup (toString1 newName) (_lbnfSignature bnf) of
       Just (WithPosition pos _) -> fatalError (RenamingCollides oldName (WithPosition pos newName))
       Nothing -> pure ()
     pure $ renameLabelAndDefine (wpThing oldName) newName bnf
 
 extractLabel
-  :: (Label -> Maybe LabelName) -> WithPosition RuleLabel -> Maybe (WithPosition LabelName)
+  :: (Label -> Maybe a) -> WithPosition RuleLabel -> Maybe (WithPosition a)
 extractLabel f = maybeWp . fmap (f . ruleLabel)
 
 maybeWp :: WithPosition (Maybe a) -> Maybe (WithPosition a)
@@ -120,7 +122,7 @@ maybeWp wp = case wpThing wp of
 
 -- | Unconditionally changes the name of a label to a new name, for both
 -- labels and defines. May overwrite names.
-renameLabelAndDefine :: LabelName -> LabelName -> LBNF -> LBNF
+renameLabelAndDefine :: Text1 -> Text1 -> LBNF -> LBNF
 renameLabelAndDefine from to lbnf =
   lbnf
     { _lbnfSignature = newSig
@@ -146,5 +148,5 @@ renameLabelAndDefine from to lbnf =
     x -> x
 
   ifThen :: LabelName -> LabelName
-  ifThen is | is == from = to
+  ifThen is | is == toString1 from = toString1 to
   ifThen is = is
