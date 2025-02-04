@@ -2,16 +2,14 @@
 
 module BNFC.Backend.Haskell.Utilities.Utils where
 
-import BNFC.Prelude
-
 import Data.List (foldl')
 import Data.Map qualified as Map
 
 import BNFC.Backend.Common.StringUtils
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.Utilities.ReservedWords
-
 import BNFC.CF
+import BNFC.Prelude
 
 ------------------------------------------------------
 

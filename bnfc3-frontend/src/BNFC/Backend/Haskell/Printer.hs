@@ -2,6 +2,13 @@
 
 module BNFC.Backend.Haskell.Printer where
 
+import Data.List
+  ( intersperse
+  , sortBy
+  , (\\)
+  )
+import Data.Map qualified as Map
+
 import BNFC.Backend.Common.AbstractSyntax
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.CommonInterface.Backend
@@ -12,12 +19,6 @@ import BNFC.Backend.Haskell.Utilities.Utils
 import BNFC.CF
 import BNFC.Options.GlobalOptions
 import BNFC.Prelude
-import Data.List
-  ( intersperse
-  , sortBy
-  , (\\)
-  )
-import Data.Map qualified as Map
 
 haskellPrinter :: LBNF -> State HaskellBackendState Result
 haskellPrinter lbnf = do

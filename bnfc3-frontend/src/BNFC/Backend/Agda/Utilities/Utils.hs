@@ -2,13 +2,12 @@
 
 module BNFC.Backend.Agda.Utilities.Utils where
 
+import Data.List (intercalate)
+import Data.Map qualified as Map
+
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.CF
 import BNFC.Prelude
-
-import Data.Map qualified as Map
-
-import Data.List (intercalate)
 
 -- | Import the builtin numeric types (content of some token categories)?
 data ImportNumeric

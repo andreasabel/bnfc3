@@ -2,23 +2,18 @@
 
 module BNFC.Backend.Agda.Makefile where
 
-import BNFC.Prelude
-
 import Prettyprinter.Render.String
-
-import BNFC.Backend.CommonInterface.Backend (Result)
 
 import BNFC.Backend.Agda.Options
 import BNFC.Backend.Agda.State
-
 import BNFC.Backend.Common.Makefile
 import BNFC.Backend.Common.StringUtils
 import BNFC.Backend.Common.Utils as Utils
-
+import BNFC.Backend.CommonInterface.Backend (Result)
 import BNFC.Backend.Haskell.Utilities.Utils
-
 import BNFC.CF
 import BNFC.Options.GlobalOptions
+import BNFC.Prelude
 
 agdaMakefile :: LBNF -> State AgdaBackendState Result
 agdaMakefile lbnf = do

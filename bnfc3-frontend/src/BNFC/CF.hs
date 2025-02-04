@@ -6,17 +6,14 @@
 -- Pragmas have been desugared as far as possible.
 module BNFC.CF where
 
-import BNFC.Prelude
-
+import Data.Map qualified as Map
 import Lens.Micro.TH (makeLenses)
 
-import BNFC.Utils.List1 qualified as List1
-import Data.Map qualified as Map
-
+import BNFC.Backend.Common.StringUtils (escapeChars)
+import BNFC.Prelude
 import BNFC.Types.Position
 import BNFC.Types.Regex
-
-import BNFC.Backend.Common.StringUtils (escapeChars)
+import BNFC.Utils.List1 qualified as List1
 
 -- | The internal representation of a LBNF grammar.
 --
@@ -208,7 +205,7 @@ data BuiltinCat
     BInteger
   | -- | @String@
     BString
-  deriving (Eq, Ord, Show, Bounded, Enum)
+  deriving (Bounded, Enum, Eq, Ord, Show)
 
 -- | Built-in token Ident, treated as a string.
 data IdentCat
@@ -312,7 +309,7 @@ data Item' a
     Terminal a
   | -- | Category (represented in AST).
     NTerminal Cat
-  deriving (Eq, Ord, Show, Functor, Foldable, Traversable)
+  deriving (Eq, Foldable, Functor, Ord, Show, Traversable)
 
 type AItem =
   Item' String1
@@ -385,7 +382,7 @@ data Separator' a
     -- -- | NoSeparator
     -- --     -- ^ E.g. @separator _ ""@ or @terminator _ ""@.
     Terminator a
-  deriving (Eq, Ord, Show, Functor, Foldable, Traversable)
+  deriving (Eq, Foldable, Functor, Ord, Show, Traversable)
 
 type ASeparator = Separator' String1
 type Separator = Separator' Keyword

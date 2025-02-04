@@ -2,9 +2,8 @@
 
 module BNFC.Backend.Agda.AbstractSyntax where
 
-import BNFC.CF
-import BNFC.Options.GlobalOptions
-import BNFC.Prelude
+import Data.List (intersperse)
+import Data.Map qualified as Map
 
 import BNFC.Backend.Agda.IOLib
 import BNFC.Backend.Agda.Main
@@ -12,19 +11,17 @@ import BNFC.Backend.Agda.Options
 import BNFC.Backend.Agda.State
 import BNFC.Backend.Agda.Utilities.ReservedWords
 import BNFC.Backend.Agda.Utilities.Utils
-
 import BNFC.Backend.Common.AbstractSyntax
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.CommonInterface.Backend
-
 import BNFC.Backend.Haskell.AbstractSyntax (cf2abs)
 import BNFC.Backend.Haskell.Options (TokenText (..))
 import BNFC.Backend.Haskell.Template (cf2template)
 import BNFC.Backend.Haskell.Utilities.Utils
-
+import BNFC.CF
+import BNFC.Options.GlobalOptions
+import BNFC.Prelude
 import BNFC.Utils.List1 qualified as List1
-import Data.List (intersperse)
-import Data.Map qualified as Map
 
 agdaAbstractSyntax :: LBNF -> State AgdaBackendState Result
 agdaAbstractSyntax lbnf = do

@@ -1,7 +1,7 @@
 -- | Commands Subparsers.
 module BNFC.Options.Commands where
 
-import BNFC.Prelude
+import Options.Applicative
 
 import BNFC.Backend.Agda.Options (AgdaBackendOptions, agdaOptionsParser)
 import BNFC.Backend.C (CBackendOptions, cOptionsParser)
@@ -11,8 +11,7 @@ import BNFC.Backend.Java (JavaBackendOptions, javaOptionsParser)
 import BNFC.Backend.Latex (LatexBackendOptions, latexOptionsParser)
 import BNFC.Backend.OCaml (OcamlBackendOptions, ocamlOptionsParser)
 import BNFC.Backend.Txt2Tags.Options (Txt2TagsBackendOptions, txt2tagsOptionsParser)
-
-import Options.Applicative
+import BNFC.Prelude
 
 -- | subcommands parser.
 commandsParser :: Parser Command

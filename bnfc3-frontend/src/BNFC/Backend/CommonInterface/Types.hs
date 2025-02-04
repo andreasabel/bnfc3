@@ -5,5 +5,4 @@ module BNFC.Backend.CommonInterface.Types
 where
 
 import BNFC.Backend.CommonInterface.Backend
-
 import BNFC.Options.GlobalOptions

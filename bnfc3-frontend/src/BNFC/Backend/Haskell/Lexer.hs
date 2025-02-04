@@ -2,30 +2,23 @@
 
 module BNFC.Backend.Haskell.Lexer where
 
-import BNFC.Prelude
-
 import Data.List (intersperse)
 import Data.Map qualified as Map
 
 import BNFC.Backend.Common.StringUtils (escapeChars)
 import BNFC.Backend.Common.Utils as Utils
-
 import BNFC.Backend.CommonInterface.Backend
-
 import BNFC.Backend.Haskell.Layout
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State
-
 import BNFC.Backend.Haskell.Utilities.Lexer
 import BNFC.Backend.Haskell.Utilities.Utils
-
 import BNFC.CF
 import BNFC.Lexing
 import BNFC.Options.GlobalOptions
-
+import BNFC.Prelude
 import BNFC.Types.Position
 import BNFC.Types.Regex
-
 import BNFC.Utils.List2 qualified as List2
 
 haskellLexer :: LBNF -> State HaskellBackendState Result

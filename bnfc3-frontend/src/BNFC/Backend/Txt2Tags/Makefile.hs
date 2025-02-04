@@ -2,18 +2,14 @@
 
 module BNFC.Backend.Txt2Tags.Makefile where
 
-import BNFC.Backend.CommonInterface.Backend
+import Prettyprinter.Render.String
 
+import BNFC.Backend.CommonInterface.Backend
 import BNFC.Backend.Txt2Tags.Options
 import BNFC.Backend.Txt2Tags.State
-
 import BNFC.CF
-
 import BNFC.Options.GlobalOptions
-
 import BNFC.Prelude
-
-import Prettyprinter.Render.String
 
 txt2tagsmakefile :: LBNF -> State Txt2TagsBackendState Result
 txt2tagsmakefile _ = do

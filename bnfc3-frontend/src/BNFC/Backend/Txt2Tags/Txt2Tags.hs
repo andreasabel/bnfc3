@@ -2,8 +2,6 @@
 
 module BNFC.Backend.Txt2Tags.Txt2Tags where
 
-import BNFC.Prelude
-
 import Data.List (intercalate, intersperse)
 import Data.List.Split (chunksOf)
 import Data.Map qualified as Map
@@ -12,14 +10,11 @@ import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.CommonInterface.Backend
 import BNFC.Backend.Latex.Latex (reservedWords)
 import BNFC.Backend.Txt2Tags.State
-
 import BNFC.CF
-
 import BNFC.Options.GlobalOptions
-
+import BNFC.Prelude
 import BNFC.Types.Position
 import BNFC.Types.Regex
-
 import BNFC.Utils.List2 qualified as List2
 
 txt2tags :: LBNF -> State Txt2TagsBackendState Result

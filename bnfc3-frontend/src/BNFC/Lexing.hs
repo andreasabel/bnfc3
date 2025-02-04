@@ -1,8 +1,7 @@
 module BNFC.Lexing where
 
-import BNFC.Types.Regex
-
 import BNFC.Prelude
+import BNFC.Types.Regex
 import BNFC.Utils.List1 qualified as List1
 
 -- -- | Create regex for multiline comments.

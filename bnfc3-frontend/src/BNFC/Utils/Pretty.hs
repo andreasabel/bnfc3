@@ -24,9 +24,9 @@ quote :: Pretty a => a -> Doc ann
 quote = squotes . pretty
 
 -- | Put elements in single quotes and separate by commata.
-commaQuoteList' :: (Functor t, Foldable t) => t (Doc ann) -> Doc ann
+commaQuoteList' :: (Foldable t, Functor t) => t (Doc ann) -> Doc ann
 commaQuoteList' = hsep . punctuate comma . toList . fmap squotes
 
 -- | Pretty-print elements in single quotes and separate by commata.
-commaQuoteList :: (Functor t, Foldable t, Pretty a) => t a -> Doc ann
+commaQuoteList :: (Foldable t, Functor t, Pretty a) => t a -> Doc ann
 commaQuoteList = commaQuoteList' . fmap pretty

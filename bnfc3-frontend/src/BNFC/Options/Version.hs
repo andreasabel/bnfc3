@@ -1,9 +1,8 @@
 module BNFC.Options.Version (version) where
 
-import Prelude (String, map, show, ($))
-
 import Data.List (intercalate)
 import Data.Version (Version (versionBranch))
+import Prelude (String, map, show, ($))
 
 import Paths_BNFC3 qualified as Paths
 

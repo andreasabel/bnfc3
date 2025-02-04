@@ -15,6 +15,13 @@ module BNFC.Utils.List2
   , module Reexport
   ) where
 
+import Control.DeepSeq
+import Data.List qualified as List
+import Data.List.NonEmpty (pattern (:|))
+import Data.List.NonEmpty qualified as List1
+import Data.Semigroup (Semigroup (..))
+import GHC.Exts (IsList (..))
+import GHC.Exts qualified as Reexport (toList)
 import Prelude
   ( Bool
   , Eq
@@ -30,21 +37,11 @@ import Prelude
   , (.)
   )
 
-import Control.DeepSeq
-
-import Data.List qualified as List
-import Data.List.NonEmpty (pattern (:|))
-import Data.List.NonEmpty qualified as List1
-import Data.Semigroup (Semigroup (..))
-
-import GHC.Exts (IsList (..))
-import GHC.Exts qualified as Reexport (toList)
-
 type List1 = List1.NonEmpty
 
 -- | Lists of length ≥2.
 data List2 a = List2 a a [a]
-  deriving (Eq, Ord, Show, Functor, Foldable, Traversable)
+  deriving (Eq, Foldable, Functor, Ord, Show, Traversable)
 
 instance Semigroup (List2 a) where
   List2 a1 a2 as <> bs = List2 a1 a2 $ as <> toList bs

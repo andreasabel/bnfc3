@@ -1,13 +1,11 @@
 -- | Utilies for the Haskell lexer specification.
 module BNFC.Backend.Haskell.Utilities.Lexer where
 
-import BNFC.Backend.Haskell.Utilities.Utils
-
-import BNFC.CF
-
-import BNFC.Prelude
-
 import Data.Map qualified as Map
+
+import BNFC.Backend.Haskell.Utilities.Utils
+import BNFC.CF
+import BNFC.Prelude
 
 tokenName :: Token -> Doc ()
 tokenName (Builtin BString) = fromString "TL"

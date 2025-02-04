@@ -2,22 +2,18 @@
 
 module BNFC.Backend.Haskell.Test where
 
-import BNFC.Prelude
-
-import BNFC.CF
+import Data.List (sortBy)
+import Data.Map qualified as Map
 
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.CommonInterface.Backend
-
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State
 import BNFC.Backend.Haskell.Utilities.Parser
 import BNFC.Backend.Haskell.Utilities.Utils
-
+import BNFC.CF
 import BNFC.Options.GlobalOptions
-
-import Data.List (sortBy)
-import Data.Map qualified as Map
+import BNFC.Prelude
 
 haskellParserTest :: LBNF -> State HaskellBackendState Result
 haskellParserTest lbnf = do

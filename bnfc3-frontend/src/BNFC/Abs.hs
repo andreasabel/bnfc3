@@ -22,7 +22,7 @@ import Prelude qualified as C
 
 type Grammar = Grammar' BNFC'Position
 data Grammar' a = Grammar a [Def' a]
-  deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
+  deriving (C.Eq, C.Foldable, C.Functor, C.Ord, C.Read, C.Show, C.Traversable)
 
 type Def = Def' BNFC'Position
 data Def' a
@@ -42,15 +42,15 @@ data Def' a
   | Layout a [String]
   | LayoutStop a [String]
   | LayoutTop a
-  deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
+  deriving (C.Eq, C.Foldable, C.Functor, C.Ord, C.Read, C.Show, C.Traversable)
 
 type Item = Item' BNFC'Position
 data Item' a = Terminal a String | NTerminal a (Cat' a)
-  deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
+  deriving (C.Eq, C.Foldable, C.Functor, C.Ord, C.Read, C.Show, C.Traversable)
 
 type Cat = Cat' BNFC'Position
 data Cat' a = ListCat a (Cat' a) | IdCat a Identifier
-  deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
+  deriving (C.Eq, C.Foldable, C.Functor, C.Ord, C.Read, C.Show, C.Traversable)
 
 type Label = Label' BNFC'Position
 data Label' a
@@ -59,18 +59,18 @@ data Label' a
   | ListEmpty a
   | ListCons a
   | ListOne a
-  deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
+  deriving (C.Eq, C.Foldable, C.Functor, C.Ord, C.Read, C.Show, C.Traversable)
 
 type Arg = Arg' BNFC'Position
 data Arg' a = Arg a Identifier
-  deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
+  deriving (C.Eq, C.Foldable, C.Functor, C.Ord, C.Read, C.Show, C.Traversable)
 
 type Separation = Separation' BNFC'Position
 data Separation' a
   = SepNone a
   | SepTerm a String
   | SepSepar a String
-  deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
+  deriving (C.Eq, C.Foldable, C.Functor, C.Ord, C.Read, C.Show, C.Traversable)
 
 type Exp = Exp' BNFC'Position
 data Exp' a
@@ -82,15 +82,15 @@ data Exp' a
   | LitString a String
   | LitDouble a Double
   | List a [Exp' a]
-  deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
+  deriving (C.Eq, C.Foldable, C.Functor, C.Ord, C.Read, C.Show, C.Traversable)
 
 type RHS = RHS' BNFC'Position
 data RHS' a = RHS a [Item' a]
-  deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
+  deriving (C.Eq, C.Foldable, C.Functor, C.Ord, C.Read, C.Show, C.Traversable)
 
 type MinimumSize = MinimumSize' BNFC'Position
 data MinimumSize' a = MNonEmpty a | MEmpty a
-  deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
+  deriving (C.Eq, C.Foldable, C.Functor, C.Ord, C.Read, C.Show, C.Traversable)
 
 type Reg = Reg' BNFC'Position
 data Reg' a
@@ -109,10 +109,10 @@ data Reg' a
   | RUpper a
   | RLower a
   | RAny a
-  deriving (C.Eq, C.Ord, C.Show, C.Read, C.Functor, C.Foldable, C.Traversable)
+  deriving (C.Eq, C.Foldable, C.Functor, C.Ord, C.Read, C.Show, C.Traversable)
 
 newtype Identifier = Identifier ((C.Int, C.Int), String)
-  deriving (C.Eq, C.Ord, C.Show, C.Read)
+  deriving (C.Eq, C.Ord, C.Read, C.Show)
 
 -- | Start position (line, column) of something.
 type BNFC'Position = C.Maybe (C.Int, C.Int)

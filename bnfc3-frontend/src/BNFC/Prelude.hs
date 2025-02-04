@@ -11,14 +11,6 @@ where
 -- Keep in order!
 -- By default, in alphabetical order.
 
-import BNFC.Utils.Decoration as X
-import BNFC.Utils.Function as X
-import BNFC.Utils.List as X
-import BNFC.Utils.List1 as X (List1, String1, inits, nonEmpty, tails, trim1, (<|), pattern (:|))
-import BNFC.Utils.List2 as X (List2 (..))
-import BNFC.Utils.Panic as X
-import BNFC.Utils.Pretty as X
-import BNFC.Utils.Singleton as X
 import Control.Monad as X
 import Control.Monad.Except as X (Except, ExceptT (..), MonadError (..), runExcept, runExceptT)
 import Control.Monad.Extra as X (ifM, unlessM, whenM)
@@ -46,7 +38,6 @@ import Data.Either as X
 import Data.Foldable as X (all, fold, toList)
 import Data.Function as X (on)
 import Data.Functor as X hiding (unzip)
-
 -- (<&>) is also exported by Lens.Micro
 -- import Data.Functor.Compat          ( (<&>) )
 
@@ -64,6 +55,15 @@ import Lens.Micro as X
 import Lens.Micro.Mtl as X
 import System.FilePath as X
 import Prelude hiding (exp)
+
+import BNFC.Utils.Decoration as X
+import BNFC.Utils.Function as X
+import BNFC.Utils.List as X
+import BNFC.Utils.List1 as X (List1, String1, inits, nonEmpty, tails, trim1, (<|), pattern (:|))
+import BNFC.Utils.List2 as X (List2 (..))
+import BNFC.Utils.Panic as X
+import BNFC.Utils.Pretty as X
+import BNFC.Utils.Singleton as X
 
 -- * List utilities
 
@@ -85,7 +85,7 @@ spanEnd p l = go l [] [] l
 
 -- * Monad utilities
 
-forMM_ :: (Monad m, Foldable t) => m (t a) -> (a -> m ()) -> m ()
+forMM_ :: (Foldable t, Monad m) => m (t a) -> (a -> m ()) -> m ()
 forMM_ m f = mapM_ f =<< m
 
 -- * Global constants

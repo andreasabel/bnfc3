@@ -22,20 +22,16 @@ module BNFC.Utils.List1
   , module List1
   ) where
 
-import Prelude hiding (filter)
-
 import Control.Arrow ((&&&))
 import Control.Monad qualified as List (zipWithM, zipWithM_)
-
 import Data.Either qualified as Either
 import Data.List qualified as List
-import Data.Maybe qualified as Maybe
-
 import Data.List.Extra (trim)
-import Data.String (IsString (..))
-
 import Data.List.NonEmpty as List1 hiding (NonEmpty)
 import Data.List.NonEmpty qualified (NonEmpty)
+import Data.Maybe qualified as Maybe
+import Data.String (IsString (..))
+import Prelude hiding (filter)
 
 -- | Non-empty list.
 -- TODO change to newtype?

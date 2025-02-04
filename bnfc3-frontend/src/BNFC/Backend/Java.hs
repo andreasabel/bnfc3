@@ -4,15 +4,13 @@
 
 module BNFC.Backend.Java where
 
-import BNFC.Prelude
-
 import Options.Applicative
 
+import BNFC.Backend.CommonInterface.Backend
 import BNFC.CF
 import BNFC.Options.GlobalOptions
 import BNFC.Options.Target
-
-import BNFC.Backend.CommonInterface.Backend
+import BNFC.Prelude
 
 instance Backend 'TargetJava where
   type BackendOptions 'TargetJava = JavaBackendOptions

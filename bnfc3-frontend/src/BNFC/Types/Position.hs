@@ -10,14 +10,14 @@ data WithPosition a = WithPosition
   { wpPos :: !Position
   , wpThing :: a
   }
-  deriving (Eq, Ord, Show, Functor, Foldable, Traversable)
+  deriving (Eq, Foldable, Functor, Ord, Show, Traversable)
 
 -- | Possibly decorating something with a 'Position'.
 data WithPosition' a = WithPosition'
   { wpPos' :: !Position'
   , wpThing' :: a
   }
-  deriving (Show, Functor, Foldable, Traversable)
+  deriving (Foldable, Functor, Show, Traversable)
 
 -- | A 'Position' or none.
 type Position' = Maybe Position

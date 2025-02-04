@@ -4,10 +4,11 @@
 -- | Tools to manipulate regular expressions.
 module BNFC.Types.Regex where
 
-import BNFC.Prelude
-import BNFC.Utils.List2 qualified as List2
 import Data.List qualified as List
 import Data.Set qualified as Set
+
+import BNFC.Prelude
+import BNFC.Utils.List2 qualified as List2
 
 -- * Regular expressions
 

@@ -1,10 +1,9 @@
 module BNFC.Backend.Haskell.Options where
 
-import BNFC.Prelude
-
 import Data.List (intercalate)
-
 import Options.Applicative
+
+import BNFC.Prelude
 
 data HaskellBackendOptions = HaskellOpts
   { nameSpace :: Maybe String

@@ -4,16 +4,13 @@
 
 module BNFC.Backend.CPP where
 
-import BNFC.Prelude
-
 import Options.Applicative
 
+import BNFC.Backend.CommonInterface.Backend
 import BNFC.CF
-
 import BNFC.Options.GlobalOptions
 import BNFC.Options.Target
-
-import BNFC.Backend.CommonInterface.Backend
+import BNFC.Prelude
 
 instance Backend 'TargetCpp where
   type BackendOptions 'TargetCpp = CppBackendOptions

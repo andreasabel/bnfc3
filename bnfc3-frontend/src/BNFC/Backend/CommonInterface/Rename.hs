@@ -11,8 +11,9 @@ module BNFC.Backend.CommonInterface.Rename
   , renaming
   ) where
 
-import BNFC.Prelude
 import Data.List (find, isPrefixOf, isSuffixOf)
+
+import BNFC.Prelude
 
 runRule :: Rule -> String1 -> Decision
 runRule (RR f) = f

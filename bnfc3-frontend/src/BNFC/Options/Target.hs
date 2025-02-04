@@ -17,7 +17,7 @@ data TargetLanguage
   | TargetPygments
   | TargetTxt2Tags
   | TargetCheck
-  deriving (Eq, Bounded, Enum, Ord)
+  deriving (Bounded, Enum, Eq, Ord)
 
 instance Show TargetLanguage where
   show TargetAgda = "Agda"

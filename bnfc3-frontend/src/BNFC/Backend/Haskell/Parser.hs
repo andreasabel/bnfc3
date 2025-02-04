@@ -2,24 +2,20 @@
 
 module BNFC.Backend.Haskell.Parser where
 
-import BNFC.Prelude
-
 import Data.List (intersperse)
 import Data.Map qualified as Map
 
 import BNFC.Backend.Common.AbstractSyntax
 import BNFC.Backend.Common.StringUtils (escapeChars)
 import BNFC.Backend.Common.Utils as Utils
-
 import BNFC.Backend.CommonInterface.Backend
-
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State
 import BNFC.Backend.Haskell.Utilities.Parser
 import BNFC.Backend.Haskell.Utilities.Utils
-
 import BNFC.CF
 import BNFC.Options.GlobalOptions
+import BNFC.Prelude
 
 haskellParser :: LBNF -> State HaskellBackendState Result
 haskellParser lbnf = do

@@ -1,9 +1,7 @@
 module BNFC.Backend.Agda.Utilities.ReservedWords where
 
 import BNFC.Backend.Common.Utils
-
 import BNFC.CF
-
 import BNFC.Prelude
 
 -- | A list of Agda keywords that would clash with generated names.

@@ -1,9 +1,9 @@
 module BNFC.Backend.CommonInterface.OOAbstractSyntax where
 
-import BNFC.CF
-
-import BNFC.Prelude
 import Data.Map qualified as Map
+
+import BNFC.CF
+import BNFC.Prelude
 
 -- data structured used to generated abstract syntax
 data Abs = Abs

@@ -3,15 +3,13 @@
 
 module BNFC.Backend.OCaml where
 
-import BNFC.CF
-import BNFC.Prelude
-
-import BNFC.Options.GlobalOptions
-import BNFC.Options.Target
+import Options.Applicative
 
 import BNFC.Backend.CommonInterface.Backend
-
-import Options.Applicative
+import BNFC.CF
+import BNFC.Options.GlobalOptions
+import BNFC.Options.Target
+import BNFC.Prelude
 
 instance Backend 'TargetOCaml where
   type BackendOptions 'TargetOCaml = OcamlBackendOptions

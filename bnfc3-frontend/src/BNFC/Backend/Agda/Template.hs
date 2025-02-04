@@ -1,15 +1,14 @@
 module BNFC.Backend.Agda.Template where
 
-import BNFC.CF
-import BNFC.Options.GlobalOptions
-import BNFC.Prelude
-
 import BNFC.Backend.Agda.Options
 import BNFC.Backend.Agda.State
 import BNFC.Backend.Common.AbstractSyntax
 import BNFC.Backend.CommonInterface.Backend
 import BNFC.Backend.Haskell.Template (cf2template)
 import BNFC.Backend.Haskell.Utilities.Utils
+import BNFC.CF
+import BNFC.Options.GlobalOptions
+import BNFC.Prelude
 
 agdaTemplate :: LBNF -> State AgdaBackendState Result
 agdaTemplate lbnf = do

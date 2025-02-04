@@ -3,6 +3,9 @@
 -- | Backend-specific checking
 module BNFC.Check.Backend where
 
+import Control.Monad.Extra (mapMaybeM)
+import Data.Map qualified as Map
+
 import BNFC.Backend.CommonInterface.Backend
   ( Backend
   , BackendOptions
@@ -23,8 +26,6 @@ import BNFC.Check.Monad
 import BNFC.Options.GlobalOptions (GlobalOptions)
 import BNFC.Prelude
 import BNFC.Types.Position
-import Control.Monad.Extra (mapMaybeM)
-import Data.Map qualified as Map
 
 checkLBNF
   :: forall b

@@ -1,9 +1,9 @@
 -- | Global options parser.
 module BNFC.Options.GlobalOptions where
 
-import BNFC.Prelude
-
 import Options.Applicative
+
+import BNFC.Prelude
 
 -- | Global options.
 data GlobalOptions = GlobalOptions

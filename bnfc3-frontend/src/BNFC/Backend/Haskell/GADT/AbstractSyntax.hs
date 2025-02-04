@@ -2,27 +2,22 @@
 
 module BNFC.Backend.Haskell.GADT.AbstractSyntax where
 
-import BNFC.Prelude
-
-import BNFC.CF
+import Data.List (intersperse)
+import Data.Map qualified as Map
 
 import BNFC.Backend.Common.AbstractSyntax
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.CommonInterface.Backend
-
 import BNFC.Backend.Haskell.AbstractSyntax (printFunctions)
 import BNFC.Backend.Haskell.GADT.ComposOp
 import BNFC.Backend.Haskell.GADT.Template
 import BNFC.Backend.Haskell.GADT.Utils
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State
-
 import BNFC.Backend.Haskell.Utilities.Utils
-
+import BNFC.CF
 import BNFC.Options.GlobalOptions
-
-import Data.List (intersperse)
-import Data.Map qualified as Map
+import BNFC.Prelude
 
 haskellAbstractSyntaxGADT :: LBNF -> State HaskellBackendState Result
 haskellAbstractSyntaxGADT lbnf = do

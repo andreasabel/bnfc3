@@ -1,8 +1,8 @@
 module BNFC.Backend.Agda.Options where
 
-import BNFC.Prelude
-
 import Options.Applicative
+
+import BNFC.Prelude
 
 data AgdaBackendOptions = AgdaOpts
   { nameSpace :: Maybe String

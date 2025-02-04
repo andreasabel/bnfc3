@@ -2,9 +2,8 @@
 
 module BNFC.Backend.Haskell.Utilities.Parser where
 
-import BNFC.Prelude
-
 import BNFC.CF
+import BNFC.Prelude
 
 tokenName :: Doc ()
 tokenName = "Token"

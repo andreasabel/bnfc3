@@ -9,7 +9,6 @@
 -- | Pretty-printer for BNFC.
 module BNFC.Print where
 
-import BNFC.Abs qualified
 import Data.Char (Char, isSpace)
 import Prelude
   ( Bool (..)
@@ -38,6 +37,8 @@ import Prelude
   , (<)
   , (==)
   )
+
+import BNFC.Abs qualified
 
 -- | The top-level printing method.
 printTree :: Print a => a -> String

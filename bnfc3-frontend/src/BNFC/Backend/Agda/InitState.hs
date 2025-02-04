@@ -1,18 +1,15 @@
 module BNFC.Backend.Agda.InitState where
 
-import BNFC.Prelude
-
-import BNFC.CF
+import Data.Map qualified as Map
 
 import BNFC.Backend.Agda.Options
 import BNFC.Backend.Agda.State
 import BNFC.Backend.Agda.Utilities.ReservedWords
 import BNFC.Backend.Haskell.InitState
 import BNFC.Backend.Haskell.Utilities.InitState
-
+import BNFC.CF
 import BNFC.Options.GlobalOptions
-
-import Data.Map qualified as Map
+import BNFC.Prelude
 
 agdaInitState :: LBNF -> GlobalOptions -> AgdaBackendOptions -> Except String AgdaBackendState
 agdaInitState lbnf globalOpts agdaOpts = do

@@ -3,14 +3,9 @@
 
 module BNFC.Backend.Haskell where
 
-import BNFC.CF
-import BNFC.Prelude
-
-import BNFC.Options.GlobalOptions
-import BNFC.Options.Target
+import Options.Applicative
 
 import BNFC.Backend.CommonInterface.Backend
-
 import BNFC.Backend.Haskell.AbstractSyntax
 import BNFC.Backend.Haskell.GADT.AbstractSyntax
 import BNFC.Backend.Haskell.InitState
@@ -21,8 +16,10 @@ import BNFC.Backend.Haskell.Parser
 import BNFC.Backend.Haskell.Printer
 import BNFC.Backend.Haskell.State
 import BNFC.Backend.Haskell.Test
-
-import Options.Applicative
+import BNFC.CF
+import BNFC.Options.GlobalOptions
+import BNFC.Options.Target
+import BNFC.Prelude
 
 instance Backend 'TargetHaskell where
   type BackendOptions 'TargetHaskell = HaskellBackendOptions

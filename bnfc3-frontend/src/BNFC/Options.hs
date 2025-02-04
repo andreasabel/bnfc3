@@ -1,15 +1,13 @@
 module BNFC.Options where
 
-import BNFC.Prelude
+import Options.Applicative
+import Options.Applicative.Help.Pretty qualified as P (pretty, vcat)
+import System.Environment (getArgs)
 
 import BNFC.Options.Commands
 import BNFC.Options.GlobalOptions
 import BNFC.Options.InfoOptions
-
-import Options.Applicative
-import Options.Applicative.Help.Pretty qualified as P (pretty, vcat)
-
-import System.Environment (getArgs)
+import BNFC.Prelude
 
 data Options = Options
   { globalOptions :: GlobalOptions

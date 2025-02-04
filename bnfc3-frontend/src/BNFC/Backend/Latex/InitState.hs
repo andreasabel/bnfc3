@@ -1,9 +1,8 @@
 module BNFC.Backend.Latex.InitState where
 
-import BNFC.Prelude
-
 import BNFC.Backend.Latex.State
 import BNFC.Options.GlobalOptions
+import BNFC.Prelude
 
 latexInitState :: GlobalOptions -> Except String LatexBackendState
 latexInitState globalOpts = do

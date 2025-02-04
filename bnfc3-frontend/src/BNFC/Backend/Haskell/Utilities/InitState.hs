@@ -10,16 +10,14 @@ module BNFC.Backend.Haskell.Utilities.InitState
   )
 where
 
-import BNFC.Prelude
-
 import Data.List (sortOn)
 import Data.Map qualified as Map
 
 import BNFC.Backend.Common.AbstractSyntax
 import BNFC.Backend.Haskell.Utilities.ReservedWords
 import BNFC.Backend.Haskell.Utilities.Utils
-
 import BNFC.CF
+import BNFC.Prelude
 import BNFC.Types.Position
 
 -- | 'Constructor' with 'Position' information.

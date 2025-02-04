@@ -1,16 +1,13 @@
 module BNFC.Backend.Haskell.InitState where
 
-import BNFC.Prelude
-
 import Data.Map qualified as Map
-
-import BNFC.CF
 
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State
 import BNFC.Backend.Haskell.Utilities.InitState
-
+import BNFC.CF
 import BNFC.Options.GlobalOptions
+import BNFC.Prelude
 
 haskellInitState
   :: LBNF -> GlobalOptions -> HaskellBackendOptions -> Except String HaskellBackendState

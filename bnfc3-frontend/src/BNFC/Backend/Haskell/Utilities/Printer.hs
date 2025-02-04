@@ -3,13 +3,12 @@
 -- | Utilies for the Haskell pretty printer.
 module BNFC.Backend.Haskell.Utilities.Printer where
 
-import BNFC.Prelude
-
 import Data.List (intersperse)
 import Data.Map qualified as Map
 
 import BNFC.Backend.Haskell.Utilities.ReservedWords
 import BNFC.CF
+import BNFC.Prelude
 
 ---------------------------------------------------------------------------
 -- Annotations utilities

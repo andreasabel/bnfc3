@@ -1,14 +1,10 @@
 module BNFC.Backend.Agda.State where
 
-import BNFC.CF
-
-import BNFC.Options.GlobalOptions
-
-import BNFC.Backend.Common.AbstractSyntax
-
 import BNFC.Backend.Agda.Options
-
+import BNFC.Backend.Common.AbstractSyntax
 import BNFC.Backend.Haskell.Utilities.Utils
+import BNFC.CF
+import BNFC.Options.GlobalOptions
 
 data AgdaBackendState = AgdaSt
   { globalOpt :: GlobalOptions

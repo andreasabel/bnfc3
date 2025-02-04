@@ -1,16 +1,14 @@
 module BNFC.Backend.Agda.Test where
 
-import BNFC.CF
-import BNFC.Options.GlobalOptions
-import BNFC.Prelude
-
 import BNFC.Backend.Agda.Options
 import BNFC.Backend.Agda.State
 import BNFC.Backend.CommonInterface.Backend
-
 import BNFC.Backend.Haskell.Options (TokenText (..))
 import BNFC.Backend.Haskell.Test (cf2test)
 import BNFC.Backend.Haskell.Utilities.Utils
+import BNFC.CF
+import BNFC.Options.GlobalOptions
+import BNFC.Prelude
 
 agdaParserTest :: LBNF -> State AgdaBackendState Result
 agdaParserTest lbnf = do

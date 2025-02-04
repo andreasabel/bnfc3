@@ -1,13 +1,11 @@
 -- | Decoration: a one-hole functor.
 module BNFC.Utils.Decoration where
 
-import Prelude (Eq, Foldable, Functor (..), Ord, Show, Traversable, id, ($), (.), (<$>))
-
 import Control.Applicative (Const (Const), getConst)
-
 import Data.Bifunctor
 import Data.Functor.Compose
 import Data.Functor.Identity
+import Prelude (Eq, Foldable, Functor (..), Ord, Show, Traversable, id, ($), (.), (<$>))
 
 -- | A decoration is a functor that is traversable into any functor.
 --
@@ -76,7 +74,7 @@ data DecorationT d a = DecorationT
   { decoration :: d
   , decorated :: a
   }
-  deriving (Eq, Ord, Show, Functor, Foldable, Traversable)
+  deriving (Eq, Foldable, Functor, Ord, Show, Traversable)
 
 instance Decoration (DecorationT d) where
   traverseF f (DecorationT d x) = DecorationT d <$> f x

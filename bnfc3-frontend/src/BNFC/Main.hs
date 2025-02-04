@@ -2,29 +2,25 @@
 
 module BNFC.Main where
 
-import BNFC.Prelude
-
 import System.Directory (getCurrentDirectory)
 import System.Environment (getArgs)
 import System.Exit (die, exitFailure)
 
+import BNFC.Abs (Grammar)
+import BNFC.Backend.Agda ()
+import BNFC.Backend.CommonInterface.Backend
+import BNFC.Backend.CommonInterface.Write
+import BNFC.Backend.Haskell ()
+import BNFC.Backend.Latex ()
+import BNFC.Backend.Txt2Tags ()
 import BNFC.CF
 import BNFC.Check.Run (checkGrammar)
 import BNFC.Options (Options (..), getOptInput, isDryRun, options')
 import BNFC.Options.Commands
 import BNFC.Options.GlobalOptions
 import BNFC.Options.Target
-
-import BNFC.Backend.CommonInterface.Backend
-import BNFC.Backend.CommonInterface.Write
-
-import BNFC.Backend.Agda ()
-import BNFC.Backend.Haskell ()
-import BNFC.Backend.Latex ()
-import BNFC.Backend.Txt2Tags ()
-
-import BNFC.Abs (Grammar)
 import BNFC.Par (myLexer, pGrammar)
+import BNFC.Prelude
 
 type Err = Either String
 

@@ -3,12 +3,11 @@
 
 module BNFC.Backend.CommonInterface.NamedVariables where
 
-import BNFC.Prelude
-
 import Control.Arrow (left, (&&&))
 import Data.Map qualified as Map
 
 import BNFC.CF
+import BNFC.Prelude
 import BNFC.Types.Position
 
 type IVar = (String, Int)

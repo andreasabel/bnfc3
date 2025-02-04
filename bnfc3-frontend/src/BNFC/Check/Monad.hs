@@ -34,25 +34,25 @@ class Monad m => MonadCheck m where
   -- lift MonadCheck through monad transformers
 
   default fatalError
-    :: (MonadTrans t, MonadCheck n, t n ~ m)
+    :: (MonadCheck n, MonadTrans t, t n ~ m)
     => FatalError
     -> m a
   fatalError = lift . fatalError
 
   default recoverableError
-    :: (MonadTrans t, MonadCheck n, t n ~ m)
+    :: (MonadCheck n, MonadTrans t, t n ~ m)
     => RecoverableError
     -> m ()
   recoverableError = lift . recoverableError
 
   default warn
-    :: (MonadTrans t, MonadCheck n, t n ~ m)
+    :: (MonadCheck n, MonadTrans t, t n ~ m)
     => Warning
     -> m ()
   warn = lift . warn
 
   default atPosition
-    :: (MonadTransControl t, MonadCheck n, t n ~ m)
+    :: (MonadCheck n, MonadTransControl t, t n ~ m)
     => ToPosition' p
     => p
     -> m a
@@ -60,7 +60,7 @@ class Monad m => MonadCheck m where
   atPosition = liftThrough . atPosition
 
   default askPosition
-    :: (MonadTrans t, MonadCheck n, t n ~ m)
+    :: (MonadCheck n, MonadTrans t, t n ~ m)
     => m Position'
   askPosition = lift askPosition
 
@@ -266,7 +266,7 @@ type WarnErrs = [PWarnErr]
 
 -- | The LBNF checker monad.
 newtype Check a = Check {unCheck :: ReaderT Position' (ExceptT PFatalError (Writer WarnErrs)) a}
-  deriving (Functor, Applicative, Monad)
+  deriving (Applicative, Functor, Monad)
 
 runCheck :: Check a -> (Warnings, RecoverableErrors, Either PFatalError a)
 runCheck (Check m) = (ws, es, res)

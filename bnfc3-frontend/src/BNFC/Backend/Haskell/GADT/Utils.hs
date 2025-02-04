@@ -2,10 +2,9 @@
 
 module BNFC.Backend.Haskell.GADT.Utils where
 
-import BNFC.Prelude
-
 import BNFC.Backend.Haskell.Utilities.Utils
 import BNFC.CF
+import BNFC.Prelude
 
 isTreeType :: (Label, ARHS) -> Bool
 isTreeType (_, arhs) =

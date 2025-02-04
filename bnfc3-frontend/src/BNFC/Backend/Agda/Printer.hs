@@ -1,8 +1,6 @@
 module BNFC.Backend.Agda.Printer where
 
-import BNFC.CF
-import BNFC.Options.GlobalOptions
-import BNFC.Prelude
+import Data.Map qualified as Map
 
 import BNFC.Backend.Agda.Options
 import BNFC.Backend.Agda.State
@@ -11,8 +9,9 @@ import BNFC.Backend.CommonInterface.Backend
 import BNFC.Backend.Haskell.Options (TokenText (..))
 import BNFC.Backend.Haskell.Printer (cf2printer)
 import BNFC.Backend.Haskell.Utilities.Utils
-
-import Data.Map qualified as Map
+import BNFC.CF
+import BNFC.Options.GlobalOptions
+import BNFC.Prelude
 
 agdaPrinter :: LBNF -> State AgdaBackendState Result
 agdaPrinter lbnf = do

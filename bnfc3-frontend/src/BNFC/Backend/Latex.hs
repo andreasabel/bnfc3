@@ -3,21 +3,17 @@
 
 module BNFC.Backend.Latex where
 
-import BNFC.Backend.CommonInterface.Backend
+import Options.Applicative
 
+import BNFC.Backend.CommonInterface.Backend
 import BNFC.Backend.Latex.InitState
 import BNFC.Backend.Latex.Latex
 import BNFC.Backend.Latex.Makefile
 import BNFC.Backend.Latex.State
-
 import BNFC.CF
-
-import BNFC.Prelude
-
 import BNFC.Options.GlobalOptions
 import BNFC.Options.Target
-
-import Options.Applicative
+import BNFC.Prelude
 
 data LatexBackendOptions = LatexOpts
 

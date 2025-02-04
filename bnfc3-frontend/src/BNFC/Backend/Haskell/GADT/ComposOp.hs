@@ -3,7 +3,6 @@
 module BNFC.Backend.Haskell.GADT.ComposOp where
 
 import BNFC.Backend.Common.Utils
-
 import BNFC.Prelude
 
 composOp :: ModuleName -> String

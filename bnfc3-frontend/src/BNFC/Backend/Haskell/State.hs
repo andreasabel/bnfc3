@@ -1,13 +1,10 @@
 module BNFC.Backend.Haskell.State where
 
-import BNFC.CF
-
-import BNFC.Options.GlobalOptions
-
 import BNFC.Backend.Common.AbstractSyntax
-
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.Utilities.Utils
+import BNFC.CF
+import BNFC.Options.GlobalOptions
 
 data HaskellBackendState = HaskellSt
   { globalOpt :: GlobalOptions

@@ -2,14 +2,13 @@
 
 module BNFC.Backend.Latex.Makefile where
 
-import BNFC.Prelude
+import Prettyprinter.Render.String
 
 import BNFC.Backend.CommonInterface.Backend
 import BNFC.Backend.Latex.State
 import BNFC.CF
 import BNFC.Options.GlobalOptions
-
-import Prettyprinter.Render.String
+import BNFC.Prelude
 
 latexmakefile :: LBNF -> State LatexBackendState Result
 latexmakefile _ = do

@@ -3,13 +3,7 @@
 
 module BNFC.Backend.Agda where
 
-import BNFC.CF
-import BNFC.Prelude
-
-import BNFC.Options.GlobalOptions
-import BNFC.Options.Target
-
-import BNFC.Backend.CommonInterface.Backend
+import Options.Applicative
 
 import BNFC.Backend.Agda.AbstractSyntax
 import BNFC.Backend.Agda.InitState
@@ -20,8 +14,11 @@ import BNFC.Backend.Agda.Parser
 import BNFC.Backend.Agda.Printer
 import BNFC.Backend.Agda.State
 import BNFC.Backend.Agda.Test
-
-import Options.Applicative
+import BNFC.Backend.CommonInterface.Backend
+import BNFC.CF
+import BNFC.Options.GlobalOptions
+import BNFC.Options.Target
+import BNFC.Prelude
 
 instance Backend 'TargetAgda where
   type BackendOptions 'TargetAgda = AgdaBackendOptions

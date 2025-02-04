@@ -3,22 +3,18 @@
 
 module BNFC.Backend.Txt2Tags where
 
-import BNFC.Backend.CommonInterface.Backend
+import Options.Applicative
 
+import BNFC.Backend.CommonInterface.Backend
 import BNFC.Backend.Txt2Tags.InitState
 import BNFC.Backend.Txt2Tags.Makefile
 import BNFC.Backend.Txt2Tags.Options
 import BNFC.Backend.Txt2Tags.State
 import BNFC.Backend.Txt2Tags.Txt2Tags
-
 import BNFC.CF
-
-import BNFC.Prelude
-
 import BNFC.Options.GlobalOptions
 import BNFC.Options.Target
-
-import Options.Applicative
+import BNFC.Prelude
 
 instance Backend 'TargetTxt2Tags where
   type BackendOptions 'TargetTxt2Tags = Txt2TagsBackendOptions

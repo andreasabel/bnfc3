@@ -1,8 +1,8 @@
 module BNFC.Backend.Txt2Tags.Options where
 
-import BNFC.Prelude
-
 import Options.Applicative
+
+import BNFC.Prelude
 
 newtype Txt2TagsBackendOptions = TxtOpts {target :: String}
 

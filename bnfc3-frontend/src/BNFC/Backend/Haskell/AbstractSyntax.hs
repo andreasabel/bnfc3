@@ -3,23 +3,19 @@
 module BNFC.Backend.Haskell.AbstractSyntax (cf2abs, haskellAbstractSyntax, printFunctions)
 where
 
-import BNFC.Prelude
-
-import BNFC.CF
+import Data.List (intersperse)
+import Data.Map qualified as Map
 
 import BNFC.Backend.Common.AbstractSyntax
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.CommonInterface.Backend
-
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State
 import BNFC.Backend.Haskell.Template (haskellTemplate)
 import BNFC.Backend.Haskell.Utilities.Utils
-
+import BNFC.CF
 import BNFC.Options.GlobalOptions
-
-import Data.List (intersperse)
-import Data.Map qualified as Map
+import BNFC.Prelude
 
 haskellAbstractSyntax :: LBNF -> State HaskellBackendState Result
 haskellAbstractSyntax lbnf = do
@@ -269,10 +265,10 @@ imports
           ( \b ->
               (b `elem` usedBuiltins)
                 || ( (hasTokens || hasIdent)
-                      && tokenText
-                      == StringToken
-                      && b
-                      == "String"
+                       && tokenText
+                       == StringToken
+                       && b
+                       == "String"
                    )
           )
           ["Char", "Double", "Integer", "String"]

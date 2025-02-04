@@ -3,21 +3,17 @@
 module BNFC.Backend.Haskell.GADT.Template (haskellGADTTemplate)
 where
 
-import BNFC.Prelude
-
-import BNFC.CF
+import Data.List (intersperse)
 
 import BNFC.Backend.Common.AbstractSyntax
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.CommonInterface.Backend
-
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State
 import BNFC.Backend.Haskell.Utilities.Utils
-
+import BNFC.CF
 import BNFC.Options.GlobalOptions
-
-import Data.List (intersperse)
+import BNFC.Prelude
 
 haskellGADTTemplate :: LBNF -> State HaskellBackendState Result
 haskellGADTTemplate lbnf = do

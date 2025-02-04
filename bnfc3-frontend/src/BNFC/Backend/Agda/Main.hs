@@ -2,19 +2,17 @@
 
 module BNFC.Backend.Agda.Main (agdaMain) where
 
-import BNFC.CF
-import BNFC.Options.GlobalOptions
-import BNFC.Prelude
-
-import BNFC.Backend.Common.Utils as Utils
-import BNFC.Backend.CommonInterface.Backend
+import Data.List (sortBy)
+import Data.Map qualified as Map
 
 import BNFC.Backend.Agda.Options
 import BNFC.Backend.Agda.State
+import BNFC.Backend.Common.Utils as Utils
+import BNFC.Backend.CommonInterface.Backend
 import BNFC.Backend.Haskell.Utilities.Utils
-
-import Data.List (sortBy)
-import Data.Map qualified as Map
+import BNFC.CF
+import BNFC.Options.GlobalOptions
+import BNFC.Prelude
 
 agdaMain :: LBNF -> State AgdaBackendState Result
 agdaMain lbnf = do

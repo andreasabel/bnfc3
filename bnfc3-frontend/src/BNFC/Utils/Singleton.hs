@@ -1,21 +1,19 @@
 -- | Constructing singleton collections.
 module BNFC.Utils.Singleton where
 
-import Prelude (Maybe (..), Monoid (..), Ord, id, map, uncurry, (++), (.))
-
 -- for ghc-8.0
 import Data.List.NonEmpty (NonEmpty (..))
-import Data.Semigroup (Semigroup)
-
 import Data.Map (Map)
 import Data.Map qualified as Map
+import Data.Semigroup (Semigroup)
 import Data.Set (Set)
 import Data.Set qualified as Set
+import Prelude (Maybe (..), Monoid (..), Ord, id, map, uncurry, (++), (.))
 
 -- | A create-only possibly empty collection is a monoid with the possibility
 --   to inject elements.
 class
-  (Semigroup coll, Monoid coll, Singleton el coll) =>
+  (Monoid coll, Semigroup coll, Singleton el coll) =>
   Collection el coll
     | coll -> el
   where

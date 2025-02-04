@@ -19,17 +19,15 @@
 -- This could be done, but the translation is cheap and deterministic, so it can be repeated in pass 2.
 module BNFC.Check.Pass1 where
 
-import BNFC.Prelude
-
 import Data.Map qualified as Map
 import Lens.Micro.TH (makeLenses)
 
 import BNFC.Abs (HasPosition (..))
 import BNFC.Abs qualified as A
 import BNFC.CF
-import BNFC.Types.Position
-
 import BNFC.Check.Monad
+import BNFC.Prelude
+import BNFC.Types.Position
 
 -- | The state and result of pass1.
 data Pass1 = Pass1
@@ -300,7 +298,7 @@ data WithDefinition a = WithDefinition
   { wdDef :: A.Def
   , wdThing :: a
   }
-  deriving (Show, Functor, Foldable, Traversable)
+  deriving (Foldable, Functor, Show, Traversable)
 
 type PCatOrigin = WithPosition CatOrigin
 data CatOrigin
