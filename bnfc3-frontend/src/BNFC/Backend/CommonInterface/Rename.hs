@@ -14,14 +14,14 @@ module BNFC.Backend.CommonInterface.Rename
 import BNFC.Prelude
 import Data.List (find, isPrefixOf, isSuffixOf)
 
-runRule :: Rule -> String -> Decision
+runRule :: Rule -> String1 -> Decision
 runRule (RR f) = f
 
-data Decision = Unchanged | Rejected | Changed String
+data Decision = Unchanged | Rejected | Changed String1
 
 -- | A rule that either accepts, rejects or modifies a given rule label or
 -- category name
-newtype Rule = RR (String -> Decision)
+newtype Rule = RR (String1 -> Decision)
 
 -- | Combining rules with semigroup uses the first rule first to change and
 -- possibly reject, and then uses the second rule. @>=>@.
@@ -34,7 +34,7 @@ instance Monoid Rule where
   mempty = RR (const Unchanged)
 -}
 
-custom :: (String -> Maybe String) -> Rule
+custom :: (String1 -> Maybe String1) -> Rule
 custom f = RR $ \x -> case f x of
   Nothing -> Rejected
   Just x' | x == x' -> Unchanged
@@ -43,18 +43,18 @@ custom f = RR $ \x -> case f x of
 -- | A pattern may either match against a String, or not. If it does, it
 -- @accept@s the string
 class Pattern a where
-  accepts :: a -> String -> Bool
+  accepts :: a -> String1 -> Bool
 
 -- | Any arbitrary @String -> Bool@ function may be used as a Pattern
-instance Pattern (String -> Bool) where
+instance Pattern (String1 -> Bool) where
   accepts = ($)
 
 -- | A String can be used as a pattern for the same string
-instance Pattern String where
+instance Pattern String1 where
   accepts = (==)
 
 -- | A list of strings accepts all strings which are contained within
-instance Pattern [String] where
+instance Pattern [String1] where
   accepts = flip elem
 
 -- | @startsWith@ and @endsWith@ are patterns that matches strings that starts
@@ -75,14 +75,15 @@ rejecting pat = RR $ \x -> if pat `accepts` x then Rejected else Unchanged
 -- of strings, or arbitrary @String -> Bool@ function) with the given string.
 -- @prepending ["True", "False"] "T"@ will map @"True" -> "TTrue"@ and
 -- @"False" -> "TFalse"@
-prepending :: Pattern a => a -> String -> Rule
+-- TODO: Change to String
+prepending :: Pattern a => a -> String1 -> Rule
 prepending pat prep = RR $ \x -> if pat `accepts` x then Changed (prep <> x) else Unchanged
 
 -- | This rule contains pattern-string pairs, and it replaces any string
 -- matching any pattern with the string in the pair.
 -- @renaming [("True", "TTrue"), ("False", "FFalse")]@ renames
 -- True to TTrue and False to FFalse.
-renaming :: Pattern a => [(a, String)] -> Rule
+renaming :: Pattern a => [(a, String1)] -> Rule
 renaming pats = custom $ \x -> Just $ maybe x snd (find ((`accepts` x) . fst) pats)
 
 {-

@@ -3,38 +3,65 @@
 -- | Backend-specific checking
 module BNFC.Check.Backend where
 
-import BNFC.Backend.CommonInterface.Backend (Backend, BackendOptions)
+import BNFC.Backend.CommonInterface.Backend
+  ( Backend
+  , BackendOptions
+  , BackendState
+  , initState
+  , renameCategory
+  , renameDefine
+  , renameLabel
+  )
 import BNFC.Backend.CommonInterface.Rename
 import BNFC.CF
-import BNFC.Check.Monad (Check, FatalError (RejectedName, RenamingCollides), MonadCheck (..))
+import BNFC.Check.Monad
+  ( Check
+  , FatalError (BackendInitFailed, RejectedName, RenamingCollides)
+  , MonadCheck (..)
+  , Warning (DefineRename, LabelRename)
+  )
 import BNFC.Options.GlobalOptions (GlobalOptions)
 import BNFC.Prelude
 import BNFC.Types.Position
 import Control.Monad.Extra (mapMaybeM)
 import Data.Map qualified as Map
-import Data.Set qualified as Set
 
 checkLBNF
-  :: Backend b
+  :: forall b
+   . Backend b
   => GlobalOptions
   -> BackendOptions b
   -> LBNF
-  -> Check LBNF
-checkLBNF = undefined
+  -> Check (LBNF, BackendState b)
+checkLBNF global local bnf = do
+  renamed <-
+    renameLabels (renameLabel @b) bnf >>= renameDefines (renameDefine @b)
+  -- >>= renameCategories (renameCategory @b)
+  -- renameTwo <- renameDefines config renameOne
+  -- renameThree <- renameCategories config renameTwo
+  let resultState = runExcept $ initState @b renamed global local
+  initialState <- case resultState of
+    Left err -> fatalError (BackendInitFailed err)
+    Right s -> pure s
+  newState <- checkFeatures @b global local initialState renamed
+  pure (renamed, newState)
+
+checkFeatures
+  :: Backend b
+  => GlobalOptions
+  -> BackendOptions b
+  -> BackendState b
+  -> LBNF
+  -> Check (BackendState b)
+checkFeatures _ _ s _ = pure s
 
 data LabelAndDefineRenamingConfig = LADRC
   { labelRule :: Rule
   , defineRule :: Rule
-  , checkCollision :: Bool
   }
 
-renameLabelsAndDefines :: LabelAndDefineRenamingConfig -> LBNF -> Check LBNF
-renameLabelsAndDefines cfg lbnf = do
-  labels <- labelsToRename
-  defineds <- definedsToRename
-  -- note: check post-fix collisions as well, after renames
-  let afterRenaming = foldr (\(old, new) -> renameLabelAndDefine (wpThing old) new) lbnf labels
-  pure $ foldr (\(old, new) -> renameLabelAndDefine (wpThing old) new) afterRenaming defineds
+renameLabels :: Rule -> LBNF -> Check LBNF
+renameLabels rule lbnf = toRename >>= (foldM folder lbnf)
  where
   labels :: [WithPosition LabelName]
   labels = mapMaybe (extractLabel ordinary) (concatMap Map.elems (Map.elems (_lbnfParserRules lbnf)))
@@ -43,71 +70,52 @@ renameLabelsAndDefines cfg lbnf = do
     ordinary (LId n) = Just n
     ordinary _ = Nothing
 
-  labelsMap :: Map LabelName Position
-  labelsMap = Map.fromList (map (\wp -> (wpThing wp, wpPos wp)) labels)
+  toRename :: Check [(WithPosition LabelName, LabelName)]
+  toRename = (flip mapMaybeM) labels $ \label -> case runRule rule (wpThing label) of
+    Unchanged -> pure Nothing
+    Changed new -> atPosition (wpPos label) (warn (LabelRename (wpThing label) new)) >> (pure $ Just (label, new))
+    Rejected -> (atPosition (wpPos label)) (fatalError (RejectedName label))
 
-  labelsToRename :: Check [(WithPosition LabelName, LabelName)]
-  labelsToRename = do
-    toRename <- (flip mapMaybeM) defineds $ \l -> do
-      case runRule (labelRule cfg) ((toList . wpThing) l) of
-        Unchanged -> pure $ Nothing
-        -- Unsafe!
-        Changed into -> pure $ Just (l, fromString into)
-        Rejected -> (atPosition (wpPos l)) (fatalError (RejectedName l))
-    checkCollisions toRename
-    pure toRename
+  folder :: LBNF -> (WithPosition LabelName, LabelName) -> Check LBNF
+  folder bnf (oldName, newName) = do
+    case Map.lookup newName (_lbnfSignature bnf) of
+      Just (WithPosition pos _) -> fatalError (RenamingCollides oldName (WithPosition pos newName))
+      Nothing -> pure ()
+    pure $ renameLabelAndDefine (wpThing oldName) newName bnf
+
+renameDefines :: Rule -> LBNF -> Check LBNF
+renameDefines rule lbnf = toRename >>= (foldM folder lbnf)
+ where
+  defines :: [WithPosition LabelName]
+  defines = mapMaybe (extractLabel define) (concatMap Map.elems (Map.elems (_lbnfParserRules lbnf)))
    where
-    checkCollisions :: [(WithPosition LabelName, LabelName)] -> Check ()
-    checkCollisions names =
-      forM_ names $ \(orig, x) ->
-        forM_ [labelsMap, definedsMap, Map.fromList (map (\(old, new) -> (new, wpPos old)) names)] $ \map ->
-          case Map.lookup x map of
-            Just pos -> fatalError (RenamingCollides orig (WithPosition pos x))
-            Nothing -> pure ()
+    define :: Label -> Maybe LabelName
+    define (LDef n) = Just n
+    define _ = Nothing
 
-  defineds :: [WithPosition LabelName]
-  defineds = mapMaybe (extractLabel defined) (concatMap Map.elems (Map.elems (_lbnfParserRules lbnf)))
-   where
-    defined :: Label -> Maybe LabelName
-    defined (LDef n) = Just n
-    defined _ = Nothing
+  toRename :: Check [(WithPosition LabelName, LabelName)]
+  toRename = (flip mapMaybeM) defines $ \define -> case runRule rule (wpThing define) of
+    Unchanged -> pure Nothing
+    Changed new ->
+      atPosition (wpPos define) (warn (DefineRename (wpThing define) new))
+        >> (pure $ Just (define, new))
+    Rejected -> ((atPosition (wpPos define)) (fatalError (RejectedName define)))
 
-  definedsToRename :: Check [(WithPosition LabelName, LabelName)]
-  definedsToRename = do
-    toRename <- (flip mapMaybeM) defineds $ \l -> do
-      case runRule (defineRule cfg) ((toList . wpThing) l) of
-        Unchanged -> pure $ Nothing
-        -- Unsafe!
-        Changed into -> pure $ Just (l, fromString into)
-        Rejected -> (atPosition (wpPos l)) (fatalError (RejectedName l))
-    checkCollisions toRename
-    pure toRename
-   where
-    checkCollisions :: [(WithPosition LabelName, LabelName)] -> Check ()
-    checkCollisions names =
-      labelsToRename >>= \newLabels ->
-        forM_ names $ \(orig, x) ->
-          forM_
-            [ Map.fromList (map (\(old, new) -> (new, wpPos old)) newLabels)
-            , definedsMap
-            , Map.fromList (map (\(old, new) -> (new, wpPos old)) names)
-            ]
-            $ \map ->
-              case Map.lookup x map of
-                Just pos -> fatalError (RenamingCollides orig (WithPosition pos x))
-                Nothing -> pure ()
+  folder :: LBNF -> (WithPosition LabelName, LabelName) -> Check LBNF
+  folder bnf (oldName, newName) = do
+    case Map.lookup newName (_lbnfSignature bnf) of
+      Just (WithPosition pos _) -> fatalError (RenamingCollides oldName (WithPosition pos newName))
+      Nothing -> pure ()
+    pure $ renameLabelAndDefine (wpThing oldName) newName bnf
 
-  definedsMap :: Map LabelName Position
-  definedsMap = Map.fromList (map (\wp -> (wpThing wp, wpPos wp)) defineds)
+extractLabel
+  :: (Label -> Maybe LabelName) -> WithPosition RuleLabel -> Maybe (WithPosition LabelName)
+extractLabel f = maybeWp . fmap (f . ruleLabel)
 
-  extractLabel
-    :: (Label -> Maybe LabelName) -> WithPosition RuleLabel -> Maybe (WithPosition LabelName)
-  extractLabel f = maybeWp . fmap (f . ruleLabel)
-
-  maybeWp :: WithPosition (Maybe a) -> Maybe (WithPosition a)
-  maybeWp wp = case wpThing wp of
-    Nothing -> Nothing
-    Just a -> Just wp {wpThing = a}
+maybeWp :: WithPosition (Maybe a) -> Maybe (WithPosition a)
+maybeWp wp = case wpThing wp of
+  Nothing -> Nothing
+  Just a -> Just wp {wpThing = a}
 
 -- | Unconditionally changes the name of a label to a new name, for both
 -- labels and defines. May overwrite names.

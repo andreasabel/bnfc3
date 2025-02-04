@@ -78,14 +78,16 @@ instance MonadCheck m => MonadCheck (StateT s m)
 data FatalError
   = --- Type checking expressions
 
-    -- | The given label isn't contained in the 'Signature'.
+    -- | Backend failed to initialize
+    BackendInitFailed String
+  | -- | The given label isn't contained in the 'Signature'.
     UndefinedLabel LabelName
   | -- | A list expression was found at the given type, which isn't a 'ListType'.
     ListsDontInhabitType Type
   | -- | A renaming was attempted but the new name collides with an already-existing name.
     -- First argument is the original place and name, second is the new name and the collision place
     RenamingCollides (WithPosition LabelName) (WithPosition LabelName)
-  | DuplicateRenamings (WithPosition LabelName) (WithPosition LabelName)
+  | DuplicateRenamings (WithPosition LabelName) (WithPosition LabelName) -- maybe remove?
   | -- | A name was rejected
     RejectedName (WithPosition LabelName)
   deriving Show
@@ -228,9 +230,11 @@ data Warning
   | -- | @layout toplevel@ already appeared at 'Position'.
     DuplicateLayoutTop Position
   | -- | A category was renamed
-    CategoryRename String String
+    CategoryRename LabelName LabelName
   | -- | A label was renamed
-    LabelRename String String
+    LabelRename LabelName LabelName
+  | -- | A category was renamed
+    DefineRename LabelName LabelName
   deriving Show
 
 -- * Types used only in the checker

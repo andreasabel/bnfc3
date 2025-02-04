@@ -29,6 +29,7 @@ class Backend target where
   type BackendState target
   manifest :: Manifest
   renameLabel :: Rule
+  renameDefine :: Rule
   renameCategory :: Rule
 
   parseOpts :: Parser (BackendOptions target)
