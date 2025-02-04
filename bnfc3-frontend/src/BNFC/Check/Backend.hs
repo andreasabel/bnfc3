@@ -56,13 +56,9 @@ checkFeatures
   -> Check (BackendState b)
 checkFeatures _ _ s _ = pure s
 
-data LabelAndDefineRenamingConfig = LADRC
-  { labelRule :: Rule
-  , defineRule :: Rule
-  }
-
+-- | Renames the labels of the LBNF file according to the label renaming rule
 renameLabels :: Rule -> LBNF -> Check LBNF
-renameLabels rule lbnf = toRename >>= (foldM folder lbnf)
+renameLabels rule lbnf = toRename rule labels LabelRename >>= (foldM folder lbnf)
  where
   labels :: [WithPosition Text1]
   labels = mapMaybe (extractLabel ordinary) (concatMap Map.elems (Map.elems (_lbnfParserRules lbnf)))
@@ -71,23 +67,9 @@ renameLabels rule lbnf = toRename >>= (foldM folder lbnf)
     ordinary (LId n) = Just (fromString1 n)
     ordinary _ = Nothing
 
-  toRename :: Check [(WithPosition Text1, Text1)]
-  toRename = (flip mapMaybeM) labels $ \label -> case decide rule (wpThing label) of
-    Unchanged -> pure Nothing
-    Changed new ->
-      atPosition (wpPos label) (warn (LabelRename (wpThing label) new))
-        >> (pure $ Just (label, new))
-    Rejected -> (atPosition (wpPos label)) (fatalError (RejectedName label))
-
-  folder :: LBNF -> (WithPosition Text1, Text1) -> Check LBNF
-  folder bnf (oldName, newName) = do
-    case Map.lookup (toString1 newName) (_lbnfSignature bnf) of
-      Just (WithPosition pos _) -> fatalError (RenamingCollides oldName (WithPosition pos newName))
-      Nothing -> pure ()
-    pure $ renameLabelAndDefine (wpThing oldName) newName bnf
-
+-- | Renames the defines of the LBNF file according to the define renaming rule
 renameDefines :: Rule -> LBNF -> Check LBNF
-renameDefines rule lbnf = toRename >>= (foldM folder lbnf)
+renameDefines rule lbnf = toRename rule defines DefineRename >>= (foldM folder lbnf)
  where
   defines :: [WithPosition Text1]
   defines = mapMaybe (extractLabel define) (concatMap Map.elems (Map.elems (_lbnfParserRules lbnf)))
@@ -96,25 +78,38 @@ renameDefines rule lbnf = toRename >>= (foldM folder lbnf)
     define (LDef n) = Just (fromString1 n)
     define _ = Nothing
 
-  toRename :: Check [(WithPosition Text1, Text1)]
-  toRename = (flip mapMaybeM) defines $ \define -> case decide rule (wpThing define) of
-    Unchanged -> pure Nothing
-    Changed new ->
-      atPosition (wpPos define) (warn (DefineRename (wpThing define) new))
-        >> (pure $ Just (define, new))
-    Rejected -> ((atPosition (wpPos define)) (fatalError (RejectedName define)))
+-- | Checks what items needs renaming according to a given rule
+toRename
+  :: Rule
+  -- ^ The renaming rule
+  -> [WithPosition Text1]
+  -- ^ The items to possibly rename
+  -> (Text1 -> Text1 -> Warning)
+  -- ^ Function generating a warning for items to rename
+  -> Check [(WithPosition Text1, Text1)]
+  -- ^ The final list of what to rename with what, or an error if a name was rejected
+toRename rule items warning = (flip mapMaybeM) items $ \item -> case decide rule (wpThing item) of
+  Unchanged -> pure Nothing
+  Changed new ->
+    atPosition (wpPos item) (warn (warning (wpThing item) new))
+      >> (pure $ Just (item, new))
+  Rejected -> ((atPosition (wpPos item)) (fatalError (RejectedName item)))
 
-  folder :: LBNF -> (WithPosition Text1, Text1) -> Check LBNF
-  folder bnf (oldName, newName) = do
-    case Map.lookup (toString1 newName) (_lbnfSignature bnf) of
-      Just (WithPosition pos _) -> fatalError (RenamingCollides oldName (WithPosition pos newName))
-      Nothing -> pure ()
-    pure $ renameLabelAndDefine (wpThing oldName) newName bnf
+-- | Foldable version of @renameLabelAndDefine@. Takes LBNF data together with
+-- what to rename, and to what, runs @renameLabelAndDefine@ on it and returns
+-- the new LBNF data.
+folder :: LBNF -> (WithPosition Text1, Text1) -> Check LBNF
+folder bnf (oldName, newName) = do
+  case Map.lookup (toString1 newName) (_lbnfSignature bnf) of
+    Just (WithPosition pos _) -> fatalError (RenamingCollides oldName (WithPosition pos newName))
+    Nothing -> pure ()
+  pure $ renameLabelAndDefine (wpThing oldName) newName bnf
 
 extractLabel
   :: (Label -> Maybe a) -> WithPosition RuleLabel -> Maybe (WithPosition a)
 extractLabel f = maybeWp . fmap (f . ruleLabel)
 
+-- | Transposes a @WithPosition (Maybe a)@ to a @Maybe (WithPosition a)@
 maybeWp :: WithPosition (Maybe a) -> Maybe (WithPosition a)
 maybeWp wp = case wpThing wp of
   Nothing -> Nothing
@@ -122,7 +117,14 @@ maybeWp wp = case wpThing wp of
 
 -- | Unconditionally changes the name of a label to a new name, for both
 -- labels and defines. May overwrite names.
-renameLabelAndDefine :: Text1 -> Text1 -> LBNF -> LBNF
+renameLabelAndDefine
+  :: Text1
+  -- ^ The label or define name to rename
+  -> Text1
+  -- ^ What to rename it to
+  -> LBNF
+  -- ^ The structure in which to rename
+  -> LBNF
 renameLabelAndDefine from to lbnf =
   lbnf
     { _lbnfSignature = newSig
