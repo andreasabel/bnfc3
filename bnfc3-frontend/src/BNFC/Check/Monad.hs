@@ -393,6 +393,13 @@ instance Pretty RecoverableError where
 instance Pretty Warning where
   pretty =
     ("Warning:" <+>) . \case
+      -- Renamings
+      DefineRename from to ->
+        "The backend renamed the definition" <+> quote from <+> "to" <+> quote to
+      LabelRename from to ->
+        "The backend renamed the label" <+> quote from <+> "to" <+> quote to
+      CategoryRename from to ->
+        "The backend renamed the category" <+> quote from <+> "to" <+> quote to
       --- Error in some backends:
       LabelClashesWithCategory l p ->
         "Label" <+> quote l <+> "clashes with category of the same name defined at" <+> pretty p <> dot

@@ -12,6 +12,7 @@ data GlobalOptions = GlobalOptions
   , optForce :: Bool
   , optOutDir :: Maybe FilePath
   , optMakeFile :: Bool
+  , optNoBackendCheck :: Bool
   , optInput :: FilePath
   }
   deriving Show
@@ -25,6 +26,7 @@ globalOptionsParser =
     <*> oForce
     <*> oOutDir
     <*> oMakeFile
+    <*> oNoBackendCheck
     <*> oInput
  where
   oForce =
@@ -58,6 +60,11 @@ globalOptionsParser =
       $ long "makefile"
       <> short 'm'
       <> help "Generate Makefile"
+
+  oNoBackendCheck =
+    switch
+      $ long "no-backend-check"
+      <> help "Disable backend-compatibility check"
 
   oInput :: Parser FilePath
   oInput =

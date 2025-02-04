@@ -26,8 +26,12 @@ import Data.Text qualified as T
 import Prelude (Char, Eq, Maybe (..), Ord, Show (show), String, error, uncurry, ($), (.))
 
 import BNFC.Utils.List1 (List1, String1)
+import BNFC.Utils.Pretty
 
 newtype Text1 = Text1 Text deriving (Eq, Ord)
+
+instance Pretty Text1 where
+  pretty (Text1 t) = pretty t
 
 instance Show Text1 where
   show (Text1 t) = show t

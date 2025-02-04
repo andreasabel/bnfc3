@@ -63,12 +63,25 @@ runBnfcArgs = runBnfcOptions <=< options'
 
 -- | Entrypoint with parsed options.
 runBnfcOptions :: Options -> IO ((Maybe Result, Maybe FilePath), Msgs)
-runBnfcOptions opts = runBnfcGrammar opts <$> parseFile (getOptInput opts)
+runBnfcOptions opts = run opts <$> parseFile (getOptInput opts)
+ where
+  run =
+    if optNoBackendCheck (globalOptions opts)
+      then
+        runBnfcGrammarNoBackendCheck
+      else runBnfcGrammar
 
 -- | Entrypoint with parsed options and grammar.
 runSpecialized
   :: forall b
-   . Backend b => GlobalOptions -> BackendOptions b -> Grammar -> ((Maybe Result, Maybe FilePath), Msgs)
+   . Backend b
+  => GlobalOptions
+  -- ^ The global command-line options
+  -> BackendOptions b
+  -- ^ The backend-specific options
+  -> Grammar
+  -- ^ The grammar file
+  -> ((Maybe Result, Maybe FilePath), Msgs)
 runSpecialized go bo gr = runWriter $ do
   output $ unwords ["Checking", grammarFile]
   ruler2
@@ -116,9 +129,10 @@ runBnfcGrammar opts gr =
  where
   go = globalOptions opts
 
--- runBnfcGrammar = runBnfcGrammarOld
-runBnfcGrammarOld :: Options -> Grammar -> ((Maybe Result, Maybe FilePath), Msgs)
-runBnfcGrammarOld opts grammar = runWriter $ do
+runBnfcGrammarNoBackendCheck :: Options -> Grammar -> ((Maybe Result, Maybe FilePath), Msgs)
+runBnfcGrammarNoBackendCheck opts grammar = runWriter $ do
+  output $ "Note: You are using --no-backend-check which disables the backend-compatibility check"
+  output $ "Note: There is a lower chance for the generated code to actually compile"
   output $ unwords ["Checking", grammarFile]
   ruler2
   unless (null warns) $ do

@@ -6,6 +6,8 @@ module BNFC.Backend.CommonInterface.Rename
   , Decision (..)
   , Pattern (..)
   , Transformation (..)
+  , hasPrefix
+  , hasSuffix
   ) where
 
 import Data.List (find, isPrefixOf, isSuffixOf)
@@ -17,6 +19,7 @@ import BNFC.Prelude
 import BNFC.Utils.Text1 (toText)
 
 decide :: Rule -> Text1 -> Decision
+decide Accept _ = Unchanged
 decide (Renaming map) text = case M.lookup text map of
   Just t -> Changed t
   Nothing -> Unchanged
@@ -51,6 +54,8 @@ data Rule
   | -- | Performs the first rule, and if it rejects the string, performs the
     -- second rule
     Alternative Rule Rule
+  | -- | Accept all input as-is
+    Accept
 
 data Pattern
   = -- | This pattern matches if the tested text is in the set
@@ -80,13 +85,13 @@ intersection Always p2 = p2
 intersection p1 Always = p1
 intersection p1 p2 = Intersection p1 p2
 
-prefix :: Text -> Pattern
-prefix "" = Always
-prefix t = Prefix t
+hasPrefix :: Text -> Pattern
+hasPrefix "" = Always
+hasPrefix t = Prefix t
 
-suffix :: Text -> Pattern
-suffix "" = Always
-suffix t = Suffix t
+hasSuffix :: Text -> Pattern
+hasSuffix "" = Always
+hasSuffix t = Suffix t
 
 matches :: Pattern -> Text1 -> Bool
 matches Always _ = True

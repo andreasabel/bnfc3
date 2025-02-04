@@ -1,4 +1,5 @@
 {-# LANGUAGE DataKinds #-}
+{-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE TypeFamilies #-}
 
 module BNFC.Backend.Haskell where
@@ -6,6 +7,7 @@ module BNFC.Backend.Haskell where
 import Options.Applicative
 
 import BNFC.Backend.CommonInterface.Backend
+import BNFC.Backend.CommonInterface.Rename (Pattern (..), Rule (..), Transformation (..))
 import BNFC.Backend.Haskell.AbstractSyntax
 import BNFC.Backend.Haskell.GADT.AbstractSyntax
 import BNFC.Backend.Haskell.InitState
@@ -24,6 +26,12 @@ import BNFC.Prelude
 instance Backend 'TargetHaskell where
   type BackendOptions 'TargetHaskell = HaskellBackendOptions
   type BackendState 'TargetHaskell = HaskellBackendState
+  renameLabel :: Rule
+  renameLabel = Accept
+  renameDefine :: Rule
+  renameDefine = Accept
+  renameCategory :: Rule
+  renameCategory = Modifying Always (Prepending "Cat")
   parseOpts :: Parser HaskellBackendOptions
   parseOpts = haskellOptionsParser
   initState
