@@ -1,3 +1,4 @@
+{-# LANGUAGE AllowAmbiguousTypes #-}
 {-# LANGUAGE DataKinds #-}
 
 module BNFC.Main where
@@ -14,8 +15,8 @@ import BNFC.Backend.Haskell ()
 import BNFC.Backend.Latex ()
 import BNFC.Backend.Txt2Tags ()
 import BNFC.CF
-import BNFC.Check.Run (checkGrammar)
-import BNFC.Options (Options (..), getOptInput, isDryRun, options')
+import BNFC.Check.Run (checkGrammar, checkGrammarNoBackend)
+import BNFC.Options (Options (..), getOptInput, getOptInputGo, isDryRun, options')
 import BNFC.Options.Commands
 import BNFC.Options.GlobalOptions
 import BNFC.Options.Target
@@ -65,8 +66,59 @@ runBnfcOptions :: Options -> IO ((Maybe Result, Maybe FilePath), Msgs)
 runBnfcOptions opts = runBnfcGrammar opts <$> parseFile (getOptInput opts)
 
 -- | Entrypoint with parsed options and grammar.
+runSpecialized
+  :: forall b
+   . Backend b => GlobalOptions -> BackendOptions b -> Grammar -> ((Maybe Result, Maybe FilePath), Msgs)
+runSpecialized go bo gr = runWriter $ do
+  output $ unwords ["Checking", grammarFile]
+  ruler2
+  unless (null warns) $ do
+    output "Warnings"
+    ruler
+    tell $ map showError warns
+    ruler
+  if (not . null) errs
+    then do
+      output "Errors"
+      ruler
+      tell $ map showError errs
+      return (Nothing, outputDir)
+    else case eitherLBNF of
+      Left fatal -> do
+        output "Fatal error"
+        output (showError fatal)
+        return (Nothing, outputDir)
+      Right (lbnf, st) -> do
+        output "Check complete. Running backend..."
+        let files = runBackend @b go bo st lbnf
+        return (Just files, outputDir)
+ where
+  outputDir = optOutDir go
+  output s = tell [s]
+  ruler = output $ replicate 70 '-'
+  ruler2 = output $ replicate 70 '='
+  (warns, errs, eitherLBNF) = checkGrammar @b go bo gr
+  grammarFile = getOptInputGo go
+  showError err = concat [grammarFile, ":", show $ pretty err]
+
 runBnfcGrammar :: Options -> Grammar -> ((Maybe Result, Maybe FilePath), Msgs)
-runBnfcGrammar opts grammar = runWriter $ do
+runBnfcGrammar opts gr =
+  case command opts of
+    Check -> undefined
+    Agda agdaOpts -> runSpecialized @'TargetAgda go agdaOpts gr
+    C _cOpts -> undefined
+    Cpp _cppOpts -> undefined
+    Haskell hsOpts -> runSpecialized @'TargetHaskell go hsOpts gr
+    Txt2Tags txt2tagsOpts -> runSpecialized @'TargetTxt2Tags go txt2tagsOpts gr
+    Java _javaOpts -> undefined
+    Latex latexOpts -> runSpecialized @'TargetLatex go latexOpts gr
+    OCaml _ocamlOpts -> undefined
+ where
+  go = globalOptions opts
+
+-- runBnfcGrammar = runBnfcGrammarOld
+runBnfcGrammarOld :: Options -> Grammar -> ((Maybe Result, Maybe FilePath), Msgs)
+runBnfcGrammarOld opts grammar = runWriter $ do
   output $ unwords ["Checking", grammarFile]
   ruler2
   unless (null warns) $ do
@@ -80,13 +132,13 @@ runBnfcGrammar opts grammar = runWriter $ do
             lbnf <- withExcept showError $ except eitherLBNF
             case command opts of
               Check -> return []
-              Agda agdaOpts -> runBackend @'TargetAgda (globalOptions opts) agdaOpts lbnf
+              Agda agdaOpts -> runBackendWithoutSt @'TargetAgda (globalOptions opts) agdaOpts lbnf
               C _cOpts -> undefined
               Cpp _cppOpts -> undefined
-              Haskell hsOpts -> runBackend @'TargetHaskell (globalOptions opts) hsOpts lbnf
-              Txt2Tags txt2tagsOpts -> runBackend @'TargetTxt2Tags (globalOptions opts) txt2tagsOpts lbnf
+              Haskell hsOpts -> runBackendWithoutSt @'TargetHaskell (globalOptions opts) hsOpts lbnf
+              Txt2Tags txt2tagsOpts -> runBackendWithoutSt @'TargetTxt2Tags (globalOptions opts) txt2tagsOpts lbnf
               Java _javaOpts -> undefined
-              Latex latexOpts -> runBackend @'TargetLatex (globalOptions opts) latexOpts lbnf
+              Latex latexOpts -> runBackendWithoutSt @'TargetLatex (globalOptions opts) latexOpts lbnf
               OCaml _ocamlOpts -> undefined
       case result of
         Left fatal -> do
@@ -101,7 +153,7 @@ runBnfcGrammar opts grammar = runWriter $ do
       tell $ map showError errs
       return (Nothing, outputDir)
  where
-  (warns, errs, eitherLBNF) = checkGrammar grammar
+  (warns, errs, eitherLBNF) = checkGrammarNoBackend grammar
   output s = tell [s]
   ruler = output $ replicate 70 '-'
   ruler2 = output $ replicate 70 '='

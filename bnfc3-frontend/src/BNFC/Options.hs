@@ -20,6 +20,9 @@ programOptions = Options <$> globalOptionsParser <*> commandsParser
 getOptInput :: Options -> FilePath
 getOptInput = optInput . globalOptions
 
+getOptInputGo :: GlobalOptions -> FilePath
+getOptInputGo = optInput
+
 -- * Option parsing and handling
 
 options :: IO Options

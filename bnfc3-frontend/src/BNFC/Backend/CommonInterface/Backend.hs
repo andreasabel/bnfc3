@@ -4,7 +4,16 @@
 {-# LANGUAGE TypeFamilies #-}
 {-# LANGUAGE UndecidableInstances #-}
 
-module BNFC.Backend.CommonInterface.Backend (Result, Backend (..), runBackend, BackendExecT, runBackendExecT, BackendExec, runBackendExec) where
+module BNFC.Backend.CommonInterface.Backend
+  ( Result
+  , Backend (..)
+  , runBackend
+  , runBackendWithoutSt
+  , BackendExecT
+  , runBackendExecT
+  , BackendExec
+  , runBackendExec
+  ) where
 
 import Options.Applicative (Parser)
 
@@ -70,9 +79,29 @@ runBackend
    . Backend target
   => GlobalOptions
   -> BackendOptions target
+  -> BackendState target
+  -> LBNF
+  -> Result
+runBackend globalOpts backendOpts st cf = flip evalState st $ do
+  lexSpec <- lexer @target cf
+  parSpec <- parser @target cf
+  parTest <- parserTest @target cf
+  absSpec <- abstractSyntax @target cf
+  printSpec <- printer @target cf
+  mkfile <-
+    if optMakeFile globalOpts
+      then makefile @target cf
+      else return []
+  return $ concat [lexSpec, parSpec, parTest, absSpec, printSpec, mkfile]
+
+runBackendWithoutSt
+  :: forall target
+   . Backend target
+  => GlobalOptions
+  -> BackendOptions target
   -> LBNF
   -> Except String Result
-runBackend globalOpts backendOpts cf = do
+runBackendWithoutSt globalOpts backendOpts cf = do
   st <- initState @target cf globalOpts backendOpts
   return $ flip evalState st $ do
     lexSpec <- lexer @target cf
