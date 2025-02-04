@@ -5,6 +5,7 @@ module BNFC.Check.Backend where
 
 import Control.Monad.Extra (mapMaybeM)
 import Data.Map qualified as Map
+import Data.Set qualified as Set
 
 import BNFC.Backend.CommonInterface.Backend
   ( Backend
@@ -21,7 +22,7 @@ import BNFC.Check.Monad
   ( Check
   , FatalError (BackendInitFailed, RejectedName, RenamingCollides)
   , MonadCheck (..)
-  , Warning (DefineRename, LabelRename)
+  , Warning (CategoryRename, DefineRename, LabelRename)
   )
 import BNFC.Options.GlobalOptions (GlobalOptions)
 import BNFC.Prelude
@@ -36,10 +37,9 @@ checkLBNF
   -> Check (LBNF, BackendState b)
 checkLBNF global local bnf = do
   renamed <-
-    renameLabels (renameLabel @b) bnf >>= renameDefines (renameDefine @b)
-  -- >>= renameCategories (renameCategory @b)
-  -- renameTwo <- renameDefines config renameOne
-  -- renameThree <- renameCategories config renameTwo
+    renameLabels (renameLabel @b) bnf
+      >>= renameDefines (renameDefine @b)
+      >>= renameCategories (renameCategory @b)
   let resultState = runExcept $ initState @b renamed global local
   initialState <- case resultState of
     Left err -> fatalError (BackendInitFailed err)
@@ -57,8 +57,37 @@ checkFeatures
 checkFeatures _ _ s _ = pure s
 
 -- | Renames the labels of the LBNF file according to the label renaming rule
+renameCategories :: Rule -> LBNF -> Check LBNF
+renameCategories rule lbnf = toRename rule cats CategoryRename >>= (foldM folderCat lbnf)
+ where
+  cats :: [WithPosition Text1]
+  cats = uniqify (mapMaybe ebc2 (map (\(c, m) -> WithPosition (fromJust (findPos m)) c) allCats))
+   where
+    uniqify :: [WithPosition Text1] -> [WithPosition Text1]
+    uniqify = Set.toList . Set.fromList
+
+    -- Note: This may not be correct. If we only have coerced categories but no base category, what happens?
+    -- Should we make this unique?
+    ebc2 :: WithPosition Cat -> Maybe (WithPosition Text1)
+    ebc2 wpc = maybeWp (fmap extractBaseCat wpc)
+
+    extractBaseCat :: Cat -> Maybe Text1
+    -- todo: token cats?
+    extractBaseCat (Cat (BaseCat bc)) = Just (fromString1 bc)
+    extractBaseCat (CoerceCat cn _) = Just (fromString1 cn)
+    extractBaseCat _ = Nothing
+
+    allCats :: [(Cat, Map RHS (WithPosition RuleLabel))]
+    allCats = Map.toList (_lbnfParserRules lbnf)
+
+    findPos :: Map a (WithPosition b) -> Maybe Position
+    findPos map = case Map.toList map of
+      [] -> Nothing
+      ((_, x) : _) -> Just $ wpPos x
+
+-- | Renames the labels of the LBNF file according to the label renaming rule
 renameLabels :: Rule -> LBNF -> Check LBNF
-renameLabels rule lbnf = toRename rule labels LabelRename >>= (foldM folder lbnf)
+renameLabels rule lbnf = toRename rule labels LabelRename >>= (foldM folderLabel lbnf)
  where
   labels :: [WithPosition Text1]
   labels = mapMaybe (extractLabel ordinary) (concatMap Map.elems (Map.elems (_lbnfParserRules lbnf)))
@@ -69,7 +98,7 @@ renameLabels rule lbnf = toRename rule labels LabelRename >>= (foldM folder lbnf
 
 -- | Renames the defines of the LBNF file according to the define renaming rule
 renameDefines :: Rule -> LBNF -> Check LBNF
-renameDefines rule lbnf = toRename rule defines DefineRename >>= (foldM folder lbnf)
+renameDefines rule lbnf = toRename rule defines DefineRename >>= (foldM folderLabel lbnf)
  where
   defines :: [WithPosition Text1]
   defines = mapMaybe (extractLabel define) (concatMap Map.elems (Map.elems (_lbnfParserRules lbnf)))
@@ -95,15 +124,21 @@ toRename rule items warning = (flip mapMaybeM) items $ \item -> case decide rule
       >> (pure $ Just (item, new))
   Rejected -> ((atPosition (wpPos item)) (fatalError (RejectedName item)))
 
--- | Foldable version of @renameLabelAndDefine@. Takes LBNF data together with
+folderCat :: LBNF -> (WithPosition Text1, Text1) -> Check LBNF
+folderCat = folder renameCat
+
+folderLabel :: LBNF -> (WithPosition Text1, Text1) -> Check LBNF
+folderLabel = folder renameLabelAndDefine
+
+-- | Foldable version of @renameLabelAndDefine@/@renameCategory@. Takes LBNF data together with
 -- what to rename, and to what, runs @renameLabelAndDefine@ on it and returns
 -- the new LBNF data.
-folder :: LBNF -> (WithPosition Text1, Text1) -> Check LBNF
-folder bnf (oldName, newName) = do
+folder :: (Text1 -> Text1 -> LBNF -> LBNF) -> LBNF -> (WithPosition Text1, Text1) -> Check LBNF
+folder f bnf (oldName, newName) = do
   case Map.lookup (toString1 newName) (_lbnfSignature bnf) of
     Just (WithPosition pos _) -> fatalError (RenamingCollides oldName (WithPosition pos newName))
     Nothing -> pure ()
-  pure $ renameLabelAndDefine (wpThing oldName) newName bnf
+  pure $ f (wpThing oldName) newName bnf
 
 extractLabel
   :: (Label -> Maybe a) -> WithPosition RuleLabel -> Maybe (WithPosition a)
@@ -135,10 +170,17 @@ renameLabelAndDefine from to lbnf =
     }
  where
   newSig = Map.mapKeys ifThen (_lbnfSignature lbnf)
-  newFunc = Map.mapKeys ifThen (_lbnfFunctions lbnf)
+  newFunc = (Map.map (fmap mapFn)) . (Map.mapKeys ifThen) $ (_lbnfFunctions lbnf)
   newAst = Map.map (Map.mapKeys ifThenL) (_lbnfASTRules lbnf)
   newAstAp = Map.map (Map.mapKeys ifThenL) (_lbnfASTRulesAP lbnf)
   newParserRules = Map.map (Map.map (fmap ifThenR)) (_lbnfParserRules lbnf)
+
+  mapFn :: Function -> Function
+  mapFn (Function params exp ty) = Function params (mapExp exp) ty
+
+  mapExp :: Exp -> Exp
+  mapExp (App label ty exps) = App (ifThenL label) ty (map mapExp exps)
+  mapExp e = e
 
   ifThenR :: RuleLabel -> RuleLabel
   ifThenR (RuleLabel origin label) = RuleLabel origin (ifThenL label)
@@ -150,5 +192,91 @@ renameLabelAndDefine from to lbnf =
     x -> x
 
   ifThen :: LabelName -> LabelName
+  ifThen is | is == toString1 from = toString1 to
+  ifThen is = is
+
+-- | Unconditionally changes the name of a category to a new name.
+-- May overwrite names.
+renameCat
+  :: Text1
+  -- ^ The category name to rename
+  -> Text1
+  -- ^ What to rename it to
+  -> LBNF
+  -- ^ The structure in which to rename
+  -> LBNF
+renameCat from to lbnf =
+  lbnf
+    { _lbnfSignature = newSigs
+    , _lbnfFunctions = newFns
+    , _lbnfASTRules = newAST
+    , _lbnfASTRulesAP = newASTAp
+    , _lbnfParserRules = newParser
+    , _lbnfEntryPoints = newEntry
+    , _lbnfTokenDefs = newTokenDefs
+    }
+ where
+  -- Signature, Functions, ASTRules, ASTRulesAp, ParserRules, EntryPoints, TokenDefs
+  newSigs :: Signature
+  newSigs = Map.map (fmap ifThenFT) (_lbnfSignature lbnf)
+
+  newFns :: Functions
+  newFns = Map.map (fmap ifThenFn) (_lbnfFunctions lbnf)
+
+  newAST :: ASTRules
+  newAST = Map.map (Map.map (fmap mapARuleRHS)) . (Map.mapKeys ifThenC) $ (_lbnfASTRules lbnf)
+
+  newASTAp :: ASTRulesAP
+  newASTAp = (Map.map (Map.map m)) . (Map.mapKeys ifThenT) $ (_lbnfASTRulesAP lbnf)
+   where
+    m :: ([Type], (Integer, WithPosition ARHS)) -> ([Type], (Integer, WithPosition ARHS))
+    m (tys, (i, arhs)) = ((map ifThenT tys), (i, fmap mapARHS arhs))
+
+  newParser :: ParserRules
+  newParser = (Map.mapKeys ifThenC) . (Map.map (Map.mapKeys mapARHS)) $ (_lbnfParserRules lbnf)
+
+  newEntry :: EntryPoints
+  newEntry = Map.mapKeys ifThenC (_lbnfEntryPoints lbnf)
+
+  newTokenDefs :: TokenDefs
+  newTokenDefs = Map.mapKeys ifThen (_lbnfTokenDefs lbnf)
+
+  mapARuleRHS :: ARuleRHS -> ARuleRHS
+  mapARuleRHS (ARuleRHS origin parsable rhs) = ARuleRHS origin parsable (mapARHS rhs)
+
+  mapARHS :: RHS' a -> RHS' a
+  mapARHS rhs = map f rhs
+   where
+    f (Terminal a) = Terminal a
+    f (NTerminal cat) = NTerminal (ifThenC cat)
+
+  ifThenFn :: Function -> Function
+  ifThenFn (Function params body ty) = Function (map paramMap params) (expMap body) (ifThenT ty)
+   where
+    paramMap :: Parameter -> Parameter
+    paramMap (Parameter name ty) = Parameter name (ifThenT ty)
+    expMap :: Exp -> Exp
+    expMap (App lab fnty exps) = App lab (ifThenFT fnty) (map expMap exps)
+    expMap e = e
+
+  ifThenFT :: FunType -> FunType
+  ifThenFT (FunType tt at) = FunType (ifThenT tt) (map ifThenT at)
+
+  ifThenT :: Type -> Type
+  ifThenT (BaseType bc) = BaseType (ifThenB bc)
+  ifThenT (ListType lt) = ListType (ifThenT lt)
+
+  ifThenC :: Cat -> Cat
+  -- TODO: What to do with builtins?
+  ifThenC (Cat a) = Cat (ifThenB a)
+  ifThenC (ListCat c) = ifThenC c
+  ifThenC (CoerceCat c i) = CoerceCat (ifThen c) i
+
+  ifThenB :: BaseCat -> BaseCat
+  ifThenB (BaseCat cn) = BaseCat (ifThen cn)
+  -- TODO: What to do with tokens? Need to rename them too?
+  ifThenB others = others
+
+  ifThen :: CatName -> CatName
   ifThen is | is == toString1 from = toString1 to
   ifThen is = is
