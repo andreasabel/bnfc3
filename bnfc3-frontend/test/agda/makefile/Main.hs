@@ -4,7 +4,7 @@ module Main where
 
 import BNFC.Prelude
 
-import BNFC.Main   (bnfcArgs)
+import BNFC.Main (bnfcArgs)
 import Paths_BNFC3 (getDataDir)
 
 main :: IO ()
@@ -13,10 +13,10 @@ main = do
   mapM_ (generate dir) examples
 
 generate :: FilePath -> FilePath -> IO ()
-generate dir testName = bnfcArgs [ "-m", "-o", outDir, fileName, "agda", "-d" ]
-  where
-    fileName = dir </> "examples" </> testName <.> "cf"
-    outDir   = dir </> "test/agda/makefile/makefile-test/files" </> takeBaseName testName
+generate dir testName = bnfcArgs ["-m", "-o", outDir, fileName, "agda", "-d"]
+ where
+  fileName = dir </> "examples" </> testName <.> "cf"
+  outDir = dir </> "test/agda/makefile/makefile-test/files" </> takeBaseName testName
 
 examples :: [String]
 examples =

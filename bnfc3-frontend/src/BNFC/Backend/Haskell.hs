@@ -18,9 +18,9 @@ import BNFC.Backend.Haskell.Lexer
 import BNFC.Backend.Haskell.Makefile
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.Parser
-import BNFC.Backend.Haskell.Test
 import BNFC.Backend.Haskell.Printer
 import BNFC.Backend.Haskell.State
+import BNFC.Backend.Haskell.Test
 
 import Options.Applicative
 
@@ -29,14 +29,18 @@ instance Backend 'TargetHaskell where
   type BackendState 'TargetHaskell = HaskellBackendState
   parseOpts :: Parser HaskellBackendOptions
   parseOpts = haskellOptionsParser
-  initState :: LBNF -> GlobalOptions -> BackendOptions 'TargetHaskell -> Except String (BackendState 'TargetHaskell)
+  initState
+    :: LBNF
+    -> GlobalOptions
+    -> BackendOptions 'TargetHaskell
+    -> Except String (BackendState 'TargetHaskell)
   initState = haskellInitState
   abstractSyntax :: LBNF -> State (BackendState 'TargetHaskell) Result
   abstractSyntax lbnf = do
     st <- get
     if gadt $ haskellOpts st
-    then haskellAbstractSyntaxGADT lbnf
-    else haskellAbstractSyntax lbnf
+      then haskellAbstractSyntaxGADT lbnf
+      else haskellAbstractSyntax lbnf
   printer :: LBNF -> State (BackendState 'TargetHaskell) Result
   printer = haskellPrinter
   lexer :: LBNF -> State (BackendState 'TargetHaskell) Result

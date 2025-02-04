@@ -1,15 +1,14 @@
 -- | Entrypoint for the LBNF checker.
-
 module BNFC.Check.Run where
 
-import BNFC.Prelude
 import BNFC.CF
+import BNFC.Prelude
 
-import qualified BNFC.Abs as A
+import BNFC.Abs qualified as A
 
 import BNFC.Check.Monad
-import qualified BNFC.Check.Pass1 as Pass1
-import qualified BNFC.Check.Pass2 as Pass2
+import BNFC.Check.Pass1 qualified as Pass1
+import BNFC.Check.Pass2 qualified as Pass2
 
 checkGrammar :: A.Grammar -> (Warnings, RecoverableErrors, Either PFatalError LBNF)
 checkGrammar grammar = runCheck $ do

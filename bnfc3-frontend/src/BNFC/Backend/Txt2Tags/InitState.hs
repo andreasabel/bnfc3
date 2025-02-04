@@ -9,7 +9,7 @@ import BNFC.Options.GlobalOptions
 
 txt2tagsInitState :: GlobalOptions -> Txt2TagsBackendOptions -> Except String Txt2TagsBackendState
 txt2tagsInitState globalOpts txtOpts = do
-  return $
-    Txt2TagsSt
+  return
+    $ Txt2TagsSt
       globalOpts
       txtOpts

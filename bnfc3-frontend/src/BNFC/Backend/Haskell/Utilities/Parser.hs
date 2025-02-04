@@ -14,8 +14,10 @@ parserCatName c = "p" <> fromString (printCatNamePrec' c)
 
 generateP :: Bool -> Cat -> Doc ()
 generateP functor c =
-  "%name" <+> parserCatName c <> (if functor then "_internal" else emptyDoc) <+>
-  fromString (printCatNamePrec' c)
+  "%name"
+    <+> parserCatName c
+    <> (if functor then "_internal" else emptyDoc)
+    <+> fromString (printCatNamePrec' c)
 
 qualify :: String -> String -> String
 qualify q s
@@ -30,13 +32,13 @@ qualify q s
 --
 -- >>> generatePatterns True [ NTerminal (Cat' (BaseCat 'E':|"xp")), Terminal (Keyword ('+':|[])), NTerminal (Cat' (BaseCat 'E':|"xp")) ]
 -- ("Exp '+' Exp",["(snd $1)","(snd $3)"])
---
-
 generatePatterns :: Bool -> RHS -> (String, [String])
-generatePatterns _       []  = ("{- empty -}", [])
+generatePatterns _ [] = ("{- empty -}", [])
 generatePatterns functor rhs =
   ( unwords $ printRHS rhs
   , [ if functor
       then "(snd $" ++ show i ++ ")"
       else '$' : show i
-      | (i, _) <- filter (isNTerminal . snd) (zip [1 :: Int ..] rhs) ] )
+    | (i, _) <- filter (isNTerminal . snd) (zip [1 :: Int ..] rhs)
+    ]
+  )

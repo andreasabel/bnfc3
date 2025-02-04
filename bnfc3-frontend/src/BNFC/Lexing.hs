@@ -3,7 +3,7 @@ module BNFC.Lexing where
 import BNFC.Types.Regex
 
 import BNFC.Prelude
-import qualified BNFC.Utils.List1 as List1
+import BNFC.Utils.List1 qualified as List1
 
 -- -- | Create regex for multiline comments.
 -- --
@@ -31,7 +31,6 @@ import qualified BNFC.Utils.List1 as List1
 --       , [ (RAny `RMinus` RAlts [x,a]) `RSeq` fromStart            ] -- neither, need to restart
 --       ]
 
-
 -- | Create regex for multiline comments.
 --
 -- >>> debugPrint $ mkRegMultilineComment "<" ">"
@@ -42,11 +41,9 @@ import qualified BNFC.Utils.List1 as List1
 --
 -- >>> debugPrint $ mkRegMultilineComment "<!--" "-->"
 -- {"<!--"}(char-'-')*'-'((char-'-')+'-')*'-'((char-["->"])(char-'-')*'-'((char-'-')+'-')*'-'|'-')*'>'
---
 mkRegMultilineComment :: String -> String -> Regex
 mkRegMultilineComment begin end = joinSteps (rSeqs (RChar . cChar <$> begin)) allSteps
-  where
-
+ where
   -- This handles cases beyond comment terminators such as "*/" and "-->".
   -- In the general but unlikely case, a comment terminator may have
   -- non-trivial internal repetitions, like in "ananas".  While lexing
@@ -63,13 +60,13 @@ mkRegMultilineComment begin end = joinSteps (rSeqs (RChar . cChar <$> begin)) al
   -- The basic idea is to construct the regular expression to recognize
   -- a text not containing @end@ but ending in @end@ from this DFA:
   --
-  -- * DFA-states: the prefixes of @end@, formally @inits end@,
+  -- \* DFA-states: the prefixes of @end@, formally @inits end@,
   --   written a(1..i) for @i <= length end@.
   --
-  -- * Primary transitions ("spine") take us from state a(1..i) (called @ys@)
+  -- \* Primary transitions ("spine") take us from state a(1..i) (called @ys@)
   --   to a(1..i+1) (called @x:ys@), consuming character a(i+1) (called @x@).
   --
-  -- * Fallback transitions take us from state a(1..i) (@ys@) to some previous
+  -- \* Fallback transitions take us from state a(1..i) (@ys@) to some previous
   --   state a(1..j) with j <= i, consuming character @z@=a(j) (unless j=0).
   --   The main condition for fallbacks is a(i-j+2..i)=a(1..j-1) ("suffix = prefix"),
   --   because then we can append a(j) to our truncated history a(i-j+2..i)
@@ -108,72 +105,74 @@ mkRegMultilineComment begin end = joinSteps (rSeqs (RChar . cChar <$> begin)) al
   joinSteps = foldr (flip RSeq)
   -- Transitions of the spine of the automaton, with last transition first in the list.
   allSteps :: [Regex]
-  allSteps = fst $ foldl next ([],[]) end
+  allSteps = fst $ foldl next ([], []) end
 
   -- @next (steps, ys) x@ calculates the next step,
   -- taking us from state @ys@ to state @x:ys@.
-  next :: ([Regex],[Char]) -> Char -> ([Regex],[Char])
+  next :: ([Regex], [Char]) -> Char -> ([Regex], [Char])
   next
-    ( steps  -- [r(i-1,i), ..., r(0,1)], empty if i == 0
-    , ys     -- [a(i),...,a(1)]        , empty if i == 0
-    ) x      -- a(i+1)
-    = (step : steps, x:ys)
-    where
-
-    -- step = r(i,i+1) is the regular expression to go to next state.
-    -- We can idle on state a(1..i) and then take the transition to a(1..i+1).
-    step :: Regex
-    step = RStar idle `RSeq` RChar (cChar x)
-    -- @idle@ presents all the possibilities to stay on the current state
-    -- or fall back to a previous state and then again advance to the present state.
-    -- We consider first the possibility to fall back to the start state a(1..0),
-    -- and then the possibility to fall back to a(1..1), then, to a(1..2), etc.,
-    -- until staying on a(1..i).
-    -- We are obliged to stay as far advanced as possible, we can only fall
-    -- father back if we cannot stay more upfront.
-    -- Transitioning to state a(1..j) is possible if
-    --   * the next character is not x (a(i+1)),
-    --   * the next character is a(j),
-    --   * the last j-1 characters we processed, a(i-j+2..j) are a(1..j-1),
-    --   * we cannot transition to a(1..j+1), a(1..j+2), ..., a(1..i).
-    idle :: Regex
-    idle = foldl RAlt toStart $ map snd possibilities
-      where
-      -- List of possibilities to go back to a previous state upon
-      -- the given character and how to return to the present state.
-      -- We calculate the possibilities in order of:
-      --   * staying on the current state
-      --   * falling back one state
-      --   * falling back two states
-      --   * ...
-      --   * falling back to the start.
-      -- The reason is that falling back further than necessary is not allowed.
-      possibilities :: [(Char,Regex)]
-      possibilities = foldl addPoss [] (zip3 ys conds $ List1.toList $ inits steps)
-      -- Fall back to the beginning and come back to the present state.
-      toStart :: Regex
-      toStart = joinSteps
-        (RChar (CC CAny)
-        `RMinus`
-        rAlts (RChar (cChar x) : map (RChar . cChar . fst) possibilities))
-        steps
-      -- Adding a possiblity on top of the existing ones.
-      addPoss :: [(Char,Regex)] -> (Char,Bool,[Regex]) -> [(Char,Regex)]
-      addPoss
-        poss                -- List of possibilities (a(k),r) of falling back to a(k) and recovering to a(i) via r.
-        (z, cond, stepss)    -- Investigating possibility to fall back to a(1..j) where cond says this is in principle
-                            -- possible if we read @z@, not @x@, and none of the previous possibilities.
-                            -- @steps@ brings us back to the current state (after falling back).
-        | cond, z `notElem` exclude = (z, joinSteps (RChar (cChar z)) stepss) : poss
-        | otherwise = poss
-        where
-        -- To fall back with @z@, we need to exclude the possibility of
-        -- advancing (via character @x@) and falling back less.
-        exclude :: [Char]
-        exclude = x : map fst poss
-      -- Conditions of whether a fallback is in principle possible,
-      -- starting with the state we have been in previously, ending in the first state.
-      -- If we are in state a(1..i), the possibility of falling back to a(1..j)
-      -- is constrained on a(1..j-1) = a(i-j+2..i).
-      conds :: [Bool]
-      conds = zipWith (==) (List1.tail $ List1.reverse $ inits ys) (List1.tail $ tails ys)
+    ( steps -- [r(i-1,i), ..., r(0,1)], empty if i == 0
+      , ys -- [a(i),...,a(1)]        , empty if i == 0
+      )
+    x -- a(i+1)
+      =
+      (step : steps, x : ys)
+     where
+      -- step = r(i,i+1) is the regular expression to go to next state.
+      -- We can idle on state a(1..i) and then take the transition to a(1..i+1).
+      step :: Regex
+      step = RStar idle `RSeq` RChar (cChar x)
+      -- @idle@ presents all the possibilities to stay on the current state
+      -- or fall back to a previous state and then again advance to the present state.
+      -- We consider first the possibility to fall back to the start state a(1..0),
+      -- and then the possibility to fall back to a(1..1), then, to a(1..2), etc.,
+      -- until staying on a(1..i).
+      -- We are obliged to stay as far advanced as possible, we can only fall
+      -- father back if we cannot stay more upfront.
+      -- Transitioning to state a(1..j) is possible if
+      --   * the next character is not x (a(i+1)),
+      --   * the next character is a(j),
+      --   * the last j-1 characters we processed, a(i-j+2..j) are a(1..j-1),
+      --   * we cannot transition to a(1..j+1), a(1..j+2), ..., a(1..i).
+      idle :: Regex
+      idle = foldl RAlt toStart $ map snd possibilities
+       where
+        -- List of possibilities to go back to a previous state upon
+        -- the given character and how to return to the present state.
+        -- We calculate the possibilities in order of:
+        --   * staying on the current state
+        --   * falling back one state
+        --   * falling back two states
+        --   * ...
+        --   * falling back to the start.
+        -- The reason is that falling back further than necessary is not allowed.
+        possibilities :: [(Char, Regex)]
+        possibilities = foldl addPoss [] (zip3 ys conds $ List1.toList $ inits steps)
+        -- Fall back to the beginning and come back to the present state.
+        toStart :: Regex
+        toStart =
+          joinSteps
+            ( RChar (CC CAny)
+                `RMinus` rAlts (RChar (cChar x) : map (RChar . cChar . fst) possibilities)
+            )
+            steps
+        -- Adding a possiblity on top of the existing ones.
+        addPoss :: [(Char, Regex)] -> (Char, Bool, [Regex]) -> [(Char, Regex)]
+        addPoss
+          poss -- List of possibilities (a(k),r) of falling back to a(k) and recovering to a(i) via r.
+          (z, cond, stepss) -- Investigating possibility to fall back to a(1..j) where cond says this is in principle
+          -- possible if we read @z@, not @x@, and none of the previous possibilities.
+          -- @steps@ brings us back to the current state (after falling back).
+            | cond, z `notElem` exclude = (z, joinSteps (RChar (cChar z)) stepss) : poss
+            | otherwise = poss
+           where
+            -- To fall back with @z@, we need to exclude the possibility of
+            -- advancing (via character @x@) and falling back less.
+            exclude :: [Char]
+            exclude = x : map fst poss
+        -- Conditions of whether a fallback is in principle possible,
+        -- starting with the state we have been in previously, ending in the first state.
+        -- If we are in state a(1..i), the possibility of falling back to a(1..j)
+        -- is constrained on a(1..j-1) = a(i-j+2..i).
+        conds :: [Bool]
+        conds = zipWith (==) (List1.tail $ List1.reverse $ inits ys) (List1.tail $ tails ys)

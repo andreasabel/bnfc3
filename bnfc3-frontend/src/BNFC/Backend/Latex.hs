@@ -29,7 +29,8 @@ instance Backend 'TargetLatex where
   type BackendState 'TargetLatex = LatexBackendState
   parseOpts :: Parser LatexBackendOptions
   parseOpts = latexOptionsParser
-  initState :: LBNF -> GlobalOptions -> BackendOptions 'TargetLatex -> Except String (BackendState 'TargetLatex)
+  initState
+    :: LBNF -> GlobalOptions -> BackendOptions 'TargetLatex -> Except String (BackendState 'TargetLatex)
   initState _ globalOpts _ = latexInitState globalOpts
   abstractSyntax :: LBNF -> State (BackendState 'TargetLatex) Result
   abstractSyntax = latex

@@ -1,7 +1,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 
 -- | Haskell's reserved words.
-
 module BNFC.Backend.Haskell.Utilities.ReservedWords where
 
 import BNFC.Prelude
@@ -42,16 +41,15 @@ hsReservedWords =
   ]
 
 -- | Modifier to avoid clashes in definition.
-
 avoidReservedWords :: String -> String
-avoidReservedWords  x
+avoidReservedWords x
   | x `elem` hsReservedWords = x ++ "'"
-  | otherwise                = x
+  | otherwise = x
 
 avoidReservedWordsArgs :: String -> String
 avoidReservedWordsArgs x
   | x `elem` hsReservedWords = x ++ "_"
-  | otherwise                = x
+  | otherwise = x
 
 avoidReservedWords' :: String1 -> String
 avoidReservedWords' = avoidReservedWords . toList
@@ -62,5 +60,5 @@ avoidReservedWordsArgs' = avoidReservedWordsArgs . toList
 avoidReservedWords1 :: String1 -> String1
 avoidReservedWords1 x =
   if toList x `elem` hsReservedWords
-  then x <> ('\'':|[])
-  else x
+    then x <> ('\'' :| [])
+    else x

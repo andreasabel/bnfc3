@@ -9,7 +9,7 @@ import Data.ByteString.Lazy.UTF8 as BS (ByteString, fromString)
 import Test.Tasty
 import Test.Tasty.Golden
 
-import BNFC.Main   (runBnfcArgs)
+import BNFC.Main (runBnfcArgs)
 import Paths_BNFC3 (getDataDir)
 
 import Data.List (stripPrefix)
@@ -29,28 +29,32 @@ checksFail :: FilePath -> FilePath -> TestTree
 checksFail root dir = testGroup "Fail" $ map (checkFile root dir) failChecks
 
 checkFile
-  :: FilePath  -- ^ Data (= root) directory.
-  -> FilePath  -- ^ Testsuite (= base) directory.
-  -> FilePath  -- ^ Path to test file, also serving as test name.
+  :: FilePath
+  -- ^ Data (= root) directory.
+  -> FilePath
+  -- ^ Testsuite (= base) directory.
+  -> FilePath
+  -- ^ Path to test file, also serving as test name.
   -> TestTree
 checkFile root dir name =
   goldenVsString name golden action
-  where
-    file :: FilePath
-    file = root </> dir </> name
-    golden :: FilePath
-    golden = file <.> "golden"
-    action :: IO ByteString
-    action = do
-      let filename = file <.> "cf"
-      ((_, _), msgs) <- runBnfcArgs [ filename, "check"]
-      return $ BS.fromString $ unlines $ map (strip root) $ drop 1 msgs
-    strip :: String -> String -> String
-    strip pref full = fromMaybe full $ stripPrefix pref full
+ where
+  file :: FilePath
+  file = root </> dir </> name
+  golden :: FilePath
+  golden = file <.> "golden"
+  action :: IO ByteString
+  action = do
+    let filename = file <.> "cf"
+    ((_, _), msgs) <- runBnfcArgs [filename, "check"]
+    return $ BS.fromString $ unlines $ map (strip root) $ drop 1 msgs
+  strip :: String -> String -> String
+  strip pref full = fromMaybe full $ stripPrefix pref full
 
 succeedChecks :: [String]
 succeedChecks =
-    map ("succeed" </>)
+  map
+    ("succeed" </>)
     ( [ "CMM"
       , "EmptyToken"
       , "EmptyCommentDelimiter"
@@ -58,15 +62,15 @@ succeedChecks =
       , "DuplicateRHS"
       , "NonUniformList"
       ]
-      ++
-      map ("define" </>)
-        [ "ParameterShouldBeLowerCase"
-        , "ShadowingParameter"
-        , "ShadowedByParameter"
-        ]
+        ++ map
+          ("define" </>)
+          [ "ParameterShouldBeLowerCase"
+          , "ShadowingParameter"
+          , "ShadowedByParameter"
+          ]
     )
-    ++
-    map ("examples" </>)
+    ++ map
+      ("examples" </>)
       [ "Alfa"
       , "C"
       , "C4"
@@ -85,43 +89,44 @@ succeedChecks =
       ]
 
 failChecks :: [String]
-failChecks = map ("fail" </>) $
-  [ "delimiters"
-  , "MixingListAndOrdinary"
-  , "MixingTokenAndRules"
-  , "BothSeparatorAndTerminator"
-  , "EmptyGrammar"
-  , "EmptyToken"
-  , "NullableToken"
-  , "IllformedBlockComment"
-  , "ConflictingLayoutKeyword"
-  , "UndefinedEntryPoint"
-  -- , "CoercionsOfBuiltinCat"
-  , "CoercionsOfCoerceCat"
-  , "CoercionsOfTokenCat"
-  , "UnknownCatName"
-  , "CoerceBuiltinCat"
-  , "CoerceTokenCat"
-  , "DuplicateLabel"
-  , "DuplicateRHS"
-  , "InvalidListRule"
-  , "InvalidListDef"
-  , "InvalidListLabelNil"
-  , "InvalidListLabelCons"
-  , "InvalidListLabelSg"
-  , "InvalidLabelNil"
-  , "InvalidLabelCons"
-  , "InvalidLabelSg"
-  , "InvalidLabelWild"
-  ]
-  ++
-  map ("define" </>)
-    [ "DroppingSpuriousArguments"
-    , "DroppingSpuriousParameters"
-    , "ExpectedVsInferredType"
-    , "IgnoringUndeclaredFunction"
-    , "ListsDontInhabitType"
-    , "MissingArguments"
-    , "NotEnoughParameters"
-    , "UndefinedLabel"
-    ]
+failChecks =
+  map ("fail" </>)
+    $ [ "delimiters"
+      , "MixingListAndOrdinary"
+      , "MixingTokenAndRules"
+      , "BothSeparatorAndTerminator"
+      , "EmptyGrammar"
+      , "EmptyToken"
+      , "NullableToken"
+      , "IllformedBlockComment"
+      , "ConflictingLayoutKeyword"
+      , "UndefinedEntryPoint"
+      , -- , "CoercionsOfBuiltinCat"
+        "CoercionsOfCoerceCat"
+      , "CoercionsOfTokenCat"
+      , "UnknownCatName"
+      , "CoerceBuiltinCat"
+      , "CoerceTokenCat"
+      , "DuplicateLabel"
+      , "DuplicateRHS"
+      , "InvalidListRule"
+      , "InvalidListDef"
+      , "InvalidListLabelNil"
+      , "InvalidListLabelCons"
+      , "InvalidListLabelSg"
+      , "InvalidLabelNil"
+      , "InvalidLabelCons"
+      , "InvalidLabelSg"
+      , "InvalidLabelWild"
+      ]
+    ++ map
+      ("define" </>)
+      [ "DroppingSpuriousArguments"
+      , "DroppingSpuriousParameters"
+      , "ExpectedVsInferredType"
+      , "IgnoringUndeclaredFunction"
+      , "ListsDontInhabitType"
+      , "MissingArguments"
+      , "NotEnoughParameters"
+      , "UndefinedLabel"
+      ]

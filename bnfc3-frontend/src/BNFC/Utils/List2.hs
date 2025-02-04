@@ -1,7 +1,7 @@
 -- BNFC 3
 -- (C) 2021 Andreas Abel
-
-{-# LANGUAGE TypeFamilies #-}  -- for instance IsList
+-- for instance IsList
+{-# LANGUAGE TypeFamilies #-}
 
 -- | Lists of length at least 2.
 --
@@ -10,29 +10,35 @@
 --      import           BNFC.Utils.List2 (List2(List2))
 --      import qualified BNFC.Utils.List2 as List2
 --   @
-
 module BNFC.Utils.List2
   ( module BNFC.Utils.List2
   , module Reexport
   ) where
 
 import Prelude
-  ( Eq, Ord, Show, Functor, Foldable, Traversable
-  , (.), ($), (++)
-  , Bool
+  ( Bool
+  , Eq
+  , Foldable
+  , Functor
+  , Ord
+  , Show
+  , Traversable
   , seq
   , undefined
+  , ($)
+  , (++)
+  , (.)
   )
 
 import Control.DeepSeq
 
-import qualified Data.List          as List
-import qualified Data.List.NonEmpty as List1
-import Data.List.NonEmpty                       ( pattern (:|) )
-import Data.Semigroup                           ( Semigroup(..) )
+import Data.List qualified as List
+import Data.List.NonEmpty (pattern (:|))
+import Data.List.NonEmpty qualified as List1
+import Data.Semigroup (Semigroup (..))
 
-import GHC.Exts                                 ( IsList(..) )
-import qualified GHC.Exts           as Reexport ( toList )
+import GHC.Exts (IsList (..))
+import GHC.Exts qualified as Reexport (toList)
 
 type List1 = List1.NonEmpty
 
@@ -64,10 +70,10 @@ tail1 (List2 _ b cs) = b :| cs
 instance IsList (List2 a) where
   type Item (List2 a) = a
 
-  -- | Unsafe!
+  -- \| Unsafe!
   fromList :: [a] -> List2 a
   fromList (a : b : cs) = List2 a b cs
-  fromList _            = undefined
+  fromList _ = undefined
 
   toList :: List2 a -> [a]
   toList (List2 a b cs) = a : b : cs
@@ -78,19 +84,19 @@ toList1 (List2 a b cs) = a :| b : cs
 -- | Unsafe!
 fromList :: [a] -> List2 a
 fromList (a : b : cs) = List2 a b cs
-fromList _            = undefined
+fromList _ = undefined
 
 -- | Unsafe!
 fromList1 :: List1 a -> List2 a
 fromList1 (a :| b : cs) = List2 a b cs
-fromList1 _             = undefined
+fromList1 _ = undefined
 
 -- | Distinguish whether non-empty list is singleton or has at least 2 elements.
 caseList1 :: List1 a -> (a -> c) -> (List2 a -> c) -> c
-caseList1 (a :| []    ) f _ = f a
+caseList1 (a :| []) f _ = f a
 caseList1 (a :| b : cs) _ g = g $ List2 a b cs
 
-break :: (a -> Bool) -> List2 a -> ([a],[a])
+break :: (a -> Bool) -> List2 a -> ([a], [a])
 break p = List.break p . toList
 
 -- Foldable.elem

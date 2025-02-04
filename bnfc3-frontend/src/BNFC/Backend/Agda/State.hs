@@ -11,13 +11,13 @@ import BNFC.Backend.Agda.Options
 import BNFC.Backend.Haskell.Utilities.Utils
 
 data AgdaBackendState = AgdaSt
-  { globalOpt         :: GlobalOptions
-  , agdaOpts          :: AgdaBackendOptions
+  { globalOpt :: GlobalOptions
+  , agdaOpts :: AgdaBackendOptions
   , lexerParserTokens :: [Token]
-  , hsAstRules        :: AST
-  , agdaAstRules      :: [(Type, [(Label, [Type])])]
-  , parserRules       :: [ParserRuleGroup]
-  , hsFunctions       :: [(LabelName, Function)]
-  , agdaFunctions     :: [(LabelName, Function)]
-  , tokens            :: [(CatName, TokenDef)]
+  , hsAstRules :: AST
+  , agdaAstRules :: [(Type, [(Label, [Type])])]
+  , parserRules :: [ParserRuleGroup]
+  , hsFunctions :: [(LabelName, Function)]
+  , agdaFunctions :: [(LabelName, Function)]
+  , tokens :: [(CatName, TokenDef)]
   }

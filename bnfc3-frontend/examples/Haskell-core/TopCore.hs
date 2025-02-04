@@ -1,11 +1,10 @@
 module Main where
 
-import TestCore
 import ParCore
 import System
+import TestCore
 
 main :: IO ()
 main = do
-  x:_ <- getArgs
+  x : _ <- getArgs
   runFile pModule x
-

@@ -1,14 +1,13 @@
 -- | Decoration: a one-hole functor.
-
 module BNFC.Utils.Decoration where
 
-import Prelude (id, (.), ($), Eq, Ord, Show, Functor(..), (<$>), Foldable, Traversable)
+import Prelude (Eq, Foldable, Functor (..), Ord, Show, Traversable, id, ($), (.), (<$>))
 
-import Control.Applicative ( Const(Const), getConst )
+import Control.Applicative (Const (Const), getConst)
 
 import Data.Bifunctor
-import Data.Functor.Identity
 import Data.Functor.Compose
+import Data.Functor.Identity
 
 -- | A decoration is a functor that is traversable into any functor.
 --
@@ -18,7 +17,6 @@ import Data.Functor.Compose
 --
 --   Minimal complete definition: @traverseF@ or @distributeF@.
 class Functor t => Decoration t where
-
   -- | @traverseF@ is the defining property.
   traverseF :: Functor m => (a -> m b) -> t a -> m (t b)
   traverseF f = distributeF . fmap f
@@ -34,7 +32,7 @@ class Functor t => Decoration t where
   distributeF2 :: Bifunctor m => t (m a b) -> m (t a) (t b)
   distributeF2 = traverseF2 id
 
-  {-# MINIMAL (traverseF | distributeF) , ( traverseF2 | distributeF2) #-}
+  {-# MINIMAL (traverseF | distributeF), (traverseF2 | distributeF2) #-}
 
 -- | Any decoration is traversable with @traverse = traverseF@.
 --   Just like any 'Traversable' is a functor, so is
@@ -48,34 +46,38 @@ dget = getConst . traverseF Const
 
 -- | The identity functor is a decoration.
 instance Decoration Identity where
-  traverseF  f (Identity x) = Identity <$> f x
+  traverseF f (Identity x) = Identity <$> f x
   traverseF2 f (Identity x) = bimap Identity Identity $ f x
 
 -- | Decorations compose.  (Thus, they form a category.)
 instance (Decoration d, Decoration t) => Decoration (Compose d t) where
   -- traverseF . traverseF :: Functor m => (a -> m b) -> d (t a) -> m (d (t a))
-  traverseF  f (Compose x) = Compose <$> traverseF (traverseF f) x
+  traverseF f (Compose x) = Compose <$> traverseF (traverseF f) x
   traverseF2 f (Compose x) = bimap Compose Compose $ traverseF2 (traverseF2 f) x
 
 -- Not a decoration are:
 --
+
 -- * The constant functor.
+
 -- * Maybe.  Can only be traversed into pointed functors.
+
 -- * Other disjoint sum types, like lists etc.
+
 --   (Can only be traversed into Applicative.)
 
 -- | A typical decoration is pairing with some stuff.
 instance Decoration ((,) a) where
-  traverseF  f (a, x) = (a,) <$> f x
+  traverseF f (a, x) = (a,) <$> f x
   traverseF2 f (a, x) = bimap (a,) (a,) $ f x
 
 -- | A proper name for a generic decoration.
 data DecorationT d a = DecorationT
   { decoration :: d
-  , decorated  :: a
+  , decorated :: a
   }
   deriving (Eq, Ord, Show, Functor, Foldable, Traversable)
 
 instance Decoration (DecorationT d) where
-  traverseF  f (DecorationT d x) = DecorationT d <$> f x
+  traverseF f (DecorationT d x) = DecorationT d <$> f x
   traverseF2 f (DecorationT d x) = bimap (DecorationT d) (DecorationT d) $ f x

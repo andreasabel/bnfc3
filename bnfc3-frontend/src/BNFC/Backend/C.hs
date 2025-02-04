@@ -1,5 +1,5 @@
-{-# LANGUAGE TypeFamilies #-}
 {-# LANGUAGE DataKinds #-}
+{-# LANGUAGE TypeFamilies #-}
 
 module BNFC.Backend.C where
 
@@ -18,7 +18,8 @@ instance Backend 'TargetC where
   type BackendState 'TargetC = CBackendState
   parseOpts :: Parser CBackendOptions
   parseOpts = undefined
-  initState  :: LBNF -> GlobalOptions -> BackendOptions 'TargetC -> Except String (BackendState 'TargetC)
+  initState
+    :: LBNF -> GlobalOptions -> BackendOptions 'TargetC -> Except String (BackendState 'TargetC)
   initState = undefined
   abstractSyntax :: LBNF -> State (BackendState 'TargetC) Result
   abstractSyntax = undefined
@@ -37,14 +38,13 @@ newtype CBackendOptions = COpts Bool
 
 cOptionsParser :: Parser CBackendOptions
 cOptionsParser = COpts <$> oLineNumbers
-
-  where
-
-    -- line-numbers option
-    oLineNumbers =
-      switch
-          ( short 'l'
-         <> long "line-numbers"
-         <> help "Add and set line_number field for all syntax classes" )
+ where
+  -- line-numbers option
+  oLineNumbers =
+    switch
+      ( short 'l'
+          <> long "line-numbers"
+          <> help "Add and set line_number field for all syntax classes"
+      )
 
 data CBackendState

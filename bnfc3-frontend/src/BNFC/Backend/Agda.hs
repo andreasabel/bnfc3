@@ -17,9 +17,9 @@ import BNFC.Backend.Agda.Lexer
 import BNFC.Backend.Agda.Makefile
 import BNFC.Backend.Agda.Options
 import BNFC.Backend.Agda.Parser
-import BNFC.Backend.Agda.Test
 import BNFC.Backend.Agda.Printer
 import BNFC.Backend.Agda.State
+import BNFC.Backend.Agda.Test
 
 import Options.Applicative
 
@@ -28,7 +28,8 @@ instance Backend 'TargetAgda where
   type BackendState 'TargetAgda = AgdaBackendState
   parseOpts :: Parser AgdaBackendOptions
   parseOpts = agdaOptionsParser
-  initState :: LBNF -> GlobalOptions -> BackendOptions 'TargetAgda -> Except String (BackendState 'TargetAgda)
+  initState
+    :: LBNF -> GlobalOptions -> BackendOptions 'TargetAgda -> Except String (BackendState 'TargetAgda)
   initState = agdaInitState
   abstractSyntax :: LBNF -> State (BackendState 'TargetAgda) Result
   abstractSyntax = agdaAbstractSyntax

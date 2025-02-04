@@ -15,22 +15,22 @@ main = do
   mapM_ (generateGadt dir) examples
 
 generate :: FilePath -> FilePath -> IO ()
-generate dir testName = bnfcArgs [ "-o", outDir, fileName, "haskell", "-d" ]
-  where
-    fileName = dir </> "examples" </> testName <.> "cf"
-    outDir   = dir </> "test/haskell/printer/printer-test/srcNormal"
+generate dir testName = bnfcArgs ["-o", outDir, fileName, "haskell", "-d"]
+ where
+  fileName = dir </> "examples" </> testName <.> "cf"
+  outDir = dir </> "test/haskell/printer/printer-test/srcNormal"
 
 generateFunctor :: FilePath -> FilePath -> IO ()
-generateFunctor dir testName = bnfcArgs [ "-o", outDir, fileName, "haskell", "-d", "--functor" ]
-  where
-    fileName = dir </> "examples" </> testName <.> "cf"
-    outDir   = dir </> "test/haskell/printer/printer-test/srcFunctor"
+generateFunctor dir testName = bnfcArgs ["-o", outDir, fileName, "haskell", "-d", "--functor"]
+ where
+  fileName = dir </> "examples" </> testName <.> "cf"
+  outDir = dir </> "test/haskell/printer/printer-test/srcFunctor"
 
 generateGadt :: FilePath -> FilePath -> IO ()
-generateGadt dir testName = bnfcArgs [ "-o", outDir, fileName, "haskell", "-d", "--gadt" ]
-  where
-    fileName = dir </> "examples" </> testName <.> "cf"
-    outDir   = dir </> "test/haskell/printer/printer-test/srcGadt"
+generateGadt dir testName = bnfcArgs ["-o", outDir, fileName, "haskell", "-d", "--gadt"]
+ where
+  fileName = dir </> "examples" </> testName <.> "cf"
+  outDir = dir </> "test/haskell/printer/printer-test/srcGadt"
 
 examples :: [String]
 examples =

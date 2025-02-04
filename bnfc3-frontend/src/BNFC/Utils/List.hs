@@ -1,5 +1,4 @@
 -- | List utilities
-
 module BNFC.Utils.List where
 
 -- | Alternate elements of first and second lists until one is empty.
@@ -7,5 +6,5 @@ module BNFC.Utils.List where
 --
 -- Specification: @interleave = concat . map (\ (x, y) -> [x, y]) . zip@.
 interleave :: [a] -> [a] -> [a]
-interleave (a:as) (b:bs) = a : b : interleave as bs
+interleave (a : as) (b : bs) = a : b : interleave as bs
 interleave _ _ = []

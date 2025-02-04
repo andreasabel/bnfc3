@@ -1,8 +1,8 @@
 module Features
-  ( supportsDuplicateNames,
-    duplicateNames,
-    supportsLayoutSyntax,
-    layoutSyntaxIf,
+  ( supportsDuplicateNames
+  , duplicateNames
+  , supportsLayoutSyntax
+  , layoutSyntaxIf
   )
 where
 

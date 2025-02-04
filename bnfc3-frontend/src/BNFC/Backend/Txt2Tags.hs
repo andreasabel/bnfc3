@@ -25,7 +25,11 @@ instance Backend 'TargetTxt2Tags where
   type BackendState 'TargetTxt2Tags = Txt2TagsBackendState
   parseOpts :: Parser Txt2TagsBackendOptions
   parseOpts = txt2tagsOptionsParser
-  initState :: LBNF -> GlobalOptions -> BackendOptions 'TargetTxt2Tags -> Except String (BackendState 'TargetTxt2Tags)
+  initState
+    :: LBNF
+    -> GlobalOptions
+    -> BackendOptions 'TargetTxt2Tags
+    -> Except String (BackendState 'TargetTxt2Tags)
   initState _ globalOpts txtopts = txt2tagsInitState globalOpts txtopts
   abstractSyntax :: LBNF -> State (BackendState 'TargetTxt2Tags) Result
   abstractSyntax = txt2tags

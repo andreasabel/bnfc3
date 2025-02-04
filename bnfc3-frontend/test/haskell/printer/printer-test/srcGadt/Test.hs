@@ -7,6 +7,6 @@ import System.Exit (exitFailure)
 final :: Bool -> String -> IO ()
 final absEqual grammar =
   if absEqual
-  then do
-    putStrLn $ "Test was SUCCESSFUL for " ++ grammar
-  else exitFailure
+    then do
+      putStrLn $ "Test was SUCCESSFUL for " ++ grammar
+    else exitFailure

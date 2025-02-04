@@ -7,14 +7,13 @@ import BNFC.Options.GlobalOptions
 import BNFC.Options.InfoOptions
 
 import Options.Applicative
-import qualified Options.Applicative.Help.Pretty as P (vcat, pretty)
+import Options.Applicative.Help.Pretty qualified as P (pretty, vcat)
 
 import System.Environment (getArgs)
 
-
 data Options = Options
   { globalOptions :: GlobalOptions
-  , command       :: Command
+  , command :: Command
   }
 
 programOptions :: Parser Options
@@ -30,15 +29,21 @@ options = options' =<< getArgs
 
 options' :: [String] -> IO Options
 options' args =
-  execParser' args $
-    info (helper <*> versionOption <*> numericVersionOption <*> licenseOption <*> programOptions)
-         (header "The BNF Converter"
-          <> footerDoc (Just foot))
-  where
-    foot = P.vcat $ map P.pretty $ concat
-      [ [ ""
+  execParser' args
+    $ info
+      (helper <*> versionOption <*> numericVersionOption <*> licenseOption <*> programOptions)
+      ( header "The BNF Converter"
+          <> footerDoc (Just foot)
+      )
+ where
+  foot =
+    P.vcat
+      $ map P.pretty
+      $ concat
+        [
+          [ ""
+          ]
         ]
-      ]
 
 type Target = Maybe FilePath
 

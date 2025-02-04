@@ -10,11 +10,11 @@ import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.Utilities.Utils
 
 data HaskellBackendState = HaskellSt
-  { globalOpt         :: GlobalOptions
-  , haskellOpts       :: HaskellBackendOptions
+  { globalOpt :: GlobalOptions
+  , haskellOpts :: HaskellBackendOptions
   , lexerParserTokens :: [Token]
-  , astRules          :: AST
-  , parserRules       :: [ParserRuleGroup]
-  , functions         :: [(LabelName,Function)]
-  , tokens            :: [(CatName,TokenDef)]
+  , astRules :: AST
+  , parserRules :: [ParserRuleGroup]
+  , functions :: [(LabelName, Function)]
+  , tokens :: [(CatName, TokenDef)]
   }

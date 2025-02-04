@@ -8,15 +8,13 @@ import Prettyprinter.Render.String
 type ModuleName = String
 
 -- | Generalization of 'Control.Monad.unless'.
-
 unless :: Monoid m => Bool -> m -> m
 unless False m = m
-unless True  _ = mempty
+unless True _ = mempty
 
 -- | Generalization of 'Control.Monad.when'.
-
 when :: Monoid m => Bool -> m -> m
-when True  m = m
+when True m = m
 when False _ = mempty
 
 prPrec :: Int -> Int -> Doc () -> Doc ()
@@ -26,9 +24,12 @@ docToString :: LayoutOptions -> Doc () -> String
 docToString layoutOpts = renderString . layoutSmart layoutOpts
 
 -- | Replace all occurences of a value by another value
-replace :: (Eq a, Functor f) =>
-           a    -- ^ Value to replace
-        -> a    -- ^ Value to replace it with
-        -> f a
-        -> f a
-replace x y xs = (\z ->  if z == x then y else z) <$> xs
+replace
+  :: (Eq a, Functor f)
+  => a
+  -- ^ Value to replace
+  -> a
+  -- ^ Value to replace it with
+  -> f a
+  -> f a
+replace x y xs = (\z -> if z == x then y else z) <$> xs

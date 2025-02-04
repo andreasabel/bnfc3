@@ -1,5 +1,4 @@
 -- | Info options.
-
 module BNFC.Options.InfoOptions where
 
 import BNFC.Prelude
@@ -10,26 +9,25 @@ import BNFC.Options.Version
 
 import Options.Applicative
 
-
 -- info options
 
 versionOption :: Parser (a -> a)
 versionOption =
   infoOption (unwords versionWords)
-    $  long "version"
+    $ long "version"
     <> help "Show version info."
 
 versionWords :: [String]
-versionWords = [ bnfc, "version", version ]
+versionWords = [bnfc, "version", version]
 
 numericVersionOption :: Parser (a -> a)
 numericVersionOption =
   infoOption version
-    $  long "numeric-version"
+    $ long "numeric-version"
     <> help "Show just version number."
 
 licenseOption :: Parser (a -> a)
 licenseOption =
   infoOption license
-    $  long "license"
+    $ long "license"
     <> help (unwords ["Show", bnfc, "license text."])

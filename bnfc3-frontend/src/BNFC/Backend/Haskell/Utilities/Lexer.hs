@@ -1,5 +1,4 @@
 -- | Utilies for the Haskell lexer specification.
-
 module BNFC.Backend.Haskell.Utilities.Lexer where
 
 import BNFC.Backend.Haskell.Utilities.Utils
@@ -8,32 +7,32 @@ import BNFC.CF
 
 import BNFC.Prelude
 
-import qualified Data.Map    as Map
+import Data.Map qualified as Map
 
 tokenName :: Token -> Doc ()
-tokenName (Builtin BString)  = fromString "TL"
+tokenName (Builtin BString) = fromString "TL"
 tokenName (Builtin BInteger) = fromString "TI"
-tokenName (Builtin BDouble)  = fromString "TD"
-tokenName (Builtin BChar)    = fromString "TC"
-tokenName Identifier         = fromString "TV"
-tokenName (UserDefined s)    = fromString $ ("T_" <>) $ toList s
+tokenName (Builtin BDouble) = fromString "TD"
+tokenName (Builtin BChar) = fromString "TC"
+tokenName Identifier = fromString "TV"
+tokenName (UserDefined s) = fromString $ ("T_" <>) $ toList s
 
 tokenComment :: Token -> Doc ()
-tokenComment (Builtin BString)  =
+tokenComment (Builtin BString) =
   fromString "                     -- ^ String literal."
 tokenComment (Builtin BInteger) =
   fromString "                     -- ^ Integer literal."
-tokenComment (Builtin BDouble)  =
+tokenComment (Builtin BDouble) =
   fromString "                     -- ^ Float literal."
-tokenComment (Builtin BChar)    =
+tokenComment (Builtin BChar) =
   fromString "                     -- ^ Character literal."
-tokenComment Identifier         =
+tokenComment Identifier =
   fromString "                     -- ^ Identifier."
-tokenComment (UserDefined _)    = emptyDoc
+tokenComment (UserDefined _) = emptyDoc
 
 isUserDefined :: Token -> Bool
-isUserDefined (Builtin _)     = False
-isUserDefined Identifier      = False
+isUserDefined (Builtin _) = False
+isUserDefined Identifier = False
 isUserDefined (UserDefined _) = True
 
 --------------------------------------------------------
@@ -45,24 +44,25 @@ isUserDefined (UserDefined _) = True
 -- as symbol.
 unicodeAndSymbols :: LBNF -> [String]
 unicodeAndSymbols lbnf = keywords ++ symbols
-  where
-    -- keywords containing unicode characters
-    keywords :: [String]
-    keywords =
-      toList . theKeyword
-      <$>
-      Map.keys
-        (Map.filterWithKey
-          -- does keyword contain unicode characters?
-          (\k _ -> (not . all isAscii) (theKeyword k))
-          (_lbnfKeywords lbnf))
+ where
+  -- keywords containing unicode characters
+  keywords :: [String]
+  keywords =
+    toList
+      . theKeyword
+      <$> Map.keys
+        ( Map.filterWithKey
+            -- does keyword contain unicode characters?
+            (\k _ -> (not . all isAscii) (theKeyword k))
+            (_lbnfKeywords lbnf)
+        )
 
-    symbols :: [String]
-    symbols = toList . theSymbol <$> Map.keys (_lbnfSymbols lbnf)
+  symbols :: [String]
+  symbols = toList . theSymbol <$> Map.keys (_lbnfSymbols lbnf)
 
 asciiKeywords :: LBNF -> [String]
 asciiKeywords lbnf =
-  toList . theKeyword
-  <$>
-  Map.keys
-    (Map.filterWithKey (\k _-> all isAscii (theKeyword k)) (_lbnfKeywords lbnf))
+  toList
+    . theKeyword
+    <$> Map.keys
+      (Map.filterWithKey (\k _ -> all isAscii (theKeyword k)) (_lbnfKeywords lbnf))

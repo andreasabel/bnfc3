@@ -14,24 +14,27 @@ import BNFC.Prelude
 -- >>> mkRule "main" ["program.exe"] []
 -- main : program.exe
 -- <BLANKLINE>
---
-mkRule :: String   -- ^ The target name.
-       -> [String] -- ^ Dependencies.
-       -> String   -- ^ Recipe.
-       -> Doc ()
+mkRule
+  :: String
+  -- ^ The target name.
+  -> [String]
+  -- ^ Dependencies.
+  -> String
+  -- ^ Recipe.
+  -> Doc ()
 mkRule target dependencies recipe =
   if null recipe
-  then fromString target <+> colon <+> hsep (fromString <$> dependencies)
-  else vsep
-    [ fromString target <+> colon <+> hsep (fromString <$> dependencies)
-    , "\t" <> fromString recipe
-    ]
+    then fromString target <+> colon <+> hsep (fromString <$> dependencies)
+    else
+      vsep
+        [ fromString target <+> colon <+> hsep (fromString <$> dependencies)
+        , "\t" <> fromString recipe
+        ]
 
 -- | Variable assignment.
 --
 -- >>> mkVar "FOO" "bar"
 -- FOO=bar
---
 mkVar :: String -> String -> Doc ()
 mkVar n v = fromString n <> "=" <> fromString v
 
@@ -46,11 +49,9 @@ mkVar n v = fromString n <> "=" <> fromString v
 --     "" -> empty
 --     _ -> text $ refVar m
 
-
 -- | Variable referencing.
 --
 -- >>> refVar "FOO"
 -- "${FOO}"
---
 refVar :: String -> Doc ()
 refVar m = "${" <+> fromString m <+> "}"

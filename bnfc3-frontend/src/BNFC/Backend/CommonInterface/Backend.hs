@@ -29,11 +29,11 @@ class Backend target where
   manifest :: Manifest
 
   parseOpts :: Parser (BackendOptions target)
-  initState ::
-    LBNF ->
-    GlobalOptions ->
-    BackendOptions target ->
-    Except String (BackendState target)
+  initState
+    :: LBNF
+    -> GlobalOptions
+    -> BackendOptions target
+    -> Except String (BackendState target)
   abstractSyntax :: LBNF -> State (BackendState target) Result
   printer :: LBNF -> State (BackendState target) Result
   lexer :: LBNF -> State (BackendState target) Result
@@ -60,13 +60,13 @@ renameType = (prepend ["True", "False"] "T") <> reject (startsWith "foo")
 
 renameLabel = prepend ["True", "False"] "T" -}
 
-runBackend ::
-  forall target.
-  (Backend target) =>
-  GlobalOptions ->
-  BackendOptions target ->
-  LBNF ->
-  Except String Result
+runBackend
+  :: forall target
+   . Backend target
+  => GlobalOptions
+  -> BackendOptions target
+  -> LBNF
+  -> Except String Result
 runBackend globalOpts backendOpts cf = do
   st <- initState @target cf globalOpts backendOpts
   return $ flip evalState st $ do
@@ -86,18 +86,29 @@ runBackend globalOpts backendOpts cf = do
 newtype BackendExecT backend m a = BackendExecT {unBackendExecT :: RWST (BackendEnv backend) [String] (BackendState backend) m a}
   deriving (MonadTrans, MonadWriter [String], Functor, Monad, Applicative)
 
-deriving instance (Backend backend, r ~ BackendOptions backend, Monad m) => MonadReader (GlobalOptions, r) (BackendExecT backend m)
+deriving instance
+  (Backend backend, r ~ BackendOptions backend, Monad m)
+  => MonadReader (GlobalOptions, r) (BackendExecT backend m)
 
-deriving instance (Backend backend, s ~ BackendState backend, Monad m) => MonadState s (BackendExecT backend m)
+deriving instance
+  (Backend backend, s ~ BackendState backend, Monad m) => MonadState s (BackendExecT backend m)
 
 type BackendExec backend a = BackendExecT backend Identity a
 
-runBackendExecT :: BackendExecT backend m a -> BackendEnv backend -> BackendState backend -> m (a, BackendState backend, [String])
+runBackendExecT
+  :: BackendExecT backend m a
+  -> BackendEnv backend
+  -> BackendState backend
+  -> m (a, BackendState backend, [String])
 runBackendExecT = runRWST . unBackendExecT
 
 -- type BackendExec' backend = BackendExec (BackendOptions backend) (BackendState backend)
 
-runBackendExec :: BackendExec backend a -> BackendEnv backend -> BackendState backend -> (a, BackendState backend, [String])
+runBackendExec
+  :: BackendExec backend a
+  -> BackendEnv backend
+  -> BackendState backend
+  -> (a, BackendState backend, [String])
 runBackendExec m e s = runIdentity $ runBackendExecT m e s
 
 type BackendEnv backend = (GlobalOptions, BackendOptions backend)
@@ -113,8 +124,8 @@ type BackendEnv backend = (GlobalOptions, BackendOptions backend)
 data FeatureSupport backend = Supported | Unsupported | Dependent (BackendExec backend Bool) String
 
 data Features backend = Features
-  { duplicateNames :: FeatureSupport backend,
-    layoutSyntax :: FeatureSupport backend
+  { duplicateNames :: FeatureSupport backend
+  , layoutSyntax :: FeatureSupport backend
   }
 
 checkFeature :: FeatureSupport backend -> BackendExec backend Bool

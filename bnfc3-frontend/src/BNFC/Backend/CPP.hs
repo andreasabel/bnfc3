@@ -20,7 +20,8 @@ instance Backend 'TargetCpp where
   type BackendState 'TargetCpp = CppBackendState
   parseOpts :: Parser CppBackendOptions
   parseOpts = undefined
-  initState  :: LBNF -> GlobalOptions -> BackendOptions 'TargetCpp -> Except String (BackendState 'TargetCpp)
+  initState
+    :: LBNF -> GlobalOptions -> BackendOptions 'TargetCpp -> Except String (BackendState 'TargetCpp)
   initState = undefined
   abstractSyntax :: LBNF -> State (BackendState 'TargetCpp) Result
   abstractSyntax = undefined
@@ -37,28 +38,28 @@ instance Backend 'TargetCpp where
 
 data CppBackendOptions = CppOpts
   { lineNumbers :: Bool
-  , nameSpace   :: Maybe String
+  , nameSpace :: Maybe String
   }
 
 cppOptionsParser :: Parser CppBackendOptions
 cppOptionsParser = CppOpts <$> oLineNumbers <*> oNameSpace
+ where
+  -- line-numbers option
+  oLineNumbers =
+    switch
+      ( short 'l'
+          <> long "line-numbers"
+          <> help "Add and set line_number field for all syntax classes"
+      )
 
-  where
-
-    -- line-numbers option
-    oLineNumbers =
-      switch
-          ( short 'l'
-         <> long "line-numbers"
-         <> help "Add and set line_number field for all syntax classes" )
-
-    -- name-space option
-    oNameSpace =
-      optional $
-      strOption
-          ( short 'p'
-         <> long "name-space"
-         <> help "Prepend NAMESPACE to the package/module name"
-         <> metavar "NAMESPACE")
+  -- name-space option
+  oNameSpace =
+    optional
+      $ strOption
+        ( short 'p'
+            <> long "name-space"
+            <> help "Prepend NAMESPACE to the package/module name"
+            <> metavar "NAMESPACE"
+        )
 
 data CppBackendState
