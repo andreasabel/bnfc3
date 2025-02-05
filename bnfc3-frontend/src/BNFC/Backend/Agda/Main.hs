@@ -9,9 +9,9 @@ import BNFC.Backend.Agda.Options
 import BNFC.Backend.Agda.State
 import BNFC.Backend.Common.CF
 import BNFC.Backend.Common.Utils as Utils
-import BNFC.Backend.CommonInterface.Backend
 import BNFC.Backend.Haskell.Utilities.Utils
 import BNFC.CF
+import BNFC.Interface.Backend
 import BNFC.Options.GlobalOptions
 import BNFC.Prelude
 

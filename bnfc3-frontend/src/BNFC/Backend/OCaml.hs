@@ -5,8 +5,8 @@ module BNFC.Backend.OCaml where
 
 import Options.Applicative
 
-import BNFC.Backend.CommonInterface.Backend
 import BNFC.CF
+import BNFC.Interface.Backend
 import BNFC.Options.GlobalOptions
 import BNFC.Options.Target
 import BNFC.Prelude

@@ -4,7 +4,7 @@
 {-# LANGUAGE TypeFamilies #-}
 {-# LANGUAGE UndecidableInstances #-}
 
-module BNFC.Backend.CommonInterface.Backend
+module BNFC.Interface.Backend
   ( Result
   , Backend (..)
   , runBackend
@@ -13,13 +13,15 @@ module BNFC.Backend.CommonInterface.Backend
   , runBackendExecT
   , BackendExec
   , runBackendExec
+  , Features (..)
+  , FeatureSupport (..)
   ) where
 
 import Options.Applicative (Parser)
 
-import BNFC.Backend.CommonInterface.Manifest (Manifest)
-import BNFC.Backend.CommonInterface.Rename (Rule)
 import BNFC.CF
+import BNFC.Interface.Manifest (Manifest)
+import BNFC.Interface.Rename (Rule)
 import BNFC.Options.GlobalOptions
 import BNFC.Prelude
 

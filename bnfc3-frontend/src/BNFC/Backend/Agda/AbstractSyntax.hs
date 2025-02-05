@@ -14,14 +14,14 @@ import BNFC.Backend.Agda.Utilities.Utils
 import BNFC.Backend.Common.AbstractSyntax
 import BNFC.Backend.Common.CF
 import BNFC.Backend.Common.Utils as Utils
-import BNFC.Backend.CommonInterface.Backend
-import BNFC.Backend.CommonInterface.NamedVariables
 import BNFC.Backend.Haskell.AbstractSyntax (cf2abs)
 import BNFC.Backend.Haskell.CF
 import BNFC.Backend.Haskell.Options (TokenText (..))
 import BNFC.Backend.Haskell.Template (cf2template)
 import BNFC.Backend.Haskell.Utilities.Utils
 import BNFC.CF
+import BNFC.Interface.Backend
+import BNFC.Interface.NamedVariables
 import BNFC.Options.GlobalOptions
 import BNFC.Prelude
 import BNFC.Utils.List1 qualified as List1

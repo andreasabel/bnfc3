@@ -5,11 +5,11 @@ module BNFC.Backend.Haskell.Layout (cf2layout, haskellLayout) where
 import Data.Map qualified as Map
 
 import BNFC.Backend.Common.Utils as Utils
-import BNFC.Backend.CommonInterface.Backend
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State
 import BNFC.Backend.Haskell.Utilities.Utils
 import BNFC.CF
+import BNFC.Interface.Backend
 import BNFC.Options.GlobalOptions
 import BNFC.Prelude
 
@@ -397,9 +397,9 @@ restOfLayout lbnf =
     vsep
       [ "layoutWords :: [(TokSymbol, LayoutDelimiters)]"
       , "layoutWords = ["
-      , indent 2
-          $ vsep (punctuate comma $ printTuple <$> startSymbols)
-          <+> rbracket
+      , indent 2 $
+          vsep (punctuate comma $ printTuple <$> startSymbols)
+            <+> rbracket
       ]
    where
     printTuple :: (String, Int) -> Doc ()

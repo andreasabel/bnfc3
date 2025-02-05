@@ -4,10 +4,10 @@ module BNFC.Backend.Txt2Tags.Makefile where
 
 import Prettyprinter.Render.String
 
-import BNFC.Backend.CommonInterface.Backend
 import BNFC.Backend.Txt2Tags.Options
 import BNFC.Backend.Txt2Tags.State
 import BNFC.CF
+import BNFC.Interface.Backend
 import BNFC.Options.GlobalOptions
 import BNFC.Prelude
 
@@ -33,7 +33,7 @@ makefileDoc cfName t =
         <> dot
         <> "$(TARGET)"
         <> colon
-        <+> grammar
+          <+> grammar
         <> dot
         <> "t2t"
     , "\ttxt2tags -t" <+> "$(TARGET)" <+> grammar <> dot <> "t2t"

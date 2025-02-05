@@ -5,8 +5,8 @@ module BNFC.Backend.Agda.IOLib (agdaIOLib) where
 import BNFC.Backend.Agda.Options
 import BNFC.Backend.Agda.State
 import BNFC.Backend.Common.Utils as Utils
-import BNFC.Backend.CommonInterface.Backend
 import BNFC.Backend.Haskell.Utilities.Utils
+import BNFC.Interface.Backend
 import BNFC.Options.GlobalOptions
 import BNFC.Prelude
 

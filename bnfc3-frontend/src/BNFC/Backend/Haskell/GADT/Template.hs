@@ -10,11 +10,11 @@ import Data.List (intersperse)
 
 import BNFC.Backend.Common.AbstractSyntax
 import BNFC.Backend.Common.Utils as Utils
-import BNFC.Backend.CommonInterface.Backend
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State
 import BNFC.Backend.Haskell.Utilities.Utils
 import BNFC.CF
+import BNFC.Interface.Backend
 import BNFC.Options.GlobalOptions
 import BNFC.Prelude
 

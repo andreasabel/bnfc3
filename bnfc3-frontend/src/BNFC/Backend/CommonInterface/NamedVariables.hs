@@ -1,7 +1,7 @@
 {-# LANGUAGE CPP #-}
 {-# LANGUAGE OverloadedStrings #-}
 
-module BNFC.Backend.CommonInterface.NamedVariables where
+module BNFC.Interface.NamedVariables where
 
 import Control.Arrow (left, (&&&))
 import Data.Map qualified as Map

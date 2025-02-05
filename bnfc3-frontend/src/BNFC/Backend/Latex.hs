@@ -5,12 +5,12 @@ module BNFC.Backend.Latex where
 
 import Options.Applicative
 
-import BNFC.Backend.CommonInterface.Backend
 import BNFC.Backend.Latex.InitState
 import BNFC.Backend.Latex.Latex
 import BNFC.Backend.Latex.Makefile
 import BNFC.Backend.Latex.State
 import BNFC.CF
+import BNFC.Interface.Backend
 import BNFC.Options.GlobalOptions
 import BNFC.Options.Target
 import BNFC.Prelude

@@ -1,4 +1,4 @@
-module BNFC.Backend.CommonInterface.OOAbstractSyntax where
+module BNFC.Interface.OOAbstractSyntax where
 
 import Data.Map qualified as Map
 

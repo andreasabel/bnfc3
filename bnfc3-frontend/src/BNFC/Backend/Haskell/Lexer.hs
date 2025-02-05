@@ -8,7 +8,6 @@ import Data.Map qualified as Map
 import BNFC.Backend.Common.CF
 import BNFC.Backend.Common.StringUtils (escapeChars)
 import BNFC.Backend.Common.Utils as Utils
-import BNFC.Backend.CommonInterface.Backend
 import BNFC.Backend.Haskell.CF
 import BNFC.Backend.Haskell.Layout
 import BNFC.Backend.Haskell.Options
@@ -16,6 +15,7 @@ import BNFC.Backend.Haskell.State
 import BNFC.Backend.Haskell.Utilities.Lexer
 import BNFC.Backend.Haskell.Utilities.Utils
 import BNFC.CF
+import BNFC.Interface.Backend
 import BNFC.Lexing
 import BNFC.Options.GlobalOptions
 import BNFC.Prelude

@@ -1,4 +1,4 @@
-module Features
+module BNFC.Interface.Features
   ( supportsDuplicateNames
   , duplicateNames
   , supportsLayoutSyntax
@@ -6,7 +6,8 @@ module Features
   )
 where
 
-import BNFC.Backend.CommonInterface.Backend (Backend, BackendExec)
+import BNFC.Interface.Backend (Backend, BackendExec, FeatureSupport (..), Features (..))
+import BNFC.Prelude
 
 instance Semigroup (FeatureSupport backend) where
   (<>) Supported _ = Supported

@@ -1,14 +1,14 @@
 -- | Backend write module.
 --
 -- Defines useful functions to write the backend output to files.
-module BNFC.Backend.CommonInterface.Write (printFiles, writeFiles) where
+module BNFC.Interface.Write (printFiles, writeFiles) where
 
 import Control.DeepSeq (rnf)
 import System.Directory (createDirectoryIfMissing)
 import System.IO (hClose, hGetContents, openFile, pattern ReadMode)
 import System.IO.Error
 
-import BNFC.Backend.CommonInterface.Backend
+import BNFC.Interface.Backend
 import BNFC.Prelude
 
 printFiles :: FilePath -> Result -> IO ()

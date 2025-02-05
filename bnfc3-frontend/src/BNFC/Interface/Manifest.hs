@@ -1,4 +1,4 @@
-module BNFC.Backend.CommonInterface.Manifest (Manifest (..), BackendKind (..)) where
+module BNFC.Interface.Manifest (Manifest (..), BackendKind (..)) where
 
 import BNFC.Prelude (String)
 

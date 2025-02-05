@@ -14,8 +14,8 @@ import BNFC.Backend.Agda.Parser
 import BNFC.Backend.Agda.Printer
 import BNFC.Backend.Agda.State
 import BNFC.Backend.Agda.Test
-import BNFC.Backend.CommonInterface.Backend
 import BNFC.CF
+import BNFC.Interface.Backend
 import BNFC.Options.GlobalOptions
 import BNFC.Options.Target
 import BNFC.Prelude

@@ -8,10 +8,10 @@ import Data.Map qualified as Map
 
 import BNFC.Backend.Common.CF
 import BNFC.Backend.Common.Utils as Utils
-import BNFC.Backend.CommonInterface.Backend
 import BNFC.Backend.Latex.Latex (reservedWords)
 import BNFC.Backend.Txt2Tags.State
 import BNFC.CF
+import BNFC.Interface.Backend
 import BNFC.Options.GlobalOptions
 import BNFC.Prelude
 import BNFC.Types.Position

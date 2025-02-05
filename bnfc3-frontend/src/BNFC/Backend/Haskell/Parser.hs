@@ -9,9 +9,9 @@ import BNFC.Backend.Common.AbstractSyntax
 import BNFC.Backend.Common.CF
 import BNFC.Backend.Common.StringUtils (escapeChars)
 import BNFC.Backend.Common.Utils as Utils
-import BNFC.Backend.CommonInterface.Backend
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State
+import BNFC.Interface.Backend
 
 import BNFC.Backend.Haskell.CF
 import BNFC.Backend.Haskell.Utilities.Parser

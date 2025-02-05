@@ -1,6 +1,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 
-module BNFC.Backend.CommonInterface.Rename
+module BNFC.Interface.Rename
   ( decide
   , Rule (..)
   , Decision (..)

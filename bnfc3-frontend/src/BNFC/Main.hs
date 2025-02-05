@@ -9,13 +9,13 @@ import System.Exit (die, exitFailure)
 
 import BNFC.Abs (Grammar)
 import BNFC.Backend.Agda ()
-import BNFC.Backend.CommonInterface.Backend
-import BNFC.Backend.CommonInterface.Write
 import BNFC.Backend.Haskell ()
 import BNFC.Backend.Latex ()
 import BNFC.Backend.Txt2Tags ()
 import BNFC.CF
 import BNFC.Check.Run (checkGrammar, checkGrammarNoBackend)
+import BNFC.Interface.Backend
+import BNFC.Interface.Write
 import BNFC.Options (Options (..), getOptInput, getOptInputGo, isDryRun, options')
 import BNFC.Options.Commands
 import BNFC.Options.GlobalOptions

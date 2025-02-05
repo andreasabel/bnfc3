@@ -6,8 +6,8 @@ module BNFC.Backend.CPP where
 
 import Options.Applicative
 
-import BNFC.Backend.CommonInterface.Backend
 import BNFC.CF
+import BNFC.Interface.Backend
 import BNFC.Options.GlobalOptions
 import BNFC.Options.Target
 import BNFC.Prelude
@@ -51,8 +51,8 @@ cppOptionsParser = CppOpts <$> oLineNumbers <*> oNameSpace
 
   -- name-space option
   oNameSpace =
-    optional
-      $ strOption
+    optional $
+      strOption
         ( short 'p'
             <> long "name-space"
             <> help "Prepend NAMESPACE to the package/module name"

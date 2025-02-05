@@ -7,7 +7,14 @@ import Control.Monad.Extra (mapMaybeM)
 import Data.Map qualified as Map
 import Data.Set qualified as Set
 
-import BNFC.Backend.CommonInterface.Backend
+import BNFC.CF
+import BNFC.Check.Monad
+  ( Check
+  , FatalError (BackendInitFailed, RejectedName, RenamingCollides)
+  , MonadCheck (..)
+  , Warning (CategoryRename, DefineRename, LabelRename)
+  )
+import BNFC.Interface.Backend
   ( Backend
   , BackendOptions
   , BackendState
@@ -16,14 +23,7 @@ import BNFC.Backend.CommonInterface.Backend
   , renameDefine
   , renameLabel
   )
-import BNFC.Backend.CommonInterface.Rename
-import BNFC.CF
-import BNFC.Check.Monad
-  ( Check
-  , FatalError (BackendInitFailed, RejectedName, RenamingCollides)
-  , MonadCheck (..)
-  , Warning (CategoryRename, DefineRename, LabelRename)
-  )
+import BNFC.Interface.Rename
 import BNFC.Options.GlobalOptions (GlobalOptions)
 import BNFC.Prelude
 import BNFC.Types.Position
