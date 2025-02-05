@@ -8,6 +8,7 @@ import BNFC.Prelude
 -- | Global options.
 data GlobalOptions = GlobalOptions
   { optVerbose :: Bool
+  , optCheckOnly :: Bool
   , optDryRun :: Bool
   , optForce :: Bool
   , optOutDir :: Maybe FilePath
@@ -22,6 +23,7 @@ globalOptionsParser :: Parser GlobalOptions
 globalOptionsParser =
   GlobalOptions
     <$> oVerbose
+    <*> oCheckOnly
     <*> oDryRun
     <*> oForce
     <*> oOutDir
@@ -34,6 +36,13 @@ globalOptionsParser =
       $ long "force"
       <> short 'f'
       <> help "Continue in spite of errors."
+
+  oCheckOnly =
+    switch
+      $ long "check-only"
+      <> short 'c'
+      <> help
+        "Stop after check phase (which may include backend-compatibility check), without executing the backend phase"
 
   oDryRun =
     switch

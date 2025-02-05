@@ -95,17 +95,23 @@ runSpecialized go bo gr = runWriter $ do
       output "Errors"
       ruler
       tell $ map showError errs
-      return (Nothing, outputDir)
+      failReturn
     else case eitherLBNF of
       Left fatal -> do
         output "Fatal error"
         output (showError fatal)
-        return (Nothing, outputDir)
-      Right (lbnf, st) -> do
-        output "Check complete. Running backend..."
-        let files = runBackend @b go bo st lbnf
-        return (Just files, outputDir)
+        failReturn
+      Right (lbnf, st) ->
+        if optCheckOnly go
+          then do
+            output "Check complete. Not running backend due to --check-only"
+            failReturn
+          else do
+            output "Check complete. Running backend..."
+            let files = runBackend @b go bo st lbnf
+            return (Just files, outputDir)
  where
+  failReturn = return (Nothing, outputDir)
   outputDir = optOutDir go
   output s = tell [s]
   ruler = output $ replicate 70 '-'
@@ -141,32 +147,38 @@ runBnfcGrammarNoBackendCheck opts grammar = runWriter $ do
     tell $ map showError warns
     ruler
   if null errs
-    then do
-      let result = runExcept $ do
-            lbnf <- withExcept showError $ except eitherLBNF
-            case command opts of
-              Check -> return []
-              Agda agdaOpts -> runBackendWithoutSt @'TargetAgda (globalOptions opts) agdaOpts lbnf
-              C _cOpts -> undefined
-              Cpp _cppOpts -> undefined
-              Haskell hsOpts -> runBackendWithoutSt @'TargetHaskell (globalOptions opts) hsOpts lbnf
-              Txt2Tags txt2tagsOpts -> runBackendWithoutSt @'TargetTxt2Tags (globalOptions opts) txt2tagsOpts lbnf
-              Java _javaOpts -> undefined
-              Latex latexOpts -> runBackendWithoutSt @'TargetLatex (globalOptions opts) latexOpts lbnf
-              OCaml _ocamlOpts -> undefined
-      case result of
-        Left fatal -> do
-          output "Fatal error:"
-          output fatal
-          return (Nothing, outputDir)
-        Right files -> do
-          return (Just files, outputDir)
+    then
+      if optCheckOnly (globalOptions opts)
+        then do
+          output "Check complete. Not running backend due to --check-only"
+          failReturn
+        else do
+          let result = runExcept $ do
+                lbnf <- withExcept showError $ except eitherLBNF
+                case command opts of
+                  Check -> return []
+                  Agda agdaOpts -> runBackendWithoutSt @'TargetAgda (globalOptions opts) agdaOpts lbnf
+                  C _cOpts -> undefined
+                  Cpp _cppOpts -> undefined
+                  Haskell hsOpts -> runBackendWithoutSt @'TargetHaskell (globalOptions opts) hsOpts lbnf
+                  Txt2Tags txt2tagsOpts -> runBackendWithoutSt @'TargetTxt2Tags (globalOptions opts) txt2tagsOpts lbnf
+                  Java _javaOpts -> undefined
+                  Latex latexOpts -> runBackendWithoutSt @'TargetLatex (globalOptions opts) latexOpts lbnf
+                  OCaml _ocamlOpts -> undefined
+          case result of
+            Left fatal -> do
+              output "Fatal error:"
+              output fatal
+              failReturn
+            Right files -> do
+              return (Just files, outputDir)
     else do
       output "Errors"
       ruler
       tell $ map showError errs
-      return (Nothing, outputDir)
+      failReturn
  where
+  failReturn = return (Nothing, outputDir)
   (warns, errs, eitherLBNF) = checkGrammarNoBackend grammar
   output s = tell [s]
   ruler = output $ replicate 70 '-'
