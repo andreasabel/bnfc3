@@ -121,17 +121,17 @@ runSpecialized go bo gr = runWriter $ do
   showError err = concat [grammarFile, ":", show $ pretty err]
 
 runBnfcGrammar :: Options -> Grammar -> ((Maybe Result, Maybe FilePath), Msgs)
-runBnfcGrammar opts gr =
+runBnfcGrammar opts lbnf =
   case command opts of
-    Check _ -> undefined
-    Agda agdaOpts -> runSpecialized @'TargetAgda go agdaOpts gr
-    C _cOpts -> undefined
-    Cpp _cppOpts -> undefined
-    Haskell hsOpts -> runSpecialized @'TargetHaskell go hsOpts gr
-    Txt2Tags txt2tagsOpts -> runSpecialized @'TargetTxt2Tags go txt2tagsOpts gr
-    Java _javaOpts -> undefined
-    Latex latexOpts -> runSpecialized @'TargetLatex go latexOpts gr
-    OCaml _ocamlOpts -> undefined
+    Check bo -> runSpecialized @'TargetCheck go bo lbnf
+    Agda bo -> runSpecialized @'TargetAgda go bo lbnf
+    C bo -> runSpecialized @'TargetC go bo lbnf
+    Cpp bo -> runSpecialized @'TargetCpp go bo lbnf
+    Haskell bo -> runSpecialized @'TargetHaskell go bo lbnf
+    Txt2Tags bo -> runSpecialized @'TargetTxt2Tags go bo lbnf
+    Java bo -> runSpecialized @'TargetJava go bo lbnf
+    Latex bo -> runSpecialized @'TargetLatex go bo lbnf
+    OCaml bo -> runSpecialized @'TargetOCaml go bo lbnf
  where
   go = globalOptions opts
 
@@ -148,7 +148,7 @@ runBnfcGrammarNoBackendCheck opts grammar = runWriter $ do
     ruler
   if null errs
     then
-      if optCheckOnly (globalOptions opts)
+      if optCheckOnly go
         then do
           output "Check complete. Not running backend due to --check-only"
           failReturn
@@ -156,15 +156,15 @@ runBnfcGrammarNoBackendCheck opts grammar = runWriter $ do
           let result = runExcept $ do
                 lbnf <- withExcept showError $ except eitherLBNF
                 case command opts of
-                  Check _ -> return []
-                  Agda agdaOpts -> runBackendWithoutSt @'TargetAgda (globalOptions opts) agdaOpts lbnf
-                  C _cOpts -> undefined
-                  Cpp _cppOpts -> undefined
-                  Haskell hsOpts -> runBackendWithoutSt @'TargetHaskell (globalOptions opts) hsOpts lbnf
-                  Txt2Tags txt2tagsOpts -> runBackendWithoutSt @'TargetTxt2Tags (globalOptions opts) txt2tagsOpts lbnf
-                  Java _javaOpts -> undefined
-                  Latex latexOpts -> runBackendWithoutSt @'TargetLatex (globalOptions opts) latexOpts lbnf
-                  OCaml _ocamlOpts -> undefined
+                  Check bo -> runBackendWithoutSt @'TargetCheck go bo lbnf
+                  Agda bo -> runBackendWithoutSt @'TargetAgda go bo lbnf
+                  C bo -> runBackendWithoutSt @'TargetC go bo lbnf
+                  Cpp bo -> runBackendWithoutSt @'TargetCpp go bo lbnf
+                  Haskell bo -> runBackendWithoutSt @'TargetHaskell go bo lbnf
+                  Txt2Tags bo -> runBackendWithoutSt @'TargetTxt2Tags go bo lbnf
+                  Java bo -> runBackendWithoutSt @'TargetJava go bo lbnf
+                  Latex bo -> runBackendWithoutSt @'TargetLatex go bo lbnf
+                  OCaml bo -> runBackendWithoutSt @'TargetOCaml go bo lbnf
           case result of
             Left fatal -> do
               output "Fatal error:"
@@ -178,12 +178,13 @@ runBnfcGrammarNoBackendCheck opts grammar = runWriter $ do
       tell $ map showError errs
       failReturn
  where
+  go = globalOptions opts
   failReturn = return (Nothing, outputDir)
   (warns, errs, eitherLBNF) = checkGrammarNoBackend grammar
   output s = tell [s]
   ruler = output $ replicate 70 '-'
   ruler2 = output $ replicate 70 '='
-  outputDir = optOutDir (globalOptions opts)
+  outputDir = optOutDir go
   grammarFile = getOptInput opts
   showError err = concat [grammarFile, ":", show $ pretty err]
 
