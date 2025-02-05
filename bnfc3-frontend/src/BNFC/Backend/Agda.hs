@@ -16,6 +16,7 @@ import BNFC.Backend.Agda.State
 import BNFC.Backend.Agda.Test
 import BNFC.CF
 import BNFC.Interface.Backend
+import BNFC.Interface.Manifest
 import BNFC.Options.GlobalOptions
 import BNFC.Options.Target
 import BNFC.Prelude
@@ -25,6 +26,15 @@ instance Backend 'TargetAgda where
   type BackendState 'TargetAgda = AgdaBackendState
   parseOpts :: Parser AgdaBackendOptions
   parseOpts = agdaOptionsParser
+
+  manifest =
+    Manifest
+      { name = "Agda"
+      , invokeBy = "agda"
+      , description =
+          "Output Haskell code for use with Alex and Happy together with Agda bindings for AST, parser and printer"
+      , kind = [Parser, Lexer]
+      }
   initState
     :: LBNF -> GlobalOptions -> BackendOptions 'TargetAgda -> Except String (BackendState 'TargetAgda)
   initState = agdaInitState

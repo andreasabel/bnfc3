@@ -123,7 +123,7 @@ runSpecialized go bo gr = runWriter $ do
 runBnfcGrammar :: Options -> Grammar -> ((Maybe Result, Maybe FilePath), Msgs)
 runBnfcGrammar opts gr =
   case command opts of
-    Check -> undefined
+    Check _ -> undefined
     Agda agdaOpts -> runSpecialized @'TargetAgda go agdaOpts gr
     C _cOpts -> undefined
     Cpp _cppOpts -> undefined
@@ -156,7 +156,7 @@ runBnfcGrammarNoBackendCheck opts grammar = runWriter $ do
           let result = runExcept $ do
                 lbnf <- withExcept showError $ except eitherLBNF
                 case command opts of
-                  Check -> return []
+                  Check _ -> return []
                   Agda agdaOpts -> runBackendWithoutSt @'TargetAgda (globalOptions opts) agdaOpts lbnf
                   C _cOpts -> undefined
                   Cpp _cppOpts -> undefined

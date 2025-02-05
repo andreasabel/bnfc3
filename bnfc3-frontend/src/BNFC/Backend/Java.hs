@@ -8,6 +8,7 @@ import Options.Applicative
 
 import BNFC.CF
 import BNFC.Interface.Backend
+import BNFC.Interface.Manifest
 import BNFC.Options.GlobalOptions
 import BNFC.Options.Target
 import BNFC.Prelude
@@ -15,6 +16,13 @@ import BNFC.Prelude
 instance Backend 'TargetJava where
   type BackendOptions 'TargetJava = JavaBackendOptions
   type BackendState 'TargetJava = JavaBackendState
+  manifest =
+    Manifest
+      { name = "Java"
+      , invokeBy = "java"
+      , description = "Output Java code"
+      , kind = [Parser, Lexer]
+      }
   parseOpts :: Parser JavaBackendOptions
   parseOpts = undefined
   initState

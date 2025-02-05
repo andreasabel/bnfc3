@@ -1,62 +1,61 @@
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE DataKinds #-}
+
 -- | Commands Subparsers.
 module BNFC.Options.Commands where
 
+-- Import backend instances
+
+-- Other imports
+import BNFC.Options.CheckBackend ()
 import Options.Applicative
 
-import BNFC.Backend.Agda.Options (AgdaBackendOptions, agdaOptionsParser)
-import BNFC.Backend.C (CBackendOptions, cOptionsParser)
-import BNFC.Backend.CPP (CppBackendOptions, cppOptionsParser)
-import BNFC.Backend.Haskell.Options (HaskellBackendOptions, haskellOptionsParser)
-import BNFC.Backend.Java (JavaBackendOptions, javaOptionsParser)
-import BNFC.Backend.Latex (LatexBackendOptions, latexOptionsParser)
-import BNFC.Backend.OCaml (OcamlBackendOptions, ocamlOptionsParser)
-import BNFC.Backend.Txt2Tags.Options (Txt2TagsBackendOptions, txt2tagsOptionsParser)
+import BNFC.Backend.Agda ()
+import BNFC.Backend.C ()
+import BNFC.Backend.CPP ()
+import BNFC.Backend.Haskell ()
+import BNFC.Backend.Java ()
+import BNFC.Backend.Latex ()
+import BNFC.Backend.OCaml ()
+import BNFC.Backend.Txt2Tags ()
+import BNFC.Interface.Backend
+import BNFC.Interface.Manifest
+import BNFC.Options.Target
 import BNFC.Prelude
 
 -- | subcommands parser.
 commandsParser :: Parser Command
 commandsParser =
   hsubparser
-    ( command "c" (info (C <$> cOptionsParser) (progDesc "Output C code"))
-        <> command "cpp" (info (Cpp <$> cppOptionsParser) (progDesc "Output C++ code"))
-        <> command
-          "haskell"
-          ( info
-              (Haskell <$> haskellOptionsParser)
-              (progDesc "Output Haskell code for use with Alex and Happy")
-          )
-        <> command
-          "agda"
-          ( info
-              (Agda <$> agdaOptionsParser)
-              ( progDesc
-                  "Output Haskell code for use with Alex and Happy together with Agda bindings for AST, parser and printer"
-              )
-          )
-        <> command "java" (info (Java <$> javaOptionsParser) (progDesc "Output Java code"))
-        <> command
-          "latex"
-          ( info
-              (Latex <$> latexOptionsParser)
-              (progDesc "Output LaTeX code to generate a PDF description of the language")
-          )
-        <> command "ocaml" (info (OCaml <$> ocamlOptionsParser) (progDesc "Output Ocaml code"))
-        <> command
-          "txt2tags"
-          ( info
-              (Txt2Tags <$> txt2tagsOptionsParser)
-              (progDesc "Output a text file to feed to txt2tags")
-          )
-        <> command "check" (info (pure Check) (progDesc "Just check the input LBNF file. No output."))
-    )
+    $ (genCommand @'TargetC C)
+    <> (genCommand @'TargetCpp Cpp)
+    <> (genCommand @'TargetHaskell Haskell)
+    <> (genCommand @'TargetAgda Agda)
+    <> (genCommand @'TargetJava Java)
+    <> (genCommand @'TargetLatex Latex)
+    <> (genCommand @'TargetOCaml OCaml)
+    <> (genCommand @'TargetTxt2Tags Txt2Tags)
+    -- <> (genCommand @'TargetCheck Check) -- Somehow I get linker error if I do this the right way?
+    <> command "check" (info (pure (Check ())) (progDesc "Just check the input LBNF file. No output."))
 
 data Command
-  = Agda AgdaBackendOptions
-  | C CBackendOptions
-  | Cpp CppBackendOptions
-  | Haskell HaskellBackendOptions
-  | Java JavaBackendOptions
-  | Latex LatexBackendOptions
-  | OCaml OcamlBackendOptions
-  | Txt2Tags Txt2TagsBackendOptions
-  | Check
+  = Agda (BackendOptions 'TargetAgda)
+  | C (BackendOptions 'TargetC)
+  | Cpp (BackendOptions 'TargetCpp)
+  | Haskell (BackendOptions 'TargetHaskell)
+  | Java (BackendOptions 'TargetJava)
+  | Latex (BackendOptions 'TargetLatex)
+  | OCaml (BackendOptions 'TargetOCaml)
+  | Txt2Tags (BackendOptions 'TargetTxt2Tags)
+  | Check ()
+
+-- \| Check (BackendOptions 'TargetCheck) -- I get linker errors doing this in the right way?
+
+genCommand
+  :: forall b
+   . Backend b
+  => (BackendOptions b -> Command)
+  -> Mod CommandFields Command
+genCommand mc = command (invokeBy mani) (info (mc <$> parseOpts @b) (progDesc . description $ mani))
+ where
+  mani = manifest @b

@@ -8,6 +8,7 @@ import Options.Applicative
 
 import BNFC.CF
 import BNFC.Interface.Backend
+import BNFC.Interface.Manifest
 import BNFC.Options.GlobalOptions
 import BNFC.Options.Target
 import BNFC.Prelude
@@ -15,6 +16,13 @@ import BNFC.Prelude
 instance Backend 'TargetCpp where
   type BackendOptions 'TargetCpp = CppBackendOptions
   type BackendState 'TargetCpp = CppBackendState
+  manifest =
+    Manifest
+      { name = "C++"
+      , invokeBy = "cpp"
+      , description = "Output C++ code"
+      , kind = [Parser, Lexer]
+      }
   parseOpts :: Parser CppBackendOptions
   parseOpts = undefined
   initState

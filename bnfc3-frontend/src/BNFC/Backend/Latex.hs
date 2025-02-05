@@ -11,6 +11,7 @@ import BNFC.Backend.Latex.Makefile
 import BNFC.Backend.Latex.State
 import BNFC.CF
 import BNFC.Interface.Backend
+import BNFC.Interface.Manifest
 import BNFC.Options.GlobalOptions
 import BNFC.Options.Target
 import BNFC.Prelude
@@ -25,6 +26,13 @@ instance Backend 'TargetLatex where
   type BackendState 'TargetLatex = LatexBackendState
   parseOpts :: Parser LatexBackendOptions
   parseOpts = latexOptionsParser
+  manifest =
+    Manifest
+      { name = "LaTeX"
+      , invokeBy = "latex"
+      , description = "Output LaTeX code to generate a PDF description of the language"
+      , kind = [Documentation]
+      }
   initState
     :: LBNF -> GlobalOptions -> BackendOptions 'TargetLatex -> Except String (BackendState 'TargetLatex)
   initState _ globalOpts _ = latexInitState globalOpts

@@ -13,6 +13,7 @@ import BNFC.Backend.Txt2Tags.State
 import BNFC.Backend.Txt2Tags.Txt2Tags
 import BNFC.CF
 import BNFC.Interface.Backend
+import BNFC.Interface.Manifest
 import BNFC.Options.GlobalOptions
 import BNFC.Options.Target
 import BNFC.Prelude
@@ -20,6 +21,13 @@ import BNFC.Prelude
 instance Backend 'TargetTxt2Tags where
   type BackendOptions 'TargetTxt2Tags = Txt2TagsBackendOptions
   type BackendState 'TargetTxt2Tags = Txt2TagsBackendState
+  manifest =
+    Manifest
+      { name = "Txt2Tags"
+      , invokeBy = "txt2tags"
+      , description = "Output a text file to feed to txt2tags"
+      , kind = [Documentation]
+      }
   parseOpts :: Parser Txt2TagsBackendOptions
   parseOpts = txt2tagsOptionsParser
   initState

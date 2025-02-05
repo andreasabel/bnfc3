@@ -7,6 +7,7 @@ import Options.Applicative
 
 import BNFC.CF
 import BNFC.Interface.Backend
+import BNFC.Interface.Manifest
 import BNFC.Options.GlobalOptions
 import BNFC.Options.Target
 import BNFC.Prelude
@@ -14,6 +15,13 @@ import BNFC.Prelude
 instance Backend 'TargetOCaml where
   type BackendOptions 'TargetOCaml = OcamlBackendOptions
   type BackendState 'TargetOCaml = OcamlBackendState
+  manifest =
+    Manifest
+      { name = "OCaml"
+      , invokeBy = "ocaml"
+      , description = "Output OCaml code"
+      , kind = [Parser, Lexer]
+      }
   parseOpts :: Parser OcamlBackendOptions
   parseOpts = undefined
   initState

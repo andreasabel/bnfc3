@@ -7,6 +7,7 @@ import Options.Applicative
 
 import BNFC.CF
 import BNFC.Interface.Backend
+import BNFC.Interface.Manifest
 import BNFC.Options.GlobalOptions
 import BNFC.Options.Target
 import BNFC.Prelude
@@ -14,6 +15,15 @@ import BNFC.Prelude
 instance Backend 'TargetC where
   type BackendOptions 'TargetC = CBackendOptions
   type BackendState 'TargetC = CBackendState
+
+  manifest =
+    Manifest
+      { name = "C"
+      , invokeBy = "c"
+      , description = "Output C code"
+      , kind = [Parser, Lexer]
+      }
+
   parseOpts :: Parser CBackendOptions
   parseOpts = undefined
   initState
