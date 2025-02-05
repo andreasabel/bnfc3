@@ -155,6 +155,7 @@ library
         BNFC.Interface.NamedVariables
         BNFC.Interface.OOAbstractSyntax
         BNFC.Interface.Rename
+        BNFC.Interface.Rename.Constituents
         BNFC.Interface.Rename.Decision
         BNFC.Interface.Rename.Pattern
         BNFC.Interface.Rename.Rule
