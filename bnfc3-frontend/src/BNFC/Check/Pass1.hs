@@ -104,7 +104,7 @@ checkDef def =
     A.Separator (Just p) _ cat s -> may (useCats cat >> addKeywords (p, s)) =<< addListCat p cat
     A.Terminator (Just p) _ cat s -> may (useCats cat >> addKeywords (p, s)) =<< addListCat p cat
     A.Delimiters (Just p) _ _ _ _ _ -> failure p DelimitersNotSupported
-    A.Coercions (Just p) x n -> may (addKeywords [(p, "("), (p, ")")]) =<< addCoercions p x n
+    A.Coercions (Just p) x n -> may (addKeywords [(p, "(" :: String), (p, ")")]) =<< addCoercions p x n
     A.Rules (Just p) x rhs ->
       may (useCats rhs >> addKeywords rhs) =<< do
         addCat p (ruleKind RRules) $ identifierToCat x

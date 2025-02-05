@@ -18,7 +18,7 @@ import BNFC.Backend.Haskell.State
 import BNFC.Backend.Haskell.Test
 import BNFC.CF
 import BNFC.Interface.Backend
-import BNFC.Interface.Rename (Pattern (..), Rule (..), Transformation (..))
+import BNFC.Interface.Rename (Pattern (..), Rule (..), Transform (..))
 import BNFC.Options.GlobalOptions
 import BNFC.Options.Target
 import BNFC.Prelude
