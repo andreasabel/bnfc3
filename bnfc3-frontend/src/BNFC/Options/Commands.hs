@@ -4,10 +4,6 @@
 -- | Commands Subparsers.
 module BNFC.Options.Commands where
 
--- Import backend instances
-
--- Other imports
-import BNFC.Options.CheckBackend ()
 import Options.Applicative
 
 import BNFC.Backend.Agda ()
@@ -20,6 +16,7 @@ import BNFC.Backend.OCaml ()
 import BNFC.Backend.Txt2Tags ()
 import BNFC.Interface.Backend
 import BNFC.Interface.Manifest
+import BNFC.Options.CheckBackend ()
 import BNFC.Options.Target
 import BNFC.Prelude
 
@@ -35,8 +32,7 @@ commandsParser =
     <> (genCommand @'TargetLatex Latex)
     <> (genCommand @'TargetOCaml OCaml)
     <> (genCommand @'TargetTxt2Tags Txt2Tags)
-    -- <> (genCommand @'TargetCheck Check) -- Somehow I get linker error if I do this the right way?
-    <> command "check" (info (pure (Check ())) (progDesc "Just check the input LBNF file. No output."))
+    <> (genCommand @'TargetCheck Check)
 
 data Command
   = Agda (BackendOptions 'TargetAgda)
@@ -47,10 +43,9 @@ data Command
   | Latex (BackendOptions 'TargetLatex)
   | OCaml (BackendOptions 'TargetOCaml)
   | Txt2Tags (BackendOptions 'TargetTxt2Tags)
-  | Check ()
+  | Check (BackendOptions 'TargetCheck)
 
--- \| Check (BackendOptions 'TargetCheck) -- I get linker errors doing this in the right way?
-
+-- | Generates a @Mod CommandFields Command@ to be used with Applicative
 genCommand
   :: forall b
    . Backend b

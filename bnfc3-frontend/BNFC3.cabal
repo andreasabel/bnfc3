@@ -110,6 +110,7 @@ library
         -- Entrypoints
         BNFC.Main
         -- Option handling
+        BNFC.Options.CheckBackend
         BNFC.Options.Commands
         BNFC.Options.GlobalOptions
         BNFC.Options.InfoOptions
