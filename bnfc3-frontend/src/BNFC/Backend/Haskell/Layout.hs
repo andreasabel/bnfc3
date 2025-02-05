@@ -397,9 +397,9 @@ restOfLayout lbnf =
     vsep
       [ "layoutWords :: [(TokSymbol, LayoutDelimiters)]"
       , "layoutWords = ["
-      , indent 2 $
-          vsep (punctuate comma $ printTuple <$> startSymbols)
-            <+> rbracket
+      , indent 2
+          $ vsep (punctuate comma $ printTuple <$> startSymbols)
+          <+> rbracket
       ]
    where
     printTuple :: (String, Int) -> Doc ()

@@ -111,11 +111,11 @@ header =
 -- Import categories from Agda AST module.
 importCats :: ModuleName -> [String] -> Doc ()
 importCats agdaAST cats =
-  hang 2 $
-    vsep $
-      ["open import" <+> fromString agdaAST <+> "using"]
-        ++ zipWith (\a b -> fromString $ a ++ b) ("( " : repeat "; ") cats
-        ++ [rparen]
+  hang 2
+    $ vsep
+    $ ["open import" <+> fromString agdaAST <+> "using"]
+    ++ zipWith (\a b -> fromString $ a ++ b) ("( " : repeat "; ") cats
+    ++ [rparen]
 
 eitherErr :: Doc ()
 eitherErr =
@@ -182,4 +182,4 @@ parsers layout parserCats =
         <+> dot
         <+> fromString layoutMod
         <> ".resolveLayout tl"
-          <+> ". myLexer #-}"
+        <+> ". myLexer #-}"

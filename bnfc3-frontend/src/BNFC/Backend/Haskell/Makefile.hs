@@ -47,21 +47,21 @@ makefileDoc
   -> FilePath
   -> Doc ()
 makefileDoc lbnf hsOpts force cfName outDir pathToGrammar =
-  paragraphs $
-    [ header
-    , phonyRule
-    , defaultRule
-    , "# Rules for building the parser."
-    ]
-      ++ Utils.when (isNothing outDir) [bnfcRule]
-      ++ [ happyRule
-         , alexRule
-         , testParserRule
-         , "# Rules for cleaning generated files."
-         , cleanRule
-         , distClean
-         , "# EOF"
-         ]
+  paragraphs
+    $ [ header
+      , phonyRule
+      , defaultRule
+      , "# Rules for building the parser."
+      ]
+    ++ Utils.when (isNothing outDir) [bnfcRule]
+    ++ [ happyRule
+       , alexRule
+       , testParserRule
+       , "# Rules for cleaning generated files."
+       , cleanRule
+       , distClean
+       , "# EOF"
+       ]
  where
   inDirectory :: Bool
   inDirectory = inDir hsOpts
@@ -105,8 +105,8 @@ makefileDoc lbnf hsOpts force cfName outDir pathToGrammar =
     target = unwords [absSintax, lexerSpec, parserSpec, parserTest, printer]
 
     recipe =
-      unwords $
-        concat
+      unwords
+        $ concat
           [ [bnfc]
           , ["-f" | force]
           , [pathToGrammar]
@@ -148,9 +148,9 @@ makefileDoc lbnf hsOpts force cfName outDir pathToGrammar =
       | inDirectory =
           if isJust nSpace
             then
-              unwords $
-                executable
-                  : map ((fromJust nSpace </> fstCharUpper cfName </> "*") <>) genHs
+              unwords
+                $ executable
+                : map ((fromJust nSpace </> fstCharUpper cfName </> "*") <>) genHs
             else
               unwords $ executable : map ((fstCharUpper cfName </> "*") <>) genHs
       | isJust nSpace =

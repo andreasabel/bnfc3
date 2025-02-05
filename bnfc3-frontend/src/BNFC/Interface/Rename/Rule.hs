@@ -1,12 +1,12 @@
 module BNFC.Interface.Rename.Rule where
 
+import Data.Map qualified as Map
+
 import BNFC.Interface.Rename.Decision (Decision (..))
 import BNFC.Interface.Rename.Pattern (Pattern, matches)
 import BNFC.Interface.Rename.Transform (Transform, transform)
-import BNFC.Utils.Tuple (traverseBoth)
 import BNFC.Prelude
-
-import Data.Map qualified as Map
+import BNFC.Utils.Tuple (traverseBoth)
 
 decide :: Rule -> Text1 -> Decision
 decide Accept _ = Unchanged

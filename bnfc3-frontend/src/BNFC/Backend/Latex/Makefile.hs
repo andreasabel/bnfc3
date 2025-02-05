@@ -37,10 +37,10 @@ makefileDoc cfName =
         <+> grammar
         <> dot
         <> "pdf"
-          <+> grammar
+        <+> grammar
         <> dot
         <> "aux"
-          <+> grammar
+        <+> grammar
         <> dot
         <> "log"
     , emptyDoc

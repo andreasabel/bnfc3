@@ -7,10 +7,8 @@ import Data.List (intersperse)
 import Data.Map qualified as Map
 
 import BNFC.Backend.Common.CF
-
 -- import BNFC.Backend.Haskell.CF
 import BNFC.Backend.Haskell.Utilities.ReservedWords
-
 import BNFC.CF
 import BNFC.Prelude
 
@@ -41,8 +39,8 @@ data Literal
 
 literalDoc :: Doc ()
 literalDoc =
-  hang 2 $
-    vsep
+  hang 2
+    $ vsep
       [ "data Literal"
       , "= LitChar"
       , "| LitString"
@@ -67,8 +65,8 @@ listcatDoc lstcts = hang 2 $ vsep $ "data ListCat" : constructors
 
 annDoc :: Doc ()
 annDoc =
-  hang 2 $
-    vsep
+  hang 2
+    $ vsep
       [ "data Ann"
       , "= Keyword"
       , "| Literal Literal"
@@ -117,16 +115,16 @@ annotateListCategory =
 
 printAnn :: [String] -> [String] -> [String] -> Doc ()
 printAnn tkns cts lstcts =
-  (vsep . intersperse emptyDoc) $
-    docs
-      ++ [ annDoc
-         , annotateKeyword
-         , annotateLiteral
-         , annotateToken
-         , annotateCategory
-         , annotateListCategory
-         , annToAnsiStyle
-         ]
+  (vsep . intersperse emptyDoc)
+    $ docs
+    ++ [ annDoc
+       , annotateKeyword
+       , annotateLiteral
+       , annotateToken
+       , annotateCategory
+       , annotateListCategory
+       , annToAnsiStyle
+       ]
  where
   tokensDoc = if null tkns then "data Token" else tokenDoc tkns
   catsDoc = if null cts then "data Category" else catDoc cts
@@ -160,8 +158,8 @@ annToAnsiStyle :: Doc ()
 annToAnsiStyle =
   vsep
     [ "annToAnsiStyle :: Doc Ann -> Doc AnsiStyle"
-    , hang 2 $
-        vsep
+    , hang 2
+        $ vsep
           [ "annToAnsiStyle = reAnnotate annToColor"
           , "where"
           , "annToColor :: Ann -> AnsiStyle"
@@ -181,8 +179,8 @@ renderFunction =
     , indent 7 "-> SimpleDocStream AnsiStyle"
     , indent 7 "-> SimpleDocStream AnsiStyle"
     , "render i p = \\case"
-    , indent 2 $
-        vsep
+    , indent 2
+        $ vsep
           [ "SFail                      -> SFail"
           , "SEmpty                     -> SEmpty"
           , "SChar '[' doc              -> char '[' $ render i False doc"

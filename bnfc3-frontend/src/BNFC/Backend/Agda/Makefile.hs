@@ -47,22 +47,22 @@ makefileDoc
   -> FilePath
   -> Doc ()
 makefileDoc lbnf agdaOpts force cfName outDir pathToGrammar =
-  paragraphs $
-    [ header
-    , phonyRule
-    , defaultRule
-    , "# Rules for building the parser."
-    ]
-      ++ Utils.when (isNothing outDir) [bnfcRule]
-      ++ [ happyRule
-         , alexRule
-         , testParserRule
-         , mainRule
-         , "# Rules for cleaning generated files."
-         , cleanRule
-         , distClean
-         , "# EOF"
-         ]
+  paragraphs
+    $ [ header
+      , phonyRule
+      , defaultRule
+      , "# Rules for building the parser."
+      ]
+    ++ Utils.when (isNothing outDir) [bnfcRule]
+    ++ [ happyRule
+       , alexRule
+       , testParserRule
+       , mainRule
+       , "# Rules for cleaning generated files."
+       , cleanRule
+       , distClean
+       , "# EOF"
+       ]
  where
   inDirectory :: Bool
   inDirectory = inDir agdaOpts
@@ -170,10 +170,10 @@ makefileDoc lbnf agdaOpts force cfName outDir pathToGrammar =
       | inDirectory =
           if isJust nSpace
             then
-              unwords $
-                executable
-                  : agdaMainExecutable
-                  : map ((fromJust nSpace </> fstCharUpper cfName </> "*") <>) genHs
+              unwords
+                $ executable
+                : agdaMainExecutable
+                : map ((fromJust nSpace </> fstCharUpper cfName </> "*") <>) genHs
             else
               unwords $ executable : agdaMainExecutable : map ((fstCharUpper cfName </> "*") <>) genHs
       | isJust nSpace =

@@ -4,7 +4,6 @@ module BNFC.Backend.Haskell.Utilities.Parser where
 
 import BNFC.Backend.Common.CF
 import BNFC.CF
-
 import BNFC.Prelude
   ( Bool
   , Doc
@@ -37,7 +36,7 @@ generateP functor c =
   "%name"
     <+> parserCatName c
     <> (if functor then "_internal" else emptyDoc)
-      <+> fromString (printCatNamePrec' c)
+    <+> fromString (printCatNamePrec' c)
 
 qualify :: String -> String -> String
 qualify q s

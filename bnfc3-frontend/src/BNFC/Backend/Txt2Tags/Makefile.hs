@@ -33,7 +33,7 @@ makefileDoc cfName t =
         <> dot
         <> "$(TARGET)"
         <> colon
-          <+> grammar
+        <+> grammar
         <> dot
         <> "t2t"
     , "\ttxt2tags -t" <+> "$(TARGET)" <+> grammar <> dot <> "t2t"

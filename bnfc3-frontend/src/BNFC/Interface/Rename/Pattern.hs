@@ -1,9 +1,9 @@
-module BNFC.Interface.Rename.Pattern (Pattern(..), union, intersection, matches) where
+module BNFC.Interface.Rename.Pattern (Pattern (..), union, intersection, matches) where
 
-import BNFC.Prelude
 import Data.Set qualified as S
 import Data.Text qualified as T
 
+import BNFC.Prelude
 
 data Pattern
   = -- | This pattern matches if the tested text is in the set

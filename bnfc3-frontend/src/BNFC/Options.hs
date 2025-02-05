@@ -30,21 +30,21 @@ options = options' =<< getArgs
 
 options' :: [String] -> IO Options
 options' args =
-  execParser' args $
-    info
+  execParser' args
+    $ info
       (helper <*> versionOption <*> numericVersionOption <*> licenseOption <*> programOptions)
       ( header "The BNF Converter"
           <> footerDoc (Just foot)
       )
  where
   foot =
-    P.vcat $
-      map P.pretty $
-        concat
-          [
-            [ "" :: String
-            ]
+    P.vcat
+      $ map P.pretty
+      $ concat
+        [
+          [ "" :: String
           ]
+        ]
 
 type Target = Maybe FilePath
 

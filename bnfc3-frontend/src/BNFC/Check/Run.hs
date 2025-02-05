@@ -26,7 +26,7 @@ checkGrammar
   -> A.Grammar
   -> (Warnings, RecoverableErrors, Either PFatalError (LBNF, BackendState b))
 checkGrammar go bo grammar =
-  runCheck $
-    Pass1.checkLBNF grammar
-      >>= uncurry Pass2.checkLBNF
-      >>= BackendPass.checkLBNF @b go bo
+  runCheck
+    $ Pass1.checkLBNF grammar
+    >>= uncurry Pass2.checkLBNF
+    >>= BackendPass.checkLBNF @b go bo

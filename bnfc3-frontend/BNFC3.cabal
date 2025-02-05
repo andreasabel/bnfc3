@@ -22,7 +22,7 @@ homepage:           https://bnfc.digitalgrammars.com
 bug-reports:        https://github.com/BNFC/bnfc3/issues
 
 license:            BSD-3-Clause
-license-file:       ../LICENSE
+license-file:       LICENSE
 author:             Andreas Abel and Beatrice Vergani
 maintainer:         bnfc-dev@googlegroups.com
 
@@ -69,6 +69,8 @@ common common-options
       LambdaCase
       NoImplicitPrelude
       PatternSynonyms
+      OverloadedStrings
+      TupleSections
 
     other-extensions:
       CPP
@@ -136,6 +138,7 @@ library
         BNFC.Utils.Singleton
         BNFC.Utils.Panic
         BNFC.Utils.Pretty
+        BNFC.Utils.Tuple
         -- Backend
         -- Backend common functions
         BNFC.Backend.Common.AbstractSyntax
@@ -144,15 +147,20 @@ library
         BNFC.Backend.Common.StringUtils
         BNFC.Backend.Common.Utils
         BNFC.Backend.Common.Xml
-        -- Backend common interface
-        BNFC.Backend.CommonInterface.Backend
-        BNFC.Backend.CommonInterface.Makefile
-        BNFC.Backend.CommonInterface.Manifest
-        BNFC.Backend.CommonInterface.NamedVariables
-        BNFC.Backend.CommonInterface.OOAbstractSyntax
-        BNFC.Backend.CommonInterface.Rename
-        BNFC.Backend.CommonInterface.Write
-        BNFC.Backend.CommonInterface.Types
+        -- Interface
+        BNFC.Interface.Backend
+        BNFC.Interface.Features
+        BNFC.Interface.Makefile
+        BNFC.Interface.Manifest
+        BNFC.Interface.NamedVariables
+        BNFC.Interface.OOAbstractSyntax
+        BNFC.Interface.Rename
+        BNFC.Interface.Rename.Decision
+        BNFC.Interface.Rename.Pattern
+        BNFC.Interface.Rename.Rule
+        BNFC.Interface.Rename.Transform
+        BNFC.Interface.Write
+        BNFC.Interface.Types
         -- Latex backend
         BNFC.Backend.Latex.InitState
         BNFC.Backend.Latex.Latex
