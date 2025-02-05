@@ -2,6 +2,9 @@
 
 module BNFC.Backend.Haskell.GADT.AbstractSyntax where
 
+import BNFC.Backend.Common.CF
+import BNFC.Backend.Haskell.CF
+
 import Data.List (intersperse)
 import Data.Map qualified as Map
 
@@ -48,8 +51,8 @@ cf2abs
   -> TokenText
   -> String
 cf2abs lbnf cfName inDir nameSpace astRules functions toks tokenText =
-  docToString defaultLayoutOptions
-    $ cf2doc lbnf cfName inDir nameSpace astRules functions toks tokenText
+  docToString defaultLayoutOptions $
+    cf2doc lbnf cfName inDir nameSpace astRules functions toks tokenText
 
 cf2doc
   :: LBNF
@@ -62,9 +65,9 @@ cf2doc
   -> TokenText
   -> Doc ()
 cf2doc lbnf cfName inDir nameSpace astRules functions tokens tokenText =
-  paragraphs
-    $ prologue absModule composOpModule hasPosTokens names tokenText emptyTree
-    : toBePrinted
+  paragraphs $
+    prologue absModule composOpModule hasPosTokens names tokenText emptyTree
+      : toBePrinted
  where
   composOpModule = mkModule inDir nameSpace cfName "ComposOp"
   absModule = mkModule inDir nameSpace cfName "Abs"
@@ -161,48 +164,48 @@ prologue absName compOpName hasPosTokens toExport tokenText emptyTree =
  where
   exports :: Doc ()
   exports =
-    tupled
-      $ [if emptyTree then "Tree" else "Tree(..)"] -- parens $ hsep $ intersperse comma $
-      ++ (fromString <$> toExport)
-      ++ ["johnMajorEq", "module" <+> fromString compOpName]
+    tupled $
+      [if emptyTree then "Tree" else "Tree(..)"] -- parens $ hsep $ intersperse comma $
+        ++ (fromString <$> toExport)
+        ++ ["johnMajorEq", "module" <+> fromString compOpName]
 
 pragmas :: Bool -> Doc ()
 pragmas emptyTree =
-  vsep
-    $ ["{-# LANGUAGE GADTs, KindSignatures, DataKinds #-}"]
-    ++ Utils.when emptyTree ["{-# LANGUAGE EmptyCase #-}"]
-    ++ ["{-# LANGUAGE LambdaCase #-}"]
-    ++ [ emptyDoc
-       , "{-# OPTIONS_GHC -fno-warn-unused-binds #-}"
-       , -- unused-local-binds would be sufficient, but parses only from GHC 8.0
-         "{-# OPTIONS_GHC -fno-warn-unused-imports #-}"
-       , "{-# OPTIONS_GHC -fno-warn-unused-matches #-}"
-       , "{-# OPTIONS_GHC -fno-warn-incomplete-patterns #-}"
-       , -- defects of coverage checker, e.g. in 8.2.2, may lead to warning
-         -- about exceeded iterations for pattern match checker
-         "{-# OPTIONS_GHC -fno-warn-overlapping-patterns #-}"
-       ]
+  vsep $
+    ["{-# LANGUAGE GADTs, KindSignatures, DataKinds #-}"]
+      ++ Utils.when emptyTree ["{-# LANGUAGE EmptyCase #-}"]
+      ++ ["{-# LANGUAGE LambdaCase #-}"]
+      ++ [ emptyDoc
+         , "{-# OPTIONS_GHC -fno-warn-unused-binds #-}"
+         , -- unused-local-binds would be sufficient, but parses only from GHC 8.0
+           "{-# OPTIONS_GHC -fno-warn-unused-imports #-}"
+         , "{-# OPTIONS_GHC -fno-warn-unused-matches #-}"
+         , "{-# OPTIONS_GHC -fno-warn-incomplete-patterns #-}"
+         , -- defects of coverage checker, e.g. in 8.2.2, may lead to warning
+           -- about exceeded iterations for pattern match checker
+           "{-# OPTIONS_GHC -fno-warn-overlapping-patterns #-}"
+         ]
 
 imports :: ModuleName -> Bool -> TokenText -> Doc ()
 imports compOpName hasPosTokens tokenText =
-  vsep
-    $ [ "import Prelude ((.), (>), (&&), (==))"
-      , if hasPosTokens
-          then
-            "import Prelude"
-              <+> tupled (fromString <$> ("Int" : ["(.)", "(>)", "(&&)", "(==)"]))
-          else
-            "import Prelude"
-              <+> tupled (fromString <$> ["(.)", "(>)", "(&&)", "(==)"])
-      , "import qualified Prelude as P"
-      , emptyDoc
-      , "import" <+> fromString compOpName
-      ]
-    ++ Utils.when
-      (tokenText == TextToken)
-      [ emptyDoc
-      , tokenTextImport tokenText
-      ]
+  vsep $
+    [ "import Prelude ((.), (>), (&&), (==))"
+    , if hasPosTokens
+        then
+          "import Prelude"
+            <+> tupled (fromString <$> ("Int" : ["(.)", "(>)", "(&&)", "(==)"]))
+        else
+          "import Prelude"
+            <+> tupled (fromString <$> ["(.)", "(>)", "(&&)", "(==)"])
+    , "import qualified Prelude as P"
+    , emptyDoc
+    , "import" <+> fromString compOpName
+    ]
+      ++ Utils.when
+        (tokenText == TextToken)
+        [ emptyDoc
+        , tokenTextImport tokenText
+        ]
 
 -- Dummy types.
 printData
@@ -232,8 +235,8 @@ printTree
 printTree usedBuiltins tokenText astRules tokens =
   vsep
     [ "data Tree (a :: Tag) where"
-    , indent 2
-        $ vsep
+    , indent 2 $
+        vsep
           [ vsep $ catField <$> astRules
           , vsep $ tokenField <$> tokens
           ]
@@ -255,10 +258,10 @@ printTree usedBuiltins tokenText astRules tokens =
 
     printType :: Type -> Doc ()
     printType ty =
-      applyWhen (isListType ty) brackets
-        $ applyWhen (isTypeBuiltin ty) addQualified
-        $ fromString
-        $ printTypeName ty
+      applyWhen (isListType ty) brackets $
+        applyWhen (isTypeBuiltin ty) addQualified $
+          fromString $
+            printTypeName ty
 
     addQualified :: Doc () -> Doc ()
     addQualified name = "P." <> name
@@ -272,26 +275,26 @@ printTree usedBuiltins tokenText astRules tokens =
       <> "P."
       <> tokenTextType tokenText
       <> ") ->"
-      <+> "Tree"
-      <+> (fromString . toList) ("'" ++ toList cName ++ "_")
+        <+> "Tree"
+        <+> (fromString . toList) ("'" ++ toList cName ++ "_")
   tokenField (cName, TokenDef NoPositionToken _ _) =
     (fromString . toList) cName
       <+> "::"
       <> "P."
       <> tokenTextType tokenText
       <> " ->"
-      <+> "Tree"
-      <+> (fromString . toList) ("'" ++ toList cName ++ "_")
+        <+> "Tree"
+        <+> (fromString . toList) ("'" ++ toList cName ++ "_")
 
 -- Compos instances for a category.
 composInstances :: [(Label, ARHS)] -> Doc ()
 composInstances labelsArhss =
-  vsep
-    $ [ "instance Compos Tree where"
-      , indent 2 "compos r a f = \\case"
-      , indent 4 $ vsep $ treeCase <$> filter isTreeType labelsArhss
-      ]
-    ++ Utils.when (not $ all isTreeType labelsArhss) [indent 4 "t -> r t"]
+  vsep $
+    [ "instance Compos Tree where"
+    , indent 2 "compos r a f = \\case"
+    , indent 4 $ vsep $ treeCase <$> filter isTreeType labelsArhss
+    ]
+      ++ Utils.when (not $ all isTreeType labelsArhss) [indent 4 "t -> r t"]
  where
   treeCase :: (Label, ARHS) -> Doc ()
   treeCase (l, arhs) =
@@ -331,11 +334,11 @@ showInstances
 showInstances labelsArhss tokens =
   vsep
     [ "instance P.Show (Tree c) where"
-    , indent 2
-        $ vsep
+    , indent 2 $
+        vsep
           [ "showsPrec n = \\case"
-          , indent 2
-              $ vsep
+          , indent 2 $
+              vsep
                 [ vsep $ tokenInstance <$> tokens
                 , vsep $ catInstance <$> labelsArhss
                 , "where"
@@ -440,9 +443,9 @@ indexes labelsTypes tokNames =
  where
   indexCases :: Doc ()
   indexCases =
-    vsep
-      $ (\(d, i) -> "index" <+> d <+> "=" <+> fromString (show i))
-      <$> zip ((catArg <$> labelsTypes) ++ (tokArg <$> tokNames)) [(1 :: Integer) ..]
+    vsep $
+      (\(d, i) -> "index" <+> d <+> "=" <+> fromString (show i))
+        <$> zip ((catArg <$> labelsTypes) ++ (tokArg <$> tokNames)) [(1 :: Integer) ..]
 
   catArg :: (Label, [Type]) -> Doc ()
   catArg (l, ts) =

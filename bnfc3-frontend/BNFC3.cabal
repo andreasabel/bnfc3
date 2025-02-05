@@ -139,6 +139,7 @@ library
         -- Backend
         -- Backend common functions
         BNFC.Backend.Common.AbstractSyntax
+        BNFC.Backend.Common.CF
         BNFC.Backend.Common.Makefile
         BNFC.Backend.Common.StringUtils
         BNFC.Backend.Common.Utils
@@ -174,6 +175,7 @@ library
         BNFC.Backend.Agda.Utilities.ReservedWords
         -- Haskell backend
         BNFC.Backend.Haskell.AbstractSyntax
+        BNFC.Backend.Haskell.CF
         BNFC.Backend.Haskell.InitState
         BNFC.Backend.Haskell.Layout
         BNFC.Backend.Haskell.Lexer

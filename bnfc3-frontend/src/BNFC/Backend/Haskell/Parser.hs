@@ -6,11 +6,14 @@ import Data.List (intersperse)
 import Data.Map qualified as Map
 
 import BNFC.Backend.Common.AbstractSyntax
+import BNFC.Backend.Common.CF
 import BNFC.Backend.Common.StringUtils (escapeChars)
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.CommonInterface.Backend
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State
+
+import BNFC.Backend.Haskell.CF
 import BNFC.Backend.Haskell.Utilities.Parser
 import BNFC.Backend.Haskell.Utilities.Utils
 import BNFC.CF
@@ -79,6 +82,17 @@ cf2doc lbnf rules cfName inDir nameSpace tokenText tokens functor =
   usedBuiltins :: [String]
   usedBuiltins = toList . printBuiltinCat <$> Map.keys (_lbnfParserBuiltins lbnf)
 
+generatePatterns :: Bool -> RHS -> (String, [String])
+generatePatterns _ [] = ("{- empty -}", [])
+generatePatterns functor rhs =
+  ( unwords $ printRHS rhs
+  , [ if functor
+      then "(snd $" ++ show i ++ ")"
+      else '$' : show i
+    | (i, _) <- filter (isNTerminal . snd) (zip [1 :: Int ..] rhs)
+    ]
+  )
+
 header :: ModuleName -> ModuleName -> ModuleName -> TokenText -> [Cat] -> Doc ()
 header parName absName lexName tokenText entryPoints =
   vsep
@@ -133,8 +147,8 @@ tokensList lbnf tokens functor
   -- Thus, if we have no tokens, do not output anything.
   | Map.null (_lbnfSymbolsKeywords lbnf) && null tokens = emptyDoc
   | otherwise =
-      hang 2
-        $ vsep
+      hang 2 $
+        vsep
           [ "%token"
           , vsep $ printToken <$> Map.toList (_lbnfSymbolsKeywords lbnf)
           , vsep (printSpecialTokens <$> tokens)
@@ -170,9 +184,9 @@ tokensList lbnf tokens functor
 
 specialRules :: LBNF -> ModuleName -> TokenText -> Bool -> [Token] -> Doc ()
 specialRules lbnf absName tokenText functor tks =
-  (vsep . intersperse emptyDoc)
-    $ specialRule lbnf absName tokenText functor
-    <$> tks
+  (vsep . intersperse emptyDoc) $
+    specialRule lbnf absName tokenText functor
+      <$> tks
 
 -- Happy rules for builtin categories, indentifier and user defined tokens.
 specialRule :: LBNF -> ModuleName -> TokenText -> Bool -> Token -> Doc ()
@@ -225,7 +239,7 @@ specialRule lbnf absName tokenText functor t = case t of
               <+> fromString (qualify absName posConstr)
               <+> "(tokenLineCol $1)"
               <> comma
-              <+> mkVal t
+                <+> mkVal t
           )
     | otherwise = mkVal t
 
@@ -307,7 +321,7 @@ printRule absName functor (category, rhs) =
           <+> parens
             ( fromString (qualify absName posType)
                 <> comma
-                <+> qualifiedCat
+                  <+> qualifiedCat
             )
           <+> rbrace
       else lbrace <+> qualifiedCat <+> rbrace
@@ -379,14 +393,14 @@ footer absName usedBuiltins tokenText functor entryPoints =
     , emptyDoc
     , "myLexer ::" <+> tokenTextType tokenText <+> "-> [" <> tokenName <> "]"
     , "myLexer = tokens"
-    , vsep
-        $ emptyDoc
-        : Utils.when
-          functor
-          [ "-- Entrypoints"
-          , emptyDoc
-          , (vsep . intersperse emptyDoc) $ mkParseFun <$> entryPoints
-          ]
+    , vsep $
+        emptyDoc
+          : Utils.when
+            functor
+            [ "-- Entrypoints"
+            , emptyDoc
+            , (vsep . intersperse emptyDoc) $ mkParseFun <$> entryPoints
+            ]
     , rbrace
     ]
  where
@@ -407,3 +421,11 @@ footer absName usedBuiltins tokenText functor entryPoints =
         else fromString (qualify absName (printTypeName (catToType c)))
     catName :: String
     catName = printTypeName (catToType c)
+
+-- | Print rhs @Item@s, both non terminals and terminals.
+printRHS :: [Item' Keyword] -> [String]
+printRHS items = printItem <$> items
+ where
+  printItem :: Item' Keyword -> String
+  printItem (Terminal k) = "'" ++ (escapeChars . toList . theKeyword) k ++ "'"
+  printItem (NTerminal cat) = printCatNamePrec' cat

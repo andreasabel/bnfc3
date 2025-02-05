@@ -6,6 +6,7 @@ module BNFC.Backend.CommonInterface.NamedVariables where
 import Control.Arrow (left, (&&&))
 import Data.Map qualified as Map
 
+import BNFC.Backend.Common.CF
 import BNFC.CF
 import BNFC.Prelude
 import BNFC.Types.Position
@@ -33,6 +34,27 @@ getVars cs = foldl addVar [] (map identCat cs)
           then (t, 1) : addVar' is 2 c
           else i : addVar' is (x + 1) c
       else i : addVar' is n c
+
+-- | When given a list Cat, i.e. '[C]', it removes the square
+-- brackets, and adds the prefix List, i.e. 'ListC'.  (for Happy and
+-- Latex)
+identCat :: Cat -> String
+identCat c@(Cat _) = catToString c
+identCat (ListCat c) = "List" ++ identCat c
+identCat c@(CoerceCat _ _) = catToString c
+
+catToString :: Cat -> String
+catToString = \case
+  Cat b -> printBaseCatName b
+  ListCat c -> printCatName c
+  CoerceCat c i -> toList c ++ show i
+
+-- | When given a list Type, i.e. '[C]', it removes the square
+-- brackets, and adds the prefix List, i.e. 'ListC'.  (for Happy and
+-- Latex)
+identType :: Type -> String
+identType (BaseType b) = printBaseCatName b
+identType (ListType t) = "List" ++ identType t
 
 -- # Create variable names for rules rhs
 -- This is about creating variable names for the right-hand side of rules.

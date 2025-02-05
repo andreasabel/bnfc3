@@ -5,6 +5,7 @@ import Data.Map qualified as Map
 import BNFC.Backend.Agda.Options
 import BNFC.Backend.Agda.State
 import BNFC.Backend.Agda.Utilities.ReservedWords
+import BNFC.Backend.Common.CF
 import BNFC.Backend.Haskell.InitState
 import BNFC.Backend.Haskell.Utilities.InitState
 import BNFC.CF
@@ -20,8 +21,8 @@ agdaInitState lbnf globalOpts agdaOpts = do
       agdaFunctions = processFunctionsAgda hsFunctions
       tokens = sortTokens $ _lbnfTokenDefs lbnf
   hsChecks lbnf
-  return
-    $ AgdaSt
+  return $
+    AgdaSt
       globalOpts
       agdaOpts
       (getTokens lbnf)

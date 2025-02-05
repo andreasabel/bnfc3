@@ -2,6 +2,7 @@
 
 module BNFC.Backend.Haskell.GADT.Utils where
 
+import BNFC.Backend.Common.CF
 import BNFC.Backend.Haskell.Utilities.Utils
 import BNFC.CF
 import BNFC.Prelude

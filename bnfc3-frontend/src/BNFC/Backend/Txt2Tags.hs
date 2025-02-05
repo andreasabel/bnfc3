@@ -5,6 +5,7 @@ module BNFC.Backend.Txt2Tags where
 
 import Options.Applicative
 
+import BNFC.Backend.Common.CF
 import BNFC.Backend.CommonInterface.Backend
 import BNFC.Backend.Txt2Tags.InitState
 import BNFC.Backend.Txt2Tags.Makefile

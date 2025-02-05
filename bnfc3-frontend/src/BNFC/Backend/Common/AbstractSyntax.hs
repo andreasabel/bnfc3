@@ -1,10 +1,10 @@
 -- | Common types and definitions for manipulating abstract syntax in the backends.
 module BNFC.Backend.Common.AbstractSyntax where
 
-import Data.Map qualified as Map
-
+import BNFC.Backend.Common.CF
 import BNFC.CF
 import BNFC.Prelude
+import Data.Map qualified as Map
 
 -- | The abstract syntax is given by a list of types and their 'Constructor's.
 type AST = [(Type, [Constructor])]

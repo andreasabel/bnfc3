@@ -2,6 +2,7 @@ module BNFC.Backend.CommonInterface.OOAbstractSyntax where
 
 import Data.Map qualified as Map
 
+import BNFC.Backend.Common.CF
 import BNFC.CF
 import BNFC.Prelude
 

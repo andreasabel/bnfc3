@@ -2,6 +2,7 @@ module BNFC.Backend.Haskell.InitState where
 
 import Data.Map qualified as Map
 
+import BNFC.Backend.Haskell.CF
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State
 import BNFC.Backend.Haskell.Utilities.InitState
@@ -13,8 +14,8 @@ haskellInitState
   :: LBNF -> GlobalOptions -> HaskellBackendOptions -> Except String HaskellBackendState
 haskellInitState lbnf globalOpts hsOpts = do
   hsChecks lbnf
-  return
-    $ HaskellSt
+  return $
+    HaskellSt
       globalOpts
       hsOpts
       (getTokens lbnf)
@@ -26,14 +27,13 @@ haskellInitState lbnf globalOpts hsOpts = do
 -- | Checks specific of the Haskell language.
 hsChecks :: LBNF -> Except String ()
 hsChecks lbnf = do
-  when usesLayoutStop
-    $
+  when usesLayoutStop $
     -- If a grammar that uses layout has the @layout stop@ pragma,
     -- then it also need to have the @layout@ start one.
-    unless usesLayoutStart
-    $ throwError
-    $ "ERROR: the grammar uses the layout stop pragma,"
-    ++ " but no layout start has been specified"
+    unless usesLayoutStart $
+      throwError $
+        "ERROR: the grammar uses the layout stop pragma,"
+          ++ " but no layout start has been specified"
 
   when (layoutsAreUsed lbnf)
     $
@@ -43,7 +43,7 @@ hsChecks lbnf = do
     $ throwError
     $ unwords
     $ "ERROR: the grammar uses layout, but does not mention symbols"
-    : missingLayoutSymbols
+      : missingLayoutSymbols
  where
   usesLayoutStop = not $ Map.null (_lbnfLayoutStop lbnf)
 

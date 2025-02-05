@@ -14,6 +14,7 @@ import Data.List (sortOn)
 import Data.Map qualified as Map
 
 import BNFC.Backend.Common.AbstractSyntax
+import BNFC.Backend.Haskell.CF
 import BNFC.Backend.Haskell.Utilities.ReservedWords
 import BNFC.Backend.Haskell.Utilities.Utils
 import BNFC.CF
@@ -60,17 +61,17 @@ getTokens lbnf = builtins ++ userDefined
 
   builtins :: [Token]
   builtins =
-    applyWhen hasIdent (Identifier :)
-      $ map Builtin
-      $ Map.keys
-      $ _lbnfParserBuiltins lbnf
+    applyWhen hasIdent (Identifier :) $
+      map Builtin $
+        Map.keys $
+          _lbnfParserBuiltins lbnf
 
   userDefined :: [Token]
   userDefined =
-    map (UserDefined . fst)
-      $ sortTokens
-      $ applyWhen hasIdent (Map.delete ('I' :| "dent"))
-      $ _lbnfTokenDefs lbnf
+    map (UserDefined . fst) $
+      sortTokens $
+        applyWhen hasIdent (Map.delete ('I' :| "dent")) $
+          _lbnfTokenDefs lbnf
 
 -- | Sort functions (define pragma) and avoid reserved words.
 processFunctions :: Functions -> [(LabelName, Function)]

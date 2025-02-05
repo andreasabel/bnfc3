@@ -4,12 +4,91 @@
 -- | The internal representation of LBNF grammars.
 --
 -- Pragmas have been desugared as far as possible.
-module BNFC.CF where
+module BNFC.CF
+  ( PositionToken (..)
+  , Parseable (..)
+  , Separator' (..)
+  , RuleLabel (..)
+  , ARuleRHS (..)
+  , RuleOrigin (..)
+  , RHS
+  , ARHS
+  , AItem
+  , Item' (..)
+  , Label (..)
+  , LabelName
+  , FunType (..)
+  , Type (..)
+  , Exp (..)
+  , Parameter (..)
+  , VarName
+  , Function (..)
+  , BaseCat (..)
+  , BuiltinCat (..)
+  , IdentCat (..)
+  , CatName
+  , Cat' (..)
+  , Cat
+  , BlockComment (..)
+  , LineComment (..)
+  , Symbol (..)
+  , Keyword (..)
+  , TokenDef (..)
+  , LBNF (..)
+  , RHS'
+  , Signature
+  , Functions
+  , ASTRules
+  , ASTRulesAP
+  , ParserRules
+  , EntryPoints
+  , UsedBuiltins
+  , TokenDefs
+  , KeywordUses
+  , SymbolUses
+  , SymbolsKeywords
+  , LineComments
+  , BlockComments
+  , LayoutKeywords
+  , initLBNF
+  , lbnfASTRules
+  , lbnfASTRulesAP
+  , lbnfBlockComments
+  , lbnfEntryPoints
+  , lbnfFunctions
+  , lbnfKeywords
+  , lbnfLayoutStart
+  , lbnfLayoutStop
+  , lbnfLayoutTop
+  , lbnfLineComments
+  , lbnfParserRules
+  , lbnfSignature
+  , lbnfTokenDefs
+  , catToType
+  , catToIdentifier
+  , getCatPrec
+  , builtinCats
+  , printBuiltinCat
+  , printIdentCat
+  , labelFromIdentifier
+  , rhsCats
+  , rhsType
+  , parseBuiltinCat
+  , parseKeyword
+  , parseASeparator
+  , trimSeparator
+  , lookupRHS
+  , tChar
+  , tDouble
+  , tInteger
+  , tString
+  , layoutsAreUsed
+  )
+where
 
 import Data.Map qualified as Map
 import Lens.Micro.TH (makeLenses)
 
-import BNFC.Backend.Common.StringUtils (escapeChars)
 import BNFC.Prelude
 import BNFC.Types.Position
 import BNFC.Types.Regex
@@ -439,101 +518,12 @@ baseCatToIdentifier = \case
   TokenCat x -> x
   BaseCat x -> x
 
--- | Print @CatName@ from @Cat@ in AST generator.
-printCatName :: Cat -> String
-printCatName = \case
-  Cat b -> printBaseCatName b
-  ListCat c -> printCatName c
-  CoerceCat c _ -> toList c
-
-printCatNamePrec :: Cat -> String
-printCatNamePrec = \case
-  Cat b -> printBaseCatName b
-  ListCat c -> printCatNamePrec c
-  CoerceCat c i -> toList c ++ show i
-
-printCatNamePrec' :: Cat -> String
-printCatNamePrec' = \case
-  Cat b -> printBaseCatName b
-  ListCat c -> "List" ++ printCatNamePrec' c
-  CoerceCat c i -> toList c ++ show i
-
-catToString :: Cat -> String
-catToString = \case
-  Cat b -> printBaseCatName b
-  ListCat c -> printCatName c
-  CoerceCat c i -> toList c ++ show i
-
-printBaseCatName :: BaseCat -> String
-printBaseCatName = \case
-  BuiltinCat b -> toList $ printBuiltinCat b
-  IdentCat i -> toList $ printIdentCat i
-  TokenCat c -> toList c
-  BaseCat c -> toList c
-
--- | is @Cat@ coerced?
-isCatCoerced :: Cat -> Bool
-isCatCoerced = \case
-  (Cat _) -> False
-  (ListCat _) -> False
-  (CoerceCat _ _) -> True
-
--- | is @Cat@ list category?
-isCatList :: Cat -> Bool
-isCatList = \case
-  (Cat _) -> False
-  (ListCat _) -> True
-  (CoerceCat _ _) -> False
-
--- | is @Cat@ between used builtins.
-isCatBuiltin :: Cat -> Bool
-isCatBuiltin = \case
-  (Cat bcat) -> case bcat of
-    BuiltinCat _ -> True
-    IdentCat _ -> False
-    TokenCat _ -> False
-    BaseCat _ -> False
-  (ListCat c) -> isCatBuiltin c
-  (CoerceCat _ _) -> False
-
 -- | get @Cat@ coercion number, returns 0 if @Cat@ is not coerced.
 getCatPrec :: Cat -> Integer
 getCatPrec = \case
   (Cat _) -> 0
   (ListCat c) -> getCatPrec c
   (CoerceCat _ i) -> i
-
--- | When given a list Cat, i.e. '[C]', it removes the square
--- brackets, and adds the prefix List, i.e. 'ListC'.  (for Happy and
--- Latex)
-identCat :: Cat -> String
-identCat c@(Cat _) = catToString c
-identCat (ListCat c) = "List" ++ identCat c
-identCat c@(CoerceCat _ _) = catToString c
-
--- Is a @BaseCat@ a builtin category.
-isBuiltin :: BaseCat -> Bool
-isBuiltin = \case
-  BuiltinCat _ -> True
-  IdentCat _ -> False
-  TokenCat _ -> False
-  BaseCat _ -> False
-
--- Is a @BaseCat@ an identifier.
-isIdentifier :: BaseCat -> Bool
-isIdentifier = \case
-  BuiltinCat _ -> False
-  IdentCat _ -> True
-  TokenCat _ -> False
-  BaseCat _ -> False
-
--- Is a @BaseCat@ a token category.
-isToken :: BaseCat -> Bool
-isToken = \case
-  BuiltinCat _ -> False
-  IdentCat _ -> False
-  TokenCat _ -> True
-  BaseCat _ -> False
 
 -- ** Builtin categories
 
@@ -573,37 +563,6 @@ tDouble = BaseType $ BuiltinCat BDouble
 tInteger = BaseType $ BuiltinCat BInteger
 tString = BaseType $ BuiltinCat BString
 
--- ** Types
-
----------------------------------------------------------------------------
-
-printTypeName :: Type -> String
-printTypeName (BaseType b) = printBaseCatName b
-printTypeName (ListType t) = printTypeName t
-
--- | When given a list Type, i.e. '[C]', it removes the square
--- brackets, and adds the prefix List, i.e. 'ListC'.  (for Happy and
--- Latex)
-identType :: Type -> String
-identType (BaseType b) = printBaseCatName b
-identType (ListType t) = "List" ++ identType t
-
-isListType :: Type -> Bool
-isListType (BaseType _) = False
-isListType (ListType _) = True
-
-isBuiltinType :: Type -> Bool
-isBuiltinType (BaseType b) = isBuiltin b
-isBuiltinType (ListType t) = isBuiltinType t
-
-isIdentType :: Type -> Bool
-isIdentType (BaseType b) = isIdentifier b
-isIdentType (ListType t) = isIdentType t
-
-isTokenType :: Type -> Bool
-isTokenType (BaseType b) = isToken b
-isTokenType (ListType t) = isTokenType t
-
 -- ** Labels
 
 ---------------------------------------------------------------------------
@@ -616,121 +575,9 @@ labelFromIdentifier x
  where
   c = List1.head x
 
--- | Print @Label@ name.
-printLabelName :: Label -> String
-printLabelName = \case
-  LId lname -> toList lname
-  LDef lname -> toList lname
-  LWild -> panicName
-  LNil -> panicName
-  LCons -> panicName
-  LSg -> panicName
- where
-  panicName = panic "trying to print name from label with no name"
-
--- Print parser rule name.
-printRuleName :: Label -> String
-printRuleName = \case
-  LId lname -> toList lname
-  LDef lname -> toList lname
-  LWild -> "_"
-  LNil -> "[]"
-  LCons -> "(:)"
-  LSg -> "(:[])"
-
-isDef :: Label -> Bool
-isDef = \case
-  LId _ -> False
-  LDef _ -> True
-  LWild -> False
-  LNil -> False
-  LCons -> False
-  LSg -> False
-
-isCoercion :: Label -> Bool
-isCoercion = \case
-  LId _ -> False
-  LDef _ -> False
-  LWild -> True
-  LNil -> False
-  LCons -> False
-  LSg -> False
-
-isList :: Label -> Bool
-isList = \case
-  LId _ -> False
-  LDef _ -> False
-  LWild -> False
-  LNil -> True
-  LCons -> True
-  LSg -> True
-
--- Will the @Label@ be used to print the AST ?
-isALabel :: Label -> Bool
-isALabel = \case
-  LId _ -> True
-  LDef _ -> False
-  LWild -> False
-  LNil -> False
-  LCons -> False
-  LSg -> False
-
--- Will the @Label@ be used to print the pretty printer ?
-isPLabel :: Label -> Bool
-isPLabel = \case
-  LId _ -> True
-  LDef _ -> False
-  LWild -> False
-  LNil -> True
-  LCons -> True
-  LSg -> True
-
 -- ** RHS
 
 ---------------------------------------------------------------------------
-
--- | Print names of @Cat@ in a rhs.
-printRhsCats :: [Item' a] -> [String]
-printRhsCats = mapMaybe printItemCat
- where
-  printItemCat :: Item' a -> Maybe String
-  printItemCat (Terminal _) = Nothing
-  printItemCat (NTerminal cat) = Just $ printCatName cat
-
--- | Print rhs @Item@s, both non terminals and terminals.
-printRHS :: [Item' Keyword] -> [String]
-printRHS items = printItem <$> items
- where
-  printItem :: Item' Keyword -> String
-  printItem (Terminal k) = "'" ++ (escapeChars . toList . theKeyword) k ++ "'"
-  printItem (NTerminal cat) = printCatNamePrec' cat
-
--- | Get @Cat@s in a rhs.
-getRhsCats :: [Item' a] -> [Cat]
-getRhsCats = mapMaybe getItemCat
- where
-  getItemCat :: Item' a -> Maybe Cat
-  getItemCat (Terminal _) = Nothing
-  getItemCat (NTerminal cat) = Just cat
-
-printItemName :: Item' String1 -> String
-printItemName (Terminal s1) = '"' : (escapeChars . toList) s1 ++ ['"']
-printItemName (NTerminal cat) = printCatNamePrec cat
-
-isNTerminal :: Item' a -> Bool
-isNTerminal (Terminal _) = False
-isNTerminal (NTerminal _) = True
-
-isItemListCat :: Item' a -> Bool
-isItemListCat (Terminal _) = False
-isItemListCat (NTerminal cat) = case cat of
-  (Cat _) -> False
-  (ListCat _) -> True
-  (CoerceCat _ _) -> False
-
-isItemBuiltin :: Item' a -> Bool
-isItemBuiltin (Terminal _) = False
-isItemBuiltin (NTerminal cat) = isCatBuiltin cat
 
 -- | Get the non-terminals of a rhs in left-to-right order.
 rhsCats :: RHS' a -> [Cat]
@@ -742,107 +589,13 @@ rhsCats = mapMaybe $ \case
 rhsType :: RHS' a -> [Type]
 rhsType = map catToType . rhsCats
 
--- ** Token definitions
-
----------------------------------------------------------------------------
-
--- | does a token definition contain a no position token.
-isNoPositionToken :: WithPosition TokenDef -> Bool
-isNoPositionToken def = positionToken (wpThing def) == NoPositionToken
-
--- | does a token definition contain (with position) a position token.
-isPositionToken :: WithPosition TokenDef -> Bool
-isPositionToken def = positionToken (wpThing def) == PositionToken
-
--- | does a token definition contain a position token.
-isPosToken :: TokenDef -> Bool
-isPosToken def = positionToken def == PositionToken
-
-hasIdentifier :: TokenDefs -> Bool
-hasIdentifier defs =
-  length
-    (filter (== True) (isIdent . wpThing <$> Map.elems defs))
-    == 1
-
 -- ** Functions
 
 ---------------------------------------------------------------------------
 
--- | Print @Exp@ (function body in define pragma).
-printExp :: Bool -> String -> Exp -> String
-printExp functor functorParam exp =
-  if functor
-    then printExp2 functorParam exp
-    else printExp1 exp
-
-printExp1 :: Exp -> String
-printExp1 = \case
-  (App label _fType exps) ->
-    printLabelName label
-      ++ concatMap
-        ( \e ->
-            if isApp1 e
-              then " (" ++ printExp1 e ++ ")"
-              else ((" " ++) . printExp1) e
-        )
-        exps
-  (Var p) -> toList $ paramName p
-  (LitInteger i) -> show i
-  (LitDouble d) -> show d
-  (LitChar c) -> "\"" ++ show c ++ "\""
-  (LitString s) -> "\"" ++ s ++ "\""
-
-printExp2 :: String -> Exp -> String
-printExp2 functorParam = \case
-  (App label fType exps) ->
-    if isTokenType $ targetType fType
-      then printLabelName label
-      else
-        printLabelName label
-          ++ " "
-          ++ functorParam
-          ++ concatMap
-            ( \e ->
-                if isApp2 e
-                  then " (" ++ printExp2 functorParam e ++ ")"
-                  else ((" " ++) . printExp2 functorParam) e
-            )
-            exps
-  (Var p) -> toList $ paramName p
-  (LitInteger i) -> show i
-  (LitDouble d) -> show d
-  (LitChar c) -> "\"" ++ show c ++ "\""
-  (LitString s) -> "\"" ++ s ++ "\""
-
--- Is @Exp@ an application containing a non emtpy list of expressions.
-isApp1 :: Exp -> Bool
-isApp1 = \case
-  App _ _ exps -> not $ null exps
-  Var _ -> False
-  LitInteger _ -> False
-  LitDouble _ -> False
-  LitChar _ -> False
-  LitString _ -> False
-
--- Is @Exp@ an application.
-isApp2 :: Exp -> Bool
-isApp2 = \case
-  App _ _ _ -> True
-  Var _ -> False
-  LitInteger _ -> False
-  LitDouble _ -> False
-  LitChar _ -> False
-  LitString _ -> False
-
 -- ** Keywords
 
 ---------------------------------------------------------------------------
-
--- | All-whitespace strings (in particular, empty strings) give 'Nothing'.
-getKeyword :: Separator -> Keyword
-getKeyword = \case
-  (Separator k) -> k
-  (Terminator k) -> k
 
 parseKeyword :: String -> Maybe Keyword
 parseKeyword s = Keyword <$> trim1 s
