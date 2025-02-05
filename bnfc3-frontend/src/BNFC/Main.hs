@@ -1,5 +1,6 @@
 {-# LANGUAGE AllowAmbiguousTypes #-}
 {-# LANGUAGE DataKinds #-}
+{-# LANGUAGE TemplateHaskell #-}
 
 module BNFC.Main where
 
@@ -123,15 +124,15 @@ runSpecialized go bo gr = runWriter $ do
 runBnfcGrammar :: Options -> Grammar -> ((Maybe Result, Maybe FilePath), Msgs)
 runBnfcGrammar opts lbnf =
   case command opts of
-    Check bo -> runSpecialized @'TargetCheck go bo lbnf
-    Agda bo -> runSpecialized @'TargetAgda go bo lbnf
-    C bo -> runSpecialized @'TargetC go bo lbnf
-    Cpp bo -> runSpecialized @'TargetCpp go bo lbnf
-    Haskell bo -> runSpecialized @'TargetHaskell go bo lbnf
-    Txt2Tags bo -> runSpecialized @'TargetTxt2Tags go bo lbnf
-    Java bo -> runSpecialized @'TargetJava go bo lbnf
-    Latex bo -> runSpecialized @'TargetLatex go bo lbnf
-    OCaml bo -> runSpecialized @'TargetOCaml go bo lbnf
+    CTargetCheck bo -> runSpecialized @'TargetCheck go bo lbnf
+    CTargetAgda bo -> runSpecialized @'TargetAgda go bo lbnf
+    CTargetC bo -> runSpecialized @'TargetC go bo lbnf
+    CTargetCpp bo -> runSpecialized @'TargetCpp go bo lbnf
+    CTargetHaskell bo -> runSpecialized @'TargetHaskell go bo lbnf
+    CTargetTxt2Tags bo -> runSpecialized @'TargetTxt2Tags go bo lbnf
+    CTargetJava bo -> runSpecialized @'TargetJava go bo lbnf
+    CTargetLatex bo -> runSpecialized @'TargetLatex go bo lbnf
+    CTargetOCaml bo -> runSpecialized @'TargetOCaml go bo lbnf
  where
   go = globalOptions opts
 
@@ -156,15 +157,15 @@ runBnfcGrammarNoBackendCheck opts grammar = runWriter $ do
           let result = runExcept $ do
                 lbnf <- withExcept showError $ except eitherLBNF
                 case command opts of
-                  Check bo -> runBackendWithoutSt @'TargetCheck go bo lbnf
-                  Agda bo -> runBackendWithoutSt @'TargetAgda go bo lbnf
-                  C bo -> runBackendWithoutSt @'TargetC go bo lbnf
-                  Cpp bo -> runBackendWithoutSt @'TargetCpp go bo lbnf
-                  Haskell bo -> runBackendWithoutSt @'TargetHaskell go bo lbnf
-                  Txt2Tags bo -> runBackendWithoutSt @'TargetTxt2Tags go bo lbnf
-                  Java bo -> runBackendWithoutSt @'TargetJava go bo lbnf
-                  Latex bo -> runBackendWithoutSt @'TargetLatex go bo lbnf
-                  OCaml bo -> runBackendWithoutSt @'TargetOCaml go bo lbnf
+                  CTargetCheck bo -> runBackendWithoutSt @'TargetCheck go bo lbnf
+                  CTargetAgda bo -> runBackendWithoutSt @'TargetAgda go bo lbnf
+                  CTargetC bo -> runBackendWithoutSt @'TargetC go bo lbnf
+                  CTargetCpp bo -> runBackendWithoutSt @'TargetCpp go bo lbnf
+                  CTargetHaskell bo -> runBackendWithoutSt @'TargetHaskell go bo lbnf
+                  CTargetTxt2Tags bo -> runBackendWithoutSt @'TargetTxt2Tags go bo lbnf
+                  CTargetJava bo -> runBackendWithoutSt @'TargetJava go bo lbnf
+                  CTargetLatex bo -> runBackendWithoutSt @'TargetLatex go bo lbnf
+                  CTargetOCaml bo -> runBackendWithoutSt @'TargetOCaml go bo lbnf
           case result of
             Left fatal -> do
               output "Fatal error:"

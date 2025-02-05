@@ -1,5 +1,6 @@
 {-# LANGUAGE AllowAmbiguousTypes #-}
 {-# LANGUAGE DataKinds #-}
+{-# LANGUAGE TemplateHaskell #-}
 
 -- | Commands Subparsers.
 module BNFC.Options.Commands where
@@ -19,31 +20,34 @@ import BNFC.Interface.Manifest
 import BNFC.Options.CheckBackend ()
 import BNFC.Options.Target
 import BNFC.Prelude
+import BNFC.Template
+
+{-
+Generating
+data command
+  = CTargetAgda (BackendOptions 'TargetAgda)
+  | CTargetC (BackendOptions 'TargetC)
+  ...
+-}
+$(createCommands "Command" ''BackendOptions ''TargetLanguage)
 
 -- | subcommands parser.
 commandsParser :: Parser Command
 commandsParser =
-  hsubparser
-    $ (genCommand @'TargetC C)
-    <> (genCommand @'TargetCpp Cpp)
-    <> (genCommand @'TargetHaskell Haskell)
-    <> (genCommand @'TargetAgda Agda)
-    <> (genCommand @'TargetJava Java)
-    <> (genCommand @'TargetLatex Latex)
-    <> (genCommand @'TargetOCaml OCaml)
-    <> (genCommand @'TargetTxt2Tags Txt2Tags)
-    <> (genCommand @'TargetCheck Check)
+  hsubparser $(generateCommands 'genCommand '(<>) ''TargetLanguage)
 
-data Command
-  = Agda (BackendOptions 'TargetAgda)
-  | C (BackendOptions 'TargetC)
-  | Cpp (BackendOptions 'TargetCpp)
-  | Haskell (BackendOptions 'TargetHaskell)
-  | Java (BackendOptions 'TargetJava)
-  | Latex (BackendOptions 'TargetLatex)
-  | OCaml (BackendOptions 'TargetOCaml)
-  | Txt2Tags (BackendOptions 'TargetTxt2Tags)
-  | Check (BackendOptions 'TargetCheck)
+{-
+Generates:
+ (genCommand @'TargetC C)
+<> (genCommand @'TargetCpp Cpp)
+<> (genCommand @'TargetHaskell Haskell)
+<> (genCommand @'TargetAgda Agda)
+<> (genCommand @'TargetJava Java)
+<> (genCommand @'TargetLatex Latex)
+<> (genCommand @'TargetOCaml OCaml)
+<> (genCommand @'TargetTxt2Tags Txt2Tags)
+<> (genCommand @'TargetCheck Check)
+-}
 
 -- | Generates a @Mod CommandFields Command@ to be used with Applicative
 genCommand

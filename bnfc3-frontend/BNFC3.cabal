@@ -117,6 +117,8 @@ library
         BNFC.Options.Target
         BNFC.Options.Version
         BNFC.Options
+        -- Templating
+        BNFC.Template
         -- Core
         BNFC.Prelude
         BNFC.CF
@@ -248,6 +250,7 @@ library
       , split                       ^>= 0.2.4
       , string-qq                   ^>= 0.0.4
       , transformers                 >= 0.5.2
+      , template-haskell             >= 2.22.0.0
 
     build-tool-depends:
       , alex:alex                   >= 3.2.5 && < 4
