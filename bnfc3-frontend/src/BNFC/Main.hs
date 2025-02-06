@@ -23,6 +23,7 @@ import BNFC.Options.GlobalOptions
 import BNFC.Options.Target
 import BNFC.Par (myLexer, pGrammar)
 import BNFC.Prelude
+import BNFC.Template (switchCommands)
 
 type Err = Either String
 
@@ -76,14 +77,14 @@ runBnfcOptions opts = run opts <$> parseFile (getOptInput opts)
 runSpecialized
   :: forall b
    . Backend b
-  => GlobalOptions
-  -- ^ The global command-line options
-  -> BackendOptions b
+  => BackendOptions b
   -- ^ The backend-specific options
+  -> GlobalOptions
+  -- ^ The global command-line options
   -> Grammar
   -- ^ The grammar file
   -> ((Maybe Result, Maybe FilePath), Msgs)
-runSpecialized go bo gr = runWriter $ do
+runSpecialized bo go gr = runWriter $ do
   output $ unwords ["Checking", grammarFile]
   ruler2
   unless (null warns) $ do
@@ -109,7 +110,7 @@ runSpecialized go bo gr = runWriter $ do
             failReturn
           else do
             output "Check complete. Running backend..."
-            let files = runBackend @b go bo st lbnf
+            let files = runBackend @b bo go st lbnf
             return (Just files, outputDir)
  where
   failReturn = return (Nothing, outputDir)
@@ -123,17 +124,20 @@ runSpecialized go bo gr = runWriter $ do
 
 runBnfcGrammar :: Options -> Grammar -> ((Maybe Result, Maybe FilePath), Msgs)
 runBnfcGrammar opts lbnf =
-  case command opts of
-    CTargetCheck bo -> runSpecialized @'TargetCheck go bo lbnf
-    CTargetAgda bo -> runSpecialized @'TargetAgda go bo lbnf
-    CTargetC bo -> runSpecialized @'TargetC go bo lbnf
-    CTargetCpp bo -> runSpecialized @'TargetCpp go bo lbnf
-    CTargetHaskell bo -> runSpecialized @'TargetHaskell go bo lbnf
-    CTargetTxt2Tags bo -> runSpecialized @'TargetTxt2Tags go bo lbnf
-    CTargetJava bo -> runSpecialized @'TargetJava go bo lbnf
-    CTargetLatex bo -> runSpecialized @'TargetLatex go bo lbnf
-    CTargetOCaml bo -> runSpecialized @'TargetOCaml go bo lbnf
+  let switchOn = command opts
+   in $(switchCommands 'switchOn 'runSpecialized ['go, 'lbnf] ''TargetLanguage)
  where
+  {-case command opts of
+  CTargetCheck bo -> runSpecialized @'TargetCheck bo go lbnf
+  CTargetAgda bo -> runSpecialized @'TargetAgda bo go lbnf
+  CTargetC bo -> runSpecialized @'TargetC bo go lbnf
+  CTargetCpp bo -> runSpecialized @'TargetCpp bo go lbnf
+  CTargetHaskell bo -> runSpecialized @'TargetHaskell bo go lbnf
+  CTargetTxt2Tags bo -> runSpecialized @'TargetTxt2Tags bo go lbnf
+  CTargetJava bo -> runSpecialized @'TargetJava bo go lbnf
+  CTargetLatex bo -> runSpecialized @'TargetLatex bo go lbnf
+  CTargetOCaml bo -> runSpecialized @'TargetOCaml bo go lbnf-}
+
   go = globalOptions opts
 
 runBnfcGrammarNoBackendCheck :: Options -> Grammar -> ((Maybe Result, Maybe FilePath), Msgs)
@@ -156,16 +160,18 @@ runBnfcGrammarNoBackendCheck opts grammar = runWriter $ do
         else do
           let result = runExcept $ do
                 lbnf <- withExcept showError $ except eitherLBNF
-                case command opts of
-                  CTargetCheck bo -> runBackendWithoutSt @'TargetCheck go bo lbnf
-                  CTargetAgda bo -> runBackendWithoutSt @'TargetAgda go bo lbnf
-                  CTargetC bo -> runBackendWithoutSt @'TargetC go bo lbnf
-                  CTargetCpp bo -> runBackendWithoutSt @'TargetCpp go bo lbnf
-                  CTargetHaskell bo -> runBackendWithoutSt @'TargetHaskell go bo lbnf
-                  CTargetTxt2Tags bo -> runBackendWithoutSt @'TargetTxt2Tags go bo lbnf
-                  CTargetJava bo -> runBackendWithoutSt @'TargetJava go bo lbnf
-                  CTargetLatex bo -> runBackendWithoutSt @'TargetLatex go bo lbnf
-                  CTargetOCaml bo -> runBackendWithoutSt @'TargetOCaml go bo lbnf
+                let switchOn = command opts
+                $(switchCommands 'switchOn 'runBackendWithoutSt ['go, 'lbnf] ''TargetLanguage)
+          {-case command opts of
+            CTargetCheck bo -> runBackendWithoutSt @'TargetCheck bo go lbnf
+            CTargetAgda bo -> runBackendWithoutSt @'TargetAgda bo go lbnf
+            CTargetC bo -> runBackendWithoutSt @'TargetC bo go lbnf
+            CTargetCpp bo -> runBackendWithoutSt @'TargetCpp bo go lbnf
+            CTargetHaskell bo -> runBackendWithoutSt @'TargetHaskell bo go lbnf
+            CTargetTxt2Tags bo -> runBackendWithoutSt @'TargetTxt2Tags bo go lbnf
+            CTargetJava bo -> runBackendWithoutSt @'TargetJava bo go lbnf
+            CTargetLatex bo -> runBackendWithoutSt @'TargetLatex bo go lbnf
+            CTargetOCaml bo -> runBackendWithoutSt @'TargetOCaml bo go lbnf-}
           case result of
             Left fatal -> do
               output "Fatal error:"

@@ -79,12 +79,12 @@ renameLabel = prepend ["True", "False"] "T" -}
 runBackend
   :: forall target
    . Backend target
-  => GlobalOptions
-  -> BackendOptions target
+  => BackendOptions target
+  -> GlobalOptions
   -> BackendState target
   -> LBNF
   -> Result
-runBackend globalOpts backendOpts st cf = flip evalState st $ do
+runBackend backendOpts globalOpts st cf = flip evalState st $ do
   lexSpec <- lexer @target cf
   parSpec <- parser @target cf
   parTest <- parserTest @target cf
@@ -99,11 +99,11 @@ runBackend globalOpts backendOpts st cf = flip evalState st $ do
 runBackendWithoutSt
   :: forall target
    . Backend target
-  => GlobalOptions
-  -> BackendOptions target
+  => BackendOptions target
+  -> GlobalOptions
   -> LBNF
   -> Except String Result
-runBackendWithoutSt globalOpts backendOpts cf = do
+runBackendWithoutSt backendOpts globalOpts cf = do
   st <- initState @target cf globalOpts backendOpts
   return $ flip evalState st $ do
     lexSpec <- lexer @target cf
