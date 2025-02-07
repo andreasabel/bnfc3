@@ -5,11 +5,11 @@
 -- | Commands Subparsers.
 module BNFC.Options.Commands where
 
-import BNFC.Options.Instances
 import Options.Applicative
 
 import BNFC.Interface.Backend
 import BNFC.Interface.Manifest
+import BNFC.Options.Instances
 import BNFC.Options.Target
 import BNFC.Prelude
 import BNFC.Template
