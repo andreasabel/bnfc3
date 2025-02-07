@@ -3,7 +3,7 @@ module BNFC.Interface.Rename.Rule where
 import Data.Map qualified as Map
 
 import BNFC.Interface.Rename.Decision (Decision (..))
-import BNFC.Interface.Rename.Pattern (Pattern, matches)
+import BNFC.Interface.Rename.Pattern (Pattern (Always), matches)
 import BNFC.Interface.Rename.Transform (Transform, transform)
 import BNFC.Prelude
 import BNFC.Utils.Tuple (traverseBoth)
@@ -56,3 +56,7 @@ renaming texts = renaming1 <$> mapM (traverseBoth fromText) texts
 -- Takes a list like @Map.fromList@.
 renaming1 :: [(Text1, Text1)] -> Rule
 renaming1 = Renaming . Map.fromList
+
+-- | A rule that modifies all input according to the given transform
+modifyingAll :: Transform -> Rule
+modifyingAll = Modifying Always

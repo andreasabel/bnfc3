@@ -1,3 +1,6 @@
+-- | Splits an identifier into constituents, i.e. "FooBarBaz" to ["Foo", "Bar", "Baz"], and formats
+-- it according to a given pre-existing or custom naming convention. This interface is designed
+-- such that it maps from and to non-empty identifiers.
 module BNFC.Interface.Rename.Constituents where
 
 import Data.List (intersperse)
@@ -123,9 +126,9 @@ data NamingConvention
     CamelCase
   | -- | @camelCaseIdentifier@. Words in all uppercase will still obey the rules: @thisBnfcParserIsGood@
     StrictCamelCase
-  | -- | @PascalCaseIdentifier@
+  | -- | @PascalCaseIdentifier@. Words in all uppercase will be left as is, @ThisBNFCParserIsGood@
     PascalCase
-  | -- | @PascalCaseIdentifier@. Words in all lowercase will still obey the rules: @thisBNFCParserIsGood@
+  | -- | @PascalCaseIdentifier@. Words in all lowercase will still obey the rules: @thisBnfcParserIsGood@
     StrictPascalCase
   | -- | @kebab-case-identifier@ (also known as skewer-case)
     KebabCase
@@ -146,6 +149,7 @@ data NamingConventionData = NCD
   -- identifier is non-empty.
   }
 
+-- | Gets the data for a standard naming convention
 namingConventionData :: NamingConvention -> NamingConventionData
 namingConventionData SnakeCase = NCD "_" (NE.repeat Lowercase)
 namingConventionData ScreamingSnakeCase = NCD "_" (NE.repeat Uppercase)
