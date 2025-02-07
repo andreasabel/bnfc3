@@ -1,5 +1,5 @@
 module BNFC.Backend.Latex.State where
 
-import BNFC.Options.GlobalOptions
+import BNFC.Interface.GlobalOptions
 
 newtype LatexBackendState = LatexSt {globalOpt :: GlobalOptions}

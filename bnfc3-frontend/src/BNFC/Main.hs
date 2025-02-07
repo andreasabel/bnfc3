@@ -12,15 +12,15 @@ import BNFC.Abs (Grammar)
 import BNFC.CF
 import BNFC.Check.Run (checkGrammar, checkGrammarNoBackend)
 import BNFC.Interface.Backend
-import BNFC.Interface.Write
+import BNFC.Interface.GlobalOptions
 import BNFC.Options (Options (..), getOptInput, getOptInputGo, isDryRun, options')
 import BNFC.Options.Commands
-import BNFC.Options.GlobalOptions
 import BNFC.Options.Instances ()
 import BNFC.Options.Target
 import BNFC.Par (myLexer, pGrammar)
 import BNFC.Prelude
 import BNFC.Template (switchCommands)
+import BNFC.Write
 
 type Err = Either String
 

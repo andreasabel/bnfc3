@@ -19,7 +19,7 @@ import BNFC.Backend.Haskell.Utilities.Printer
 import BNFC.Backend.Haskell.Utilities.Utils
 import BNFC.CF
 import BNFC.Interface.Backend
-import BNFC.Options.GlobalOptions
+import BNFC.Interface.GlobalOptions
 import BNFC.Prelude
 
 haskellPrinter :: LBNF -> State HaskellBackendState Result

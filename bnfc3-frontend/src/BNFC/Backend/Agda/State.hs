@@ -4,7 +4,7 @@ import BNFC.Backend.Agda.Options
 import BNFC.Backend.Common.AbstractSyntax
 import BNFC.Backend.Haskell.Utilities.Utils
 import BNFC.CF
-import BNFC.Options.GlobalOptions
+import BNFC.Interface.GlobalOptions
 
 data AgdaBackendState = AgdaSt
   { globalOpt :: GlobalOptions

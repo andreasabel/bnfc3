@@ -7,7 +7,7 @@ import BNFC.Backend.Haskell.Test (cf2test)
 import BNFC.Backend.Haskell.Utilities.Utils
 import BNFC.CF
 import BNFC.Interface.Backend
-import BNFC.Options.GlobalOptions
+import BNFC.Interface.GlobalOptions
 import BNFC.Prelude
 
 agdaParserTest :: LBNF -> State AgdaBackendState Result

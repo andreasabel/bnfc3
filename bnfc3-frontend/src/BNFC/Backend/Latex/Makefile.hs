@@ -7,7 +7,7 @@ import Prettyprinter.Render.String
 import BNFC.Backend.Latex.State
 import BNFC.CF
 import BNFC.Interface.Backend
-import BNFC.Options.GlobalOptions
+import BNFC.Interface.GlobalOptions
 import BNFC.Prelude
 
 latexmakefile :: LBNF -> State LatexBackendState Result
@@ -37,10 +37,10 @@ makefileDoc cfName =
         <+> grammar
         <> dot
         <> "pdf"
-        <+> grammar
+          <+> grammar
         <> dot
         <> "aux"
-        <+> grammar
+          <+> grammar
         <> dot
         <> "log"
     , emptyDoc

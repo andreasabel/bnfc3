@@ -112,7 +112,6 @@ library
         -- Option handling
         BNFC.Options.CheckBackend
         BNFC.Options.Commands
-        BNFC.Options.GlobalOptions
         BNFC.Options.InfoOptions
         BNFC.Options.Instances
         BNFC.Options.Target
@@ -121,8 +120,6 @@ library
         -- Templating
         BNFC.Template
         -- Core
-        BNFC.Prelude
-        BNFC.CF
         BNFC.Check.Expressions
         BNFC.Check.Monad
         BNFC.Check.Pass1
@@ -130,42 +127,15 @@ library
         BNFC.Check.Backend
         BNFC.Check.Regex
         BNFC.Check.Run
-        BNFC.Types.Position
-        BNFC.Types.Regex
-        -- Utils
-        BNFC.Utils.Decoration
-        BNFC.Utils.Function
-        BNFC.Utils.List
-        BNFC.Utils.List1
-        BNFC.Utils.List2
-        BNFC.Utils.Text1
-        BNFC.Utils.Singleton
-        BNFC.Utils.Panic
-        BNFC.Utils.Pretty
-        BNFC.Utils.Tuple
         -- Backend
         -- Backend common functions
         BNFC.Backend.Common.AbstractSyntax
         BNFC.Backend.Common.CF
         BNFC.Backend.Common.Makefile
+        BNFC.Backend.Common.NamedVariables
         BNFC.Backend.Common.StringUtils
         BNFC.Backend.Common.Utils
         BNFC.Backend.Common.Xml
-        -- Interface
-        BNFC.Interface.Backend
-        BNFC.Interface.Features
-        BNFC.Interface.Makefile
-        BNFC.Interface.Manifest
-        BNFC.Interface.NamedVariables
-        BNFC.Interface.OOAbstractSyntax
-        BNFC.Interface.Rename
-        BNFC.Interface.Rename.Constituents
-        BNFC.Interface.Rename.Decision
-        BNFC.Interface.Rename.Pattern
-        BNFC.Interface.Rename.Rule
-        BNFC.Interface.Rename.Transform
-        BNFC.Interface.Write
-        BNFC.Interface.Types
         -- Latex backend
         BNFC.Backend.Latex.InitState
         BNFC.Backend.Latex.Latex
@@ -227,12 +197,15 @@ library
         BNFC.Backend.OCaml
         BNFC.Backend.Txt2Tags
 
+        BNFC.Write
+
     -- keep dependencies in sync with src/.ghci file
     build-depends:
       -- Not needed, as (<&>) is also in Lens.Micro
       -- , base-compat          ^>= 0.11.2
       --     -- ^ Version 0.10.0 backports (<&>) to Data.Functor.Compat
       , array                ^>= 0.5
+      , bnfc3-common
       , containers            >= 0.6.0.1 && < 0.8
           -- ^ Data.Containers.ListUtils.nubOrd requires >= 0.6.0.1 (shipped with GHC 8.6).
       , deepseq                      >= 1.4.2.0 && < 1.6

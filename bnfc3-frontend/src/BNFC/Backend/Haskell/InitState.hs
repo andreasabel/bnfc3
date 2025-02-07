@@ -7,7 +7,7 @@ import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State
 import BNFC.Backend.Haskell.Utilities.InitState
 import BNFC.CF
-import BNFC.Options.GlobalOptions
+import BNFC.Interface.GlobalOptions
 import BNFC.Prelude
 
 haskellInitState

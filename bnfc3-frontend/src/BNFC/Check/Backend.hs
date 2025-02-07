@@ -24,7 +24,7 @@ import BNFC.Interface.Backend
   , renameLabel
   )
 import BNFC.Interface.Rename
-import BNFC.Options.GlobalOptions (GlobalOptions)
+import BNFC.Interface.GlobalOptions (GlobalOptions)
 import BNFC.Prelude
 import BNFC.Types.Position
 

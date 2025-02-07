@@ -17,7 +17,7 @@ import BNFC.Backend.Haskell.Utilities.Utils
 import BNFC.CF
 import BNFC.Interface.Backend
 import BNFC.Lexing
-import BNFC.Options.GlobalOptions
+import BNFC.Interface.GlobalOptions
 import BNFC.Prelude
 import BNFC.Types.Position
 import BNFC.Types.Regex

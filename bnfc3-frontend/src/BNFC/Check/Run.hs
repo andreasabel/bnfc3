@@ -11,7 +11,7 @@ import BNFC.Check.Monad
 import BNFC.Check.Pass1 qualified as Pass1
 import BNFC.Check.Pass2 qualified as Pass2
 import BNFC.Interface.Backend (Backend, BackendOptions, BackendState)
-import BNFC.Options.GlobalOptions
+import BNFC.Interface.GlobalOptions
 import BNFC.Prelude
 
 checkGrammarNoBackend :: A.Grammar -> (Warnings, RecoverableErrors, Either PFatalError LBNF)

@@ -7,7 +7,7 @@ import BNFC.Backend.Agda.State
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.Haskell.Utilities.Utils
 import BNFC.Interface.Backend
-import BNFC.Options.GlobalOptions
+import BNFC.Interface.GlobalOptions
 import BNFC.Prelude
 
 agdaIOLib :: State AgdaBackendState Result

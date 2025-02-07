@@ -7,8 +7,8 @@ import Options.Applicative
 
 import BNFC.CF
 import BNFC.Interface.Backend
+import BNFC.Interface.GlobalOptions
 import BNFC.Interface.Manifest
-import BNFC.Options.GlobalOptions
 import BNFC.Options.Target
 import BNFC.Prelude
 

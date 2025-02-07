@@ -9,7 +9,7 @@ import BNFC.Backend.Common.CF
 import BNFC.Backend.Haskell.InitState
 import BNFC.Backend.Haskell.Utilities.InitState
 import BNFC.CF
-import BNFC.Options.GlobalOptions
+import BNFC.Interface.GlobalOptions
 import BNFC.Prelude
 
 agdaInitState :: LBNF -> GlobalOptions -> AgdaBackendOptions -> Except String AgdaBackendState

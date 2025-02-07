@@ -7,7 +7,7 @@ import BNFC.Backend.Haskell.Template (cf2template)
 import BNFC.Backend.Haskell.Utilities.Utils
 import BNFC.CF
 import BNFC.Interface.Backend
-import BNFC.Options.GlobalOptions
+import BNFC.Interface.GlobalOptions
 import BNFC.Prelude
 
 agdaTemplate :: LBNF -> State AgdaBackendState Result

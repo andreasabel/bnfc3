@@ -5,7 +5,7 @@ import Options.Applicative.Help.Pretty qualified as P (pretty, vcat)
 import System.Environment (getArgs)
 
 import BNFC.Options.Commands
-import BNFC.Options.GlobalOptions
+import BNFC.Interface.GlobalOptions
 import BNFC.Options.InfoOptions
 import BNFC.Prelude
 

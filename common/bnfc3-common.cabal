@@ -1,0 +1,99 @@
+cabal-version:      3.0
+name:               bnfc3-common
+version:            0.0.0.0
+
+category: Parsing
+synopsis: A compiler front-end generator.
+-- git mv bnfc3-frontend/src/BNFC/Interface common/src/BNFC
+-- git mv bnfc3-frontend/src/BNFC/Utils common/src/BNFC
+
+common common-options
+    build-depends:
+      , base                  >= 4.16    && < 5
+      , text                  >= 1.2.3.1 && < 2.2
+      
+
+    default-language:
+      GHC2021
+
+    default-extensions:
+      DefaultSignatures
+      FunctionalDependencies
+      LambdaCase
+      NoImplicitPrelude
+      PatternSynonyms
+      OverloadedStrings
+      TupleSections
+
+    other-extensions:
+      CPP
+      DataKinds
+      MagicHash
+      OverlappingInstances
+      QuasiQuotes
+      TemplateHaskell
+      TypeFamilies
+
+    ghc-options:
+      -Wall
+      -Wcompat
+      -- -Wno-unused-imports
+      -Wno-orphans
+      -Wmissing-home-modules
+    if impl(ghc >= 9.2)
+      ghc-options: -Wno-incomplete-uni-patterns
+
+library
+    import: common-options
+    hs-source-dirs:
+        src
+    exposed-modules:
+      BNFC.CF
+
+      BNFC.Interface
+      BNFC.Interface.Backend
+      BNFC.Interface.Features
+      BNFC.Interface.GlobalOptions
+      BNFC.Interface.Makefile
+      BNFC.Interface.Manifest
+      BNFC.Interface.OOAbstractSyntax
+      BNFC.Interface.Rename
+      BNFC.Interface.Rename.Constituents
+      BNFC.Interface.Rename.Decision
+      BNFC.Interface.Rename.Pattern
+      BNFC.Interface.Rename.Rule
+      BNFC.Interface.Rename.Transform
+      BNFC.Interface.Types
+      
+      BNFC.Prelude
+
+      BNFC.Types.Position
+      BNFC.Types.Regex
+    
+      BNFC.Utils
+      BNFC.Utils.Decoration
+      BNFC.Utils.Function
+      BNFC.Utils.List
+      BNFC.Utils.List1
+      BNFC.Utils.List2
+      BNFC.Utils.Panic
+      BNFC.Utils.Pretty
+      BNFC.Utils.Singleton
+      BNFC.Utils.Text1
+      BNFC.Utils.Tuple
+
+    build-depends:
+      , containers                   >= 0.6.0.1  && < 0.8
+      , deepseq                      >= 1.4.2.0  && < 1.6
+      , extra                       ^>= 1.7.9
+      , filepath                    ^>= 1.4
+      , microlens                   ^>= 0.4.12
+      , microlens-th                ^>= 0.4.3.9
+      , microlens-mtl               ^>= 0.2.0.1
+      , monad-control               ^>= 1.0.2.3
+      , mtl                          >= 2.2.2    && < 2.4
+      , optparse-applicative        ^>= 0.18.1.0
+      , prettyprinter               ^>= 1.7.0
+      , transformers                 >= 0.5.2
+
+

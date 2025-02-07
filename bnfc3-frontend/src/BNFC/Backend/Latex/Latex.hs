@@ -11,7 +11,7 @@ import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.Latex.State
 import BNFC.CF
 import BNFC.Interface.Backend
-import BNFC.Options.GlobalOptions
+import BNFC.Interface.GlobalOptions
 import BNFC.Prelude
 import BNFC.Types.Position
 import BNFC.Types.Regex

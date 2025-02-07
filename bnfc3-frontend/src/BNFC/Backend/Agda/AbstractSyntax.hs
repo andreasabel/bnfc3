@@ -21,8 +21,8 @@ import BNFC.Backend.Haskell.Template (cf2template)
 import BNFC.Backend.Haskell.Utilities.Utils
 import BNFC.CF
 import BNFC.Interface.Backend
-import BNFC.Interface.NamedVariables
-import BNFC.Options.GlobalOptions
+import BNFC.Backend.Common.NamedVariables
+import BNFC.Interface.GlobalOptions
 import BNFC.Prelude
 import BNFC.Utils.List1 qualified as List1
 
