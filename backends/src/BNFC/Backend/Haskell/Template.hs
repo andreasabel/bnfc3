@@ -11,13 +11,16 @@ import Data.List (intersperse)
 import BNFC.Backend.Common.AbstractSyntax
 import BNFC.Backend.Common.CF
 import BNFC.Backend.Common.Utils as Utils
-import BNFC.Backend.Haskell.CF
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State
+import BNFC.Backend.Haskell.Utilities.Constraint (HaskellConstraint)
 import BNFC.Backend.Haskell.Utilities.Utils
 
-haskellTemplate :: LBNF -> State HaskellBackendState Result
-haskellTemplate lbnf = do
+haskellTemplate
+  :: HaskellConstraint b
+  => BackendExec b Result
+haskellTemplate = do
+  lbnf <- asks envLbnf
   st <- get
   let cfName = takeBaseName $ optInput $ globalOpt st
       rules = filterASTRules lbnf $ astRules st

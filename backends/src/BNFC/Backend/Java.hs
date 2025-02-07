@@ -4,9 +4,7 @@
 
 module BNFC.Backend.Java where
 
-import BNFC.CF
 import BNFC.Interface.Backend
-import BNFC.Interface.GlobalOptions
 import BNFC.Interface.Manifest
 import BNFC.Prelude
 import Options.Applicative
@@ -26,19 +24,19 @@ instance Backend 'Java where
   parseOpts :: Parser JavaBackendOptions
   parseOpts = undefined
   initState
-    :: LBNF -> GlobalOptions -> BackendOptions 'Java -> Except String (BackendState 'Java)
+    :: BackendEnv 'Java -> Except String (BackendState 'Java)
   initState = undefined
-  abstractSyntax :: LBNF -> State (BackendState 'Java) Result
+  abstractSyntax :: BackendExec 'Java Result
   abstractSyntax = undefined
-  printer :: LBNF -> State (BackendState 'Java) Result
+  printer :: BackendExec 'Java Result
   printer = undefined
-  lexer :: LBNF -> State (BackendState 'Java) Result
+  lexer :: BackendExec 'Java Result
   lexer = undefined
-  parser :: LBNF -> State (BackendState 'Java) Result
+  parser :: BackendExec 'Java Result
   parser = undefined
-  parserTest :: LBNF -> State (BackendState 'Java) Result
+  parserTest :: BackendExec 'Java Result
   parserTest = undefined
-  makefile :: LBNF -> State (BackendState 'Java) Result
+  makefile :: BackendExec 'Java Result
   makefile = undefined
 
 data JavaBackendOptions = JavaOpts

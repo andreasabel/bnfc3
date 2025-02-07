@@ -16,10 +16,14 @@ import Data.Map qualified as Map
 import BNFC.Backend.Common.CF
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.Latex.Latex (reservedWords)
+import BNFC.Backend.Txt2Tags.Options
 import BNFC.Backend.Txt2Tags.State
 
-txt2tags :: LBNF -> State Txt2TagsBackendState Result
-txt2tags lbnf = do
+txt2tags
+  :: (Backend b, Txt2TagsBackendOptions ~ BackendOptions b, Txt2TagsBackendState ~ BackendState b)
+  => BackendExec b Result
+txt2tags = do
+  lbnf <- asks envLbnf
   st <- get
   let cfName = takeBaseName $ optInput $ globalOpt st
   return [(cfName <.> "t2t", cf2string lbnf cfName)]

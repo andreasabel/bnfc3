@@ -4,9 +4,7 @@
 
 module BNFC.Backend.Haskell where
 
-import BNFC.CF
 import BNFC.Interface.Backend
-import BNFC.Interface.GlobalOptions
 import BNFC.Interface.Manifest
 import BNFC.Interface.Rename as R
 import BNFC.Prelude
@@ -43,24 +41,21 @@ instance Backend 'Haskell where
   parseOpts :: Parser HaskellBackendOptions
   parseOpts = haskellOptionsParser
   initState
-    :: LBNF
-    -> GlobalOptions
-    -> BackendOptions 'Haskell
-    -> Except String (BackendState 'Haskell)
+    :: BackendEnv 'Haskell -> Except String (BackendState 'Haskell)
   initState = haskellInitState
-  abstractSyntax :: LBNF -> State (BackendState 'Haskell) Result
-  abstractSyntax lbnf = do
+  abstractSyntax :: BackendExec 'Haskell Result
+  abstractSyntax = do
     st <- get
     if gadt $ haskellOpts st
-      then haskellAbstractSyntaxGADT lbnf
-      else haskellAbstractSyntax lbnf
-  printer :: LBNF -> State (BackendState 'Haskell) Result
+      then haskellAbstractSyntaxGADT
+      else haskellAbstractSyntax
+  printer :: BackendExec 'Haskell Result
   printer = haskellPrinter
-  lexer :: LBNF -> State (BackendState 'Haskell) Result
+  lexer :: BackendExec 'Haskell Result
   lexer = haskellLexer
-  parser :: LBNF -> State (BackendState 'Haskell) Result
+  parser :: BackendExec 'Haskell Result
   parser = haskellParser
-  parserTest :: LBNF -> State (BackendState 'Haskell) Result
+  parserTest :: BackendExec 'Haskell Result
   parserTest = haskellParserTest
-  makefile :: LBNF -> State (BackendState 'Haskell) Result
+  makefile :: BackendExec 'Haskell Result
   makefile = haskellmakefile

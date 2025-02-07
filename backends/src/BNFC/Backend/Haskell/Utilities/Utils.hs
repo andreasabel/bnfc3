@@ -12,6 +12,8 @@ import BNFC.Backend.Common.StringUtils
 import BNFC.Backend.Haskell.CF
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.Utilities.ReservedWords
+  ( avoidReservedWordsArgs
+  )
 
 ------------------------------------------------------
 

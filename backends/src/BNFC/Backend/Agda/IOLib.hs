@@ -1,6 +1,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 
-module BNFC.Backend.Agda.IOLib (agdaIOLib) where
+module BNFC.Backend.Agda.IOLib (agdaIOLib, cf2IOLib) where
 
 import BNFC.Interface.Backend
 import BNFC.Interface.GlobalOptions
@@ -8,10 +8,13 @@ import BNFC.Prelude
 
 import BNFC.Backend.Agda.Options
 import BNFC.Backend.Agda.State
+import BNFC.Backend.Agda.Utilities.Utils (AgdaConstraint)
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.Haskell.Utilities.Utils
 
-agdaIOLib :: State AgdaBackendState Result
+agdaIOLib
+  :: AgdaConstraint b
+  => BackendExec b Result
 agdaIOLib = do
   st <- get
   let cfName = takeBaseName $ optInput $ globalOpt st
@@ -19,6 +22,15 @@ agdaIOLib = do
       nSpace = nameSpace $ agdaOpts st
       ioLib = cf2IOLib cfName inDirectory nSpace
   return [(mkFilePath inDirectory nSpace cfName "IOLib" "agda", ioLib)]
+
+-- agdaIOLib :: State AgdaBackendState Result
+-- agdaIOLib = do
+--   st <- get
+--   let cfName = takeBaseName $ optInput $ globalOpt st
+--       inDirectory = inDir $ agdaOpts st
+--       nSpace = nameSpace $ agdaOpts st
+--       ioLib = cf2IOLib cfName inDirectory nSpace
+--   return [(mkFilePath inDirectory nSpace cfName "IOLib" "agda", ioLib)]
 
 cf2IOLib :: String -> Bool -> Maybe String -> String
 cf2IOLib cfName inDir nameSpace =

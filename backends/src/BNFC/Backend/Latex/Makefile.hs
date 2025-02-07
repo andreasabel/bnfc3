@@ -2,19 +2,14 @@
 
 module BNFC.Backend.Latex.Makefile where
 
-import BNFC.CF
-import BNFC.Interface.Backend
-import BNFC.Interface.GlobalOptions
 import BNFC.Prelude
 import Prettyprinter.Render.String
 
-import BNFC.Backend.Latex.State
-
-latexmakefile :: LBNF -> State LatexBackendState Result
-latexmakefile _ = do
-  st <- get
-  let cfName = takeBaseName $ optInput $ globalOpt st
-  return [("Makefile", makefileString cfName)]
+-- latexmakefile :: LBNF -> State LatexBackendState Result
+-- latexmakefile _ = do
+--   st <- get
+--   let cfName = takeBaseName $ optInput $ globalOpt st
+--   return [("Makefile", makefileString cfName)]
 
 makefileString :: String -> String
 makefileString cfName =

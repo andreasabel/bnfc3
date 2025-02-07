@@ -16,11 +16,15 @@ import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.Haskell.CF
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State
+import BNFC.Backend.Haskell.Utilities.Constraint (HaskellConstraint)
 import BNFC.Backend.Haskell.Utilities.Parser
 import BNFC.Backend.Haskell.Utilities.Utils
 
-haskellParser :: LBNF -> State HaskellBackendState Result
-haskellParser lbnf = do
+haskellParser
+  :: HaskellConstraint b
+  => BackendExec b Result
+haskellParser = do
+  lbnf <- asks envLbnf
   st <- get
   let cfName = takeBaseName $ optInput $ globalOpt st
       toks = lexerParserTokens st

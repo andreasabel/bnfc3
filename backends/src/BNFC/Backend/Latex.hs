@@ -3,7 +3,6 @@
 
 module BNFC.Backend.Latex where
 
-import BNFC.CF
 import BNFC.Interface.Backend
 import BNFC.Interface.GlobalOptions
 import BNFC.Interface.Manifest
@@ -34,17 +33,24 @@ instance Backend 'Latex where
       , kind = [Documentation]
       }
   initState
-    :: LBNF -> GlobalOptions -> BackendOptions 'Latex -> Except String (BackendState 'Latex)
-  initState _ globalOpts _ = latexInitState globalOpts
-  abstractSyntax :: LBNF -> State (BackendState 'Latex) Result
-  abstractSyntax = latex
-  printer :: LBNF -> State (BackendState 'Latex) Result
-  printer _ = return []
-  lexer :: LBNF -> State (BackendState 'Latex) Result
-  lexer _ = return []
-  parser :: LBNF -> State (BackendState 'Latex) Result
-  parser _ = return []
-  parserTest :: LBNF -> State (BackendState 'Latex) Result
-  parserTest _ = return []
-  makefile :: LBNF -> State (BackendState 'Latex) Result
-  makefile = latexmakefile
+    :: BackendEnv 'Latex -> Except String (BackendState 'Latex)
+  initState = latexInitState . envGlobalOpts
+  abstractSyntax :: BackendExec 'Latex Result
+  abstractSyntax = do
+    lbnf <- asks envLbnf
+    st <- get
+    let cfName = takeBaseName $ optInput $ globalOpt st
+    return [(cfName <.> "tex", cf2string lbnf cfName)]
+  printer :: BackendExec 'Latex Result
+  printer = return []
+  lexer :: BackendExec 'Latex Result
+  lexer = return []
+  parser :: BackendExec 'Latex Result
+  parser = return []
+  parserTest :: BackendExec 'Latex Result
+  parserTest = return []
+  makefile :: BackendExec 'Latex Result
+  makefile = do
+    st <- get
+    let cfName = takeBaseName $ optInput $ globalOpt st
+    return [("Makefile", makefileString cfName)]

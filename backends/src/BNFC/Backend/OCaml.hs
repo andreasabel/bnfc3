@@ -3,9 +3,7 @@
 
 module BNFC.Backend.OCaml where
 
-import BNFC.CF
 import BNFC.Interface.Backend
-import BNFC.Interface.GlobalOptions
 import BNFC.Interface.Manifest
 import BNFC.Prelude
 import Options.Applicative
@@ -25,19 +23,19 @@ instance Backend 'OCaml where
   parseOpts :: Parser OcamlBackendOptions
   parseOpts = undefined
   initState
-    :: LBNF -> GlobalOptions -> BackendOptions 'OCaml -> Except String (BackendState 'OCaml)
+    :: BackendEnv 'OCaml -> Except String (BackendState 'OCaml)
   initState = undefined
-  abstractSyntax :: LBNF -> State (BackendState 'OCaml) Result
+  abstractSyntax :: BackendExec 'OCaml Result
   abstractSyntax = undefined
-  printer :: LBNF -> State (BackendState 'OCaml) Result
+  printer :: BackendExec 'OCaml Result
   printer = undefined
-  lexer :: LBNF -> State (BackendState 'OCaml) Result
+  lexer :: BackendExec 'OCaml Result
   lexer = undefined
-  parser :: LBNF -> State (BackendState 'OCaml) Result
+  parser :: BackendExec 'OCaml Result
   parser = undefined
-  parserTest :: LBNF -> State (BackendState 'OCaml) Result
+  parserTest :: BackendExec 'OCaml Result
   parserTest = undefined
-  makefile :: LBNF -> State (BackendState 'OCaml) Result
+  makefile :: BackendExec 'OCaml Result
   makefile = undefined
 
 newtype OcamlBackendOptions = OcamlOpts Bool

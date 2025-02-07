@@ -15,7 +15,7 @@ import System.Exit (die, exitFailure)
 
 import BNFC.Abs (Grammar)
 import BNFC.Check.Run (checkGrammar, checkGrammarNoBackend)
-import BNFC.Options (Options (..), getOptInput, getOptInputGo, isDryRun, options')
+import BNFC.Options -- (Options (..), getOptInput, getOptInputGo, isDryRun, options')
 import BNFC.Options.Commands
 import BNFC.Par (myLexer, pGrammar)
 import BNFC.Template (switchCommands)
@@ -106,7 +106,8 @@ runSpecialized bo go gr = runWriter $ do
             failReturn
           else do
             output "Check complete. Running backend..."
-            let files = runBackend @b bo go st lbnf
+            let env = BackendEnv {envLbnf = lbnf, envGlobalOpts = go, envBackendOpts = bo}
+                files = runBackend @b env st
             return (Just files, outputDir)
  where
   failReturn = return (Nothing, outputDir)
@@ -138,8 +139,8 @@ CTargetOCaml bo -> runSpecialized @'TargetOCaml bo go lbnf-}
 
 runBnfcGrammarNoBackendCheck :: Options -> Grammar -> ((Maybe Result, Maybe FilePath), Msgs)
 runBnfcGrammarNoBackendCheck opts grammar = runWriter $ do
-  output $ "Note: You are using --no-backend-check which disables the backend-compatibility check"
-  output $ "Note: There is a lower chance for the generated code to actually compile"
+  output "Note: You are using --no-backend-check which disables the backend-compatibility check"
+  output "Note: There is a lower chance for the generated code to actually compile"
   output $ unwords ["Checking", grammarFile]
   ruler2
   unless (null warns) $ do
@@ -156,18 +157,19 @@ runBnfcGrammarNoBackendCheck opts grammar = runWriter $ do
         else do
           let result = runExcept $ do
                 lbnf <- withExcept showError $ except eitherLBNF
-                let switchOn = command opts
-                $(switchCommands 'switchOn 'runBackendWithoutSt ['go, 'lbnf] ''Backends)
-          {-case command opts of
-            CTargetCheck bo -> runBackendWithoutSt @'TargetCheck bo go lbnf
-            CTargetAgda bo -> runBackendWithoutSt @'TargetAgda bo go lbnf
-            CTargetC bo -> runBackendWithoutSt @'TargetC bo go lbnf
-            CTargetCpp bo -> runBackendWithoutSt @'TargetCpp bo go lbnf
-            CTargetHaskell bo -> runBackendWithoutSt @'TargetHaskell bo go lbnf
-            CTargetTxt2Tags bo -> runBackendWithoutSt @'TargetTxt2Tags bo go lbnf
-            CTargetJava bo -> runBackendWithoutSt @'TargetJava bo go lbnf
-            CTargetLatex bo -> runBackendWithoutSt @'TargetLatex bo go lbnf
-            CTargetOCaml bo -> runBackendWithoutSt @'TargetOCaml bo go lbnf-}
+                -- TODO: Fix Template
+                -- let switchOn = command opts
+                -- \$(switchCommands 'switchOn 'runBackendWithoutSt ['go, 'lbnf] ''Backends)
+                case command opts of
+                  CCheck b -> runBackendWithoutSt @'Check $ env lbnf b
+                  CAgda b -> runBackendWithoutSt @'Agda $ env lbnf b
+                  CC b -> runBackendWithoutSt @'C $ env lbnf b
+                  CCpp b -> runBackendWithoutSt @'Cpp $ env lbnf b
+                  CHaskell b -> runBackendWithoutSt @'Haskell $ env lbnf b
+                  CTxt2Tags b -> runBackendWithoutSt @'Txt2Tags $ env lbnf b
+                  CJava b -> runBackendWithoutSt @Java $ env lbnf b
+                  CLatex b -> runBackendWithoutSt @Latex $ env lbnf b
+                  COCaml b -> runBackendWithoutSt @OCaml $ env lbnf b
           case result of
             Left fatal -> do
               output "Fatal error:"
@@ -178,9 +180,11 @@ runBnfcGrammarNoBackendCheck opts grammar = runWriter $ do
     else do
       output "Errors"
       ruler
-      tell $ map showError errs
+      tell $ showError <$> errs
       failReturn
  where
+  env :: LBNF -> BackendOptions b -> BackendEnv b
+  env lbnf backendOpts = BackendEnv {envLbnf = lbnf, envGlobalOpts = go, envBackendOpts = backendOpts}
   go = globalOptions opts
   failReturn = return (Nothing, outputDir)
   (warns, errs, eitherLBNF) = checkGrammarNoBackend grammar

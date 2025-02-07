@@ -4,9 +4,7 @@
 
 module BNFC.Backend.CPP where
 
-import BNFC.CF
 import BNFC.Interface.Backend
-import BNFC.Interface.GlobalOptions
 import BNFC.Interface.Manifest
 import BNFC.Prelude
 import Options.Applicative
@@ -26,19 +24,19 @@ instance Backend 'Cpp where
   parseOpts :: Parser CppBackendOptions
   parseOpts = undefined
   initState
-    :: LBNF -> GlobalOptions -> BackendOptions 'Cpp -> Except String (BackendState 'Cpp)
+    :: BackendEnv 'Cpp -> Except String (BackendState 'Cpp)
   initState = undefined
-  abstractSyntax :: LBNF -> State (BackendState 'Cpp) Result
+  abstractSyntax :: BackendExec 'Cpp Result
   abstractSyntax = undefined
-  printer :: LBNF -> State (BackendState 'Cpp) Result
+  printer :: BackendExec 'Cpp Result
   printer = undefined
-  lexer :: LBNF -> State (BackendState 'Cpp) Result
+  lexer :: BackendExec 'Cpp Result
   lexer = undefined
-  parser :: LBNF -> State (BackendState 'Cpp) Result
+  parser :: BackendExec 'Cpp Result
   parser = undefined
-  parserTest :: LBNF -> State (BackendState 'Cpp) Result
+  parserTest :: BackendExec 'Cpp Result
   parserTest = undefined
-  makefile :: LBNF -> State (BackendState 'Cpp) Result
+  makefile :: BackendExec 'Cpp Result
   makefile = undefined
 
 data CppBackendOptions = CppOpts

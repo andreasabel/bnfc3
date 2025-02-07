@@ -104,6 +104,7 @@ library
       BNFC.Backend.Haskell.State
       BNFC.Backend.Haskell.Template
       BNFC.Backend.Haskell.Test
+      BNFC.Backend.Haskell.Utilities.Constraint
       BNFC.Backend.Haskell.Utilities.InitState
       BNFC.Backend.Haskell.Utilities.Lexer
       BNFC.Backend.Haskell.Utilities.Parser

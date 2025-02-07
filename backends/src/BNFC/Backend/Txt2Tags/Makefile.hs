@@ -2,7 +2,6 @@
 
 module BNFC.Backend.Txt2Tags.Makefile where
 
-import BNFC.CF
 import BNFC.Interface.Backend
 import BNFC.Interface.GlobalOptions
 import BNFC.Prelude
@@ -11,8 +10,10 @@ import Prettyprinter.Render.String
 import BNFC.Backend.Txt2Tags.Options
 import BNFC.Backend.Txt2Tags.State
 
-txt2tagsmakefile :: LBNF -> State Txt2TagsBackendState Result
-txt2tagsmakefile _ = do
+txt2tagsmakefile
+  :: (Backend b, Txt2TagsBackendState ~ BackendState b)
+  => BackendExec b Result
+txt2tagsmakefile = do
   st <- get
   let cfName = takeBaseName $ optInput $ globalOpt st
       t = target $ txtOpts st

@@ -272,7 +272,7 @@ runCheck :: Check a -> (Warnings, RecoverableErrors, Either PFatalError a)
 runCheck (Check m) = (ws, es, res)
  where
   (res, wes) = runWriter $ runExceptT $ m `runReaderT` Nothing
-  (es, ws) = partitionEithers $ map distributeF2 wes
+  (es, ws) = partitionEithers $ distributeF2 <$> wes
 
 instance MonadCheck Check where
   fatalError :: FatalError -> Check a

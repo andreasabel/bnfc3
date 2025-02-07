@@ -17,12 +17,16 @@ import BNFC.Backend.Haskell.CF
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State
 import BNFC.Backend.Haskell.Template (haskellTemplate)
+import BNFC.Backend.Haskell.Utilities.Constraint
 import BNFC.Backend.Haskell.Utilities.Utils
 
-haskellAbstractSyntax :: LBNF -> State HaskellBackendState Result
-haskellAbstractSyntax lbnf = do
+haskellAbstractSyntax
+  :: HaskellConstraint b
+  => BackendExec b Result
+haskellAbstractSyntax = do
+  lbnf <- asks envLbnf
   st <- get
-  template <- haskellTemplate lbnf
+  template <- haskellTemplate
   let cfName = takeBaseName $ optInput $ globalOpt st
       rules = filterASTRules lbnf $ astRules st
       hasData = not $ null rules

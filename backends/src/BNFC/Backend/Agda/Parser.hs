@@ -19,8 +19,11 @@ import BNFC.Backend.Haskell.Parser (cf2parser)
 import BNFC.Backend.Haskell.Utilities.Parser
 import BNFC.Backend.Haskell.Utilities.Utils
 
-agdaParser :: LBNF -> State AgdaBackendState Result
-agdaParser lbnf = do
+agdaParser
+  :: AgdaConstraint b
+  => BackendExec b Result
+agdaParser = do
+  lbnf <- asks envLbnf
   st <- get
   let cfName = takeBaseName $ optInput $ globalOpt st
       rules = parserRules st
@@ -28,7 +31,7 @@ agdaParser lbnf = do
       astCats = printTypeName . avoidResWordsType . fst <$> agdaAstRules st
       tokenCats = toList . avoidAgdaReservedWords . fst <$> tokens st
       builtins = builtinsToImport rulesCats (Map.keys $ _lbnfParserBuiltins lbnf)
-      categories = astCats ++ builtins ++ tokenCats
+      categories = astCats <> builtins <> tokenCats
       toks = lexerParserTokens st
       inDirectory = inDir $ agdaOpts st
       nSpace = nameSpace $ agdaOpts st

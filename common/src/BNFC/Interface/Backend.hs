@@ -13,6 +13,7 @@ module BNFC.Interface.Backend
   , runBackendExecT
   , BackendExec
   , runBackendExec
+  , BackendEnv (..)
   , Features (..)
   , FeatureSupport (..)
   ) where
@@ -29,33 +30,30 @@ import BNFC.Prelude
 type Result = [(FilePath, String)]
 
 -- type used to log what the backends may print while generating files.
-type Log = Writer String
+-- type Log = Writer String
 
 -- output type, inclusive of the backend result and logging.
-type Output = WriterT Result Log ()
+-- type Output = WriterT Result Log ()
 
 -- | Backend typeclass.
 -- class Backend target state opts | target -> state, target -> opts  where
-class Backend target where
-  type BackendOptions target
-  type BackendState target
+class Backend backend where
+  type BackendOptions backend
+  type BackendState backend
   manifest :: Manifest
   renameLabel :: Rule
   renameDefine :: Rule
   renameCategory :: Rule
 
-  parseOpts :: Parser (BackendOptions target)
-  initState
-    :: LBNF
-    -> GlobalOptions
-    -> BackendOptions target
-    -> Except String (BackendState target)
-  abstractSyntax :: LBNF -> State (BackendState target) Result
-  printer :: LBNF -> State (BackendState target) Result
-  lexer :: LBNF -> State (BackendState target) Result
-  parser :: LBNF -> State (BackendState target) Result
-  parserTest :: LBNF -> State (BackendState target) Result
-  makefile :: LBNF -> State (BackendState target) Result
+  parseOpts :: Parser (BackendOptions backend)
+
+  initState :: BackendEnv backend -> Except String (BackendState backend)
+  abstractSyntax :: BackendExec backend Result
+  printer :: BackendExec backend Result
+  lexer :: BackendExec backend Result
+  parser :: BackendExec backend Result
+  parserTest :: BackendExec backend Result
+  makefile :: BackendExec backend Result
 
 -- supportedFeatures :: Features target
 
@@ -77,83 +75,75 @@ renameType = (prepend ["True", "False"] "T") <> reject (startsWith "foo")
 renameLabel = prepend ["True", "False"] "T" -}
 
 runBackend
-  :: forall target
-   . Backend target
-  => BackendOptions target
-  -> GlobalOptions
-  -> BackendState target
-  -> LBNF
+  :: forall backend
+   . Backend backend
+  => BackendEnv backend
+  -> BackendState backend
   -> Result
-runBackend backendOpts globalOpts st cf = flip evalState st $ do
-  lexSpec <- lexer @target cf
-  parSpec <- parser @target cf
-  parTest <- parserTest @target cf
-  absSpec <- abstractSyntax @target cf
-  printSpec <- printer @target cf
-  mkfile <-
-    if optMakeFile globalOpts
-      then makefile @target cf
-      else return []
-  return $ concat [lexSpec, parSpec, parTest, absSpec, printSpec, mkfile]
+runBackend env st = fst . (\m -> evalBackendExec m env st) $ do
+  globalOpts <- asks envGlobalOpts
+  files <-
+    sequence
+      [ lexer @backend
+      , parser @backend
+      , parserTest @backend
+      , abstractSyntax @backend
+      , printer @backend
+      ]
+  make <- if optMakeFile globalOpts then makefile @backend else return []
+  return . concat $ make : files
 
 runBackendWithoutSt
-  :: forall target
-   . Backend target
-  => BackendOptions target
-  -> GlobalOptions
-  -> LBNF
+  :: forall backend
+   . Backend backend
+  => BackendEnv backend
   -> Except String Result
-runBackendWithoutSt backendOpts globalOpts cf = do
-  st <- initState @target cf globalOpts backendOpts
-  return $ flip evalState st $ do
-    lexSpec <- lexer @target cf
-    parSpec <- parser @target cf
-    parTest <- parserTest @target cf
-    absSpec <- abstractSyntax @target cf
-    printSpec <- printer @target cf
-    mkfile <-
-      if optMakeFile globalOpts
-        then makefile @target cf
-        else return []
-    return $ concat [lexSpec, parSpec, parTest, absSpec, printSpec, mkfile]
+runBackendWithoutSt env = initState @backend env <&> runBackend env
 
--- BackendExec
+newtype BackendExecT b m a = BackendExecT {unBackendExecT :: RWST (BackendEnv b) [String] (BackendState b) m a}
+  deriving
+    ( Applicative
+    , Functor
+    , Monad
+    , MonadTrans
+    , MonadWriter [String]
+    )
 
-newtype BackendExecT backend m a = BackendExecT {unBackendExecT :: RWST (BackendEnv backend) [String] (BackendState backend) m a}
-  deriving (Applicative, Functor, Monad, MonadTrans, MonadWriter [String])
+data BackendEnv b = BackendEnv
+  {envGlobalOpts :: GlobalOptions, envBackendOpts :: BackendOptions b, envLbnf :: LBNF}
 
 deriving instance
-  (Backend backend, Monad m, r ~ BackendOptions backend)
-  => MonadReader (GlobalOptions, r) (BackendExecT backend m)
+  (Backend b, Monad m)
+  => MonadReader (BackendEnv b) (BackendExecT b m)
 
 deriving instance
-  (Backend backend, Monad m, s ~ BackendState backend) => MonadState s (BackendExecT backend m)
+  (Backend b, Monad m, s ~ BackendState b) => MonadState s (BackendExecT b m)
+
+runBackendExecT
+  :: (Backend b, Monad m)
+  => BackendExecT b m a
+  -> BackendEnv b
+  -> BackendState b
+  -> m (a, BackendState b, [String])
+runBackendExecT = runRWST . unBackendExecT
 
 type BackendExec backend a = BackendExecT backend Identity a
 
-runBackendExecT
-  :: BackendExecT backend m a
-  -> BackendEnv backend
-  -> BackendState backend
-  -> m (a, BackendState backend, [String])
-runBackendExecT = runRWST . unBackendExecT
-
--- type BackendExec' backend = BackendExec (BackendOptions backend) (BackendState backend)
-
 runBackendExec
-  :: BackendExec backend a
-  -> BackendEnv backend
-  -> BackendState backend
-  -> (a, BackendState backend, [String])
+  :: Backend b
+  => BackendExec b a
+  -> BackendEnv b
+  -> BackendState b
+  -> (a, BackendState b, [String])
 runBackendExec m e s = runIdentity $ runBackendExecT m e s
 
-type BackendEnv backend = (GlobalOptions, BackendOptions backend)
-
--- globalOptions :: (Backend backend, Monad m) => BackendExecT backend m GlobalOptions
--- globalOptions = reader fst
-
--- backendOptions :: (Backend backend, Monad m) => BackendExecT backend m (BackendOptions backend)
--- backendOptions = reader snd
+evalBackendExec
+  :: Backend b
+  => BackendExec b a
+  -> BackendEnv b
+  -> BackendState b
+  -> (a, [String])
+evalBackendExec m env st = runIdentity $ evalRWST (unBackendExecT m) env st
 
 -- FEATURES
 

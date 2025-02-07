@@ -3,9 +3,7 @@
 
 module BNFC.Backend.C where
 
-import BNFC.CF
 import BNFC.Interface.Backend
-import BNFC.Interface.GlobalOptions
 import BNFC.Interface.Manifest
 import BNFC.Prelude
 import Options.Applicative
@@ -27,19 +25,19 @@ instance Backend 'C where
   parseOpts :: Parser CBackendOptions
   parseOpts = undefined
   initState
-    :: LBNF -> GlobalOptions -> BackendOptions 'C -> Except String (BackendState 'C)
+    :: BackendEnv 'C -> Except String (BackendState 'C)
   initState = undefined
-  abstractSyntax :: LBNF -> State (BackendState 'C) Result
+  abstractSyntax :: BackendExec 'C Result
   abstractSyntax = undefined
-  printer :: LBNF -> State (BackendState 'C) Result
+  printer :: BackendExec 'C Result
   printer = undefined
-  lexer :: LBNF -> State (BackendState 'C) Result
+  lexer :: BackendExec 'C Result
   lexer = undefined
-  parser :: LBNF -> State (BackendState 'C) Result
+  parser :: BackendExec 'C Result
   parser = undefined
-  parserTest :: LBNF -> State (BackendState 'C) Result
+  parserTest :: BackendExec 'C Result
   parserTest = undefined
-  makefile :: LBNF -> State (BackendState 'C) Result
+  makefile :: BackendExec 'C Result
   makefile = undefined
 
 newtype CBackendOptions = COpts Bool

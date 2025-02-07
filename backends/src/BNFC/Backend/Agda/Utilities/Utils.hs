@@ -3,11 +3,17 @@
 module BNFC.Backend.Agda.Utilities.Utils where
 
 import BNFC.CF
+import BNFC.Interface.Backend
 import BNFC.Prelude
 import Data.List (intercalate)
 import Data.Map qualified as Map
 
+import BNFC.Backend.Agda.Options (AgdaBackendOptions)
+import BNFC.Backend.Agda.State (AgdaBackendState)
 import BNFC.Backend.Common.Utils as Utils
+
+type AgdaConstraint b =
+  (Backend b, AgdaBackendOptions ~ BackendOptions b, AgdaBackendState ~ BackendState b)
 
 -- | Import the builtin numeric types (content of some token categories)?
 data ImportNumeric

@@ -3,8 +3,6 @@
 module BNFC.Backend.Latex.Latex where
 
 import BNFC.CF
-import BNFC.Interface.Backend
-import BNFC.Interface.GlobalOptions
 import BNFC.Prelude
 import BNFC.Types.Position
 import BNFC.Types.Regex
@@ -15,13 +13,12 @@ import Data.Map qualified as Map
 
 import BNFC.Backend.Common.CF
 import BNFC.Backend.Common.Utils as Utils
-import BNFC.Backend.Latex.State
 
-latex :: LBNF -> State LatexBackendState Result
-latex lbnf = do
-  st <- get
-  let cfName = takeBaseName $ optInput $ globalOpt st
-  return [(cfName <.> "tex", cf2string lbnf cfName)]
+-- latex :: LBNF -> State LatexBackendState Result
+-- latex lbnf = do
+--   st <- get
+--   let cfName = takeBaseName $ optInput $ globalOpt st
+--   return [(cfName <.> "tex", cf2string lbnf cfName)]
 
 cf2string :: LBNF -> String -> String
 cf2string lbnf cfName = docToString defaultLayoutOptions $ cf2doc lbnf cfName

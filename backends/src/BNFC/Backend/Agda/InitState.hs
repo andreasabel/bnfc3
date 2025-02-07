@@ -1,37 +1,43 @@
 module BNFC.Backend.Agda.InitState where
 
 import BNFC.CF
-import BNFC.Interface.GlobalOptions
+import BNFC.Interface.Backend
 import BNFC.Prelude
 import Data.Map qualified as Map
 
 import BNFC.Backend.Agda.Options
 import BNFC.Backend.Agda.State
 import BNFC.Backend.Agda.Utilities.ReservedWords
+import BNFC.Backend.Agda.Utilities.Utils (AgdaConstraint)
 import BNFC.Backend.Common.CF
 import BNFC.Backend.Haskell.InitState
 import BNFC.Backend.Haskell.Utilities.InitState
 
-agdaInitState :: LBNF -> GlobalOptions -> AgdaBackendOptions -> Except String AgdaBackendState
-agdaInitState lbnf globalOpts agdaOpts = do
-  let hsAstRules = processRules $ _lbnfASTRulesAP lbnf
-      agdaAstRules = processASTRulesAgda fNames hsAstRules
-      fNames = toList <$> Map.keys (_lbnfFunctions lbnf)
-      hsFunctions = processFunctions $ _lbnfFunctions lbnf
-      agdaFunctions = processFunctionsAgda hsFunctions
-      tokens = sortTokens $ _lbnfTokenDefs lbnf
-  hsChecks lbnf
-  return
-    $ AgdaSt
-      globalOpts
-      agdaOpts
-      (getTokens lbnf)
-      hsAstRules
-      agdaAstRules
-      (processParserRules (_lbnfParserRules lbnf))
-      hsFunctions
-      agdaFunctions
-      tokens
+agdaInitState
+  :: AgdaConstraint b
+  => BackendEnv b
+  -> Except String (BackendState b)
+agdaInitState env =
+  let BackendEnv {envLbnf = lbnf, envGlobalOpts = globalOpts, envBackendOpts = agdaOpts} = env
+   in do
+        let hsAstRules = processRules $ _lbnfASTRulesAP lbnf
+            agdaAstRules = processASTRulesAgda fNames hsAstRules
+            fNames = toList <$> Map.keys (_lbnfFunctions lbnf)
+            hsFunctions = processFunctions $ _lbnfFunctions lbnf
+            agdaFunctions = processFunctionsAgda hsFunctions
+            tokens = sortTokens $ _lbnfTokenDefs lbnf
+        hsChecks lbnf
+        return
+          $ AgdaSt
+            globalOpts
+            agdaOpts
+            (getTokens lbnf)
+            hsAstRules
+            agdaAstRules
+            (processParserRules (_lbnfParserRules lbnf))
+            hsFunctions
+            agdaFunctions
+            tokens
 
 processASTRulesAgda
   :: [String]

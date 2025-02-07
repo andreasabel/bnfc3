@@ -19,34 +19,35 @@ import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.Haskell.CF
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State
+import BNFC.Backend.Haskell.Utilities.Constraint (HaskellConstraint)
 import BNFC.Backend.Haskell.Utilities.Printer
 import BNFC.Backend.Haskell.Utilities.Utils
 
-haskellPrinter :: LBNF -> State HaskellBackendState Result
-haskellPrinter lbnf = do
+haskellPrinter
+  :: HaskellConstraint b
+  => BackendExec b Result
+haskellPrinter = do
+  lbnf <- asks envLbnf
   st <- get
   let cfName = takeBaseName $ optInput $ globalOpt st
       inDirectory = inDir $ haskellOpts st
       nSpace = nameSpace $ haskellOpts st
       useGadt = gadt $ haskellOpts st
-      rules = filterRules $ astRules st
+      fNames = toList <$> Map.keys (_lbnfFunctions lbnf)
+      rules = filterRules fNames $ astRules st
       tks = tokens st
       funct = functor $ haskellOpts st
       tt = tokenText $ haskellOpts st
       prettyPrinter = cf2printer lbnf cfName inDirectory nSpace useGadt rules tks funct tt
   return [(mkFilePath inDirectory nSpace cfName "Print" "hs", prettyPrinter)]
- where
-  filterRules
-    :: [(Type, [(Label, ([Type], (Integer, ARHS)))])]
-    -> [(Type, [(Label, ([Type], (Integer, ARHS)))])]
-  filterRules rules =
-    filter
-      (\(_, l) -> not (null l))
-      ((\(f, s) -> (f, filterLabelsPrinter fNames s)) <$> rules)
-
-  -- Functions names.
-  fNames :: [String]
-  fNames = toList <$> Map.keys (_lbnfFunctions lbnf)
+filterRules
+  :: [String]
+  -> [(Type, [(Label, ([Type], (Integer, ARHS)))])]
+  -> [(Type, [(Label, ([Type], (Integer, ARHS)))])]
+filterRules fNames rules =
+  filter
+    (\(_, l) -> not (null l))
+    ((\(f, s) -> (f, filterLabelsPrinter fNames s)) <$> rules)
 
 cf2printer
   :: LBNF
@@ -136,14 +137,16 @@ printPrologue lbnf cfFileName inDir nameSpace gadt absName astRules =
   printPragmas :: Doc ()
   printPragmas =
     vsep
-      $ [ "{-# LANGUAGE FlexibleInstances #-}"
-        , "{-# LANGUAGE LambdaCase #-}"
-        ]
-      ++ Utils.when gadt ["{-# LANGUAGE GADTs #-}"]
-      ++ [ "{-# LANGUAGE OverloadedStrings #-}"
-         , emptyDoc
-         , "{-# OPTIONS_GHC -fno-warn-incomplete-patterns #-}"
-         ]
+      $ ( [ "{-# LANGUAGE FlexibleInstances #-}"
+          , "{-# LANGUAGE LambdaCase #-}"
+          ]
+            <> ( Utils.when gadt ["{-# LANGUAGE GADTs #-}"]
+                   <> [ "{-# LANGUAGE OverloadedStrings #-}"
+                      , emptyDoc
+                      , "{-# OPTIONS_GHC -fno-warn-incomplete-patterns #-}"
+                      ]
+               )
+        )
 
   printModule :: String -> Doc ()
   printModule cfName =
@@ -368,9 +371,7 @@ printCatInstance absName functor t labelsRhs =
     vsep
       $ fmap snd
       $ sortBy (compare `on` fst)
-      $ fmap (printCase absModule functor)
-      $ fmap (\(l, (_, tup)) -> (l, tup))
-      $ labelsRhs
+      $ fmap (printCase absModule functor . (\(l, (_, tup)) -> (l, tup))) labelsRhs
 
 printCase
   :: Doc ()

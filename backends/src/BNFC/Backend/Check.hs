@@ -24,10 +24,11 @@ instance Backend 'Check where
   renameDefine = Accept
   renameCategory = Accept
   parseOpts = pure ()
-  initState _ _ _ = pure ()
-  abstractSyntax _ = pure []
-  printer _ = pure []
-  lexer _ = pure []
-  parser _ = pure []
-  parserTest _ = pure []
-  makefile _ = pure []
+  initState :: BackendEnv Check -> Except String (BackendState Check)
+  initState = const $ return ()
+  abstractSyntax = return []
+  printer = return []
+  lexer = return []
+  parser = return []
+  parserTest = return []
+  makefile = return []

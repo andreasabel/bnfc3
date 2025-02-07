@@ -6,6 +6,7 @@ module BNFC.Check.Backend where
 import BNFC.CF
 import BNFC.Interface.Backend
   ( Backend
+  , BackendEnv (BackendEnv, envBackendOpts, envGlobalOpts, envLbnf)
   , BackendOptions
   , BackendState
   , initState
@@ -35,16 +36,17 @@ checkLBNF
   -> BackendOptions b
   -> LBNF
   -> Check (LBNF, BackendState b)
-checkLBNF global local bnf = do
+checkLBNF globalOpts backendOpts lbnf = do
   renamed <-
-    renameLabels (renameLabel @b) bnf
+    renameLabels (renameLabel @b) lbnf
       >>= renameDefines (renameDefine @b)
       >>= renameCategories (renameCategory @b)
-  let resultState = runExcept $ initState @b renamed global local
+  let env = BackendEnv {envLbnf = lbnf, envGlobalOpts = globalOpts, envBackendOpts = backendOpts}
+      resultState = runExcept $ initState @b env
   initialState <- case resultState of
     Left err -> fatalError (BackendInitFailed err)
     Right s -> pure s
-  newState <- checkFeatures @b global local initialState renamed
+  newState <- checkFeatures @b globalOpts backendOpts initialState renamed
   pure (renamed, newState)
 
 checkFeatures
@@ -58,10 +60,10 @@ checkFeatures _ _ s _ = pure s
 
 -- | Renames the labels of the LBNF file according to the label renaming rule
 renameCategories :: Rule -> LBNF -> Check LBNF
-renameCategories rule lbnf = toRename rule cats CategoryRename >>= (foldM folderCat lbnf)
+renameCategories rule lbnf = toRename rule cats CategoryRename >>= foldM folderCat lbnf
  where
   cats :: [WithPosition Text1]
-  cats = uniqify (mapMaybe ebc2 (map (\(c, m) -> WithPosition (fromJust (findPos m)) c) allCats))
+  cats = uniqify (mapMaybe (ebc2 . (\(c, m) -> WithPosition (fromJust (findPos m)) c)) allCats)
    where
     uniqify :: [WithPosition Text1] -> [WithPosition Text1]
     uniqify = Set.toList . Set.fromList
@@ -81,16 +83,16 @@ renameCategories rule lbnf = toRename rule cats CategoryRename >>= (foldM folder
     allCats = Map.toList (_lbnfParserRules lbnf)
 
     findPos :: Map a (WithPosition b) -> Maybe Position
-    findPos map = case Map.toList map of
+    findPos m = case Map.toList m of
       [] -> Nothing
       ((_, x) : _) -> Just $ wpPos x
 
 -- | Renames the labels of the LBNF file according to the label renaming rule
 renameLabels :: Rule -> LBNF -> Check LBNF
-renameLabels rule lbnf = toRename rule labels LabelRename >>= (foldM folderLabel lbnf)
+renameLabels rule lbnf = toRename rule labels LabelRename >>= foldM folderLabel lbnf
  where
   labels :: [WithPosition Text1]
-  labels = mapMaybe (extractLabel ordinary) (concatMap Map.elems (Map.elems (_lbnfParserRules lbnf)))
+  labels = concatMap (mapMaybe (extractLabel ordinary) . Map.elems) (Map.elems (_lbnfParserRules lbnf))
    where
     ordinary :: Label -> Maybe Text1
     ordinary (LId n) = Just (fromString1 n)
@@ -98,10 +100,10 @@ renameLabels rule lbnf = toRename rule labels LabelRename >>= (foldM folderLabel
 
 -- | Renames the defines of the LBNF file according to the define renaming rule
 renameDefines :: Rule -> LBNF -> Check LBNF
-renameDefines rule lbnf = toRename rule defines DefineRename >>= (foldM folderLabel lbnf)
+renameDefines rule lbnf = toRename rule defines DefineRename >>= foldM folderLabel lbnf
  where
   defines :: [WithPosition Text1]
-  defines = mapMaybe (extractLabel define) (concatMap Map.elems (Map.elems (_lbnfParserRules lbnf)))
+  defines = concatMap (mapMaybe (extractLabel define) . Map.elems) (Map.elems (_lbnfParserRules lbnf))
    where
     define :: Label -> Maybe Text1
     define (LDef n) = Just (fromString1 n)
@@ -117,12 +119,12 @@ toRename
   -- ^ Function generating a warning for items to rename
   -> Check [(WithPosition Text1, Text1)]
   -- ^ The final list of what to rename with what, or an error if a name was rejected
-toRename rule items warning = (flip mapMaybeM) items $ \item -> case decide rule (wpThing item) of
+toRename rule items warning = flip mapMaybeM items $ \item -> case decide rule (wpThing item) of
   Unchanged -> pure Nothing
   Changed new ->
     atPosition (wpPos item) (warn (warning (wpThing item) new))
-      >> (pure $ Just (item, new))
-  Rejected -> ((atPosition (wpPos item)) (fatalError (RejectedName item)))
+      >> pure (Just (item, new))
+  Rejected -> atPosition (wpPos item) (fatalError (RejectedName item))
 
 folderCat :: LBNF -> (WithPosition Text1, Text1) -> Check LBNF
 folderCat = folder renameCat
@@ -170,7 +172,7 @@ renameLabelAndDefine from to lbnf =
     }
  where
   newSig = Map.mapKeys ifThen (_lbnfSignature lbnf)
-  newFunc = (Map.map (fmap mapFn)) . (Map.mapKeys ifThen) $ (_lbnfFunctions lbnf)
+  newFunc = Map.map (fmap mapFn) . Map.mapKeys ifThen $ _lbnfFunctions lbnf
   newAst = Map.map (Map.mapKeys ifThenL) (_lbnfASTRules lbnf)
   newAstAp = Map.map (Map.mapKeys ifThenL) (_lbnfASTRulesAP lbnf)
   newParserRules = Map.map (Map.map (fmap ifThenR)) (_lbnfParserRules lbnf)
@@ -179,7 +181,7 @@ renameLabelAndDefine from to lbnf =
   mapFn (Function params exp ty) = Function params (mapExp exp) ty
 
   mapExp :: Exp -> Exp
-  mapExp (App label ty exps) = App (ifThenL label) ty (map mapExp exps)
+  mapExp (App label ty exps) = App (ifThenL label) ty (mapExp <$> exps)
   mapExp e = e
 
   ifThenR :: RuleLabel -> RuleLabel
@@ -224,16 +226,16 @@ renameCat from to lbnf =
   newFns = Map.map (fmap ifThenFn) (_lbnfFunctions lbnf)
 
   newAST :: ASTRules
-  newAST = Map.map (Map.map (fmap mapARuleRHS)) . (Map.mapKeys ifThenC) $ (_lbnfASTRules lbnf)
+  newAST = Map.map (Map.map (fmap mapARuleRHS)) . Map.mapKeys ifThenC $ _lbnfASTRules lbnf
 
   newASTAp :: ASTRulesAP
-  newASTAp = (Map.map (Map.map m)) . (Map.mapKeys ifThenT) $ (_lbnfASTRulesAP lbnf)
+  newASTAp = Map.map (Map.map m) . Map.mapKeys ifThenT $ _lbnfASTRulesAP lbnf
    where
     m :: ([Type], (Integer, WithPosition ARHS)) -> ([Type], (Integer, WithPosition ARHS))
-    m (tys, (i, arhs)) = ((map ifThenT tys), (i, fmap mapARHS arhs))
+    m (tys, (i, arhs)) = (ifThenT <$> tys, (i, fmap mapARHS arhs))
 
   newParser :: ParserRules
-  newParser = (Map.mapKeys ifThenC) . (Map.map (Map.mapKeys mapARHS)) $ (_lbnfParserRules lbnf)
+  newParser = Map.mapKeys ifThenC . Map.map (Map.mapKeys mapARHS) $ _lbnfParserRules lbnf
 
   newEntry :: EntryPoints
   newEntry = Map.mapKeys ifThenC (_lbnfEntryPoints lbnf)
@@ -245,22 +247,22 @@ renameCat from to lbnf =
   mapARuleRHS (ARuleRHS origin parsable rhs) = ARuleRHS origin parsable (mapARHS rhs)
 
   mapARHS :: RHS' a -> RHS' a
-  mapARHS rhs = map f rhs
+  mapARHS = fmap f
    where
     f (Terminal a) = Terminal a
     f (NTerminal cat) = NTerminal (ifThenC cat)
 
   ifThenFn :: Function -> Function
-  ifThenFn (Function params body ty) = Function (map paramMap params) (expMap body) (ifThenT ty)
+  ifThenFn (Function params body ty) = Function (paramMap <$> params) (expMap body) (ifThenT ty)
    where
     paramMap :: Parameter -> Parameter
     paramMap (Parameter name ty) = Parameter name (ifThenT ty)
     expMap :: Exp -> Exp
-    expMap (App lab fnty exps) = App lab (ifThenFT fnty) (map expMap exps)
+    expMap (App lab fnty exps) = App lab (ifThenFT fnty) (expMap <$> exps)
     expMap e = e
 
   ifThenFT :: FunType -> FunType
-  ifThenFT (FunType tt at) = FunType (ifThenT tt) (map ifThenT at)
+  ifThenFT (FunType tt at) = FunType (ifThenT tt) (ifThenT <$> at)
 
   ifThenT :: Type -> Type
   ifThenT (BaseType bc) = BaseType (ifThenB bc)

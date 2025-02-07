@@ -3,20 +3,24 @@
 module BNFC.Backend.Agda.Makefile where
 
 import BNFC.CF
-import BNFC.Interface.Backend (Result)
+import BNFC.Interface.Backend
 import BNFC.Interface.GlobalOptions
 import BNFC.Prelude
 import Prettyprinter.Render.String
 
 import BNFC.Backend.Agda.Options
 import BNFC.Backend.Agda.State
+import BNFC.Backend.Agda.Utilities.Utils (AgdaConstraint)
 import BNFC.Backend.Common.Makefile
 import BNFC.Backend.Common.StringUtils
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.Haskell.Utilities.Utils
 
-agdaMakefile :: LBNF -> State AgdaBackendState Result
-agdaMakefile lbnf = do
+agdaMakefile
+  :: AgdaConstraint b
+  => BackendExec b Result
+agdaMakefile = do
+  lbnf <- asks envLbnf
   st <- get
   let opts = agdaOpts st
       force = optForce $ globalOpt st
@@ -53,8 +57,8 @@ makefileDoc lbnf agdaOpts force cfName outDir pathToGrammar =
       , defaultRule
       , "# Rules for building the parser."
       ]
-    ++ Utils.when (isNothing outDir) [bnfcRule]
-    ++ [ happyRule
+    <> Utils.when (isNothing outDir) [bnfcRule]
+    <> [ happyRule
        , alexRule
        , testParserRule
        , mainRule
@@ -108,10 +112,11 @@ makefileDoc lbnf agdaOpts force cfName outDir pathToGrammar =
 
     recipe =
       bnfc
-        ++ (if force then " -f " else " ")
-        ++ pathToGrammar
-        ++ " agda"
-        ++ printAgdaOptions agdaOpts
+        <> ( (if force then " -f " else " ")
+               <> pathToGrammar
+               <> " agda"
+               <> printAgdaOptions agdaOpts
+           )
 
   -- \| Rule to invoke @happy@.
   happyRule :: Doc ()
@@ -130,13 +135,14 @@ makefileDoc lbnf agdaOpts force cfName outDir pathToGrammar =
     dependencies :: [String]
     dependencies =
       [absSintax]
-        ++ Utils.when (layoutsAreUsed lbnf) [layout]
-        ++ [ lexer
-           , parserSpec
-           , parser
-           , printer
-           , parserTest
-           ]
+        <> ( Utils.when (layoutsAreUsed lbnf) [layout]
+               <> [ lexer
+                  , parserSpec
+                  , parser
+                  , printer
+                  , parserTest
+                  ]
+           )
 
   -- \| Rule to compile Agda files.
   mainRule :: Doc ()
@@ -149,11 +155,12 @@ makefileDoc lbnf agdaOpts force cfName outDir pathToGrammar =
       , agdaParser
       , ioLib
       ]
-        ++ Utils.when (layoutsAreUsed lbnf) [layout]
-        ++ [ lexer
-           , parser
-           , printer
-           ]
+        <> ( Utils.when (layoutsAreUsed lbnf) [layout]
+               <> [ lexer
+                  , parser
+                  , printer
+                  ]
+           )
     recipe :: String
     recipe = "${AGDA} --no-libraries --ghc --ghc-flag=-Wwarn $<"
 
@@ -161,10 +168,7 @@ makefileDoc lbnf agdaOpts force cfName outDir pathToGrammar =
   cleanRule = mkRule "clean" [] recipe
    where
     recipe =
-      "-rm "
-        ++ filesToClean
-        ++ "\n\t"
-        ++ "-rm -rf MAlonzo"
+      "-rm " <> (filesToClean <> ("\n\t" <> "-rm -rf MAlonzo"))
 
     filesToClean
       | inDirectory =
@@ -173,12 +177,12 @@ makefileDoc lbnf agdaOpts force cfName outDir pathToGrammar =
               unwords
                 $ executable
                 : agdaMainExecutable
-                : map ((fromJust nSpace </> fstCharUpper cfName </> "*") <>) genHs
+                : fmap ((fromJust nSpace </> fstCharUpper cfName </> "*") <>) genHs
             else
-              unwords $ executable : agdaMainExecutable : map ((fstCharUpper cfName </> "*") <>) genHs
+              unwords $ executable : agdaMainExecutable : fmap ((fstCharUpper cfName </> "*") <>) genHs
       | isJust nSpace =
-          unwords $ executable : map ((fromJust nSpace </> "*") <>) genHs
-      | otherwise = unwords $ executable : agdaMainExecutable : map ("*" <>) genHs
+          unwords $ executable : fmap ((fromJust nSpace </> "*") <>) genHs
+      | otherwise = unwords $ executable : agdaMainExecutable : fmap ("*" <>) genHs
 
     genHs = [".agdai", ".hi", ".o"]
 
@@ -187,43 +191,44 @@ makefileDoc lbnf agdaOpts force cfName outDir pathToGrammar =
    where
     recipe =
       "-rm "
-        ++ unwords
-          [ absSintax
-          , lexerSpec
-          , lexer
-          , parserSpec
-          , parser
-          , parserTest
-          , printer
-          , template
-          , ast
-          , ioLib
-          , main
-          , agdaParser
-          , absSintax <.> "bak"
-          , lexerSpec <.> "bak"
-          , lexer <.> "bak"
-          , parserSpec <.> "bak"
-          , parser <.> "bak"
-          , parserTest <.> "bak"
-          , printer <.> "bak"
-          , template <.> "bak"
-          , ast <.> "bak"
-          , ioLib <.> "bak"
-          , main <.> "bak"
-          , agdaParser <.> "bak"
-          , parserInfo
-          , "Makefile"
-          , "Makefile.bak"
-          , unwords (Utils.when (layoutsAreUsed lbnf) [layout, layout <.> "bak"])
-          ]
-        ++ rmdir inDirectory nSpace
+        <> ( unwords
+               [ absSintax
+               , lexerSpec
+               , lexer
+               , parserSpec
+               , parser
+               , parserTest
+               , printer
+               , template
+               , ast
+               , ioLib
+               , main
+               , agdaParser
+               , absSintax <.> "bak"
+               , lexerSpec <.> "bak"
+               , lexer <.> "bak"
+               , parserSpec <.> "bak"
+               , parser <.> "bak"
+               , parserTest <.> "bak"
+               , printer <.> "bak"
+               , template <.> "bak"
+               , ast <.> "bak"
+               , ioLib <.> "bak"
+               , main <.> "bak"
+               , agdaParser <.> "bak"
+               , parserInfo
+               , "Makefile"
+               , "Makefile.bak"
+               , unwords (Utils.when (layoutsAreUsed lbnf) [layout, layout <.> "bak"])
+               ]
+               <> rmdir inDirectory nSpace
+           )
 
   rmdir :: Bool -> Maybe String -> String
-  rmdir True Nothing = "\n\t" ++ "-rmdir " ++ fstCharUpper cfName
+  rmdir True Nothing = "\n\t" <> ("-rmdir " <> fstCharUpper cfName)
   rmdir False Nothing = ""
-  rmdir True (Just s) = "\n\t" ++ "-rmdir -p " ++ fstCharUpper s </> fstCharUpper cfName
-  rmdir False (Just s) = "\n\t" ++ "-rmdir " ++ fstCharUpper s
+  rmdir True (Just s) = "\n\t" <> ("-rmdir -p " <> (fstCharUpper s </> fstCharUpper cfName))
+  rmdir False (Just s) = "\n\t" <> ("-rmdir " <> fstCharUpper s)
 
   -- Paths to Haskell generated components.
   absSintax = mkFilePath inDirectory nSpace cfName "Abs" "hs"

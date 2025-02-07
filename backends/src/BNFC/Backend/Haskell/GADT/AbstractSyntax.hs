@@ -21,10 +21,13 @@ import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State
 import BNFC.Backend.Haskell.Utilities.Utils
 
-haskellAbstractSyntaxGADT :: LBNF -> State HaskellBackendState Result
-haskellAbstractSyntaxGADT lbnf = do
+haskellAbstractSyntaxGADT
+  :: (Backend b, HaskellBackendOptions ~ BackendOptions b, HaskellBackendState ~ BackendState b)
+  => BackendExec b Result
+haskellAbstractSyntaxGADT = do
+  lbnf <- asks envLbnf
   st <- get
-  template <- haskellGADTTemplate lbnf
+  template <- haskellGADTTemplate
   let cfName = takeBaseName $ optInput $ globalOpt st
       rules = filterASTRules lbnf $ astRules st
       funs = functions st

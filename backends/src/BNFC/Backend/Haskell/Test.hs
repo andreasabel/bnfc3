@@ -12,11 +12,15 @@ import Data.Map qualified as Map
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State
+import BNFC.Backend.Haskell.Utilities.Constraint (HaskellConstraint)
 import BNFC.Backend.Haskell.Utilities.Parser
 import BNFC.Backend.Haskell.Utilities.Utils
 
-haskellParserTest :: LBNF -> State HaskellBackendState Result
-haskellParserTest lbnf = do
+haskellParserTest
+  :: HaskellConstraint b
+  => BackendExec b Result
+haskellParserTest = do
+  lbnf <- asks envLbnf
   st <- get
   let cfName = takeBaseName $ optInput $ globalOpt st
       tt = tokenText $ haskellOpts st

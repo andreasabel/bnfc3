@@ -3,7 +3,7 @@
 module BNFC.Backend.Haskell.Makefile where
 
 import BNFC.CF
-import BNFC.Interface.Backend (Result)
+import BNFC.Interface.Backend
 import BNFC.Interface.GlobalOptions
 import BNFC.Prelude
 import Prettyprinter.Render.String
@@ -13,10 +13,14 @@ import BNFC.Backend.Common.StringUtils
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State
+import BNFC.Backend.Haskell.Utilities.Constraint (HaskellConstraint)
 import BNFC.Backend.Haskell.Utilities.Utils
 
-haskellmakefile :: LBNF -> State HaskellBackendState Result
-haskellmakefile lbnf = do
+haskellmakefile
+  :: HaskellConstraint b
+  => BackendExec b Result
+haskellmakefile = do
+  lbnf <- asks envLbnf
   st <- get
   let hsOpts = haskellOpts st
       force = optForce $ globalOpt st

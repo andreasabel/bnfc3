@@ -12,13 +12,15 @@ import Data.List (intersperse)
 import BNFC.Backend.Common.AbstractSyntax
 import BNFC.Backend.Common.CF
 import BNFC.Backend.Common.Utils as Utils
-import BNFC.Backend.Haskell.CF
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State
 import BNFC.Backend.Haskell.Utilities.Utils
 
-haskellGADTTemplate :: LBNF -> State HaskellBackendState Result
-haskellGADTTemplate lbnf = do
+haskellGADTTemplate
+  :: (Backend b, HaskellBackendOptions ~ BackendOptions b, HaskellBackendState ~ BackendState b)
+  => BackendExec b Result
+haskellGADTTemplate = do
+  lbnf <- asks envLbnf
   st <- get
   let cfName = takeBaseName $ optInput $ globalOpt st
       rules = filterASTRules lbnf $ astRules st

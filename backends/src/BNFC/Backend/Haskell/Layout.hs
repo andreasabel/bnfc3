@@ -11,10 +11,14 @@ import Data.Map qualified as Map
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State
+import BNFC.Backend.Haskell.Utilities.Constraint (HaskellConstraint)
 import BNFC.Backend.Haskell.Utilities.Utils
 
-haskellLayout :: LBNF -> State HaskellBackendState Result
-haskellLayout lbnf = do
+haskellLayout
+  :: HaskellConstraint b
+  => BackendExec b Result
+haskellLayout = do
+  lbnf <- asks envLbnf
   st <- get
   let cfName = takeBaseName $ optInput $ globalOpt st
       inDirectory = inDir $ haskellOpts st

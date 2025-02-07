@@ -26,11 +26,14 @@ import BNFC.Backend.Haskell.Options (TokenText (..))
 import BNFC.Backend.Haskell.Template (cf2template)
 import BNFC.Backend.Haskell.Utilities.Utils
 
-agdaAbstractSyntax :: LBNF -> State AgdaBackendState Result
-agdaAbstractSyntax lbnf = do
+agdaAbstractSyntax
+  :: AgdaConstraint b
+  => BackendExec b Result
+agdaAbstractSyntax = do
+  lbnf <- asks envLbnf
   st <- get
   ioLib <- agdaIOLib
-  main <- agdaMain lbnf
+  main <- agdaMain
   let cfName = takeBaseName $ optInput $ globalOpt st
       hsRules = filterASTRules lbnf $ hsAstRules st
       agdaRules = agdaAstRules st
@@ -49,12 +52,42 @@ agdaAbstractSyntax lbnf = do
         cf2template hsRules tokensNames cfName inDirectory nSpace funct
       astAgda = cf2AST lbnf cfName inDirectory nSpace agdaRules agdaFuns toks tokensNames funct
   return
-    $ [ (mkFilePath inDirectory nSpace cfName "Abs" "hs", absSyntaxHaskell)
+    ( [ (mkFilePath inDirectory nSpace cfName "Abs" "hs", absSyntaxHaskell)
       , (mkFilePath inDirectory nSpace cfName "Skel" "hs", templateHaskell)
       , (mkFilePath inDirectory nSpace cfName "AST" "agda", astAgda)
       ]
-    ++ ioLib
-    ++ main
+        <> (ioLib <> main)
+    )
+
+-- agdaAbstractSyntax :: LBNF -> State AgdaBackendState Result
+-- agdaAbstractSyntax lbnf = do
+--   st <- get
+--   ioLib <- agdaIOLib
+--   main <- agdaMain lbnf
+--   let cfName = takeBaseName $ optInput $ globalOpt st
+--       hsRules = filterASTRules lbnf $ hsAstRules st
+--       agdaRules = agdaAstRules st
+--       hasData = not $ null hsRules
+--       hsFuns = hsFunctions st
+--       agdaFuns = agdaFunctions st
+--       toks = tokens st
+--       tokensNames = fst <$> toks
+--       inDirectory = inDir $ agdaOpts st
+--       nSpace = nameSpace $ agdaOpts st
+--       funct = functor $ agdaOpts st
+--       gen = generic $ agdaOpts st
+--       absSyntaxHaskell =
+--         cf2abs lbnf cfName inDirectory nSpace hsRules hsFuns toks funct gen hasData TextToken
+--       templateHaskell =
+--         cf2template hsRules tokensNames cfName inDirectory nSpace funct
+--       astAgda = cf2AST lbnf cfName inDirectory nSpace agdaRules agdaFuns toks tokensNames funct
+--   return
+--     $ [ (mkFilePath inDirectory nSpace cfName "Abs" "hs", absSyntaxHaskell)
+--       , (mkFilePath inDirectory nSpace cfName "Skel" "hs", templateHaskell)
+--       , (mkFilePath inDirectory nSpace cfName "AST" "agda", astAgda)
+--       ]
+--     ++ ioLib
+--     ++ main
 
 cf2AST
   :: LBNF

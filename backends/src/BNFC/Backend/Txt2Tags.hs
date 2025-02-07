@@ -2,14 +2,11 @@
 
 module BNFC.Backend.Txt2Tags where
 
-import BNFC.CF
 import BNFC.Interface.Backend
-import BNFC.Interface.GlobalOptions
 import BNFC.Interface.Manifest
 import BNFC.Prelude
 import Options.Applicative
 
-import BNFC.Backend.Common.CF
 import BNFC.Backend.Txt2Tags.InitState
 import BNFC.Backend.Txt2Tags.Makefile
 import BNFC.Backend.Txt2Tags.Options
@@ -30,20 +27,17 @@ instance Backend 'Txt2Tags where
   parseOpts :: Parser Txt2TagsBackendOptions
   parseOpts = txt2tagsOptionsParser
   initState
-    :: LBNF
-    -> GlobalOptions
-    -> BackendOptions 'Txt2Tags
-    -> Except String (BackendState 'Txt2Tags)
-  initState _ globalOpts txtopts = txt2tagsInitState globalOpts txtopts
-  abstractSyntax :: LBNF -> State (BackendState 'Txt2Tags) Result
+    :: BackendEnv 'Txt2Tags -> Except String (BackendState 'Txt2Tags)
+  initState = txt2tagsInitState
+  abstractSyntax :: BackendExec 'Txt2Tags Result
   abstractSyntax = txt2tags
-  printer :: LBNF -> State (BackendState 'Txt2Tags) Result
-  printer _ = return []
-  lexer :: LBNF -> State (BackendState 'Txt2Tags) Result
-  lexer _ = return []
-  parser :: LBNF -> State (BackendState 'Txt2Tags) Result
-  parser _ = return []
-  parserTest :: LBNF -> State (BackendState 'Txt2Tags) Result
-  parserTest _ = return []
-  makefile :: LBNF -> State (BackendState 'Txt2Tags) Result
+  printer :: BackendExec 'Txt2Tags Result
+  printer = return []
+  lexer :: BackendExec 'Txt2Tags Result
+  lexer = return []
+  parser :: BackendExec 'Txt2Tags Result
+  parser = return []
+  parserTest :: BackendExec 'Txt2Tags Result
+  parserTest = return []
+  makefile :: BackendExec 'Txt2Tags Result
   makefile = txt2tagsmakefile

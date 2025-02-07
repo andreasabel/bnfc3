@@ -3,9 +3,7 @@
 
 module BNFC.Backend.Agda where
 
-import BNFC.CF
 import BNFC.Interface.Backend
-import BNFC.Interface.GlobalOptions
 import BNFC.Interface.Manifest
 import BNFC.Prelude
 import Options.Applicative
@@ -36,17 +34,17 @@ instance Backend 'Agda where
       , kind = [Parser, Lexer]
       }
   initState
-    :: LBNF -> GlobalOptions -> BackendOptions 'Agda -> Except String (BackendState 'Agda)
+    :: BackendEnv 'Agda -> Except String (BackendState 'Agda)
   initState = agdaInitState
-  abstractSyntax :: LBNF -> State (BackendState 'Agda) Result
+  abstractSyntax :: BackendExec 'Agda Result
   abstractSyntax = agdaAbstractSyntax
-  printer :: LBNF -> State (BackendState 'Agda) Result
+  printer :: BackendExec 'Agda Result
   printer = agdaPrinter
-  lexer :: LBNF -> State (BackendState 'Agda) Result
+  lexer :: BackendExec 'Agda Result
   lexer = agdaLexer
-  parser :: LBNF -> State (BackendState 'Agda) Result
+  parser :: BackendExec 'Agda Result
   parser = agdaParser
-  parserTest :: LBNF -> State (BackendState 'Agda) Result
+  parserTest :: BackendExec 'Agda Result
   parserTest = agdaParserTest
-  makefile :: LBNF -> State (BackendState 'Agda) Result
+  makefile :: BackendExec 'Agda Result
   makefile = agdaMakefile
