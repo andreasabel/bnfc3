@@ -5,26 +5,18 @@
 -- | Commands Subparsers.
 module BNFC.Options.Commands where
 
+import BNFC.Options.Instances
 import Options.Applicative
 
-import BNFC.Backend.Agda ()
-import BNFC.Backend.C ()
-import BNFC.Backend.CPP ()
-import BNFC.Backend.Haskell ()
-import BNFC.Backend.Java ()
-import BNFC.Backend.Latex ()
-import BNFC.Backend.OCaml ()
-import BNFC.Backend.Txt2Tags ()
 import BNFC.Interface.Backend
 import BNFC.Interface.Manifest
-import BNFC.Options.CheckBackend ()
 import BNFC.Options.Target
 import BNFC.Prelude
 import BNFC.Template
 
 {-
 Generating
-data command
+data Command
   = CTargetAgda (BackendOptions 'TargetAgda)
   | CTargetC (BackendOptions 'TargetC)
   ...

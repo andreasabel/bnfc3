@@ -114,6 +114,7 @@ library
         BNFC.Options.Commands
         BNFC.Options.GlobalOptions
         BNFC.Options.InfoOptions
+        BNFC.Options.Instances
         BNFC.Options.Target
         BNFC.Options.Version
         BNFC.Options

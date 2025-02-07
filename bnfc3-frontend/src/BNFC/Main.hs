@@ -9,10 +9,6 @@ import System.Environment (getArgs)
 import System.Exit (die, exitFailure)
 
 import BNFC.Abs (Grammar)
-import BNFC.Backend.Agda ()
-import BNFC.Backend.Haskell ()
-import BNFC.Backend.Latex ()
-import BNFC.Backend.Txt2Tags ()
 import BNFC.CF
 import BNFC.Check.Run (checkGrammar, checkGrammarNoBackend)
 import BNFC.Interface.Backend
@@ -20,6 +16,7 @@ import BNFC.Interface.Write
 import BNFC.Options (Options (..), getOptInput, getOptInputGo, isDryRun, options')
 import BNFC.Options.Commands
 import BNFC.Options.GlobalOptions
+import BNFC.Options.Instances ()
 import BNFC.Options.Target
 import BNFC.Par (myLexer, pGrammar)
 import BNFC.Prelude
@@ -124,21 +121,21 @@ runSpecialized bo go gr = runWriter $ do
 
 runBnfcGrammar :: Options -> Grammar -> ((Maybe Result, Maybe FilePath), Msgs)
 runBnfcGrammar opts lbnf =
-  let switchOn = command opts
-   in $(switchCommands 'switchOn 'runSpecialized ['go, 'lbnf] ''TargetLanguage)
+  $(switchCommands 'switchOn 'runSpecialized ['go, 'lbnf] ''TargetLanguage)
  where
-  {-case command opts of
-  CTargetCheck bo -> runSpecialized @'TargetCheck bo go lbnf
-  CTargetAgda bo -> runSpecialized @'TargetAgda bo go lbnf
-  CTargetC bo -> runSpecialized @'TargetC bo go lbnf
-  CTargetCpp bo -> runSpecialized @'TargetCpp bo go lbnf
-  CTargetHaskell bo -> runSpecialized @'TargetHaskell bo go lbnf
-  CTargetTxt2Tags bo -> runSpecialized @'TargetTxt2Tags bo go lbnf
-  CTargetJava bo -> runSpecialized @'TargetJava bo go lbnf
-  CTargetLatex bo -> runSpecialized @'TargetLatex bo go lbnf
-  CTargetOCaml bo -> runSpecialized @'TargetOCaml bo go lbnf-}
-
+  switchOn = command opts
   go = globalOptions opts
+
+{-case command opts of
+CTargetCheck bo -> runSpecialized @'TargetCheck bo go lbnf
+CTargetAgda bo -> runSpecialized @'TargetAgda bo go lbnf
+CTargetC bo -> runSpecialized @'TargetC bo go lbnf
+CTargetCpp bo -> runSpecialized @'TargetCpp bo go lbnf
+CTargetHaskell bo -> runSpecialized @'TargetHaskell bo go lbnf
+CTargetTxt2Tags bo -> runSpecialized @'TargetTxt2Tags bo go lbnf
+CTargetJava bo -> runSpecialized @'TargetJava bo go lbnf
+CTargetLatex bo -> runSpecialized @'TargetLatex bo go lbnf
+CTargetOCaml bo -> runSpecialized @'TargetOCaml bo go lbnf-}
 
 runBnfcGrammarNoBackendCheck :: Options -> Grammar -> ((Maybe Result, Maybe FilePath), Msgs)
 runBnfcGrammarNoBackendCheck opts grammar = runWriter $ do
