@@ -148,6 +148,7 @@ data NamingConventionData = NCD
   -- @firstFormat :| repeat restFormat@. There must be at least one format to ensure the formatted
   -- identifier is non-empty.
   }
+  deriving (Eq, Show)
 
 -- | Gets the data for a standard naming convention
 namingConventionData :: NamingConvention -> NamingConventionData
@@ -183,6 +184,7 @@ data ConstituentFormat
   | -- | @First@ character is uppercase. If the constituent starts with multiple uppercase
     -- characters, all of them will be uppercase.
     InitUpper
+  deriving (Eq, Show)
 
 -- | Formats one word according to the given format
 formatConstituent :: ConstituentFormat -> Text1 -> Text1

@@ -8,7 +8,7 @@ import BNFC.CF
 import BNFC.Interface.Backend
 import BNFC.Interface.GlobalOptions
 import BNFC.Interface.Manifest
-import BNFC.Interface.Rename (Pattern (..), Rule (..), Transform (..))
+import BNFC.Interface.Rename as R
 import BNFC.Prelude
 import Options.Applicative
 
@@ -35,11 +35,11 @@ instance Backend 'Haskell where
       , kind = [Parser, Lexer]
       }
   renameLabel :: Rule
-  renameLabel = Accept
+  renameLabel = R.idRule
   renameDefine :: Rule
-  renameDefine = Accept
+  renameDefine = R.idRule
   renameCategory :: Rule
-  renameCategory = Modifying Always (Prepending "Cat")
+  renameCategory = R.modifying R.Always (R.Prepending "Cat")
   parseOpts :: Parser HaskellBackendOptions
   parseOpts = haskellOptionsParser
   initState

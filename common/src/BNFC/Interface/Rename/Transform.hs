@@ -11,6 +11,7 @@ data Transform
     Appending Text
   | -- | Formats the label, category or definition according to the given data
     NamingConvention NamingConventionData
+  deriving (Eq, Show)
 
 transform :: Transform -> Text1 -> Text1
 transform (Prepending t1) t2 = t1 ?++ t2

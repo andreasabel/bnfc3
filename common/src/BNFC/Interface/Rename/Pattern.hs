@@ -1,51 +1,80 @@
-module BNFC.Interface.Rename.Pattern (Pattern (..), union, intersection, matches) where
+module BNFC.Interface.Rename.Pattern
+  ( Pattern (..)
+  , never
+  , hasPrefix
+  , hasSuffix
+  , optimizePattern
+  , matches
+  ) where
 
 import Data.Set qualified as S
 import Data.Text qualified as T
 
 import BNFC.Prelude
 
+-- | A pattern that either matches a @Text1@, or don't. The patterns are designed to be efficient at
+-- matching strings
 data Pattern
   = -- | This pattern matches if the tested text is in the set
     Set (S.Set Text1)
   | -- | This pattern always matches
     Always
-  | -- | This pattern matches if the text starts with the given prefix
-    Prefix Text
-  | -- | This pattern matches if the text ends with the given suffix
-    Suffix Text
+  | -- | This pattern matches if the text starts with the given prefix. Convenience constructor
+    -- 'hasPrefix' plays better with overloaded strings.
+    Prefix Text1
+  | -- | This pattern matches if the text ends with the given suffix. Convenience constructor
+    -- 'hasSuffix' plays better with overloaded strings.
+    Suffix Text1
   | -- | This pattern matches if the text doesn't match the inner pattern
     Inverse Pattern
   | -- | This pattern matches if the text matches either the first or the second pattern
     Union Pattern Pattern
   | -- | This pattern matches if the text matches both the first and the second pattern
     Intersection Pattern Pattern
+  deriving (Eq, Show)
 
-union :: Pattern -> Pattern -> Pattern
-union (Set s1) (Set s2) = Set (S.union s1 s2)
-union Always _ = Always
-union _ Always = Always
-union p1 p2 = Union p1 p2
+-- | Optimizes a pattern, by distributing intersections over unions, combining sets, etc
+optimizePattern :: Pattern -> Pattern
+optimizePattern (Inverse i) = case optimizePattern i of
+  -- De Morgan
+  (Union a b) -> optimizePattern (Intersection (Inverse a) (Inverse b))
+  (Intersection a b) -> optimizePattern (Union (Inverse a) (Inverse b))
+  Always -> never
+  -- Cancel inverse
+  (Inverse i) -> optimizePattern i
+  i -> i
+optimizePattern (Intersection a b) = case (optimizePattern a, optimizePattern b) of
+  -- Distribute intersection over union
+  (Union a b, c) -> optimizePattern (Union (Intersection a c) (Intersection b c))
+  (a, Union b c) -> optimizePattern (Union (Intersection a b) (Intersection a c))
+  -- Intersect sets
+  (Set a, Set b) -> Set (S.intersection a b)
+optimizePattern (Union a b) = case (optimizePattern a, optimizePattern b) of
+  -- Union sets
+  (Set a, Set b) -> Set (S.union a b)
+  (a, b) -> Union a b
+optimizePattern Always = Always
+optimizePattern o@(Set _) = o
+optimizePattern o@(Prefix _) = o
+optimizePattern o@(Suffix _) = o
 
-intersection :: Pattern -> Pattern -> Pattern
-intersection (Set s1) (Set s2) = Set (S.intersection s1 s2)
-intersection Always p2 = p2
-intersection p1 Always = p1
-intersection p1 p2 = Intersection p1 p2
+never :: Pattern
+never = Set S.empty
 
+-- | Matches text if it starts with the given text
 hasPrefix :: Text -> Pattern
-hasPrefix "" = Always
-hasPrefix t = Prefix t
+hasPrefix = (maybe Always Prefix) . fromText
 
+-- | Matches text if it ends with the given text
 hasSuffix :: Text -> Pattern
-hasSuffix "" = Always
-hasSuffix t = Suffix t
+hasSuffix = (maybe Always Suffix) . fromText
 
+-- | Checks if a pattern matches some text
 matches :: Pattern -> Text1 -> Bool
 matches Always _ = True
 matches (Set s) t = S.member t s
-matches (Prefix pref) t = T.isPrefixOf pref (toText t)
-matches (Suffix suff) t = T.isSuffixOf suff (toText t)
+matches (Prefix pref) t = T.isPrefixOf (toText pref) (toText t)
+matches (Suffix suff) t = T.isSuffixOf (toText suff) (toText t)
 matches (Inverse pat) t = not (matches pat t)
 matches (Union p1 p2) t = matches p1 t || matches p2 t
 matches (Intersection p1 p2) t = matches p1 t && matches p2 t

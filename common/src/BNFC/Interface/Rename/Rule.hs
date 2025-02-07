@@ -1,11 +1,20 @@
-module BNFC.Interface.Rename.Rule where
+module BNFC.Interface.Rename.Rule
+  ( Rule (Renaming, Sequence, Alternative, Accept)
+  , decide
+  , renaming
+  , renaming1
+  , modifying
+  , rejecting
+  , modifyingAll
+  , idRule
+  ) where
 
 import Data.Map qualified as Map
 
 import BNFC.Interface.Rename.Decision (Decision (..))
-import BNFC.Interface.Rename.Pattern (Pattern (Always), matches)
+import BNFC.Interface.Rename.Pattern (Pattern (Always), matches, optimizePattern)
 import BNFC.Interface.Rename.Transform (Transform, transform)
-import BNFC.Prelude
+import BNFC.Prelude hiding (modifying)
 import BNFC.Utils.Tuple (traverseBoth)
 
 decide :: Rule -> Text1 -> Decision
@@ -44,6 +53,7 @@ data Rule
     Alternative Rule Rule
   | -- | Accept all input as-is
     Accept
+  deriving (Eq, Show)
 
 -- | A rule that maps a label, definition, or category name, to another name.
 -- Takes a list like @Map.fromList@. Since all labels, definitions, and
@@ -57,6 +67,18 @@ renaming texts = renaming1 <$> mapM (traverseBoth fromText) texts
 renaming1 :: [(Text1, Text1)] -> Rule
 renaming1 = Renaming . Map.fromList
 
+-- | Modifies all labels, definitions, and category names matching the given pattern, according
+-- to the given transform.
+modifying :: Pattern -> Transform -> Rule
+modifying pat trans = Modifying (optimizePattern pat) trans
+
+-- | Reject all labels, definitions, and category names matching the given pattern
+rejecting :: Pattern -> Rule
+rejecting = Rejecting . optimizePattern
+
 -- | A rule that modifies all input according to the given transform
 modifyingAll :: Transform -> Rule
 modifyingAll = Modifying Always
+
+idRule :: Rule
+idRule = Accept

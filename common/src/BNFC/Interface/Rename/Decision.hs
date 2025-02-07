@@ -11,3 +11,4 @@ data Decision
     Rejected
   | -- | The text should be changed to the new text
     Changed Text1
+  deriving (Eq, Show)
