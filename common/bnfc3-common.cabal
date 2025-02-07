@@ -71,6 +71,7 @@ library
       BNFC.Types.Regex
     
       BNFC.Utils
+      BNFC.Utils.CFUtils
       BNFC.Utils.Decoration
       BNFC.Utils.Function
       BNFC.Utils.List
