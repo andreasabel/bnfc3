@@ -4,8 +4,6 @@ version:            0.0.0.0
 
 category: Parsing
 synopsis: A compiler front-end generator.
--- git mv bnfc3-frontend/src/BNFC/Interface common/src/BNFC
--- git mv bnfc3-frontend/src/BNFC/Utils common/src/BNFC
 
 common common-options
     build-depends:

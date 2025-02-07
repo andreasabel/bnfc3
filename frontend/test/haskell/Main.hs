@@ -2,9 +2,9 @@
 
 module Main where
 
+import BNFC.Prelude
 import Test.Tasty
 
-import BNFC.Prelude
 import Paths_BNFC3 (getDataDir)
 import Utils
 

@@ -3,13 +3,12 @@
 -- Defines useful functions to write the backend output to files.
 module BNFC.Write (printFiles, writeFiles) where
 
+import BNFC.Interface.Backend
+import BNFC.Prelude
 import Control.DeepSeq (rnf)
 import System.Directory (createDirectoryIfMissing)
 import System.IO (hClose, hGetContents, openFile, pattern ReadMode)
 import System.IO.Error
-
-import BNFC.Interface.Backend
-import BNFC.Prelude
 
 printFiles :: FilePath -> Result -> IO ()
 printFiles root = mapM_ (printFile root)

@@ -103,18 +103,13 @@ library
         BNFC.Lex
         BNFC.Par
         BNFC.Print
-        -- Lexing utilities.
-        BNFC.Lexing
         -- Generated from Licence
         BNFC.License
         -- Entrypoints
         BNFC.Main
         -- Option handling
-        BNFC.Options.CheckBackend
         BNFC.Options.Commands
         BNFC.Options.InfoOptions
-        BNFC.Options.Instances
-        BNFC.Options.Target
         BNFC.Options.Version
         BNFC.Options
         -- Templating
@@ -127,75 +122,6 @@ library
         BNFC.Check.Backend
         BNFC.Check.Regex
         BNFC.Check.Run
-        -- Backend
-        -- Backend common functions
-        BNFC.Backend.Common.AbstractSyntax
-        BNFC.Backend.Common.CF
-        BNFC.Backend.Common.Makefile
-        BNFC.Backend.Common.NamedVariables
-        BNFC.Backend.Common.StringUtils
-        BNFC.Backend.Common.Utils
-        BNFC.Backend.Common.Xml
-        -- Latex backend
-        BNFC.Backend.Latex.InitState
-        BNFC.Backend.Latex.Latex
-        BNFC.Backend.Latex.Makefile
-        BNFC.Backend.Latex.State
-        -- Agda backend
-        BNFC.Backend.Agda.AbstractSyntax
-        BNFC.Backend.Agda.InitState
-        BNFC.Backend.Agda.IOLib
-        BNFC.Backend.Agda.Lexer
-        BNFC.Backend.Agda.Main
-        BNFC.Backend.Agda.Makefile
-        BNFC.Backend.Agda.Options
-        BNFC.Backend.Agda.Parser
-        BNFC.Backend.Agda.Printer
-        BNFC.Backend.Agda.State
-        BNFC.Backend.Agda.Template
-        BNFC.Backend.Agda.Test
-        BNFC.Backend.Agda.Utilities.Utils
-        BNFC.Backend.Agda.Utilities.ReservedWords
-        -- Haskell backend
-        BNFC.Backend.Haskell.AbstractSyntax
-        BNFC.Backend.Haskell.CF
-        BNFC.Backend.Haskell.InitState
-        BNFC.Backend.Haskell.Layout
-        BNFC.Backend.Haskell.Lexer
-        BNFC.Backend.Haskell.Makefile
-        BNFC.Backend.Haskell.Options
-        BNFC.Backend.Haskell.Parser
-        BNFC.Backend.Haskell.Printer
-        BNFC.Backend.Haskell.State
-        BNFC.Backend.Haskell.Template
-        BNFC.Backend.Haskell.Test
-        -- Haskell GADTs
-        BNFC.Backend.Haskell.GADT.AbstractSyntax
-        BNFC.Backend.Haskell.GADT.ComposOp
-        BNFC.Backend.Haskell.GADT.Template
-        BNFC.Backend.Haskell.GADT.Utils
-        -- Haskel backend utilities
-        BNFC.Backend.Haskell.Utilities.InitState
-        BNFC.Backend.Haskell.Utilities.Lexer
-        BNFC.Backend.Haskell.Utilities.Parser
-        BNFC.Backend.Haskell.Utilities.Printer
-        BNFC.Backend.Haskell.Utilities.ReservedWords
-        BNFC.Backend.Haskell.Utilities.Utils
-        -- Txt2Tags backend
-        BNFC.Backend.Txt2Tags.InitState
-        BNFC.Backend.Txt2Tags.Makefile
-        BNFC.Backend.Txt2Tags.Options
-        BNFC.Backend.Txt2Tags.State
-        BNFC.Backend.Txt2Tags.Txt2Tags
-        -- Backends instances
-        BNFC.Backend.Agda
-        BNFC.Backend.C
-        BNFC.Backend.CPP
-        BNFC.Backend.Haskell
-        BNFC.Backend.Java
-        BNFC.Backend.Latex
-        BNFC.Backend.OCaml
-        BNFC.Backend.Txt2Tags
 
         BNFC.Write
 
@@ -206,6 +132,7 @@ library
       --     -- ^ Version 0.10.0 backports (<&>) to Data.Functor.Compat
       , array                ^>= 0.5
       , bnfc3-common
+      , bnfc3-backends
       , containers            >= 0.6.0.1 && < 0.8
           -- ^ Data.Containers.ListUtils.nubOrd requires >= 0.6.0.1 (shipped with GHC 8.6).
       , deepseq                      >= 1.4.2.0 && < 1.6

@@ -4,15 +4,16 @@
 -- | Entrypoint for the LBNF checker.
 module BNFC.Check.Run where
 
-import BNFC.Abs qualified as A
 import BNFC.CF
+import BNFC.Interface.Backend (Backend, BackendOptions, BackendState)
+import BNFC.Interface.GlobalOptions
+import BNFC.Prelude
+
+import BNFC.Abs qualified as A
 import BNFC.Check.Backend qualified as BackendPass
 import BNFC.Check.Monad
 import BNFC.Check.Pass1 qualified as Pass1
 import BNFC.Check.Pass2 qualified as Pass2
-import BNFC.Interface.Backend (Backend, BackendOptions, BackendState)
-import BNFC.Interface.GlobalOptions
-import BNFC.Prelude
 
 checkGrammarNoBackend :: A.Grammar -> (Warnings, RecoverableErrors, Either PFatalError LBNF)
 checkGrammarNoBackend grammar = runCheck $ do

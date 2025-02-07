@@ -7,13 +7,14 @@
 -- Responsible for throwing errors and accumulating warnings.
 module BNFC.Check.Monad where
 
-import BNFC.Abs qualified as A
 import BNFC.CF
 import BNFC.Prelude
-import BNFC.Print (printTree)
 import BNFC.Types.Position
 import BNFC.Types.Regex (Regex)
 import BNFC.Utils.List2 qualified as List2
+
+import BNFC.Abs qualified as A
+import BNFC.Print (printTree)
 
 -- * Specification
 

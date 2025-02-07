@@ -5,13 +5,12 @@
 -- | Commands Subparsers.
 module BNFC.Options.Commands where
 
-import Options.Applicative
-
+import BNFC.Backends
 import BNFC.Interface.Backend
 import BNFC.Interface.Manifest
-import BNFC.Options.Instances
-import BNFC.Options.Target
 import BNFC.Prelude
+import Options.Applicative
+
 import BNFC.Template
 
 {-
@@ -21,12 +20,12 @@ data Command
   | CTargetC (BackendOptions 'TargetC)
   ...
 -}
-$(createCommands "Command" ''BackendOptions ''TargetLanguage)
+$(createCommands "Command" ''BackendOptions ''Backends)
 
 -- | subcommands parser.
 commandsParser :: Parser Command
 commandsParser =
-  hsubparser $(generateCommands 'genCommand '(<>) ''TargetLanguage)
+  hsubparser $(generateCommands 'genCommand '(<>) ''Backends)
 
 {-
 Generates:

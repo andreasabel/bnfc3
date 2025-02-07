@@ -3,17 +3,7 @@
 -- | Backend-specific checking
 module BNFC.Check.Backend where
 
-import Control.Monad.Extra (mapMaybeM)
-import Data.Map qualified as Map
-import Data.Set qualified as Set
-
 import BNFC.CF
-import BNFC.Check.Monad
-  ( Check
-  , FatalError (BackendInitFailed, RejectedName, RenamingCollides)
-  , MonadCheck (..)
-  , Warning (CategoryRename, DefineRename, LabelRename)
-  )
 import BNFC.Interface.Backend
   ( Backend
   , BackendOptions
@@ -23,10 +13,20 @@ import BNFC.Interface.Backend
   , renameDefine
   , renameLabel
   )
-import BNFC.Interface.Rename
 import BNFC.Interface.GlobalOptions (GlobalOptions)
+import BNFC.Interface.Rename
 import BNFC.Prelude
 import BNFC.Types.Position
+import Control.Monad.Extra (mapMaybeM)
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+
+import BNFC.Check.Monad
+  ( Check
+  , FatalError (BackendInitFailed, RejectedName, RenamingCollides)
+  , MonadCheck (..)
+  , Warning (CategoryRename, DefineRename, LabelRename)
+  )
 
 checkLBNF
   :: forall b

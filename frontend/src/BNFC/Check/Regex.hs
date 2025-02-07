@@ -7,9 +7,10 @@ module BNFC.Check.Regex
   , ReifyRegex (reifyRegex)
   ) where
 
-import BNFC.Abs qualified as A
 import BNFC.Prelude
 import BNFC.Types.Regex
+
+import BNFC.Abs qualified as A
 
 -- | Convert LBNF regular expression into internal format.
 normRegex :: A.Reg -> Regex

@@ -19,15 +19,15 @@
 -- This could be done, but the translation is cheap and deterministic, so it can be repeated in pass 2.
 module BNFC.Check.Pass1 where
 
+import BNFC.CF
+import BNFC.Prelude
+import BNFC.Types.Position
 import Data.Map qualified as Map
 import Lens.Micro.TH (makeLenses)
 
 import BNFC.Abs (HasPosition (..))
 import BNFC.Abs qualified as A
-import BNFC.CF
 import BNFC.Check.Monad
-import BNFC.Prelude
-import BNFC.Types.Position
 
 -- | The state and result of pass1.
 data Pass1 = Pass1

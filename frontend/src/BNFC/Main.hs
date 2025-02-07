@@ -4,21 +4,20 @@
 
 module BNFC.Main where
 
+import BNFC.Backends
+import BNFC.CF
+import BNFC.Interface.Backend
+import BNFC.Interface.GlobalOptions
+import BNFC.Prelude
 import System.Directory (getCurrentDirectory)
 import System.Environment (getArgs)
 import System.Exit (die, exitFailure)
 
 import BNFC.Abs (Grammar)
-import BNFC.CF
 import BNFC.Check.Run (checkGrammar, checkGrammarNoBackend)
-import BNFC.Interface.Backend
-import BNFC.Interface.GlobalOptions
 import BNFC.Options (Options (..), getOptInput, getOptInputGo, isDryRun, options')
 import BNFC.Options.Commands
-import BNFC.Options.Instances ()
-import BNFC.Options.Target
 import BNFC.Par (myLexer, pGrammar)
-import BNFC.Prelude
 import BNFC.Template (switchCommands)
 import BNFC.Write
 
@@ -121,7 +120,7 @@ runSpecialized bo go gr = runWriter $ do
 
 runBnfcGrammar :: Options -> Grammar -> ((Maybe Result, Maybe FilePath), Msgs)
 runBnfcGrammar opts lbnf =
-  $(switchCommands 'switchOn 'runSpecialized ['go, 'lbnf] ''TargetLanguage)
+  $(switchCommands 'switchOn 'runSpecialized ['go, 'lbnf] ''Backends)
  where
   switchOn = command opts
   go = globalOptions opts
@@ -158,7 +157,7 @@ runBnfcGrammarNoBackendCheck opts grammar = runWriter $ do
           let result = runExcept $ do
                 lbnf <- withExcept showError $ except eitherLBNF
                 let switchOn = command opts
-                $(switchCommands 'switchOn 'runBackendWithoutSt ['go, 'lbnf] ''TargetLanguage)
+                $(switchCommands 'switchOn 'runBackendWithoutSt ['go, 'lbnf] ''Backends)
           {-case command opts of
             CTargetCheck bo -> runBackendWithoutSt @'TargetCheck bo go lbnf
             CTargetAgda bo -> runBackendWithoutSt @'TargetAgda bo go lbnf

@@ -1,0 +1,151 @@
+cabal-version:      3.0
+name:               bnfc3-backends
+version:            0.0.0.0
+
+category: Parsing
+synopsis: A compiler front-end generator.
+
+common common-options
+    build-depends:
+      , base                  >= 4.16    && < 5
+      , text                  >= 1.2.3.1 && < 2.2
+      
+
+    default-language:
+      GHC2021
+
+    default-extensions:
+      DefaultSignatures
+      FunctionalDependencies
+      LambdaCase
+      NoImplicitPrelude
+      PatternSynonyms
+      OverloadedStrings
+      TupleSections
+      DataKinds
+
+    other-extensions:
+      CPP
+      MagicHash
+      OverlappingInstances
+      QuasiQuotes
+      TemplateHaskell
+      TypeFamilies
+
+    ghc-options:
+      -Wall
+      -Wcompat
+      -- -Wno-unused-imports
+      -Wno-orphans
+      -Wmissing-home-modules
+    if impl(ghc >= 9.2)
+      ghc-options: -Wno-incomplete-uni-patterns
+
+library
+    import: common-options
+    hs-source-dirs:
+        src
+    exposed-modules:
+      BNFC.Backends
+    
+    other-modules:
+      BNFC.Backends.Internal
+      
+      -- Agda
+      BNFC.Backend.Agda
+      BNFC.Backend.Agda.AbstractSyntax
+      BNFC.Backend.Agda.IOLib
+      BNFC.Backend.Agda.InitState
+      BNFC.Backend.Agda.Lexer
+      BNFC.Backend.Agda.Main
+      BNFC.Backend.Agda.Makefile
+      BNFC.Backend.Agda.Options
+      BNFC.Backend.Agda.Parser
+      BNFC.Backend.Agda.Printer
+      BNFC.Backend.Agda.State
+      BNFC.Backend.Agda.Test
+      BNFC.Backend.Agda.Utilities.ReservedWords
+      BNFC.Backend.Agda.Utilities.Utils
+      
+      -- C
+      BNFC.Backend.C
+
+      -- C++
+      BNFC.Backend.CPP
+
+      -- Chack
+      BNFC.Backend.Check
+
+      -- Common
+      BNFC.Backend.Common.AbstractSyntax
+      BNFC.Backend.Common.CF
+      BNFC.Backend.Common.Makefile
+      BNFC.Backend.Common.NamedVariables
+      BNFC.Backend.Common.StringUtils
+      BNFC.Backend.Common.Utils
+
+      -- Haskell
+      BNFC.Backend.Haskell
+      BNFC.Backend.Haskell.AbstractSyntax
+      BNFC.Backend.Haskell.CF
+      -- Haskell GADTs
+      BNFC.Backend.Haskell.GADT.AbstractSyntax
+      BNFC.Backend.Haskell.GADT.ComposOp
+      BNFC.Backend.Haskell.GADT.Template
+      BNFC.Backend.Haskell.GADT.Utils
+      BNFC.Backend.Haskell.InitState
+      BNFC.Backend.Haskell.Layout
+      BNFC.Backend.Haskell.Lexer
+      BNFC.Backend.Haskell.Lexing
+      BNFC.Backend.Haskell.Makefile
+      BNFC.Backend.Haskell.Options
+      BNFC.Backend.Haskell.Parser
+      BNFC.Backend.Haskell.Printer
+      BNFC.Backend.Haskell.State
+      BNFC.Backend.Haskell.Template
+      BNFC.Backend.Haskell.Test
+      BNFC.Backend.Haskell.Utilities.InitState
+      BNFC.Backend.Haskell.Utilities.Lexer
+      BNFC.Backend.Haskell.Utilities.Parser
+      BNFC.Backend.Haskell.Utilities.Printer
+      BNFC.Backend.Haskell.Utilities.ReservedWords
+      BNFC.Backend.Haskell.Utilities.Utils
+
+      -- Java
+      BNFC.Backend.Java
+
+      -- Latex
+      BNFC.Backend.Latex
+      BNFC.Backend.Latex.InitState
+      BNFC.Backend.Latex.Latex
+      BNFC.Backend.Latex.Makefile
+      BNFC.Backend.Latex.State
+
+      -- OCaml
+      BNFC.Backend.OCaml
+
+      -- Txt2Tags
+      BNFC.Backend.Txt2Tags
+      BNFC.Backend.Txt2Tags.InitState
+      BNFC.Backend.Txt2Tags.Makefile
+      BNFC.Backend.Txt2Tags.Options
+      BNFC.Backend.Txt2Tags.State
+      BNFC.Backend.Txt2Tags.Txt2Tags
+
+    build-depends:
+      , bnfc3-common
+      , containers                   >= 0.6.0.1  && < 0.8
+      , deepseq                      >= 1.4.2.0  && < 1.6
+      , extra                       ^>= 1.7.9
+      , filepath                    ^>= 1.4
+      , microlens                   ^>= 0.4.12
+      , microlens-th                ^>= 0.4.3.9
+      , microlens-mtl               ^>= 0.2.0.1
+      , monad-control               ^>= 1.0.2.3
+      , mtl                          >= 2.2.2    && < 2.4
+      , optparse-applicative        ^>= 0.18.1.0
+      , prettyprinter               ^>= 1.7.0
+      , split                       ^>= 0.2.4
+      , transformers                 >= 0.5.2
+
+
