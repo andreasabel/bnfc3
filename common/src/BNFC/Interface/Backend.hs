@@ -110,7 +110,7 @@ newtype BackendExecT b m a = BackendExecT {unBackendExecT :: RWST (BackendEnv b)
     )
 
 data BackendEnv b = BackendEnv
-  {envGlobalOpts :: GlobalOptions, envBackendOpts :: BackendOptions b, envLbnf :: LBNF}
+  {envLbnf :: LBNF, envGlobalOpts :: GlobalOptions, envBackendOpts :: BackendOptions b}
 
 deriving instance
   (Backend b, Monad m)

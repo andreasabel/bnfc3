@@ -73,26 +73,26 @@ runBnfcOptions opts = run opts <$> parseFile (getOptInput opts)
 runSpecialized
   :: forall b
    . Backend b
-  => BackendOptions b
-  -- ^ The backend-specific options
-  -> GlobalOptions
+  => GlobalOptions
   -- ^ The global command-line options
   -> Grammar
   -- ^ The grammar file
+  -> BackendOptions b
+  -- ^ The backend-specific options
   -> ((Maybe Result, Maybe FilePath), Msgs)
-runSpecialized bo go gr = runWriter $ do
+runSpecialized globalOpts grammar backendOpts = runWriter $ do
   output $ unwords ["Checking", grammarFile]
   ruler2
   unless (null warns) $ do
     output "Warnings"
     ruler
-    tell $ map showError warns
+    tell $ showError <$> warns
     ruler
   if (not . null) errs
     then do
       output "Errors"
       ruler
-      tell $ map showError errs
+      tell $ showError <$> errs
       failReturn
     else case eitherLBNF of
       Left fatal -> do
@@ -100,31 +100,29 @@ runSpecialized bo go gr = runWriter $ do
         output (showError fatal)
         failReturn
       Right (lbnf, st) ->
-        if optCheckOnly go
+        if optCheckOnly globalOpts
           then do
             output "Check complete. Not running backend due to --check-only"
             failReturn
           else do
             output "Check complete. Running backend..."
-            let env = BackendEnv {envLbnf = lbnf, envGlobalOpts = go, envBackendOpts = bo}
+            let env = BackendEnv {envLbnf = lbnf, envGlobalOpts = globalOpts, envBackendOpts = backendOpts}
                 files = runBackend @b env st
             return (Just files, outputDir)
  where
   failReturn = return (Nothing, outputDir)
-  outputDir = optOutDir go
+  outputDir = optOutDir globalOpts
   output s = tell [s]
   ruler = output $ replicate 70 '-'
   ruler2 = output $ replicate 70 '='
-  (warns, errs, eitherLBNF) = checkGrammar @b go bo gr
-  grammarFile = getOptInputGo go
+  (warns, errs, eitherLBNF) = checkGrammar @b globalOpts backendOpts grammar
+  grammarFile = getOptInputGo globalOpts
   showError err = concat [grammarFile, ":", show $ pretty err]
 
 runBnfcGrammar :: Options -> Grammar -> ((Maybe Result, Maybe FilePath), Msgs)
-runBnfcGrammar opts lbnf =
-  $(switchCommands 'switchOn 'runSpecialized ['go, 'lbnf] ''Backends)
- where
-  switchOn = command opts
-  go = globalOptions opts
+runBnfcGrammar opts grammar =
+  let Options {globalOptions = globalOpts, command = switchOn} = opts
+   in $(switchCommands 'switchOn 'runSpecialized ['globalOpts, 'grammar] ''Backends Nothing)
 
 {-case command opts of
 CTargetCheck bo -> runSpecialized @'TargetCheck bo go lbnf
@@ -146,30 +144,30 @@ runBnfcGrammarNoBackendCheck opts grammar = runWriter $ do
   unless (null warns) $ do
     output "Warnings"
     ruler
-    tell $ map showError warns
+    tell $ showError <$> warns
     ruler
   if null errs
     then
-      if optCheckOnly go
+      if optCheckOnly globalOpts
         then do
           output "Check complete. Not running backend due to --check-only"
           failReturn
         else do
-          let result = runExcept $ do
-                lbnf <- withExcept showError $ except eitherLBNF
-                -- TODO: Fix Template
-                -- let switchOn = command opts
-                -- \$(switchCommands 'switchOn 'runBackendWithoutSt ['go, 'lbnf] ''Backends)
-                case command opts of
-                  CCheck b -> runBackendWithoutSt @'Check $ env lbnf b
-                  CAgda b -> runBackendWithoutSt @'Agda $ env lbnf b
-                  CC b -> runBackendWithoutSt @'C $ env lbnf b
-                  CCpp b -> runBackendWithoutSt @'Cpp $ env lbnf b
-                  CHaskell b -> runBackendWithoutSt @'Haskell $ env lbnf b
-                  CTxt2Tags b -> runBackendWithoutSt @'Txt2Tags $ env lbnf b
-                  CJava b -> runBackendWithoutSt @Java $ env lbnf b
-                  CLatex b -> runBackendWithoutSt @Latex $ env lbnf b
-                  COCaml b -> runBackendWithoutSt @OCaml $ env lbnf b
+          let result =
+                runExcept
+                  $ do
+                    lbnf <- withExcept showError $ except eitherLBNF
+                    $(switchCommands 'switchOn 'runBackendWithoutSt ['lbnf, 'globalOpts] ''Backends (Just 'BackendEnv))
+          -- case command opts of
+          --   CCheck b -> runBackendWithoutSt @'Check $ env lbnf b
+          --   CAgda b -> runBackendWithoutSt @'Agda $ env lbnf b
+          --   CC b -> runBackendWithoutSt @'C $ env lbnf b
+          --   CCpp b -> runBackendWithoutSt @'Cpp $ env lbnf b
+          --   CHaskell b -> runBackendWithoutSt @'Haskell $ env lbnf b
+          --   CTxt2Tags b -> runBackendWithoutSt @'Txt2Tags $ env lbnf b
+          --   CJava b -> runBackendWithoutSt @Java $ env lbnf b
+          --   CLatex b -> runBackendWithoutSt @Latex $ env lbnf b
+          --   COCaml b -> runBackendWithoutSt @OCaml $ env lbnf b
           case result of
             Left fatal -> do
               output "Fatal error:"
@@ -183,15 +181,13 @@ runBnfcGrammarNoBackendCheck opts grammar = runWriter $ do
       tell $ showError <$> errs
       failReturn
  where
-  env :: LBNF -> BackendOptions b -> BackendEnv b
-  env lbnf backendOpts = BackendEnv {envLbnf = lbnf, envGlobalOpts = go, envBackendOpts = backendOpts}
-  go = globalOptions opts
+  Options {globalOptions = globalOpts, command = switchOn} = opts
   failReturn = return (Nothing, outputDir)
   (warns, errs, eitherLBNF) = checkGrammarNoBackend grammar
   output s = tell [s]
   ruler = output $ replicate 70 '-'
   ruler2 = output $ replicate 70 '='
-  outputDir = optOutDir go
+  outputDir = optOutDir globalOpts
   grammarFile = getOptInput opts
   showError err = concat [grammarFile, ":", show $ pretty err]
 

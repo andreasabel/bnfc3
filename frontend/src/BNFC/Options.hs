@@ -37,14 +37,7 @@ options' args =
           <> footerDoc (Just foot)
       )
  where
-  foot =
-    P.vcat
-      $ map P.pretty
-      $ concat
-        [
-          [ "" :: String
-          ]
-        ]
+  foot = P.vcat $ P.pretty <$> ["" :: String]
 
 type Target = Maybe FilePath
 
