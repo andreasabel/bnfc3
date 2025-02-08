@@ -1,6 +1,6 @@
 module BNFC.Interface.Manifest (Manifest (..), BackendKind (..)) where
 
-import BNFC.Prelude (String)
+import BNFC.Prelude
 
 data Manifest = Manifest
   { name :: String
@@ -9,4 +9,4 @@ data Manifest = Manifest
   , kind :: [BackendKind]
   }
 
-data BackendKind = Parser | Lexer | Documentation | Other
+data BackendKind = Parser | Lexer | Documentation | Other deriving (Eq, Show)

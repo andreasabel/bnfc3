@@ -8,7 +8,7 @@ import Data.Map qualified as Map
 import Data.Semigroup (Semigroup)
 import Data.Set (Set)
 import Data.Set qualified as Set
-import Prelude (Maybe (..), Monoid (..), Ord, id, map, uncurry, (++), (.))
+import Prelude (Maybe (..), Monoid (..), Ord, fmap, id, uncurry, (++), (.))
 
 -- | A create-only possibly empty collection is a monoid with the possibility
 --   to inject elements.
@@ -18,7 +18,7 @@ class
     | coll -> el
   where
   fromList :: [el] -> coll
-  fromList = mconcat . map singleton
+  fromList = mconcat . fmap singleton
 
 instance Collection a [a] where fromList = id
 instance Collection a ([a] -> [a]) where fromList = (++)

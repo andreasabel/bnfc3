@@ -63,11 +63,11 @@ never = Set S.empty
 
 -- | Matches text if it starts with the given text
 hasPrefix :: Text -> Pattern
-hasPrefix = (maybe Always Prefix) . fromText
+hasPrefix = maybe Always Prefix . fromText
 
 -- | Matches text if it ends with the given text
 hasSuffix :: Text -> Pattern
-hasSuffix = (maybe Always Suffix) . fromText
+hasSuffix = maybe Always Suffix . fromText
 
 -- | Checks if a pattern matches some text
 matches :: Pattern -> Text1 -> Bool

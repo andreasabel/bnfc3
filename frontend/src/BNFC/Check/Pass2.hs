@@ -1,5 +1,4 @@
 {-# LANGUAGE OverloadedStrings #-}
-{-# LANGUAGE TemplateHaskell #-}
 
 -- | Second pass of processing a LBNF file.
 module BNFC.Check.Pass2 where
@@ -35,7 +34,7 @@ checkLBNF grammar pass1@Pass1 {_stDefinedCats, _stUsedCats, _stKeywords} =
  where
   st =
     initLBNF
-      { _lbnfASTBuiltins = Map.fromList $ map (second $ fmap wpPos) usedBuiltins
+      { _lbnfASTBuiltins = Map.fromList $ second (fmap wpPos) <$> usedBuiltins
       , _lbnfParserBuiltins =
           Map.fromList
             $ [ (b, ps)
@@ -64,7 +63,7 @@ checkLBNF grammar pass1@Pass1 {_stDefinedCats, _stUsedCats, _stKeywords} =
       $ zip
         ( sort
             $ (theKeyword <$> Map.keys symbols)
-            ++ (theKeyword <$> Map.keys keywords)
+            <> (theKeyword <$> Map.keys keywords)
         )
         [1 ..]
 
@@ -151,7 +150,7 @@ checkEntryPoints = do
  where
   f :: WithPosition Cat -> Cat -> Map rhs (WithPosition label) -> WithPosition Cat
   f x cat = Map.foldl (\y (WithPosition pos _) -> y `min` WithPosition pos cat) x
-  dummyCat = Cat $ BaseCat $ "Internal error in checkEntryPoints: no non-terminals"
+  dummyCat = Cat $ BaseCat "Internal error in checkEntryPoints: no non-terminals"
 
 checkDef :: A.Def -> M ()
 checkDef def =
@@ -189,8 +188,10 @@ parseICat cat = ReaderT $ \Pass1 {_stDefinedCats} -> do
 -- | Check that a category is defined and convert it into internal representation
 checkCat :: A.Cat -> M (WithPosition Cat)
 checkCat c =
-  atPosition p $ WithPosition p <$> do
-    parseICat $ parseCat c
+  atPosition p
+    $ WithPosition p
+    <$> do
+      parseICat $ parseCat c
  where
   p = maybe panicPositionNothing toPosition $ hasPosition c
 
@@ -231,7 +232,7 @@ checkLabel (WithPosition p l) ft@(FunType t ts) = atPosition p $ do
     LId f -> notListType f $ addSig f $ WithPosition p ft
     LDef f -> notListType f $ addSig f $ WithPosition p ft
     LWild -> errorUnless (ts == [t]) $ InvalidLabelWild ft
-    LNil -> elemType $ \_ -> errorUnless (ts == []) $ InvalidLabelNil ft
+    LNil -> elemType $ \_ -> errorUnless (null ts) $ InvalidLabelNil ft
     LCons -> elemType $ \s -> errorUnless (ts == [s, t]) $ InvalidLabelCons ft
     LSg -> elemType $ \s -> errorUnless (ts == [s]) $ InvalidLabelSg ft
  where
@@ -279,21 +280,23 @@ checkListLabelForUniformity (WithPosition p l) c cs = atPosition p $ do
 --   Otherwise, throw error.
 addSig :: LabelName -> WithPosition FunType -> M ()
 addSig f pt@(WithPosition _ t) = do
-  (Map.lookup f <$> use lbnfSignature) >>= \case
-    -- If not present yet, add to signature.
-    Nothing ->
-      modifying lbnfSignature $ Map.insert f pt
-    -- If present with a different type, complain about duplicate definition.
-    -- Tolerate duplicate labels with same type, e.g.
-    -- @op@ in @test/check/examples/DefinedRules.cf@.
-    Just (WithPosition p t') ->
-      unless (t == t') $ recoverableError $ DuplicateLabel f p
+  use lbnfSignature
+    >>= ( Map.lookup f >.> \case
+            -- If not present yet, add to signature.
+            Nothing ->
+              modifying lbnfSignature $ Map.insert f pt
+            -- If present with a different type, complain about duplicate definition.
+            -- Tolerate duplicate labels with same type, e.g.
+            -- @op@ in @test/check/examples/DefinedRules.cf@.
+            Just (WithPosition p t') ->
+              unless (t == t') $ recoverableError $ DuplicateLabel f p
+        )
 
 checkRHS :: A.RHS -> M ARHS
-checkRHS (A.RHS _ items0) = map wpThing . catMaybes <$> mapM checkItem items0
+checkRHS (A.RHS _ items0) = fmap wpThing . catMaybes <$> mapM checkItem items0
 
 trimRHS :: ARHS -> RHS
-trimRHS = mapMaybe $ traverse $ parseKeyword . toList
+trimRHS = mapMaybe . traverse $ parseKeyword . toList
 
 -- | Check a LBNF rule and convert it into internal form.
 checkRule :: Position -> Parseable -> A.Label -> A.Cat -> A.RHS -> M ()
@@ -305,7 +308,7 @@ checkRule p parseable l0 cat0 rhs0 = do
 
   -- Check (list, wild) or store (constructor, definition) type.
   let cs = rhsCats items
-  let ty = FunType (catToType cat) $ map catToType cs
+  let ty = FunType (catToType cat) $ fmap catToType cs
   whenM (checkLabel l ty)
     $
     -- If the label is illformed, the uniformity check might produce a garbage warning.
@@ -320,13 +323,17 @@ addRule :: Position -> RuleOrigin -> Parseable -> Cat -> Label -> ARHS -> M ()
 addRule p origin parseable cat l items = atPosition p $ do
   -- Warn if label clashes with category.  (Error in e.g. Java backend.)
   case l of
-    LId x -> do
-      (Map.lookup (Cat x) <$> view stDefinedCats) >>= \case
-        Just (WithPosition p1 _) -> warn $ LabelClashesWithCategory x p1
-        Nothing -> do
-          (Map.lookup (Cat x) <$> view stUsedCats) >>= \case
-            Just (WithPosition p2 _ :| _) -> warn $ LabelClashesWithCategory x p2
-            Nothing -> return ()
+    LId x ->
+      view stDefinedCats
+        >>= ( Map.lookup (Cat x) >.> \case
+                Just (WithPosition p1 _) -> warn $ LabelClashesWithCategory x p1
+                Nothing -> do
+                  view stUsedCats
+                    >>= ( Map.lookup (Cat x) >.> \case
+                            Just (WithPosition p2 _ :| _) -> warn $ LabelClashesWithCategory x p2
+                            Nothing -> return ()
+                        )
+            )
     _ -> return ()
 
   -- Add AST flavor of rule.
@@ -354,17 +361,19 @@ addRule p origin parseable cat l items = atPosition p $ do
 
     -- Add Parser rule of flavor.
     -- If the same RHS already exist, raise an error and skip this rule for the parser.
-    (lookupRHS cat rhs <$> use lbnfParserRules) >>= \case
-      Just (WithPosition p' _) -> recoverableError $ DuplicateRHS p'
-      Nothing -> do
-        modifying lbnfParserRules
-          $ Map.insertWith (Map.unionWith $ panic panicRHS) cat
-          $ Map.singleton rhs
-          $ WithPosition p
-          $ RuleLabel
-            { ruleOrigin = origin
-            , ruleLabel = l
-            }
+    use lbnfParserRules
+      >>= ( lookupRHS cat rhs >.> \case
+              Just (WithPosition p' _) -> recoverableError $ DuplicateRHS p'
+              Nothing -> do
+                modifying lbnfParserRules
+                  $ Map.insertWith (Map.unionWith $ panic panicRHS) cat
+                  $ Map.singleton rhs
+                  $ WithPosition p
+                  $ RuleLabel
+                    { ruleOrigin = origin
+                    , ruleLabel = l
+                    }
+          )
  where
   panicRHS = "this RHS cannot exist in the map since we just looked it up"
 
@@ -496,21 +505,27 @@ addLayoutKeyword
 addLayoutKeyword we others p s = atPosition p $ do
   case parseKeyword s of
     Nothing -> warn EmptyLayoutKeyword
-    Just kw -> do
+    Just kw ->
       -- Check that keyword isn't amoung the @others@.
       -- If it is there, ignore it with a recoverable error.
-      (Map.lookup kw <$> use others) >>= \case
-        Just pold -> recoverableError $ ConflictingUsesOfLayoutKeyword kw pold
-        Nothing -> do
-          -- Check that keyword is defined in the grammar, otherwise ignore.
-          (Map.lookup kw <$> use lbnfKeywords) >>= \case
-            Nothing -> warn $ UndefinedLayoutKeyword kw
-            Just {} -> do
-              -- Check that keyword isn't defined as layout yet.
-              (Map.lookup kw <$> use we) >>= \case
-                Just pold -> warn $ DuplicateLayoutKeyword kw pold
-                -- Store layout keyword
-                Nothing -> modifying we $ Map.insert kw p
+      use others
+        >>= ( Map.lookup kw >.> \case
+                Just pold -> recoverableError $ ConflictingUsesOfLayoutKeyword kw pold
+                Nothing ->
+                  -- Check that keyword is defined in the grammar, otherwise ignore.
+                  use lbnfKeywords
+                    >>= ( Map.lookup kw >.> \case
+                            Nothing -> warn $ UndefinedLayoutKeyword kw
+                            Just {} ->
+                              -- Check that keyword isn't defined as layout yet.
+                              use we
+                                >>= ( Map.lookup kw >.> \case
+                                        Just pold -> warn $ DuplicateLayoutKeyword kw pold
+                                        -- Store layout keyword
+                                        Nothing -> modifying we $ Map.insert kw p
+                                    )
+                        )
+            )
 
 -- | Add line comment delimiter, unless empty.
 addLineComment :: Position -> String -> M ()
@@ -527,7 +542,7 @@ addBlockComment p s1 s2 = atPosition p
   $ case (List1.nonEmpty s1, List1.nonEmpty s2) of
     (Just n1, Just n2) ->
       modifying lbnfBlockComments $ Map.insert p $ BlockComment n1 n2
-    (Nothing, Nothing) -> warn $ IgnoringEmptyBlockComment
+    (Nothing, Nothing) -> warn IgnoringEmptyBlockComment
     -- If one of the delimiters is null, this is a more harmful situation,
     -- we opt for an error here instead of a warning.
-    _ -> recoverableError $ IllformedBlockComment
+    _ -> recoverableError IllformedBlockComment

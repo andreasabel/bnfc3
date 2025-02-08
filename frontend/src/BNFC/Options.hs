@@ -33,9 +33,7 @@ options' args =
   execParser' args
     $ info
       (helper <*> versionOption <*> numericVersionOption <*> licenseOption <*> programOptions)
-      ( header "The BNF Converter"
-          <> footerDoc (Just foot)
-      )
+      (header "The BNF Converter" <> footerDoc (Just foot))
  where
   foot = P.vcat $ P.pretty <$> ["" :: String]
 

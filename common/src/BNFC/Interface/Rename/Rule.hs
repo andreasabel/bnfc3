@@ -19,9 +19,7 @@ import BNFC.Utils.Tuple (traverseBoth)
 
 decide :: Rule -> Text1 -> Decision
 decide Accept _ = Unchanged
-decide (Renaming map) text = case Map.lookup text map of
-  Just t -> Changed t
-  Nothing -> Unchanged
+decide (Renaming m) text = maybe Unchanged Changed $ Map.lookup text m
 decide (Modifying pat trans) text =
   if matches pat text then Changed (transform trans text) else Unchanged
 decide (Rejecting pat) text =
@@ -70,7 +68,7 @@ renaming1 = Renaming . Map.fromList
 -- | Modifies all labels, definitions, and category names matching the given pattern, according
 -- to the given transform.
 modifying :: Pattern -> Transform -> Rule
-modifying pat trans = Modifying (optimizePattern pat) trans
+modifying pat = Modifying (optimizePattern pat)
 
 -- | Reject all labels, definitions, and category names matching the given pattern
 rejecting :: Pattern -> Rule

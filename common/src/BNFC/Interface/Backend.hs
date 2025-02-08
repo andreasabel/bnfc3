@@ -18,6 +18,7 @@ module BNFC.Interface.Backend
   , FeatureSupport (..)
   ) where
 
+import Control.Arrow ((&&&))
 import Options.Applicative (Parser)
 
 import BNFC.CF
@@ -80,7 +81,7 @@ runBackend
   => BackendEnv backend
   -> BackendState backend
   -> Result
-runBackend env st = fst . (\m -> evalBackendExec m env st) $ do
+runBackend env st = fst . flip3 evalBackendExec st env $ do
   globalOpts <- asks envGlobalOpts
   files <-
     sequence
@@ -98,7 +99,7 @@ runBackendWithoutSt
    . Backend backend
   => BackendEnv backend
   -> Except String Result
-runBackendWithoutSt env = initState @backend env <&> runBackend env
+runBackendWithoutSt = uncurry fmap . (runBackend &&& (initState @backend))
 
 newtype BackendExecT b m a = BackendExecT {unBackendExecT :: RWST (BackendEnv b) [String] (BackendState b) m a}
   deriving
@@ -135,7 +136,7 @@ runBackendExec
   -> BackendEnv b
   -> BackendState b
   -> (a, BackendState b, [String])
-runBackendExec m e s = runIdentity $ runBackendExecT m e s
+runBackendExec = runIdentity `comp3` runBackendExecT
 
 evalBackendExec
   :: Backend b
@@ -143,7 +144,7 @@ evalBackendExec
   -> BackendEnv b
   -> BackendState b
   -> (a, [String])
-evalBackendExec m env st = runIdentity $ evalRWST (unBackendExecT m) env st
+evalBackendExec = runIdentity `comp3` first3 unBackendExecT evalRWST
 
 -- FEATURES
 

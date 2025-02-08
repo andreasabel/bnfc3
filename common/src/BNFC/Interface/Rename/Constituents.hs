@@ -13,7 +13,7 @@ import BNFC.Utils.Text1 qualified as T1
 -- | Checks whether the given character is a constituent separator, that is, a character that is
 -- used to separate constituents (words) in an identifier. Separators are @_@, @-@ and @ @ (space).
 constituentSeparator :: Char -> Bool
-constituentSeparator x = x `elem` ['_', '-', ' ']
+constituentSeparator = flip elem ['_', '-', ' ']
 
 -- | Splits the text at the next constituent boundary, which is either:
 -- - Any @constituentSeparator@. In this case, the separator (and possibly more following it) is
@@ -154,8 +154,8 @@ data NamingConventionData = NCD
 namingConventionData :: NamingConvention -> NamingConventionData
 namingConventionData SnakeCase = NCD "_" (NE.repeat Lowercase)
 namingConventionData ScreamingSnakeCase = NCD "_" (NE.repeat Uppercase)
-namingConventionData CamelCase = NCD "" (Lowercase :| (repeat InitUpper))
-namingConventionData StrictCamelCase = NCD "" (Lowercase :| (repeat OneUpper))
+namingConventionData CamelCase = NCD "" (Lowercase :| repeat InitUpper)
+namingConventionData StrictCamelCase = NCD "" (Lowercase :| repeat OneUpper)
 namingConventionData PascalCase = NCD "" (NE.repeat InitUpper)
 namingConventionData StrictPascalCase = NCD "" (NE.repeat OneUpper)
 namingConventionData KebabCase = NCD "-" (NE.repeat Lowercase)
@@ -171,7 +171,7 @@ formatIdentifierRules (NCD sep format) text = foldl (++?) first rest
  where
   constituents = splitIntoConstituents text
   (first :| formatted) = NE.zipWith formatConstituent format constituents
-  rest = sep : intersperse sep (map toText formatted)
+  rest = sep : intersperse sep (toText <$> formatted)
 
 -- | How to format one constituent (word) of an identifier
 data ConstituentFormat
@@ -188,13 +188,13 @@ data ConstituentFormat
 
 -- | Formats one word according to the given format
 formatConstituent :: ConstituentFormat -> Text1 -> Text1
-formatConstituent format text = fromJust . T1.fromString . f . T1.toString $ text
+formatConstituent format = fromJust . T1.fromString . f . T1.toString
  where
   f :: String -> String
   f = case format of
-    Uppercase -> map toUpper
-    Lowercase -> map toLower
-    OneUpper -> \(x : xs) -> toUpper x : map toLower xs
+    Uppercase -> fmap toUpper
+    Lowercase -> fmap toLower
+    OneUpper -> \(x : xs) -> toUpper x : fmap toLower xs
     InitUpper -> \(x : xs) -> case span isUpper (x : xs) of
-      ([], _) -> toUpper x : map toLower xs
-      (a, b) -> a ++ map toLower b
+      ([], _) -> toUpper x : fmap toLower xs
+      (a, b) -> a <> fmap toLower b
