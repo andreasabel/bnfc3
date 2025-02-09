@@ -7,6 +7,7 @@ import Options.Applicative.Help.Pretty qualified as P (pretty, vcat)
 import System.Environment (getArgs)
 
 import BNFC.Options.Commands
+import BNFC.Options.GlobalOptions (globalOptionsParser)
 import BNFC.Options.InfoOptions
 
 data Options = Options

@@ -109,6 +109,7 @@ library
         BNFC.Main
         -- Option handling
         BNFC.Options.Commands
+        BNFC.Options.GlobalOptions
         BNFC.Options.InfoOptions
         BNFC.Options.Version
         BNFC.Options
