@@ -14,10 +14,6 @@ import BNFC.Backend.Latex.Makefile
 import BNFC.Backends.Internal (Backends (Latex))
 
 instance Backend 'Latex where
-  type BackendOptions 'Latex = ()
-  type BackendState 'Latex = ()
-  parseOpts :: Parser ()
-  parseOpts = pure ()
   manifest =
     Manifest
       { name = "LaTeX"
@@ -25,8 +21,6 @@ instance Backend 'Latex where
       , description = "Output LaTeX code to generate a PDF description of the language"
       , kind = [Documentation]
       }
-  initState :: BackendEnv 'Latex -> Except String (BackendState 'Latex)
-  initState _ = pure ()
   abstractSyntax :: BackendExec 'Latex Result
   abstractSyntax = do
     lbnf <- asks envLbnf
