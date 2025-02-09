@@ -9,7 +9,7 @@ common common-options
     build-depends:
       , base                  >= 4.16    && < 5
       , text                  >= 1.2.3.1 && < 2.2
-      
+
 
     default-language:
       GHC2021
@@ -47,10 +47,10 @@ library
         src
     exposed-modules:
       BNFC.Backends
-    
+
     other-modules:
       BNFC.Backends.Internal
-      
+
       -- Agda
       BNFC.Backend.Agda
       BNFC.Backend.Agda.AbstractSyntax
@@ -66,7 +66,7 @@ library
       BNFC.Backend.Agda.Test
       BNFC.Backend.Agda.Utilities.ReservedWords
       BNFC.Backend.Agda.Utilities.Utils
-      
+
       -- C
       BNFC.Backend.C
 
@@ -117,10 +117,8 @@ library
 
       -- Latex
       BNFC.Backend.Latex
-      BNFC.Backend.Latex.InitState
       BNFC.Backend.Latex.Latex
       BNFC.Backend.Latex.Makefile
-      BNFC.Backend.Latex.State
 
       -- OCaml
       BNFC.Backend.OCaml
@@ -148,5 +146,3 @@ library
       , prettyprinter               ^>= 1.7.0
       , split                       ^>= 0.2.4
       , transformers                 >= 0.5.2
-
-

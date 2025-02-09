@@ -9,22 +9,15 @@ import BNFC.Interface.Manifest
 import BNFC.Prelude
 import Options.Applicative
 
-import BNFC.Backend.Latex.InitState
 import BNFC.Backend.Latex.Latex
 import BNFC.Backend.Latex.Makefile
-import BNFC.Backend.Latex.State
 import BNFC.Backends.Internal (Backends (Latex))
 
-data LatexBackendOptions = LatexOpts
-
-latexOptionsParser :: Parser LatexBackendOptions
-latexOptionsParser = pure LatexOpts
-
 instance Backend 'Latex where
-  type BackendOptions 'Latex = LatexBackendOptions
-  type BackendState 'Latex = LatexBackendState
-  parseOpts :: Parser LatexBackendOptions
-  parseOpts = latexOptionsParser
+  type BackendOptions 'Latex = ()
+  type BackendState 'Latex = ()
+  parseOpts :: Parser ()
+  parseOpts = pure ()
   manifest =
     Manifest
       { name = "LaTeX"
@@ -32,14 +25,13 @@ instance Backend 'Latex where
       , description = "Output LaTeX code to generate a PDF description of the language"
       , kind = [Documentation]
       }
-  initState
-    :: BackendEnv 'Latex -> Except String (BackendState 'Latex)
-  initState = latexInitState . envGlobalOpts
+  initState :: BackendEnv 'Latex -> Except String (BackendState 'Latex)
+  initState _ = pure ()
   abstractSyntax :: BackendExec 'Latex Result
   abstractSyntax = do
     lbnf <- asks envLbnf
-    st <- get
-    let cfName = takeBaseName $ optInput $ globalOpt st
+    opts <- asks envGlobalOpts
+    let cfName = takeBaseName $ optInput $ opts
     return [(cfName <.> "tex", cf2string lbnf cfName)]
   printer :: BackendExec 'Latex Result
   printer = return []
@@ -51,6 +43,6 @@ instance Backend 'Latex where
   parserTest = return []
   makefile :: BackendExec 'Latex Result
   makefile = do
-    st <- get
-    let cfName = takeBaseName $ optInput $ globalOpt st
+    opts <- asks envGlobalOpts
+    let cfName = takeBaseName $ optInput $ opts
     return [("Makefile", makefileString cfName)]
