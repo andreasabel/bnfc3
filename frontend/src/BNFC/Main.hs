@@ -120,9 +120,14 @@ runSpecialized globalOpts grammar backendOpts = runWriter $ do
   showError err = concat [grammarFile, ":", show $ pretty err]
 
 runBnfcGrammar :: Options -> Grammar -> ((Maybe Result, Maybe FilePath), Msgs)
-runBnfcGrammar opts grammar =
-  let Options {globalOptions = globalOpts, command = switchOn} = opts
-   in $(switchCommands 'switchOn 'runSpecialized ['globalOpts, 'grammar] ''Backends Nothing)
+runBnfcGrammar opts grammar = $(switchCommands 'switchOn 'backendOptsConsumer ''Backends)
+ where
+  Options {globalOptions = globalOpts, command = switchOn} = opts
+  backendOptsConsumer
+    :: forall b. Backend b => BackendOptions b -> ((Maybe Result, Maybe FilePath), Msgs)
+  backendOptsConsumer = runSpecialized @b globalOpts grammar
+
+-- runBnfcGrammar opts grammar = $(switchCommands 'switchOn 'runSpecialized ['globalOpts, 'grammar] ''Backends Nothing)
 
 {-case command opts of
 CTargetCheck bo -> runSpecialized @'TargetCheck bo go lbnf
@@ -153,35 +158,23 @@ runBnfcGrammarNoBackendCheck opts grammar = runWriter $ do
           output "Check complete. Not running backend due to --check-only"
           failReturn
         else do
-          let result =
-                runExcept
-                  $ do
-                    lbnf <- withExcept showError $ except eitherLBNF
-                    $(switchCommands 'switchOn 'runBackendWithoutSt ['lbnf, 'globalOpts] ''Backends (Just 'BackendEnv))
-          -- case command opts of
-          --   CCheck b -> runBackendWithoutSt @'Check $ env lbnf b
-          --   CAgda b -> runBackendWithoutSt @'Agda $ env lbnf b
-          --   CC b -> runBackendWithoutSt @'C $ env lbnf b
-          --   CCpp b -> runBackendWithoutSt @'Cpp $ env lbnf b
-          --   CHaskell b -> runBackendWithoutSt @'Haskell $ env lbnf b
-          --   CTxt2Tags b -> runBackendWithoutSt @'Txt2Tags $ env lbnf b
-          --   CJava b -> runBackendWithoutSt @Java $ env lbnf b
-          --   CLatex b -> runBackendWithoutSt @Latex $ env lbnf b
-          --   COCaml b -> runBackendWithoutSt @OCaml $ env lbnf b
-          case result of
-            Left fatal -> do
-              output "Fatal error:"
-              output fatal
-              failReturn
-            Right files -> do
-              return (Just files, outputDir)
+          withExcept showError (except eitherLBNF)
+            >>= aCompletelyNecessaryNewFunction opts
+              & ( runExcept >.> \case
+                    Left fatal -> do
+                      output "Fatal error:"
+                      output fatal
+                      failReturn
+                    Right files -> do
+                      return (Just files, outputDir)
+                )
     else do
       output "Errors"
       ruler
       tell $ showError <$> errs
       failReturn
  where
-  Options {globalOptions = globalOpts, command = switchOn} = opts
+  globalOpts = globalOptions opts
   failReturn = return (Nothing, outputDir)
   (warns, errs, eitherLBNF) = checkGrammarNoBackend grammar
   output s = tell [s]
@@ -190,6 +183,15 @@ runBnfcGrammarNoBackendCheck opts grammar = runWriter $ do
   outputDir = optOutDir globalOpts
   grammarFile = getOptInput opts
   showError err = concat [grammarFile, ":", show $ pretty err]
+
+aCompletelyNecessaryNewFunction :: Options -> LBNF -> Except String Result
+aCompletelyNecessaryNewFunction opts lbnf = $(switchCommands 'switchOn 'backendOptsConsumer ''Backends)
+ where
+  Options {globalOptions = globalOpts, command = switchOn} = opts
+  backendOptsConsumer :: forall b. Backend b => BackendOptions b -> Except String Result
+  backendOptsConsumer backendOpts =
+    runBackendWithoutSt @b $
+      BackendEnv {envLbnf = lbnf, envGlobalOpts = globalOpts, envBackendOpts = backendOpts}
 
 -- | Write to files.
 writeResult :: Maybe FilePath -> Result -> IO ()

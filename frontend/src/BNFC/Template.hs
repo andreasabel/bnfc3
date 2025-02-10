@@ -53,29 +53,41 @@ generateCommands genCommandName combinatorName targetListName = do
       (conE (toCName name))
   return $ foldr (\lhs rhs -> InfixE (Just lhs) (VarE combinatorName) (Just rhs)) appl toApply
 
-switchCommands :: Name -> Name -> [Name] -> Name -> Maybe Name -> Q Exp
-switchCommands switchOn run args targetListName conName = do
+switchCommands :: Name -> Name -> Name -> Q Exp
+switchCommands switchOn backendOptsConsumer targetListName = do
   tcs <- getTyDec targetListName >>= getCsData >>= mapM getNoArgCName
   matches <- forM tcs $ \target -> do
-    cn <- newName "backendOpts_"
-    -- let e = (AppE (AppTypeE (VarE run) (PromotedT target)) () ()))
-    let typeApp = AppTypeE (VarE run) (PromotedT target)
-        apply = foldl (\lhs rhs -> AppE lhs (VarE rhs))
-        body = case conName of
-          Just n -> AppE typeApp (AppE (apply (ConE n) args) (VarE cn))
-          Nothing -> AppE (apply typeApp args) (VarE cn) -- AppE (AppTypeE (VarE run) (PromotedT target)) (AppE es (VarE cn))
-          -- foldl1 (\lhs rhs -> AppE lhs (VarE rhs)) () args
-          -- let es = case envName of
-          --       Just n -> foldl (\lhs rhs -> AppE lhs (VarE rhs)) (ConE n) args
-          --       Nothing -> foldl1 (\lhs rhs -> AppE lhs (VarE rhs)) () args
-          --     e = AppE (AppTypeE (VarE run) (PromotedT target)) (AppE es (VarE cn))
-    return
-      $ Match
-        (ConP (toCName target) [] [VarP cn])
-        (NormalB body)
+    backendOpts <- newName "backendOpts"
+    return $
+      Match
+        (ConP (toCName target) [] [VarP backendOpts])
+        (NormalB $ AppE (AppTypeE (VarE backendOptsConsumer) (PromotedT target)) (VarE backendOpts))
         []
-
   return $ CaseE (VarE switchOn) matches
+
+-- switchCommands :: Name -> Name -> [Name] -> Name -> Maybe Name -> Q Exp
+-- switchCommands switchOn run args targetListName conName = do
+--   tcs <- getTyDec targetListName >>= getCsData >>= mapM getNoArgCName
+--   matches <- forM tcs $ \target -> do
+--     cn <- newName "backendOpts_"
+--     -- let e = (AppE (AppTypeE (VarE run) (PromotedT target)) () ()))
+--     let typeApp = AppTypeE (VarE run) (PromotedT target)
+--         apply = foldl (\lhs rhs -> AppE lhs (VarE rhs))
+--         body = case conName of
+--           Just n -> AppE typeApp (AppE (apply (ConE n) args) (VarE cn))
+--           Nothing -> AppE (apply typeApp args) (VarE cn) -- AppE (AppTypeE (VarE run) (PromotedT target)) (AppE es (VarE cn))
+--           -- foldl1 (\lhs rhs -> AppE lhs (VarE rhs)) () args
+--           -- let es = case envName of
+--           --       Just n -> foldl (\lhs rhs -> AppE lhs (VarE rhs)) (ConE n) args
+--           --       Nothing -> foldl1 (\lhs rhs -> AppE lhs (VarE rhs)) () args
+--           --     e = AppE (AppTypeE (VarE run) (PromotedT target)) (AppE es (VarE cn))
+--     return
+--       $ Match
+--         (ConP (toCName target) [] [VarP cn])
+--         (NormalB body)
+--         []
+
+--   return $ CaseE (VarE switchOn) matches
 
 -- switchCommands :: Name -> Name -> [Name] -> Name -> Q Exp
 -- switchCommands switchOn run args targetListName = do

@@ -5,6 +5,9 @@ import BNFC.Prelude
 traverseBoth :: Applicative f => (a -> f b) -> (a, a) -> f (b, b)
 traverseBoth f (a, b) = (,) <$> f a <*> f b
 
+mapFst :: (a -> c) -> (a, b) -> (c, b)
+mapFst f (a, b) = (f a, b)
+
 both :: (a -> b) -> (a, a) -> (b, b)
 both f (a, b) = (f a, f b)
 
