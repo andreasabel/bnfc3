@@ -8,6 +8,7 @@ import BNFC.Interface.GlobalOptions
 import BNFC.Prelude
 import BNFC.Types.Position
 import BNFC.Types.Regex
+import Control.Monad.Writer (execWriter)
 import Data.List qualified as List
 import Data.Map qualified as Map
 import Data.String.Interpolate (i, __i)
@@ -43,7 +44,7 @@ rustLexer = do
   |]
   return
     [
-      ( unpack (fromMaybe "parser" (parserCrateName backendOpts)) </> "src" </> addExtension "lexer" "rs"
+      ( unpack (parserCrateName backendOpts) </> "src" </> addExtension "lexer" "rs"
       , lexerSpecification
       )
     ]
@@ -51,7 +52,7 @@ rustLexer = do
 generateRustToken :: RustConstraint b => BackendExec b Text
 generateRustToken = do
   skip <- generateSkip
-  allStuff <- sequence $ [generateKeywords, generateSymbols, generateTokens]
+  allStuff <- sequence $ [generateKeywords, generateSymbols, generateTokens, generateBuiltinTokens]
   let tokens = Text.intercalate "\n" (concat allStuff)
   let output =
         [__i|
@@ -122,10 +123,54 @@ generateTokens = do
             |]
   return $ map mapper tokens
 
+generateBuiltinTokens :: RustConstraint b => BackendExec b [Text]
+generateBuiltinTokens = do
+  lbnf <- asks envLbnf
+  let builtins = Map.keys (_lbnfParserBuiltins lbnf)
+  opts <- asks envBackendOpts
+  return . execWriter $ do
+    if BDouble `elem` builtins
+      then
+        tell
+          $ [__i|
+            #{sp}\#[regex(r"\\d+\\.\\d+(e-?\\d+)?", callbacks::double_cb)]
+            #{sp}Double(#{show (floatRepr opts)}),
+        |]
+          : []
+      else pure ()
+    if BInteger `elem` builtins
+      then
+        tell
+          $ [__i|
+            #{sp}\#[regex(r"\\d+", callbacks::integer_cb)]
+            #{sp}Integer(#{show (intRepr opts)}),
+        |]
+          : []
+      else pure ()
+    if BChar `elem` builtins
+      then
+        tell
+          $ [__i|
+            #{sp}\#[regex(r"'([^'\\\\]|\\\\[\\\\'tnrf])'", callbacks::char_cb)]
+            #{sp}Character(char),
+        |]
+          : []
+      else pure ()
+    if BString `elem` builtins
+      then
+        tell
+          $ [__i|
+            #{sp}\#[regex(r\#""([^\\\\"]|\\\\[\\\\"tnrf])*""\#, callbacks::str_cb)]
+            #{sp}String(String),
+        |]
+          : []
+      else pure ()
+
 generateCallbacksMod :: RustConstraint b => BackendExec b Text
 generateCallbacksMod = do
   lbnf <- asks envLbnf
-  let fns = generateBuiltins lbnf
+  opts <- asks envBackendOpts
+  let fns = generateBuiltins (intRepr opts) (floatRepr opts) lbnf
   return
     $ if null fns
       then ""
@@ -142,8 +187,8 @@ generateCallbacksMod = do
   postlude :: Text
   postlude = "}"
 
-generateBuiltins :: LBNF -> [Text]
-generateBuiltins lbnf = catMaybes usedCbs
+generateBuiltins :: IntRepr -> FloatRepr -> LBNF -> [Text]
+generateBuiltins intRepr floatRepr lbnf = catMaybes usedCbs
  where
   builtins :: [BuiltinCat]
   builtins = Map.keys (_lbnfParserBuiltins lbnf)
@@ -211,7 +256,7 @@ generateBuiltins lbnf = catMaybes usedCbs
   intCb :: Text
   intCb =
     [i|
-    pub(super) fn integer_cb(lex: &mut Lexer<Token>) -> usize {
+    pub(super) fn integer_cb(lex: &mut Lexer<Token>) -> #{show intRepr} {
         lex.slice().parse().unwrap()
     }
   |]
@@ -219,7 +264,7 @@ generateBuiltins lbnf = catMaybes usedCbs
   doubCb :: Text
   doubCb =
     [i|
-    pub(super) fn double_cb(lex: &mut Lexer<Token>) -> f64 {
+    pub(super) fn double_cb(lex: &mut Lexer<Token>) -> #{show floatRepr} {
         lex.slice().parse().unwrap()
     }
   |]
