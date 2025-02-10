@@ -50,7 +50,7 @@ cons :: a -> List2 a -> List2 a
 cons a0 (List2 a1 a2 as) = List2 a0 a1 (a2 : as)
 
 snoc :: List2 a -> a -> List2 a
-snoc (List2 a1 a2 as) b = List2 a1 a2 (as ++ [b])
+snoc (List2 a1 a2 as) b = List2 a1 a2 $ as <> [b]
 
 -- | Safe.
 head :: List2 a -> a
@@ -63,6 +63,9 @@ tail (List2 _ b cs) = b : cs
 -- | Safe.
 tail1 :: List2 a -> List1 a
 tail1 (List2 _ b cs) = b :| cs
+
+intersperse :: a -> List2 a -> List2 a
+intersperse a (List2 a1 a2 l) = List2 a1 a (List.intersperse a (a2 : l))
 
 instance IsList (List2 a) where
   type Item (List2 a) = a

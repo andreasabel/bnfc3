@@ -18,5 +18,6 @@ import BNFC.Backend.Haskell ()
 import BNFC.Backend.Java ()
 import BNFC.Backend.Latex ()
 import BNFC.Backend.OCaml ()
+import BNFC.Backend.Rust ()
 import BNFC.Backend.Txt2Tags ()
 import BNFC.Backends.Internal

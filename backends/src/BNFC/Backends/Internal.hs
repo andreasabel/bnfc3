@@ -12,4 +12,5 @@ data Backends
   | OCaml
   | Txt2Tags
   | Check
+  | Rust
   deriving (Bounded, Enum, Eq, Ord)
