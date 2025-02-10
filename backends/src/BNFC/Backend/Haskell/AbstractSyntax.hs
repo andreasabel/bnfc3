@@ -55,8 +55,8 @@ cf2abs
   -> TokenText
   -> String
 cf2abs lbnf cfName inDir nameSpace astRules functions toks functor generic hasData tokenText =
-  docToString defaultLayoutOptions $
-    cf2doc lbnf cfName inDir nameSpace astRules functions toks functor generic hasData tokenText
+  docToString defaultLayoutOptions
+    $ cf2doc lbnf cfName inDir nameSpace astRules functions toks functor generic hasData tokenText
 
 cf2doc
   :: LBNF
@@ -72,9 +72,9 @@ cf2doc
   -> TokenText
   -> Doc ()
 cf2doc lbnf cfName inDir nameSpace astRules functions toks functor generic hasData tokenText =
-  paragraphs $
-    prologue lbnf usedBuiltins cfName inDir nameSpace functor generic hasData tokenText
-      : toBePrinted
+  paragraphs
+    $ prologue lbnf usedBuiltins cfName inDir nameSpace functor generic hasData tokenText
+    : toBePrinted
  where
   usedBuiltins = toList . printBuiltinCat <$> Map.keys (_lbnfASTBuiltins lbnf)
   tokenNames = toList <$> Map.keys (_lbnfTokenDefs lbnf)
@@ -169,8 +169,8 @@ prologue lbnf usedBuiltins cfName inDir nameSpace functor generic hasData tokenT
 
 pragmas :: LBNF -> Bool -> Bool -> Bool -> Bool -> Bool -> TokenText -> Doc ()
 pragmas lbnf functor generic hasData hasPosTokens hasIdentAndNoPos tokenText =
-  vsep $
-    concat
+  vsep
+    $ concat
       [ [emptyDoc]
       , Utils.when
           (generic && hasData)
@@ -231,8 +231,8 @@ imports
   hasTokens
   hasPosTokens
   hasIdent =
-    vsep $
-      concat
+    vsep
+      $ concat
         [ [emptyDoc]
         , Utils.when
             (not $ null builtinsToImport)
@@ -271,10 +271,10 @@ imports
           ( \b ->
               (b `elem` usedBuiltins)
                 || ( (hasTokens || hasIdent)
-                      && tokenText
-                        == StringToken
-                      && b
-                        == "String"
+                       && tokenText
+                       == StringToken
+                       && b
+                       == "String"
                    )
           )
           ["Char", "Double", "Integer", "String"]
@@ -302,8 +302,8 @@ derivingClasses functor generic = indent 2 $ "deriving" <+> tupled toBeDerived
  where
   toBeDerived :: [Doc ()]
   toBeDerived =
-    map ("C." <>) $
-      concat
+    map ("C." <>)
+      $ concat
         [ stdClasses
         , Utils.when functor funClasses
         , Utils.when generic genClasses
@@ -343,7 +343,8 @@ positionInstances
   -> Bool
   -> Doc ()
 positionInstances rules posTokens functor =
-  (vsep . intersperse emptyDoc) $
+  (vsep . intersperse emptyDoc)
+    $
     -- categories instances.
     -- categories instances.
     -- categories instances.
@@ -358,12 +359,12 @@ positionInstances rules posTokens functor =
 
     -- categories instances.
     Utils.when (not (null rules) && functor) (catPosInstance <$> rules')
-      ++
-      -- position tokens instances
-      -- position tokens instances
-      -- position tokens instances
-      -- position tokens instances
-      Utils.when (not (null posTokens)) (tokenPosInstance <$> posTokens)
+    ++
+    -- position tokens instances
+    -- position tokens instances
+    -- position tokens instances
+    -- position tokens instances
+    Utils.when (not (null posTokens)) (tokenPosInstance <$> posTokens)
  where
   -- Get rid of (Integer, ARHS).
   rules' :: [(Type, [(Label, [Type])])]
@@ -395,10 +396,10 @@ positionInstances rules posTokens functor =
   tokenPosInstance (c, _) =
     vsep
       [ "instance HasPosition" <+> fromString (toList c) <+> "where"
-      , indent 2 $
-          "hasPosition"
-            <+> parens (fromString (toList c) <+> "(p, _)")
-            <+> "= C.Just p"
+      , indent 2
+          $ "hasPosition"
+          <+> parens (fromString (toList c) <+> "(p, _)")
+          <+> "= C.Just p"
       ]
 
 -- | Print Haskell datatypes defined by AST rules.
@@ -423,8 +424,8 @@ printData
   -> [Constructor]
   -> Doc ()
 printData usedBuiltins tokenNames functor generic t labelItems =
-  vsep $
-    concat
+  vsep
+    $ concat
       [ Utils.when
           functor
           ["type" <+> unprimedType <+> "=" <+> primedType <+> fromString posType]
@@ -442,8 +443,8 @@ printData usedBuiltins tokenNames functor generic t labelItems =
       else unprimedType
   constructorsBlock :: Doc ()
   constructorsBlock =
-    vsep $
-      zipWith
+    vsep
+      $ zipWith
         ( \s (l, (ts, arhs)) ->
             vsep
               [ s <+> printConstructor usedBuiltins tokenNames functor l ts
@@ -473,17 +474,17 @@ printConstructor usedBuiltins tokenNames functor label items =
   printArg t =
     if functor
       then
-        applyWhen (isListType t) brackets $
-          applyWhen (isTypeBuiltin t) addQualified $
-            applyWhen (isCat t && not (isListType t)) parens $
-              applyWhen (isCat t) mkFunctor $
-                fromString $
-                  printTypeName t
+        applyWhen (isListType t) brackets
+          $ applyWhen (isTypeBuiltin t) addQualified
+          $ applyWhen (isCat t && not (isListType t)) parens
+          $ applyWhen (isCat t) mkFunctor
+          $ fromString
+          $ printTypeName t
       else
-        applyWhen (isListType t) brackets $
-          applyWhen (isTypeBuiltin t) addQualified $
-            fromString $
-              printTypeName t
+        applyWhen (isListType t) brackets
+          $ applyWhen (isTypeBuiltin t) addQualified
+          $ fromString
+          $ printTypeName t
 
   addQualified :: Doc () -> Doc ()
   addQualified name = "T." <> name
@@ -497,15 +498,15 @@ printConstructor usedBuiltins tokenNames functor label items =
 -- | Print Rule from which a datatype constructor came from as haddock comment.
 printHaddockInData :: Type -> Label -> ARHS -> Doc ()
 printHaddockInData t _ items =
-  hcat $
-    [ "-- ^"
-    , space
-    , "@"
-    , fromString (printTypeName t)
-    , space
-    , hsep $ "::=" : map (fromString . printItemName) items
-    , "@"
-    ]
+  hcat
+    $ [ "-- ^"
+      , space
+      , "@"
+      , fromString (printTypeName t)
+      , space
+      , hsep $ "::=" : map (fromString . printItemName) items
+      , "@"
+      ]
 
 -- | Print functions given by the define pragma.
 printFunctions :: Bool -> [(LabelName, Function)] -> Doc ()
@@ -528,18 +529,18 @@ printFunction functor label fun = vsep [haddock, header, withBody]
   header = name <+> "::" <+> paramsTypes <+> "->" <+> returnType
   paramsTypes :: Doc ()
   paramsTypes =
-    applyWhen functor ("a ->" <+>) $
-      hsep (intersperse "->" (paramT <$> types))
+    applyWhen functor ("a ->" <+>)
+      $ hsep (intersperse "->" (paramT <$> types))
   paramT :: Type -> Doc ()
   paramT t =
-    applyWhen (functor && not (isBuiltinType t)) (<> "' a") $
-      (fromString . printTypeName) t
+    applyWhen (functor && not (isBuiltinType t)) (<> "' a")
+      $ (fromString . printTypeName) t
   types :: [Type]
   types = paramType <$> funPars fun
   returnType :: Doc ()
   returnType =
-    applyWhen functor (<> "' a") $
-      (fromString . printTypeName . funType) fun
+    applyWhen functor (<> "' a")
+      $ (fromString . printTypeName . funType) fun
   paramsNames :: [Doc ()]
   paramsNames = fromString . toList . paramName <$> funPars fun
   withBody :: Doc ()
@@ -575,8 +576,8 @@ printToken :: Bool -> TokenText -> CatName -> TokenDef -> Doc ()
 printToken generic tokenText catName tokenDef = case tokenDef of
   (TokenDef PositionToken _ _) ->
     vsep
-      [ hang 4 $
-          vsep
+      [ hang 4
+          $ vsep
             [ "newtype" <+> tName
             , "=" <+> tName <+> "(" <> "(C.Int, C.Int)" <> "," <+> argType <> ")"
             ]
@@ -587,8 +588,8 @@ printToken generic tokenText catName tokenDef = case tokenDef of
     argType = tokArgType tokenText
   (TokenDef NoPositionToken _ _) ->
     vsep
-      [ hang 4 $
-          vsep
+      [ hang 4
+          $ vsep
             [ "newtype" <+> tName
             , "=" <+> tName <+> argType
             ]

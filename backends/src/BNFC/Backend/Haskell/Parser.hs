@@ -247,7 +247,7 @@ specialRule lbnf absName tokenText functor t = case t of
     | otherwise = mkVal t
 
   mkVal :: Token -> Doc ()
-  mkVal tk = case tk of
+  mkVal = \case
     Builtin b -> case b of
       BChar ->
         if functor

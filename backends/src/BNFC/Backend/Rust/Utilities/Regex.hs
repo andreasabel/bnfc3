@@ -15,7 +15,7 @@ regexToText = pack . regexToString
 
 regexToString :: Regex -> String
 regexToString = \case
-  RChar cl -> [i|[#{charClassToString cl}]|]
+  RChar cl -> charClassToString cl
   RAlts regexes -> concat . L2.toList $ L2.intersperse "|" (fmap regexToString regexes)
   RMinus _ _ -> error "RMinus not supported"
   REps -> ""
@@ -24,21 +24,29 @@ regexToString = \case
   RPlus r -> regexToString r <> "+"
   ROpt r -> regexToString r <> "?"
 
+nonAcceptingRegex :: String
+nonAcceptingRegex = error "Non-accepting regex"
+
 charClassToString :: CharClass -> String
-charClassToString (CMinus include exclude) = if null sExcl then [i|#{sIncl}|] else [i|#{sIncl}--#{sExcl}|]
- where
-  sIncl = ccuToString include
-  sExcl = ccuToString exclude
+charClassToString (CMinus CAny CAny) = error nonAcceptingRegex
+charClassToString (CMinus CAny (CAlt a)) = if null a then "." else [i|[^#{altToString a}]|]
+charClassToString (CMinus (CAlt _) CAny) = error nonAcceptingRegex
+charClassToString (CMinus (CAlt a) (CAlt b)) = if null b then [i|[#{altToString a}]|] else [i|[#{altToString a}--#{altToString b}]|]
 
-  ccuToString :: CharClassUnion -> String
-  ccuToString CAny = "a-zA-Z0-9"
-  ccuToString (CAlt a) = concatMap atomToString a
+altToString :: [CharClassAtom] -> String
+altToString = concatMap atomToString
 
-  atomToString :: CharClassAtom -> String
-  atomToString (CChar c) = if c `elem` reserved then ['\\', c] else [c]
-  atomToString CDigit = "0-9"
-  atomToString CLower = "a-z\\u00DF-\\u00F6\\u00F8-\\u00FF"
-  atomToString CUpper = "A-Z\\u00C0-\\u00D6\\u00D8-\\u00DE"
+atomToString :: CharClassAtom -> String
+atomToString (CChar c) =
+  if c `elem` reserved
+    then ['\\', c]
+    else case c of
+      '\t' -> "\\t"
+      '\n' -> "\\n"
+      t -> singleton t
+atomToString CDigit = "0-9"
+atomToString CLower = "a-z\\u00DF-\\u00F6\\u00F8-\\u00FF"
+atomToString CUpper = "A-Z\\u00C0-\\u00D6\\u00D8-\\u00DE"
 
-  reserved :: String
-  reserved = "-[]^"
+reserved :: String
+reserved = "-[]^"

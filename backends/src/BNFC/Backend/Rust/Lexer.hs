@@ -2,33 +2,73 @@
 
 module BNFC.Backend.Rust.Lexer where
 
-import BNFC.Backend.Rust.Utilities.Constraint
 import BNFC.CF
 import BNFC.Interface.Backend
 import BNFC.Interface.GlobalOptions
 import BNFC.Prelude
+import BNFC.Types.Regex
 import Data.List qualified as List
 import Data.Map qualified as Map
 import Data.String.Interpolate (i)
+
+import BNFC.Backend.Rust.Utilities.Constraint
+import BNFC.Backend.Rust.Utilities.Text
 
 rustLexer
   :: RustConstraint b
   => BackendExec b Result
 rustLexer = do
   globalOpts <- asks envGlobalOpts
-
+  lbnf <- asks envLbnf
+  rustToken <- generateRustToken
   let cfName = takeBaseName . optInput $ globalOpts
-  let lexerSpecification = ""
+  let lexerSpecification =
+        [i|
+  |]
   return [(addExtension "lexer" "rs", lexerSpecification)]
 
-generateCallbacksMod :: LBNF -> Text
-generateCallbacksMod lbnf =
-  if null fns
-    then ""
-    else
-      mconcat $ List.intersperse ("\n\n" :: Text) (prelude : (fns <> [postlude]))
+generateRustToken :: RustConstraint b => BackendExec b Text
+generateRustToken = do
+  skip <- generateSkip
+  let tokens = undefined
+  -- let output =
+  --       [i|
+  --   \#[derive(Logos, Debug)]
+  --   \#[logos(skip #{skip})]
+  --   pub enum Token {
+  --     #{tokens}
+  --   }
+  -- \|]
+  let output = undefined
+  return output
+
+generateSkip :: RustConstraint b => BackendExec b RawRustString
+generateSkip = do
+  lbnf <- asks envLbnf
+  let multilineCommentRegex = mkRegMultilineComment
+  return undefined
+
+-- unicode letters only
+generateKeywords :: LBNF -> [Text]
+generateKeywords _ = undefined
+
+-- non-letters
+generateSymbols :: RustConstraint b => BackendExec b [Text]
+generateSymbols = undefined
+
+generateTokens :: LBNF -> [Text]
+generateTokens _ = undefined
+
+generateCallbacksMod :: RustConstraint b => BackendExec b Text
+generateCallbacksMod = do
+  lbnf <- asks envLbnf
+  let fns = generateBuiltins lbnf
+  return
+    $ if null fns
+      then ""
+      else
+        mconcat $ List.intersperse ("\n\n" :: Text) (prelude : (fns <> [postlude]))
  where
-  fns = generateBuiltins lbnf
   prelude :: Text
   prelude =
     [i|

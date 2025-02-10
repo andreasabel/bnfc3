@@ -143,6 +143,7 @@ library
       BNFC.Backend.Rust.State
       BNFC.Backend.Rust.Utilities.Constraint
       BNFC.Backend.Rust.Utilities.Regex
+      BNFC.Backend.Rust.Utilities.Text
 
     build-depends:
       , bnfc3-common
