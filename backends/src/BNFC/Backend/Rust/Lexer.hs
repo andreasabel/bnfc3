@@ -43,7 +43,7 @@ rustLexer = do
   |]
   return
     [
-      ( unpack (parserCrateName backendOpts) </> "src" </> addExtension "lexer" "rs"
+      ( unpack (fromMaybe "parser" (parserCrateName backendOpts)) </> "src" </> addExtension "lexer" "rs"
       , lexerSpecification
       )
     ]

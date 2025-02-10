@@ -34,7 +34,8 @@ instance Backend 'Rust where
   renameCategory = R.idRule
 
   parseOpts :: Parser RustBackendOptions
-  parseOpts = pure (RustOpts "parser" "parser-test")
+  parseOpts = rustOptionsParser
+
   initState
     :: BackendEnv 'Rust -> Except String (BackendState 'Rust)
   initState = rustInitState
