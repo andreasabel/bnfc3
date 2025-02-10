@@ -58,8 +58,8 @@ switchCommands switchOn backendOptsConsumer targetListName = do
   tcs <- getTyDec targetListName >>= getCsData >>= mapM getNoArgCName
   matches <- forM tcs $ \target -> do
     backendOpts <- newName "backendOpts"
-    return $
-      Match
+    return
+      $ Match
         (ConP (toCName target) [] [VarP backendOpts])
         (NormalB $ AppE (AppTypeE (VarE backendOptsConsumer) (PromotedT target)) (VarE backendOpts))
         []

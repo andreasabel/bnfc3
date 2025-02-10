@@ -160,14 +160,14 @@ runBnfcGrammarNoBackendCheck opts grammar = runWriter $ do
         else do
           withExcept showError (except eitherLBNF)
             >>= aCompletelyNecessaryNewFunction opts
-              & ( runExcept >.> \case
-                    Left fatal -> do
-                      output "Fatal error:"
-                      output fatal
-                      failReturn
-                    Right files -> do
-                      return (Just files, outputDir)
-                )
+            & ( runExcept >.> \case
+                  Left fatal -> do
+                    output "Fatal error:"
+                    output fatal
+                    failReturn
+                  Right files -> do
+                    return (Just files, outputDir)
+              )
     else do
       output "Errors"
       ruler
@@ -190,8 +190,8 @@ aCompletelyNecessaryNewFunction opts lbnf = $(switchCommands 'switchOn 'backendO
   Options {globalOptions = globalOpts, command = switchOn} = opts
   backendOptsConsumer :: forall b. Backend b => BackendOptions b -> Except String Result
   backendOptsConsumer backendOpts =
-    runBackendWithoutSt @b $
-      BackendEnv {envLbnf = lbnf, envGlobalOpts = globalOpts, envBackendOpts = backendOpts}
+    runBackendWithoutSt @b
+      $ BackendEnv {envLbnf = lbnf, envGlobalOpts = globalOpts, envBackendOpts = backendOpts}
 
 -- | Write to files.
 writeResult :: Maybe FilePath -> Result -> IO ()
