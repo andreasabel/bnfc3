@@ -31,10 +31,10 @@ instance Backend 'Rust where
   renameDefine :: Rule
   renameDefine = R.idRule
   renameCategory :: Rule
-  renameCategory = R.modifying R.Always (R.Prepending "Cat")
+  renameCategory = R.idRule
 
   parseOpts :: Parser RustBackendOptions
-  parseOpts = undefined
+  parseOpts = pure (RustOpts "parser" "parser-test")
   initState
     :: BackendEnv 'Rust -> Except String (BackendState 'Rust)
   initState = rustInitState

@@ -348,6 +348,18 @@ isEmpty :: CharClassUnion -> Bool
 isEmpty CAny = False
 isEmpty (CAlt atoms) = null atoms
 
+-- | Makes a regex for a line comment, starting by some characters, followed by any characters
+-- until a line ending
+mkRegComment :: String -> Regex
+mkRegComment s = rSeqs [initial, after, end]
+ where
+  -- Matches the initial comment
+  initial = rSeqs $ map rChar s
+  -- Matches all but the line ending
+  after = rStar $ RChar (CMinus (CAlt []) (CAlt [CChar '\n']))
+  -- Matches an optional line ending. (Note, it could be EOF)
+  end = rOpt $ rChar '\n'
+
 -- -- | Create regex for multiline comments.
 -- --
 -- -- >>> debugPrint $ mkRegMultilineComment "<" ">"

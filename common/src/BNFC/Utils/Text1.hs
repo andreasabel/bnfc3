@@ -34,7 +34,7 @@ instance Pretty Text1 where
   pretty (Text1 t) = pretty t
 
 instance Show Text1 where
-  show (Text1 t) = show t
+  show (Text1 t) = unpack t
 
 newUnsafe :: Text -> Text1
 newUnsafe "" = error "Text1.newUnsafe: Empty Text"

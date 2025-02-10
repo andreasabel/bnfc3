@@ -6,4 +6,4 @@ import BNFC.Prelude
 import BNFC.Backend.Rust.Utilities.Constraint
 
 rustPrinter :: RustConstraint b => BackendExec b Result
-rustPrinter = undefined
+rustPrinter = pure []

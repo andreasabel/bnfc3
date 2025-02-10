@@ -7,9 +7,6 @@ import BNFC.Types.Regex
 import BNFC.Utils.List2 qualified as L2
 import Data.String.Interpolate (i)
 
-testRegex :: Regex
-testRegex = rPlus (RChar (CMinus (CAlt [CLower, CUpper]) (CAlt [CUpper])))
-
 regexToText :: Regex -> Text
 regexToText = pack . regexToString
 

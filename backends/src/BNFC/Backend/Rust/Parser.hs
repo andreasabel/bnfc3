@@ -6,4 +6,4 @@ import BNFC.Prelude
 import BNFC.Backend.Rust.Utilities.Constraint
 
 rustParser :: RustConstraint b => BackendExec b Result
-rustParser = undefined
+rustParser = pure []
