@@ -17,6 +17,7 @@ module BNFC.Interface.Backend
   , BackendEnv (..)
   , Features (..)
   , FeatureSupport (..)
+  , checkFeature
   ) where
 
 import Control.Arrow ((&&&))
@@ -151,6 +152,10 @@ class Backend backend where
   makefile :: BackendExec backend Result
   makefile = pure []
 
+  -- | The features this backend supports
+  features :: Features b
+  features = mempty
+
 -- | Runs a Backend by running the 'lexer', 'parser', 'parserTest', 'abstractSyntax', and 'printer'
 -- monads in sequence.
 runBackend
@@ -250,9 +255,28 @@ data FeatureSupport backend
 
 -- | The sets of features that a backend may or may not support
 data Features backend = Features
-  { duplicateNames :: FeatureSupport backend
-  , layoutSyntax :: FeatureSupport backend
+  { featDuplicateNames :: FeatureSupport backend
+  , featLayoutSyntax :: FeatureSupport backend
+  , featMakefile :: FeatureSupport backend
+  , featPositionTokens :: FeatureSupport backend
   }
+
+instance Semigroup (FeatureSupport backend) where
+  (<>) Supported _ = Supported
+  (<>) _ Supported = Supported
+  (<>) d@(Dependent _ _) _ = d
+  (<>) _ d@(Dependent _ _) = d
+  (<>) Unsupported Unsupported = Unsupported
+
+instance Monoid (FeatureSupport backend) where
+  mempty = Unsupported
+
+instance Semigroup (Features backend) where
+  (<>) (Features a1 b1 c1 d1) (Features a2 b2 c2 d2) =
+    Features (a1 <> a2) (b1 <> b2) (c1 <> c2) (d1 <> d2)
+
+instance Monoid (Features backend) where
+  mempty = Features mempty mempty mempty mempty
 
 -- | Checks if a feature is supported by the backend
 checkFeature :: FeatureSupport backend -> BackendExec backend Bool

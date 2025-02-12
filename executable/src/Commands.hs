@@ -20,14 +20,10 @@ data Command
   | Check CheckOptions
   | ListBackends
 
--- | subcommands parser.
-commandsParser :: Parser Command
-commandsParser =
+backendParser :: Parser Command
+backendParser =
   hsubparser
-    $ ( command
-          "check"
-          (info (Check <$> parseCheckOptions) (progDesc "Checks the LBNF file without running a backend"))
-      )
+    $ commandGroup "Available backends:"
     <> (genCommand @'Agda CmdAgda)
     <> (genCommand @'C CmdC)
     <> (genCommand @'Cpp CmdCpp)
@@ -37,6 +33,17 @@ commandsParser =
     <> (genCommand @'OCaml CmdOCaml)
     <> (genCommand @'Rust CmdRust)
     <> (genCommand @'Txt2Tags CmdTxt2Tags)
+    <> metavar "BACKEND"
+
+-- | subcommands parser.
+commandsParser :: Parser Command
+commandsParser =
+  hsubparser
+    ( command
+        "check"
+        (info (Check <$> parseCheckOptions) (progDesc "Performs a general check on the LBNF file"))
+    )
+    <|> backendParser
 
 -- | Generates a @Mod CommandFields Command@ to be used with Applicative
 genCommand

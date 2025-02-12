@@ -1,4 +1,6 @@
 {-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE ScopedTypeVariables #-}
+{-# LANGUAGE TypeApplications #-}
 
 -- | Backend-specific checking
 module BNFC.Check.Backend where
@@ -11,16 +13,18 @@ import BNFC.Abs qualified as A
 import BNFC.CF
 import BNFC.Check.Monad
 import BNFC.Interface.Backend
-  ( Backend
+  ( Backend (features)
   , BackendEnv (BackendEnv, envBackendOpts, envCompileOpts, envLbnf)
   , BackendOptions
   , BackendState
+  , checkFeature
   , initState
   , renameCategory
   , renameDefine
   , renameLabel
+  , runBackendExec
   )
-import BNFC.Interface.CompileOptions (CompileOptions)
+import BNFC.Interface.CompileOptions (CompileOptions (..))
 import BNFC.Interface.Rename
 import BNFC.Prelude
 import BNFC.Types.Position
@@ -46,13 +50,49 @@ checkLBNF globalOpts backendOpts lbnf = do
   pure (renamed, newState)
 
 checkFeatures
-  :: Backend b
+  :: forall b
+   . Backend b
   => CompileOptions
   -> BackendOptions b
   -> BackendState b
   -> LBNF
   -> Check (BackendState b)
-checkFeatures _ _ s _ = pure s
+checkFeatures co bo state lbnf = do
+  supportGate CollidingCatLabel catLabelCollide state
+    >>= supportGate LayoutSyntax (layoutsAreUsed lbnf)
+    >>= supportGate Makefile (optMakeFile co)
+    >>= supportGate PositionTokens hasPosToken
+ where
+  hasPosToken :: Bool
+  hasPosToken = any ((== PositionToken) . positionToken) . map wpThing . Map.elems $ _lbnfTokenDefs lbnf
+
+  catLabelCollide :: Bool
+  catLabelCollide = not . Set.null $ Set.intersection labels cats
+   where
+    labels :: Set String1
+    labels = Set.fromList . Map.keys $ _lbnfSignature lbnf
+
+    cats :: Set String1
+    cats = Set.fromList . (mapMaybe catName) . Map.keys $ _lbnfASTRules lbnf
+
+    catName :: Cat -> Maybe String1
+    catName (Cat (TokenCat name)) = Just name
+    catName (Cat (BaseCat name)) = Just name
+    catName (Cat _) = Nothing
+    catName (ListCat cat) = catName cat
+    catName (CoerceCat name _) = Just name
+
+  supportGate
+    :: Feature -> Bool -> BackendState b -> Check (BackendState b)
+  supportGate _ False st = pure st
+  supportGate feat True st = do
+    let support = checkFeature $ extractFeature feat (features @b)
+    let (result, newSt, _logs) = runBackendExec @b support env st
+    if result
+      then return newSt
+      else recoverableError (FeatureNotSupported feat) >> return newSt
+   where
+    env = BackendEnv {envLbnf = lbnf, envCompileOpts = co, envBackendOpts = bo}
 
 -- | Renames the labels of the LBNF file according to the label renaming rule
 renameCategories :: Rule -> LBNF -> Check LBNF

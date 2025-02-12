@@ -9,6 +9,7 @@ module BNFC.Check.Monad where
 
 import BNFC.Abs qualified as A
 import BNFC.CF
+import BNFC.Interface.Backend (FeatureSupport, Features (..))
 import BNFC.Prelude
 import BNFC.Print (printTree)
 import BNFC.Types.Position
@@ -184,7 +185,34 @@ data RecoverableError
     --   But it flags failure of the check phase,
     --   because later phases (e.g. parser generation) will crash.
     EmptyGrammar
+  | -- | A feature is used in the LBNF file that the given backend
+    -- reports not supporting
+    FeatureNotSupported Feature
   deriving Show
+
+data Feature
+  = -- | Backend supports colliding categories and labels/defines (if renamed)
+    CollidingCatLabel
+  | -- | Backend supports layout syntax
+    LayoutSyntax
+  | -- | Backend can create a makefile
+    Makefile
+  | -- | Backend supports @position@ tokens
+    PositionTokens
+  deriving Show
+
+-- Will be displayed as "Backend does not support <pretty feature>"
+instance Pretty Feature where
+  pretty CollidingCatLabel = "collding category and labels/defines"
+  pretty LayoutSyntax = "layout syntax"
+  pretty Makefile = "creating makefiles"
+  pretty PositionTokens = "positional tokens"
+
+extractFeature :: forall b. Feature -> Features b -> FeatureSupport b
+extractFeature CollidingCatLabel = featDuplicateNames
+extractFeature LayoutSyntax = featLayoutSyntax
+extractFeature Makefile = featMakefile
+extractFeature PositionTokens = featPositionTokens
 
 -- | Any of these warnings drops the useless or redundant definition.
 data Warning
@@ -305,6 +333,12 @@ instance Pretty FatalError where
         "Undefined rule label" <+> quote l <> dot
       ListsDontInhabitType t ->
         "Cannot use list expressions at type" <+> quote t <> dot
+      BackendInitFailed err ->
+        "Initialization of backend failed:" <+> quote err <> dot
+      RenamingCollides a b ->
+        "Renaming according to rules made a collision:" <+> quote a <+> "and" <+> quote b <> dot
+      RejectedName name ->
+        "Name rejected by rules:" <+> (pretty name) <> dot
 
 instance Pretty RecoverableError where
   pretty =
@@ -389,6 +423,8 @@ instance Pretty RecoverableError where
       -- Final checks
       EmptyGrammar ->
         "This grammar has no entry points."
+      FeatureNotSupported feat ->
+        "This backend does not support" <+> pretty feat <> ", but it is required for this grammar."
 
 instance Pretty Warning where
   pretty =

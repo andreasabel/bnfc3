@@ -62,9 +62,7 @@ instance Read IntRepr where
 -- new style: readPrec = deriveRead2
 
 deriveRead :: forall a. (Bounded a, Enum a, Show a) => Int -> ReadS a
-deriveRead _ s = case Map.lookup s items of
-  Just x -> [(x, s)]
-  Nothing -> []
+deriveRead _ s = maybe [] ((: []) . (,"")) $ Map.lookup s items
  where
   items = Map.fromList (map (\x -> (show x, x)) allValues)
 
@@ -77,9 +75,6 @@ allValues = enumFrom minBound
 rustOptionsParser :: Parser RustBackendOptions
 rustOptionsParser = RustOpts <$> oParserCrateName <*> oTestParserCrateName <*> oFloatRepr <*> oIntRepr
  where
-  withDefault :: a -> Parser a -> Parser a
-  withDefault a p = fromMaybe a <$> optional p
-
   withRead :: forall a. (Bounded a, Enum a, Read a, Show a) => ReadM a
   withRead = (readMaybe <$> str) >>= maybe (readerError ("must be one of " <> allOptions @a)) return
 
@@ -90,39 +85,43 @@ rustOptionsParser = RustOpts <$> oParserCrateName <*> oTestParserCrateName <*> o
     folder msg item = msg <> ", " <> show item
 
   oParserCrateName =
-    withDefault
-      "parser"
-      ( strOption
-          ( long "crate"
-              <> help "Create the parser in a crate named CRATE. Default: 'parser'"
-              <> metavar "CRATE"
-          )
+    strOption
+      ( long "crate"
+          <> value "parser"
+          <> help "Create the parser in a crate named CRATE. Default: 'parser'"
+          <> metavar "CRATE"
       )
 
   oTestParserCrateName =
-    withDefault "parser-test"
-      $ strOption
-        ( long "test-crate"
-            <> help "Create the test parser in a crate named CRATE. Default: 'parser-test'"
-            <> metavar "CRATE"
-        )
+    strOption
+      ( long "test-crate"
+          <> value "parser-test"
+          <> help "Create the test parser in a crate named CRATE. Default: 'parser-test'"
+          <> metavar "CRATE"
+      )
 
   oFloatRepr =
-    withDefault F64
-      $ option
-        withRead
-        ( long "float"
-            <> short 'f'
-            <> help ("The Rust representation for the built-in type Double. One of " <> allOptions @FloatRepr)
-            <> metavar "REPR"
-        )
+    option
+      withRead
+      ( long "float"
+          <> value F64
+          <> short 'f'
+          <> help
+            ( "The Rust representation for the built-in type Double. Default: f64. One of "
+                <> allOptions @FloatRepr
+            )
+          <> metavar "REPR"
+      )
 
   oIntRepr =
-    withDefault ISize
-      $ option
-        withRead
-        ( long "integer"
-            <> short 'i'
-            <> help ("The Rust representation for the built-in type Integer. One of " <> allOptions @IntRepr)
-            <> metavar "REPR"
-        )
+    option
+      withRead
+      ( long "integer"
+          <> value USize
+          <> short 'i'
+          <> help
+            ( "The Rust representation for the built-in type Integer. Default: usize. One of "
+                <> allOptions @IntRepr
+            )
+          <> metavar "REPR"
+      )
