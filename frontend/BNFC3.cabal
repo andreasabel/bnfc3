@@ -113,8 +113,6 @@ library
         BNFC.Options.InfoOptions
         BNFC.Options.Version
         BNFC.Options
-        -- Templating
-        BNFC.Template
         -- Core
         BNFC.Check.Expressions
         BNFC.Check.Monad

@@ -9,16 +9,17 @@ import BNFC.CF
 import BNFC.Interface.Backend
 import BNFC.Interface.GlobalOptions
 import BNFC.Prelude
+-- (Options (..), getOptInput, getOptInputGo, isDryRun, options')
+
 import System.Directory (getCurrentDirectory)
 import System.Environment (getArgs)
 import System.Exit (die, exitFailure)
 
 import BNFC.Abs (Grammar)
 import BNFC.Check.Run (checkGrammar, checkGrammarNoBackend)
-import BNFC.Options -- (Options (..), getOptInput, getOptInputGo, isDryRun, options')
+import BNFC.Options
 import BNFC.Options.Commands
 import BNFC.Par (myLexer, pGrammar)
-import BNFC.Template (switchCommands)
 import BNFC.Write
 
 type Err = Either String
@@ -120,25 +121,26 @@ runSpecialized globalOpts grammar backendOpts = runWriter $ do
   showError err = concat [grammarFile, ":", show $ pretty err]
 
 runBnfcGrammar :: Options -> Grammar -> ((Maybe Result, Maybe FilePath), Msgs)
-runBnfcGrammar opts grammar = $(switchCommands 'switchOn 'backendOptsConsumer ''Backends)
+runBnfcGrammar opts grammar =
+  case command opts of
+    -- Will add more commands here
+    ListBackends -> undefined
+    Check -> runCheck opts grammar
+    (RunBackend backend) -> case backend of
+      CmdAgda backendOpts -> runSpecialized @'Agda globalOpts grammar backendOpts
+      CmdC backendOpts -> runSpecialized @'C globalOpts grammar backendOpts
+      CmdCpp backendOpts -> runSpecialized @'Cpp globalOpts grammar backendOpts
+      CmdHaskell backendOpts -> runSpecialized @'Haskell globalOpts grammar backendOpts
+      CmdLatex backendOpts -> runSpecialized @'Latex globalOpts grammar backendOpts
+      CmdJava backendOpts -> runSpecialized @'Java globalOpts grammar backendOpts
+      CmdOCaml backendOpts -> runSpecialized @'OCaml globalOpts grammar backendOpts
+      CmdTxt2Tags backendOpts -> runSpecialized @'Txt2Tags globalOpts grammar backendOpts
+      CmdRust backendOpts -> runSpecialized @'Rust globalOpts grammar backendOpts
  where
-  Options {globalOptions = globalOpts, command = switchOn} = opts
-  backendOptsConsumer
-    :: forall b. Backend b => BackendOptions b -> ((Maybe Result, Maybe FilePath), Msgs)
-  backendOptsConsumer = runSpecialized @b globalOpts grammar
+  globalOpts = globalOptions opts
 
--- runBnfcGrammar opts grammar = $(switchCommands 'switchOn 'runSpecialized ['globalOpts, 'grammar] ''Backends Nothing)
-
-{-case command opts of
-CTargetCheck bo -> runSpecialized @'TargetCheck bo go lbnf
-CTargetAgda bo -> runSpecialized @'TargetAgda bo go lbnf
-CTargetC bo -> runSpecialized @'TargetC bo go lbnf
-CTargetCpp bo -> runSpecialized @'TargetCpp bo go lbnf
-CTargetHaskell bo -> runSpecialized @'TargetHaskell bo go lbnf
-CTargetTxt2Tags bo -> runSpecialized @'TargetTxt2Tags bo go lbnf
-CTargetJava bo -> runSpecialized @'TargetJava bo go lbnf
-CTargetLatex bo -> runSpecialized @'TargetLatex bo go lbnf
-CTargetOCaml bo -> runSpecialized @'TargetOCaml bo go lbnf-}
+runCheck :: Options -> Grammar -> ((Maybe Result, Maybe FilePath), Msgs)
+runCheck = undefined
 
 runBnfcGrammarNoBackendCheck :: Options -> Grammar -> ((Maybe Result, Maybe FilePath), Msgs)
 runBnfcGrammarNoBackendCheck opts grammar = runWriter $ do
@@ -159,7 +161,39 @@ runBnfcGrammarNoBackendCheck opts grammar = runWriter $ do
           failReturn
         else do
           withExcept showError (except eitherLBNF)
-            >>= aCompletelyNecessaryNewFunction opts
+            >>= ( \lbnf ->
+                    case (command opts) of
+                      ListBackends -> undefined
+                      Check -> undefined
+                      (RunBackend backend) -> case backend of
+                        CmdAgda backendOpts ->
+                          let env = BackendEnv {envLbnf = lbnf, envGlobalOpts = globalOpts, envBackendOpts = backendOpts}
+                           in runBackendWithoutSt @'Agda env
+                        CmdC backendOpts ->
+                          let env = BackendEnv {envLbnf = lbnf, envGlobalOpts = globalOpts, envBackendOpts = backendOpts}
+                           in runBackendWithoutSt @'C env
+                        CmdCpp backendOpts ->
+                          let env = BackendEnv {envLbnf = lbnf, envGlobalOpts = globalOpts, envBackendOpts = backendOpts}
+                           in runBackendWithoutSt @'Cpp env
+                        CmdHaskell backendOpts ->
+                          let env = BackendEnv {envLbnf = lbnf, envGlobalOpts = globalOpts, envBackendOpts = backendOpts}
+                           in runBackendWithoutSt @'Haskell env
+                        CmdLatex backendOpts ->
+                          let env = BackendEnv {envLbnf = lbnf, envGlobalOpts = globalOpts, envBackendOpts = backendOpts}
+                           in runBackendWithoutSt @'Latex env
+                        CmdJava backendOpts ->
+                          let env = BackendEnv {envLbnf = lbnf, envGlobalOpts = globalOpts, envBackendOpts = backendOpts}
+                           in runBackendWithoutSt @'Java env
+                        CmdOCaml backendOpts ->
+                          let env = BackendEnv {envLbnf = lbnf, envGlobalOpts = globalOpts, envBackendOpts = backendOpts}
+                           in runBackendWithoutSt @'OCaml env
+                        CmdTxt2Tags backendOpts ->
+                          let env = BackendEnv {envLbnf = lbnf, envGlobalOpts = globalOpts, envBackendOpts = backendOpts}
+                           in runBackendWithoutSt @'Txt2Tags env
+                        CmdRust backendOpts ->
+                          let env = BackendEnv {envLbnf = lbnf, envGlobalOpts = globalOpts, envBackendOpts = backendOpts}
+                           in runBackendWithoutSt @'Rust env
+                )
             & ( runExcept >.> \case
                   Left fatal -> do
                     output "Fatal error:"
@@ -183,15 +217,6 @@ runBnfcGrammarNoBackendCheck opts grammar = runWriter $ do
   outputDir = optOutDir globalOpts
   grammarFile = getOptInput opts
   showError err = concat [grammarFile, ":", show $ pretty err]
-
-aCompletelyNecessaryNewFunction :: Options -> LBNF -> Except String Result
-aCompletelyNecessaryNewFunction opts lbnf = $(switchCommands 'switchOn 'backendOptsConsumer ''Backends)
- where
-  Options {globalOptions = globalOpts, command = switchOn} = opts
-  backendOptsConsumer :: forall b. Backend b => BackendOptions b -> Except String Result
-  backendOptsConsumer backendOpts =
-    runBackendWithoutSt @b
-      $ BackendEnv {envLbnf = lbnf, envGlobalOpts = globalOpts, envBackendOpts = backendOpts}
 
 -- | Write to files.
 writeResult :: Maybe FilePath -> Result -> IO ()

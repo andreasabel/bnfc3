@@ -73,9 +73,6 @@ library
       -- C++
       BNFC.Backend.CPP
 
-      -- Chack
-      BNFC.Backend.Check
-
       -- Common
       BNFC.Backend.Common.AbstractSyntax
       BNFC.Backend.Common.CF

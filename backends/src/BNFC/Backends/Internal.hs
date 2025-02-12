@@ -7,10 +7,9 @@ data Backends
   | C
   | Cpp
   | Haskell
-  | Latex
   | Java
+  | Latex
   | OCaml
-  | Txt2Tags
-  | Check
   | Rust
+  | Txt2Tags
   deriving (Bounded, Enum, Eq, Ord)
