@@ -199,7 +199,7 @@ data Feature
     Makefile
   | -- | Backend supports @position@ tokens
     PositionTokens
-  deriving Show
+  deriving (Bounded, Enum, Show)
 
 -- Will be displayed as "Backend does not support <pretty feature>"
 instance Pretty Feature where

@@ -8,6 +8,7 @@ import System.Environment (getArgs)
 import Commands
 import Commands.Check (runCheck)
 import Commands.Compile (runCompile)
+import Commands.List (runList)
 import Options
 
 -- type Err = Either String
@@ -22,4 +23,4 @@ bnfcArgs s =
   options' s >>= \case
     Check opts -> runCheck opts
     Compile compileOpts backendOpts -> runCompile compileOpts backendOpts
-    ListBackends -> return ()
+    List opts -> runList opts

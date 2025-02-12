@@ -14,11 +14,12 @@ import Options.Applicative
 
 import Commands.Check
 import Commands.Compile
+import Commands.List
 
 data Command
   = Compile CompileOptions BackendCommand
   | Check CheckOptions
-  | ListBackends
+  | List ListOptions
 
 backendParser :: Parser Command
 backendParser =
@@ -39,9 +40,14 @@ backendParser =
 commandsParser :: Parser Command
 commandsParser =
   hsubparser
-    ( command
-        "check"
-        (info (Check <$> parseCheckOptions) (progDesc "Performs a general check on the LBNF file"))
+    ( ( command
+          "check"
+          (info (Check <$> parseCheckOptions) (progDesc "Performs a general check on the LBNF file"))
+      )
+        <> ( command
+               "list"
+               (info (List <$> parseListOptions) (progDesc "Lists all backends and associated information"))
+           )
     )
     <|> backendParser
 
@@ -53,10 +59,10 @@ genCommand
   -> Mod CommandFields Command
 genCommand mc =
   command
-    (commandName mani)
+    (unpack . commandName $ mani)
     ( info
         (uncurry Compile <$> combineParsers compileOptionsParser (mc <$> parseOpts @b))
-        (progDesc . description $ mani)
+        (progDesc . unpack . description $ mani)
     )
  where
   mani = manifest @b

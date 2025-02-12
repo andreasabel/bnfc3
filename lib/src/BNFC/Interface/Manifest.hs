@@ -3,9 +3,9 @@ module BNFC.Interface.Manifest (Manifest (..), BackendKind (..)) where
 import BNFC.Prelude
 
 data Manifest = Manifest
-  { name :: String
-  , commandName :: String
-  , description :: String
+  { name :: Text
+  , commandName :: Text
+  , description :: Text
   , kind :: [BackendKind]
   }
 
