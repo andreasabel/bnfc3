@@ -33,3 +33,9 @@ supportsMakefile = mempty {featMakefile = Supported}
 
 makefileIf :: BackendExec backend Bool -> Text -> Features backend
 makefileIf c d = mempty {featMakefile = Dependent c d}
+
+supportsRegexMinus :: Features backend
+supportsRegexMinus = mempty {featRegexMinus = Supported}
+
+regexMinusIf :: BackendExec backend Bool -> Text -> Features backend
+regexMinusIf c d = mempty {featRegexMinus = Dependent c d}

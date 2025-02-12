@@ -199,6 +199,8 @@ data Feature
     Makefile
   | -- | Backend supports @position@ tokens
     PositionTokens
+  | -- | Backend supports @RMinus@ regexes
+    RegexMinus
   deriving (Bounded, Enum, Show)
 
 -- Will be displayed as "Backend does not support <pretty feature>"
@@ -207,12 +209,14 @@ instance Pretty Feature where
   pretty LayoutSyntax = "layout syntax"
   pretty Makefile = "creating makefiles"
   pretty PositionTokens = "positional tokens"
+  pretty RegexMinus = "subtraction between regexes"
 
 extractFeature :: forall b. Feature -> Features b -> FeatureSupport b
 extractFeature CollidingCatLabel = featDuplicateNames
 extractFeature LayoutSyntax = featLayoutSyntax
 extractFeature Makefile = featMakefile
 extractFeature PositionTokens = featPositionTokens
+extractFeature RegexMinus = featRegexMinus
 
 -- | Any of these warnings drops the useless or redundant definition.
 data Warning

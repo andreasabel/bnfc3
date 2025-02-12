@@ -27,6 +27,7 @@ import BNFC.Interface.CompileOptions (CompileOptions (..))
 import BNFC.Interface.Rename
 import BNFC.Prelude
 import BNFC.Types.Position
+import BNFC.Types.Regex (hasRMinus)
 
 -- | Runs the backend-compatibility check on the given LBNF grammar. This check ensures that all
 -- labels, defines, and categories follows the given rules, as well as ensuring the feature set that
@@ -67,7 +68,10 @@ checkFeatures co bo state lbnf = do
     >>= supportGate LayoutSyntax (layoutsAreUsed lbnf)
     >>= supportGate Makefile (optMakeFile co)
     >>= supportGate PositionTokens hasPosToken
+    >>= supportGate RegexMinus hasRegexMinus
  where
+  hasRegexMinus = any (hasRMinus . regexToken . wpThing) $ Map.elems (_lbnfTokenDefs lbnf)
+
   hasPosToken :: Bool
   hasPosToken = any ((== PositionToken) . positionToken) . map wpThing . Map.elems $ _lbnfTokenDefs lbnf
 

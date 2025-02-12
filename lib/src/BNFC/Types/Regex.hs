@@ -348,6 +348,20 @@ isEmpty :: CharClassUnion -> Bool
 isEmpty CAny = False
 isEmpty (CAlt atoms) = null atoms
 
+-- | Checks if this regex has a top-level difference (`RMinus`). Note that
+-- most lexers doesn't support this top-level difference, rather just subtractions
+-- in character sets.
+hasRMinus :: Regex -> Bool
+hasRMinus = \case
+  RChar _ -> False
+  RAlts alts -> any hasRMinus alts
+  RMinus _ _ -> True
+  REps -> False
+  RSeqs seqs -> any hasRMinus seqs
+  RStar r -> hasRMinus r
+  RPlus r -> hasRMinus r
+  ROpt r -> hasRMinus r
+
 -- | Makes a regex for a line comment, starting by some characters, followed by any characters
 -- until a line ending
 mkRegComment :: String -> Regex
@@ -359,32 +373,6 @@ mkRegComment s = rSeqs [initial, after, end]
   after = rStar $ RChar (CMinus CAny (CAlt [CChar '\n']))
   -- Matches an optional line ending. (Note, it could be EOF)
   end = rOpt $ rChar '\n'
-
--- -- | Create regex for multiline comments.
--- --
--- -- >>> debugPrint $ mkRegMultilineComment "<" ">"
--- -- '<'(char-'>')*'>'
--- --
--- -- >>> debugPrint $ mkRegMultilineComment "<!--" "-->"
--- -- {"<!--"}(char-'-')*'-'((char-'-')+'-')*'-'('-'|(char-["->"])(char-'-')*'-'((char-'-')+'-')*'-')*'>'
--- --
--- mkRegMultilineComment :: String -> String -> Reg
--- mkRegMultilineComment b []       = RSeqs b
--- mkRegMultilineComment b (a:rest) = simpReg $ RSeqs b `RSeq` fromStart
---   where
---   notA                       = RAny `RMinus` RChar a
---   goA                        = RStar notA `RSeq` RChar a
---   (fromStart, _, _)          = foldl f (goA, REps, []) rest
---   -- Build up automaton states Start, A, ...ys..., x, ...
---   f (fromStart, fromA, ys) x = (advance fromStart, advance fromA, x:ys)
---     where
---     advance from = (from `RSeq` RStar idle) `RSeq` RChar x
---     idle         = foldl1 RAlt $ concat
---       -- cannot advance, ...
---       [ [ RChar a              | a /= x, all (a ==) ys            ] -- but can stay
---       , [ RChar a `RSeq` fromA | a /= x, null ys || any (a /=) ys ] -- but can fall back to A
---       , [ (RAny `RMinus` RAlts [x,a]) `RSeq` fromStart            ] -- neither, need to restart
---       ]
 
 -- | Create regex for multiline comments.
 --

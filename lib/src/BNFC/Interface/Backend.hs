@@ -259,6 +259,7 @@ data Features backend = Features
   , featLayoutSyntax :: FeatureSupport backend
   , featMakefile :: FeatureSupport backend
   , featPositionTokens :: FeatureSupport backend
+  , featRegexMinus :: FeatureSupport backend
   }
 
 instance Semigroup (FeatureSupport backend) where
@@ -272,11 +273,11 @@ instance Monoid (FeatureSupport backend) where
   mempty = Unsupported
 
 instance Semigroup (Features backend) where
-  (<>) (Features a1 b1 c1 d1) (Features a2 b2 c2 d2) =
-    Features (a1 <> a2) (b1 <> b2) (c1 <> c2) (d1 <> d2)
+  (<>) (Features a1 b1 c1 d1 e1) (Features a2 b2 c2 d2 e2) =
+    Features (a1 <> a2) (b1 <> b2) (c1 <> c2) (d1 <> d2) (e1 <> e2)
 
 instance Monoid (Features backend) where
-  mempty = Features mempty mempty mempty mempty
+  mempty = Features mempty mempty mempty mempty mempty
 
 -- | Checks if a feature is supported by the backend
 checkFeature :: FeatureSupport backend -> BackendExec backend Bool
