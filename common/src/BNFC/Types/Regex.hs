@@ -356,7 +356,7 @@ mkRegComment s = rSeqs [initial, after, end]
   -- Matches the initial comment
   initial = rSeqs $ map rChar s
   -- Matches all but the line ending
-  after = rStar $ RChar (CMinus (CAlt []) (CAlt [CChar '\n']))
+  after = rStar $ RChar (CMinus CAny (CAlt [CChar '\n']))
   -- Matches an optional line ending. (Note, it could be EOF)
   end = rOpt $ rChar '\n'
 
