@@ -5,6 +5,7 @@
 module BNFC.Backend.Haskell where
 
 import BNFC.Interface.Backend
+import BNFC.Interface.Features
 import BNFC.Interface.Manifest
 import BNFC.Interface.Rename as R
 import BNFC.Prelude
@@ -59,3 +60,9 @@ instance Backend 'Haskell where
   parserTest = haskellParserTest
   makefile :: BackendExec 'Haskell Result
   makefile = haskellmakefile
+
+  features =
+    supportsMakefile
+      <> supportsLayoutSyntax
+      <> supportsDuplicateNames
+      <> supportsPositionTokens

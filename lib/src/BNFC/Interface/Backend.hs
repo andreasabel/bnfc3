@@ -250,7 +250,7 @@ data FeatureSupport backend
     Dependent
       (BackendExec backend Bool)
       -- ^ A monad evaluating to if the feature is supported in one specific instance
-      String
+      Text
       -- ^ A description as to when it is, and isn't, supported
 
 -- | The sets of features that a backend may or may not support

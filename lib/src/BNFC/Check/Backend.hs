@@ -9,7 +9,6 @@ import Control.Monad.Extra (mapMaybeM)
 import Data.Map qualified as Map
 import Data.Set qualified as Set
 
-import BNFC.Abs qualified as A
 import BNFC.CF
 import BNFC.Check.Monad
 import BNFC.Interface.Backend
@@ -29,6 +28,9 @@ import BNFC.Interface.Rename
 import BNFC.Prelude
 import BNFC.Types.Position
 
+-- | Runs the backend-compatibility check on the given LBNF grammar. This check ensures that all
+-- labels, defines, and categories follows the given rules, as well as ensuring the feature set that
+-- the backend supports is sufficient for compiling the given grammar.
 checkLBNF
   :: forall b
    . Backend b
@@ -49,6 +51,9 @@ checkLBNF globalOpts backendOpts lbnf = do
   newState <- checkFeatures @b globalOpts backendOpts initialState renamed
   pure (renamed, newState)
 
+-- | Checks that all features required for compiling the LBNF grammar is supported by the given
+-- backend with the configured options. For each required feature that is unsupported, an
+-- error is emitted.
 checkFeatures
   :: forall b
    . Backend b
