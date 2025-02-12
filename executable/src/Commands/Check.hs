@@ -1,5 +1,5 @@
 -- | @bnfc check@ command
-module BNFC.Commands.Check where
+module Commands.Check where
 
 import BNFC.Abs
 import BNFC.Check.Run
@@ -16,10 +16,10 @@ parseCheckOptions :: Parser CheckOptions
 parseCheckOptions = CheckOptions <$> oInput
  where
   oInput =
-    strArgument $
-      metavar "GRAMMARFILE"
-        <> action "file"
-        <> help "The LBNF grammar file."
+    strArgument
+      $ metavar "GRAMMARFILE"
+      <> action "file"
+      <> help "The LBNF grammar file."
 
 runCheck :: CheckOptions -> IO ()
 runCheck opts = do

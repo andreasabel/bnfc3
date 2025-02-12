@@ -5,16 +5,12 @@ module BNFC.Check.Pass2 where
 
 -- import Debug.Trace
 
-import BNFC.CF
-import BNFC.Prelude hiding (list, sep)
-import BNFC.Types.Position
-import BNFC.Types.Regex
-import BNFC.Utils.List1 qualified as List1
 import Data.List (sort)
 import Data.Map qualified as Map
 
 import BNFC.Abs (HasPosition (..))
 import BNFC.Abs qualified as A
+import BNFC.CF
 import BNFC.Check.Expressions
 import BNFC.Check.Monad
 import BNFC.Check.Pass1
@@ -26,6 +22,10 @@ import BNFC.Check.Pass1
   )
 import BNFC.Check.Pass1 qualified as Pass1
 import BNFC.Check.Regex
+import BNFC.Prelude hiding (list, sep)
+import BNFC.Types.Position
+import BNFC.Types.Regex
+import BNFC.Utils.List1 qualified as List1
 
 -- | Entry point for pass 2.
 checkLBNF :: A.Grammar -> Pass1 -> Check LBNF

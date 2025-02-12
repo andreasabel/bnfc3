@@ -1,4 +1,4 @@
-module BNFC.Options.Version (version) where
+module Options.Version (version) where
 
 import Data.List (intercalate)
 import Data.Version (Version (versionBranch))

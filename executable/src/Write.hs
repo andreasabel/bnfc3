@@ -1,7 +1,7 @@
 -- | Backend write module.
 --
 -- Defines useful functions to write the backend output to files.
-module BNFC.Write (printFiles, writeFiles) where
+module Write (printFiles, writeFiles) where
 
 import BNFC.Interface.Backend
 import BNFC.Prelude

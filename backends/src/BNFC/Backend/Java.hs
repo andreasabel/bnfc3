@@ -66,8 +66,8 @@ javaOptionsParser =
 
   -- name-space option
   oNameSpace =
-    optional $
-      strOption
+    optional
+      $ strOption
         ( short 'p'
             <> long "name-space"
             <> help "Prepend NAMESPACE to the package/module name"

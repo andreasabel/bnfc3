@@ -5,6 +5,12 @@ version:            0.0.0.0
 category: Parsing
 synopsis: A compiler front-end generator.
 
+extra-source-files:
+    src/BNFC.cf
+
+data-files:
+    src/BNFC.cf
+
 common common-options
     build-depends:
       , base                  >= 4.16    && < 5
@@ -14,7 +20,7 @@ common common-options
       GHC2021
 
     default-extensions:
-      DefaultSignatures
+      DefaultSignatures 
       FunctionalDependencies
       LambdaCase
       NoImplicitPrelude
@@ -93,7 +99,7 @@ library
       BNFC.Utils.Tuple
 
     build-depends:
-      , array                ^>= 0.5
+      , array                       ^>= 0.5
       , containers                   >= 0.6.0.1  && < 0.8
       , deepseq                      >= 1.4.2.0  && < 1.6
       , extra                       ^>= 1.7.9

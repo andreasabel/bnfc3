@@ -1,11 +1,11 @@
 module Main where
 
+import BNFC.Main (runBnfcArgs)
 import BNFC.Prelude
 import System.Directory (doesFileExist)
 import Test.Tasty
 import Test.Tasty.HUnit
 
-import BNFC.Main (runBnfcArgs)
 import Paths_BNFC3 (getDataDir)
 
 main :: IO ()

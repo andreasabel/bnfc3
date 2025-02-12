@@ -6,16 +6,16 @@
 -- Simple first-order type-checking for the bodies of @define@d constructors.
 module BNFC.Check.Expressions (checkFunction) where
 
-import BNFC.CF
-import BNFC.Prelude
-import BNFC.Types.Position
-import BNFC.Utils.List1 qualified as List1
 import Data.Map qualified as Map
 import Lens.Micro.TH (makeLensesFor)
 
 import BNFC.Abs (HasPosition (..))
 import BNFC.Abs qualified as A
+import BNFC.CF
 import BNFC.Check.Monad
+import BNFC.Prelude
+import BNFC.Types.Position
+import BNFC.Utils.List1 qualified as List1
 
 -- | State of the type checker.
 data Env = Env

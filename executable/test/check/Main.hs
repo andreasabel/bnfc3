@@ -2,13 +2,13 @@
 
 module Main where
 
+import BNFC.Main (runBnfcArgs)
 import BNFC.Prelude
 import Data.ByteString.Lazy.UTF8 as BS (ByteString, fromString)
 import Data.List (stripPrefix)
 import Test.Tasty
 import Test.Tasty.Golden
 
-import BNFC.Main (runBnfcArgs)
 import Paths_BNFC3 (getDataDir)
 
 main :: IO ()

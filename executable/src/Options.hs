@@ -1,4 +1,4 @@
-module BNFC.Options where
+module Options where
 
 import BNFC.Interface.CompileOptions
 import BNFC.Prelude
@@ -6,9 +6,9 @@ import Options.Applicative
 import Options.Applicative.Help.Pretty qualified as P (pretty, vcat)
 import System.Environment (getArgs)
 
-import BNFC.Commands
-import BNFC.Commands.Compile (compileOptionsParser)
-import BNFC.Options.InfoOptions
+import Commands
+import Commands.Compile (compileOptionsParser)
+import Options.InfoOptions
 
 -- programOptions :: Parser Command
 -- programOptions = defGo <$> commandsParser
@@ -26,8 +26,8 @@ options = options' =<< getArgs
 
 options' :: [String] -> IO Command
 options' args =
-  execParser' args $
-    info
+  execParser' args
+    $ info
       (helper <*> versionOption <*> numericVersionOption <*> licenseOption <*> commandsParser)
       (header "The BNF Converter" <> footerDoc (Just foot))
  where

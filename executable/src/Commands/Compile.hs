@@ -1,13 +1,7 @@
 {-# LANGUAGE AllowAmbiguousTypes #-}
 {-# LANGUAGE DataKinds #-}
 
-module BNFC.Commands.Compile (module X, runCompile) where
-
-import BNFC.Commands.Compile.Options
-import BNFC.BackendCheck(checkGrammar, checkGrammarNoBackend)
-import BNFC.Commands.Compile.Options qualified as X
-
-import System.Exit (die, exitFailure)
+module Commands.Compile (module X, runCompile) where
 
 import BNFC.Abs (Grammar)
 import BNFC.Backends
@@ -15,8 +9,13 @@ import BNFC.Interface.Backend
 import BNFC.Interface.CompileOptions (CompileOptions (..))
 import BNFC.Par (myLexer, pGrammar)
 import BNFC.Prelude
-import BNFC.Write
 import System.Directory (getCurrentDirectory)
+import System.Exit (die, exitFailure)
+
+import BackendCheck (checkGrammar, checkGrammarNoBackend)
+import Commands.Compile.Options
+import Commands.Compile.Options qualified as X
+import Write
 
 runCompile :: CompileOptions -> BackendCommand -> IO ()
 runCompile compileOpts backend = do
@@ -154,14 +153,14 @@ runBnfcGrammarNoBackendCheck grammar compileOpts backend = runWriter $ do
                         let env = BackendEnv {envLbnf = lbnf, envCompileOpts = compileOpts, envBackendOpts = backendOpts}
                          in runBackendWithoutSt @'Rust env
                 )
-              & ( runExcept >.> \case
-                    Left fatal -> do
-                      output "Fatal error:"
-                      output fatal
-                      failReturn
-                    Right files -> do
-                      return (Just files, outputDir)
-                )
+            & ( runExcept >.> \case
+                  Left fatal -> do
+                    output "Fatal error:"
+                    output fatal
+                    failReturn
+                  Right files -> do
+                    return (Just files, outputDir)
+              )
     else do
       output "Errors"
       ruler

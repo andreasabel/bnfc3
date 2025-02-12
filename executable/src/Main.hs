@@ -1,15 +1,14 @@
 module Main where
 
 import BNFC.Prelude
-
 -- (Options (..), getOptInput, getOptInputGo, isDryRun, options')
 
 import System.Environment (getArgs)
 
-import BNFC.Commands
-import BNFC.Commands.Check (runCheck)
-import BNFC.Commands.Compile (runCompile)
-import BNFC.Options
+import Commands
+import Commands.Check (runCheck)
+import Commands.Compile (runCompile)
+import Options
 
 -- type Err = Either String
 

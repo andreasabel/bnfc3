@@ -1,11 +1,11 @@
 -- | Info options.
-module BNFC.Options.InfoOptions where
+module Options.InfoOptions where
 
 import BNFC.Prelude
 import Options.Applicative
 
-import BNFC.License
-import BNFC.Options.Version
+import License
+import Options.Version
 
 -- info options
 

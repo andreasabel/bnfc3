@@ -17,8 +17,8 @@ haskellInitState env =
   let BackendEnv {envLbnf = lbnf, envCompileOpts = globalOpts, envBackendOpts = hsOpts} = env
    in do
         hsChecks lbnf
-        return $
-          HaskellSt
+        return
+          $ HaskellSt
             globalOpts
             hsOpts
             (getTokens lbnf)
@@ -30,13 +30,14 @@ haskellInitState env =
 -- | Checks specific of the Haskell language.
 hsChecks :: LBNF -> Except String ()
 hsChecks lbnf = do
-  when usesLayoutStop $
+  when usesLayoutStop
+    $
     -- If a grammar that uses layout has the @layout stop@ pragma,
     -- then it also need to have the @layout@ start one.
-    unless usesLayoutStart $
-      throwError $
-        "ERROR: the grammar uses the layout stop pragma,"
-          ++ " but no layout start has been specified"
+    unless usesLayoutStart
+    $ throwError
+    $ "ERROR: the grammar uses the layout stop pragma,"
+    ++ " but no layout start has been specified"
 
   when (layoutsAreUsed lbnf)
     $
@@ -46,7 +47,7 @@ hsChecks lbnf = do
     $ throwError
     $ unwords
     $ "ERROR: the grammar uses layout, but does not mention symbols"
-      : missingLayoutSymbols
+    : missingLayoutSymbols
  where
   usesLayoutStop = not $ Map.null (_lbnfLayoutStop lbnf)
 

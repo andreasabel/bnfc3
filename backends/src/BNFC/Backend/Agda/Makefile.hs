@@ -51,22 +51,22 @@ makefileDoc
   -> FilePath
   -> Doc ()
 makefileDoc lbnf agdaOpts force cfName outDir pathToGrammar =
-  paragraphs $
-    [ header
-    , phonyRule
-    , defaultRule
-    , "# Rules for building the parser."
-    ]
-      <> Utils.when (isNothing outDir) [bnfcRule]
-      <> [ happyRule
-         , alexRule
-         , testParserRule
-         , mainRule
-         , "# Rules for cleaning generated files."
-         , cleanRule
-         , distClean
-         , "# EOF"
-         ]
+  paragraphs
+    $ [ header
+      , phonyRule
+      , defaultRule
+      , "# Rules for building the parser."
+      ]
+    <> Utils.when (isNothing outDir) [bnfcRule]
+    <> [ happyRule
+       , alexRule
+       , testParserRule
+       , mainRule
+       , "# Rules for cleaning generated files."
+       , cleanRule
+       , distClean
+       , "# EOF"
+       ]
  where
   inDirectory :: Bool
   inDirectory = inDir agdaOpts
@@ -113,9 +113,9 @@ makefileDoc lbnf agdaOpts force cfName outDir pathToGrammar =
     recipe =
       bnfc
         <> ( (if force then " -f " else " ")
-              <> pathToGrammar
-              <> " agda"
-              <> printAgdaOptions agdaOpts
+               <> pathToGrammar
+               <> " agda"
+               <> printAgdaOptions agdaOpts
            )
 
   -- \| Rule to invoke @happy@.
@@ -136,12 +136,12 @@ makefileDoc lbnf agdaOpts force cfName outDir pathToGrammar =
     dependencies =
       [absSintax]
         <> ( Utils.when (layoutsAreUsed lbnf) [layout]
-              <> [ lexer
-                 , parserSpec
-                 , parser
-                 , printer
-                 , parserTest
-                 ]
+               <> [ lexer
+                  , parserSpec
+                  , parser
+                  , printer
+                  , parserTest
+                  ]
            )
 
   -- \| Rule to compile Agda files.
@@ -156,10 +156,10 @@ makefileDoc lbnf agdaOpts force cfName outDir pathToGrammar =
       , ioLib
       ]
         <> ( Utils.when (layoutsAreUsed lbnf) [layout]
-              <> [ lexer
-                 , parser
-                 , printer
-                 ]
+               <> [ lexer
+                  , parser
+                  , printer
+                  ]
            )
     recipe :: String
     recipe = "${AGDA} --no-libraries --ghc --ghc-flag=-Wwarn $<"
@@ -174,10 +174,10 @@ makefileDoc lbnf agdaOpts force cfName outDir pathToGrammar =
       | inDirectory =
           if isJust nSpace
             then
-              unwords $
-                executable
-                  : agdaMainExecutable
-                  : fmap ((fromJust nSpace </> fstCharUpper cfName </> "*") <>) genHs
+              unwords
+                $ executable
+                : agdaMainExecutable
+                : fmap ((fromJust nSpace </> fstCharUpper cfName </> "*") <>) genHs
             else
               unwords $ executable : agdaMainExecutable : fmap ((fstCharUpper cfName </> "*") <>) genHs
       | isJust nSpace =
@@ -192,36 +192,36 @@ makefileDoc lbnf agdaOpts force cfName outDir pathToGrammar =
     recipe =
       "-rm "
         <> ( unwords
-              [ absSintax
-              , lexerSpec
-              , lexer
-              , parserSpec
-              , parser
-              , parserTest
-              , printer
-              , template
-              , ast
-              , ioLib
-              , main
-              , agdaParser
-              , absSintax <.> "bak"
-              , lexerSpec <.> "bak"
-              , lexer <.> "bak"
-              , parserSpec <.> "bak"
-              , parser <.> "bak"
-              , parserTest <.> "bak"
-              , printer <.> "bak"
-              , template <.> "bak"
-              , ast <.> "bak"
-              , ioLib <.> "bak"
-              , main <.> "bak"
-              , agdaParser <.> "bak"
-              , parserInfo
-              , "Makefile"
-              , "Makefile.bak"
-              , unwords (Utils.when (layoutsAreUsed lbnf) [layout, layout <.> "bak"])
-              ]
-              <> rmdir inDirectory nSpace
+               [ absSintax
+               , lexerSpec
+               , lexer
+               , parserSpec
+               , parser
+               , parserTest
+               , printer
+               , template
+               , ast
+               , ioLib
+               , main
+               , agdaParser
+               , absSintax <.> "bak"
+               , lexerSpec <.> "bak"
+               , lexer <.> "bak"
+               , parserSpec <.> "bak"
+               , parser <.> "bak"
+               , parserTest <.> "bak"
+               , printer <.> "bak"
+               , template <.> "bak"
+               , ast <.> "bak"
+               , ioLib <.> "bak"
+               , main <.> "bak"
+               , agdaParser <.> "bak"
+               , parserInfo
+               , "Makefile"
+               , "Makefile.bak"
+               , unwords (Utils.when (layoutsAreUsed lbnf) [layout, layout <.> "bak"])
+               ]
+               <> rmdir inDirectory nSpace
            )
 
   rmdir :: Bool -> Maybe String -> String

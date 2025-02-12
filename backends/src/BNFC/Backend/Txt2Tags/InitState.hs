@@ -13,7 +13,7 @@ txt2tagsInitState
 txt2tagsInitState env =
   let BackendEnv {envCompileOpts = globalOpts, envBackendOpts = txtOpts} = env
    in do
-        return $
-          Txt2TagsSt
+        return
+          $ Txt2TagsSt
             globalOpts
             txtOpts

@@ -33,11 +33,11 @@ cf2string lbnf cfName = docToString defaultLayoutOptions $ cf2doc lbnf cfName
 
 cf2doc :: LBNF -> String -> Doc ()
 cf2doc lbnf cfName =
-  paragraphs $
-    [ introduction cfName
-    , printTerminals lbnf cfName
-    , printGrammar lbnf cfName
-    ]
+  paragraphs
+    $ [ introduction cfName
+      , printTerminals lbnf cfName
+      , printGrammar lbnf cfName
+      ]
 
 introduction :: String -> Doc ()
 introduction cfName =
@@ -57,22 +57,22 @@ printTerminals lbnf cfName =
   vsep
     . intersperse emptyDoc
     $ ["==The lexical structure of" <+> fromString cfName <> "=="]
-      ++ Utils.when
-        hasBuiltins
-        [ "===Literals==="
-        , vsep . intersperse emptyDoc $ printBuiltin <$> usedBuiltins
-        ]
-      ++ Utils.when
-        hasTokens
-        [vsep . intersperse emptyDoc $ printToken <$> tokens]
-      ++ [ "===Reserved words and symbols==="
-         , reservedWords
-         , printKeywords cfName keywords
-         , printSymbols cfName symbols
-         ]
-      ++ [ "===Comments==="
-         , printComments lineComments blockComments
-         ]
+    ++ Utils.when
+      hasBuiltins
+      [ "===Literals==="
+      , vsep . intersperse emptyDoc $ printBuiltin <$> usedBuiltins
+      ]
+    ++ Utils.when
+      hasTokens
+      [vsep . intersperse emptyDoc $ printToken <$> tokens]
+    ++ [ "===Reserved words and symbols==="
+       , reservedWords
+       , printKeywords cfName keywords
+       , printSymbols cfName symbols
+       ]
+    ++ [ "===Comments==="
+       , printComments lineComments blockComments
+       ]
  where
   hasBuiltins :: Bool
   hasBuiltins = not $ Map.null $ _lbnfASTBuiltins lbnf
@@ -215,17 +215,17 @@ printGrammar lbnf cfName =
 printRule :: (Cat, [ARHS]) -> Doc ()
 printRule (c, []) = pipe <+> "//" <> fromString (printCat c) <> "// | -> | **eps**"
 printRule (c, a : as) =
-  vsep $
-    pipe
-      <+> "//"
-      <> fromString (printCat c)
-      <> "//"
-        <+> "| ->"
-        <+> pipe
-        <+> printARHS a
-      : Utils.when
-        (not (null as))
-        [vsep (((pipe <> space <> space <> "|  **|**  |") <+>) . printARHS <$> as)]
+  vsep
+    $ pipe
+    <+> "//"
+    <> fromString (printCat c)
+    <> "//"
+    <+> "| ->"
+    <+> pipe
+    <+> printARHS a
+    : Utils.when
+      (not (null as))
+      [vsep (((pipe <> space <> space <> "|  **|**  |") <+>) . printARHS <$> as)]
 
 printARHS :: ARHS -> Doc ()
 printARHS arhs =
@@ -258,24 +258,24 @@ instance Print Char where
 instance Print Regex where
   prt i e = case e of
     RChar (CMinus yes no) ->
-      prPrec i 1 $
-        if isEmpty no
+      prPrec i 1
+        $ if isEmpty no
           then prt 2 yes
           else
             prt 2 yes
               <+> fromString "-"
               <+> prt 2 no
     RAlts regs ->
-      prPrec i 1 $
-        hsep $
-          intersperse "|" $
-            map (prt 1) $
-              List2.toList regs
+      prPrec i 1
+        $ hsep
+        $ intersperse "|"
+        $ map (prt 1)
+        $ List2.toList regs
     RMinus reg1 reg2 ->
-      prPrec i 1 $
-        prt 2 reg1
-          <+> fromString "-"
-          <+> prt 2 reg2
+      prPrec i 1
+        $ prt 2 reg1
+        <+> fromString "-"
+        <+> prt 2 reg2
     REps -> "eps"
     RSeqs regs -> prPrec i 2 $ prt 2 $ List2.toList regs
     RStar reg -> prt 3 reg <> fromString "*"

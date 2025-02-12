@@ -1,9 +1,13 @@
 {-# LANGUAGE AllowAmbiguousTypes #-}
 
 -- | Backend-specific checking
-module BNFC.BackendCheck (checkGrammar, checkGrammarNoBackend) where
+module BackendCheck (checkGrammar, checkGrammarNoBackend) where
 
+import BNFC.Abs qualified as A
 import BNFC.CF
+import BNFC.Check.Monad
+import BNFC.Check.Pass1 qualified as Pass1
+import BNFC.Check.Pass2 qualified as Pass2
 import BNFC.Interface.Backend
   ( Backend
   , BackendEnv (BackendEnv, envBackendOpts, envCompileOpts, envLbnf)
@@ -21,11 +25,6 @@ import BNFC.Types.Position
 import Control.Monad.Extra (mapMaybeM)
 import Data.Map qualified as Map
 import Data.Set qualified as Set
-import BNFC.Check.Pass1 qualified as Pass1
-import BNFC.Check.Pass2 qualified as Pass2
-import BNFC.Abs qualified as A
-
-import BNFC.Check.Monad
 
 checkGrammar
   :: forall b
@@ -35,15 +34,14 @@ checkGrammar
   -> A.Grammar
   -> (Warnings, RecoverableErrors, Either PFatalError (LBNF, BackendState b))
 checkGrammar compileOpts backendOpts grammar =
-  runCheck $
-    Pass1.checkLBNF grammar
-      >>= uncurry Pass2.checkLBNF
-      >>= checkLBNF @b compileOpts backendOpts
+  runCheck
+    $ Pass1.checkLBNF grammar
+    >>= uncurry Pass2.checkLBNF
+    >>= checkLBNF @b compileOpts backendOpts
 
 checkGrammarNoBackend :: A.Grammar -> (Warnings, RecoverableErrors, Either PFatalError LBNF)
 checkGrammarNoBackend grammar = runCheck $ do
   uncurry Pass2.checkLBNF =<< Pass1.checkLBNF grammar
-
 
 checkLBNF
   :: forall b

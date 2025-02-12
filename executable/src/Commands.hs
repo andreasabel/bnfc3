@@ -3,16 +3,17 @@
 {-# LANGUAGE TemplateHaskell #-}
 
 -- | Commands Subparsers.
-module BNFC.Commands where
+module Commands where
 
 import BNFC.Backends
-import BNFC.Commands.Check
-import BNFC.Commands.Compile
 import BNFC.Interface.Backend
 import BNFC.Interface.CompileOptions
 import BNFC.Interface.Manifest
 import BNFC.Prelude
 import Options.Applicative
+
+import Commands.Check
+import Commands.Compile
 
 data Command
   = Compile CompileOptions BackendCommand
@@ -22,20 +23,20 @@ data Command
 -- | subcommands parser.
 commandsParser :: Parser Command
 commandsParser =
-  hsubparser $
-    ( command
-        "check"
-        (info (Check <$> parseCheckOptions) (progDesc "Checks the LBNF file without running a backend"))
-    )
-      <> (genCommand @'Agda CmdAgda)
-      <> (genCommand @'C CmdC)
-      <> (genCommand @'Cpp CmdCpp)
-      <> (genCommand @'Haskell CmdHaskell)
-      <> (genCommand @'Java CmdJava)
-      <> (genCommand @'Latex CmdLatex)
-      <> (genCommand @'OCaml CmdOCaml)
-      <> (genCommand @'Rust CmdRust)
-      <> (genCommand @'Txt2Tags CmdTxt2Tags)
+  hsubparser
+    $ ( command
+          "check"
+          (info (Check <$> parseCheckOptions) (progDesc "Checks the LBNF file without running a backend"))
+      )
+    <> (genCommand @'Agda CmdAgda)
+    <> (genCommand @'C CmdC)
+    <> (genCommand @'Cpp CmdCpp)
+    <> (genCommand @'Haskell CmdHaskell)
+    <> (genCommand @'Java CmdJava)
+    <> (genCommand @'Latex CmdLatex)
+    <> (genCommand @'OCaml CmdOCaml)
+    <> (genCommand @'Rust CmdRust)
+    <> (genCommand @'Txt2Tags CmdTxt2Tags)
 
 -- | Generates a @Mod CommandFields Command@ to be used with Applicative
 genCommand
