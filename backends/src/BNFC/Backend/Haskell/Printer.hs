@@ -4,7 +4,7 @@ module BNFC.Backend.Haskell.Printer where
 
 import BNFC.CF
 import BNFC.Interface.Backend
-import BNFC.Interface.GlobalOptions
+import BNFC.Interface.CompileOptions
 import BNFC.Prelude
 import Data.List
   ( intersperse
@@ -61,8 +61,8 @@ cf2printer
   -> TokenText
   -> String
 cf2printer lbnf cfName inDir nameSpace gadt astRules tks funct tokenText =
-  docToString defaultLayoutOptions
-    $ cf2doc lbnf cfName inDir nameSpace gadt astRules tks funct tokenText
+  docToString defaultLayoutOptions $
+    cf2doc lbnf cfName inDir nameSpace gadt astRules tks funct tokenText
 
 cf2doc
   :: LBNF
@@ -76,9 +76,9 @@ cf2doc
   -> TokenText
   -> Doc ()
 cf2doc lbnf cfName inDir nameSpace gadt astRules tokens functor tokenText =
-  paragraphs
-    $ printPrologue lbnf cfName inDir nameSpace gadt absName astRules
-    : toBePrinted
+  paragraphs $
+    printPrologue lbnf cfName inDir nameSpace gadt absName astRules
+      : toBePrinted
  where
   absName :: ModuleName
   absName = mkModule inDir nameSpace cfName "Abs"
@@ -136,17 +136,17 @@ printPrologue lbnf cfFileName inDir nameSpace gadt absName astRules =
 
   printPragmas :: Doc ()
   printPragmas =
-    vsep
-      $ ( [ "{-# LANGUAGE FlexibleInstances #-}"
-          , "{-# LANGUAGE LambdaCase #-}"
-          ]
-            <> ( Utils.when gadt ["{-# LANGUAGE GADTs #-}"]
-                   <> [ "{-# LANGUAGE OverloadedStrings #-}"
-                      , emptyDoc
-                      , "{-# OPTIONS_GHC -fno-warn-incomplete-patterns #-}"
-                      ]
-               )
-        )
+    vsep $
+      ( [ "{-# LANGUAGE FlexibleInstances #-}"
+        , "{-# LANGUAGE LambdaCase #-}"
+        ]
+          <> ( Utils.when gadt ["{-# LANGUAGE GADTs #-}"]
+                <> [ "{-# LANGUAGE OverloadedStrings #-}"
+                   , emptyDoc
+                   , "{-# OPTIONS_GHC -fno-warn-incomplete-patterns #-}"
+                   ]
+             )
+      )
 
   printModule :: String -> Doc ()
   printModule cfName =
@@ -204,8 +204,8 @@ printPrologue lbnf cfFileName inDir nameSpace gadt absName astRules =
   printClass =
     vsep
       [ "-- | The printer class does the job."
-      , hang 2
-          $ vsep
+      , hang 2 $
+          vsep
             [ "class Print a where"
             , "prt :: Int -> a -> Doc Ann"
             ]
@@ -213,8 +213,8 @@ printPrologue lbnf cfFileName inDir nameSpace gadt absName astRules =
 
   printClassOverlappable :: Doc ()
   printClassOverlappable =
-    hang 2
-      $ vsep
+    hang 2 $
+      vsep
         [ "instance {-# OVERLAPPABLE #-} Print a => Print [a] where"
         , "prt i as = hsep $ map (prt i) as"
         ]
@@ -289,23 +289,23 @@ printTokenInstance :: ModuleName -> TokenText -> (CatName, TokenDef) -> Doc ()
 printTokenInstance absName tokenText (cName, tokenDef) =
   case tokenDef of
     (TokenDef PositionToken _ _) ->
-      hang 2
-        $ vsep
+      hang 2 $
+        vsep
           [ "instance Print"
               <+> absModule
               <> cat'
-              <+> "where"
+                <+> "where"
           , "prt _"
               <+> parens (absModule <> cat' <+> "(_, i)")
               <+> rhs
           ]
     (TokenDef NoPositionToken _ _) ->
-      hang 2
-        $ vsep
+      hang 2 $
+        vsep
           [ "instance Print"
               <+> absModule
               <> cat'
-              <+> "where"
+                <+> "where"
           , "prt _"
               <+> parens (absModule <> cat' <+> "i")
               <+> rhs
@@ -318,11 +318,11 @@ printTokenInstance absName tokenText (cName, tokenDef) =
       <+> "token"
       <+> "Tok"
       <> cat'
-      <+> parens
-        ( if isStringToken tokenText
-            then "fromString i"
-            else "fromString $ T.unpack i"
-        )
+        <+> parens
+          ( if isStringToken tokenText
+              then "fromString i"
+              else "fromString $ T.unpack i"
+          )
 
 -- | Print category instances for the printer.
 printCatInstances
@@ -342,8 +342,8 @@ printCatInstance
   -> [(Label, ([Type], (Integer, ARHS)))]
   -> Doc ()
 printCatInstance absName functor t labelsRhs =
-  hang 2
-    $ vsep
+  hang 2 $
+    vsep
       [ "instance Print" <+> name t <+> "where"
       , instances
       ]
@@ -368,10 +368,10 @@ printCatInstance absName functor t labelsRhs =
     | functor = parens $ absModule <> parseType t <> "'" <+> "a"
     | otherwise = absModule <> parseType t
   instances =
-    vsep
-      $ fmap snd
-      $ sortBy (compare `on` fst)
-      $ fmap (printCase absModule functor . (\(l, (_, tup)) -> (l, tup))) labelsRhs
+    vsep $
+      fmap snd $
+        sortBy (compare `on` fst) $
+          fmap (printCase absModule functor . (\(l, (_, tup)) -> (l, tup))) labelsRhs
 
 printCase
   :: Doc ()
@@ -405,15 +405,15 @@ printCase absModule functor (label, (p, arhs)) = case label of
             <+> "("
             <> absModule
             <> (fromString . printLabelName) label
-            <+> "_"
-            <+> hsep (printArgs arhs)
+              <+> "_"
+              <+> hsep (printArgs arhs)
             <> ")"
       | otherwise =
           "prt i"
             <+> "("
             <> absModule
             <> (fromString . printLabelName) label
-            <+> hsep (printArgs arhs)
+              <+> hsep (printArgs arhs)
             <> ")"
   LDef _ -> panic "LDef labels should have been filtered out"
   LWild -> panic "LWild labels should have been filtered out"

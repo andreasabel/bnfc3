@@ -18,7 +18,7 @@ agdaInitState
   => BackendEnv b
   -> Except String (BackendState b)
 agdaInitState env =
-  let BackendEnv {envLbnf = lbnf, envGlobalOpts = globalOpts, envBackendOpts = agdaOpts} = env
+  let BackendEnv {envLbnf = lbnf, envCompileOpts = globalOpts, envBackendOpts = agdaOpts} = env
    in do
         let hsAstRules = processRules $ _lbnfASTRulesAP lbnf
             agdaAstRules = processASTRulesAgda fNames hsAstRules
@@ -27,8 +27,8 @@ agdaInitState env =
             agdaFunctions = processFunctionsAgda hsFunctions
             tokens = sortTokens $ _lbnfTokenDefs lbnf
         hsChecks lbnf
-        return
-          $ AgdaSt
+        return $
+          AgdaSt
             globalOpts
             agdaOpts
             (getTokens lbnf)

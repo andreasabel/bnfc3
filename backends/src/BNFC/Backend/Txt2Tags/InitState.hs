@@ -11,9 +11,9 @@ txt2tagsInitState
   => BackendEnv b
   -> Except String (BackendState b)
 txt2tagsInitState env =
-  let BackendEnv {envGlobalOpts = globalOpts, envBackendOpts = txtOpts} = env
+  let BackendEnv {envCompileOpts = globalOpts, envBackendOpts = txtOpts} = env
    in do
-        return
-          $ Txt2TagsSt
+        return $
+          Txt2TagsSt
             globalOpts
             txtOpts

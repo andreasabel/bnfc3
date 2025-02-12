@@ -23,7 +23,7 @@ import Control.Arrow ((&&&))
 import Options.Applicative (Parser)
 
 import BNFC.CF
-import BNFC.Interface.GlobalOptions
+import BNFC.Interface.CompileOptions
 import BNFC.Interface.Manifest (Manifest)
 import BNFC.Interface.Rename (Rule, idRule)
 import BNFC.Prelude
@@ -160,7 +160,7 @@ runBackend
   -> BackendState backend
   -> Result
 runBackend env st = fst . flip3 evalBackendExec st env $ do
-  globalOpts <- asks envGlobalOpts
+  globalOpts <- asks envCompileOpts
   files <-
     sequence
       [ lexer @backend
@@ -182,7 +182,7 @@ runBackendWithoutSt
 runBackendWithoutSt = uncurry fmap . (runBackend &&& (initState @backend))
 
 -- | The 'BackendExecT' monad transformer is a monad transformer that, for a @'Backend' b@, allows
--- reading 'GlobalOptions', @'BackendOptions' b@, and allows reading and writing to the state
+-- reading 'CompileOptions', @'BackendOptions' b@, and allows reading and writing to the state
 -- @'BackendState' b@.
 newtype BackendExecT b m a = BackendExecT {unBackendExecT :: RWST (BackendEnv b) [String] (BackendState b) m a}
   deriving
@@ -194,7 +194,7 @@ newtype BackendExecT b m a = BackendExecT {unBackendExecT :: RWST (BackendEnv b)
     )
 
 data BackendEnv b = BackendEnv
-  {envLbnf :: LBNF, envGlobalOpts :: GlobalOptions, envBackendOpts :: BackendOptions b}
+  {envLbnf :: LBNF, envCompileOpts :: CompileOptions, envBackendOpts :: BackendOptions b}
 
 deriving instance
   (Backend b, Monad m)
@@ -212,7 +212,7 @@ runBackendExecT
 runBackendExecT = runRWST . unBackendExecT
 
 -- | The 'BackendExec' monad is a monad that, for a @'Backend' b@, allows
--- reading 'GlobalOptions', @'BackendOptions' b@, and allows reading and writing to the state
+-- reading 'CompileOptions', @'BackendOptions' b@, and allows reading and writing to the state
 -- @'BackendState' b@.
 type BackendExec backend a = BackendExecT backend Identity a
 

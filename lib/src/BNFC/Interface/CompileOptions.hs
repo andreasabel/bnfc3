@@ -1,10 +1,10 @@
 -- | Global options parser.
-module BNFC.Interface.GlobalOptions where
+module BNFC.Interface.CompileOptions where
 
 import BNFC.Prelude
 
 -- | Global options.
-data GlobalOptions = GlobalOptions
+data CompileOptions = CompileOptions
   { optVerbose :: Bool
   , optCheckOnly :: Bool
   , optDryRun :: Bool

@@ -2,7 +2,7 @@ module BNFC.Backend.Agda.Lexer where
 
 import BNFC.CF
 import BNFC.Interface.Backend
-import BNFC.Interface.GlobalOptions
+import BNFC.Interface.CompileOptions
 import BNFC.Prelude
 
 import BNFC.Backend.Agda.Options
@@ -25,8 +25,8 @@ agdaLexer = do
       toks = lexerParserTokens st
       lexerSpecification = cf2lexer lbnf cfName inDirectory nSpace TextToken toks
       layout = cf2layout lbnf cfName inDirectory nSpace
-  return
-    $ if layoutsAreUsed lbnf
+  return $
+    if layoutsAreUsed lbnf
       then
         (mkFilePath inDirectory nSpace cfName "Lex" "x", lexerSpecification)
           : [(mkFilePath inDirectory nSpace cfName "Layout" "hs", layout)]

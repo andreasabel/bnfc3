@@ -4,7 +4,7 @@ module BNFC.Backend.Haskell.Parser where
 
 import BNFC.CF
 import BNFC.Interface.Backend
-import BNFC.Interface.GlobalOptions
+import BNFC.Interface.CompileOptions
 import BNFC.Prelude
 import Data.List (intersperse)
 import Data.Map qualified as Map
@@ -90,8 +90,8 @@ generatePatterns _ [] = ("{- empty -}", [])
 generatePatterns functor rhs =
   ( unwords $ printRHS rhs
   , [ if functor
-        then "(snd $" ++ show i ++ ")"
-        else '$' : show i
+      then "(snd $" ++ show i ++ ")"
+      else '$' : show i
     | (i, _) <- filter (isNTerminal . snd) (zip [1 :: Int ..] rhs)
     ]
   )
@@ -150,8 +150,8 @@ tokensList lbnf tokens functor
   -- Thus, if we have no tokens, do not output anything.
   | Map.null (_lbnfSymbolsKeywords lbnf) && null tokens = emptyDoc
   | otherwise =
-      hang 2
-        $ vsep
+      hang 2 $
+        vsep
           [ "%token"
           , vsep $ printToken <$> Map.toList (_lbnfSymbolsKeywords lbnf)
           , vsep (printSpecialTokens <$> tokens)
@@ -187,9 +187,9 @@ tokensList lbnf tokens functor
 
 specialRules :: LBNF -> ModuleName -> TokenText -> Bool -> [Token] -> Doc ()
 specialRules lbnf absName tokenText functor tks =
-  (vsep . intersperse emptyDoc)
-    $ specialRule lbnf absName tokenText functor
-    <$> tks
+  (vsep . intersperse emptyDoc) $
+    specialRule lbnf absName tokenText functor
+      <$> tks
 
 -- Happy rules for builtin categories, indentifier and user defined tokens.
 specialRule :: LBNF -> ModuleName -> TokenText -> Bool -> Token -> Doc ()
@@ -242,7 +242,7 @@ specialRule lbnf absName tokenText functor t = case t of
               <+> fromString (qualify absName posConstr)
               <+> "(tokenLineCol $1)"
               <> comma
-              <+> mkVal t
+                <+> mkVal t
           )
     | otherwise = mkVal t
 
@@ -324,7 +324,7 @@ printRule absName functor (category, rhs) =
           <+> parens
             ( fromString (qualify absName posType)
                 <> comma
-                <+> qualifiedCat
+                  <+> qualifiedCat
             )
           <+> rbrace
       else lbrace <+> qualifiedCat <+> rbrace
@@ -396,14 +396,14 @@ footer absName usedBuiltins tokenText functor entryPoints =
     , emptyDoc
     , "myLexer ::" <+> tokenTextType tokenText <+> "-> [" <> tokenName <> "]"
     , "myLexer = tokens"
-    , vsep
-        $ emptyDoc
-        : Utils.when
-          functor
-          [ "-- Entrypoints"
-          , emptyDoc
-          , (vsep . intersperse emptyDoc) $ mkParseFun <$> entryPoints
-          ]
+    , vsep $
+        emptyDoc
+          : Utils.when
+            functor
+            [ "-- Entrypoints"
+            , emptyDoc
+            , (vsep . intersperse emptyDoc) $ mkParseFun <$> entryPoints
+            ]
     , rbrace
     ]
  where

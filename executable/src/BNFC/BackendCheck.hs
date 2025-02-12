@@ -1,12 +1,12 @@
 {-# LANGUAGE AllowAmbiguousTypes #-}
 
 -- | Backend-specific checking
-module BNFC.Check.Backend where
+module BNFC.BackendCheck (checkGrammar, checkGrammarNoBackend) where
 
 import BNFC.CF
 import BNFC.Interface.Backend
   ( Backend
-  , BackendEnv (BackendEnv, envBackendOpts, envGlobalOpts, envLbnf)
+  , BackendEnv (BackendEnv, envBackendOpts, envCompileOpts, envLbnf)
   , BackendOptions
   , BackendState
   , initState
@@ -14,25 +14,41 @@ import BNFC.Interface.Backend
   , renameDefine
   , renameLabel
   )
-import BNFC.Interface.GlobalOptions (GlobalOptions)
+import BNFC.Interface.CompileOptions (CompileOptions)
 import BNFC.Interface.Rename
 import BNFC.Prelude
 import BNFC.Types.Position
 import Control.Monad.Extra (mapMaybeM)
 import Data.Map qualified as Map
 import Data.Set qualified as Set
+import BNFC.Check.Pass1 qualified as Pass1
+import BNFC.Check.Pass2 qualified as Pass2
+import BNFC.Abs qualified as A
 
 import BNFC.Check.Monad
-  ( Check
-  , FatalError (BackendInitFailed, RejectedName, RenamingCollides)
-  , MonadCheck (..)
-  , Warning (CategoryRename, DefineRename, LabelRename)
-  )
+
+checkGrammar
+  :: forall b
+   . Backend b
+  => CompileOptions
+  -> BackendOptions b
+  -> A.Grammar
+  -> (Warnings, RecoverableErrors, Either PFatalError (LBNF, BackendState b))
+checkGrammar compileOpts backendOpts grammar =
+  runCheck $
+    Pass1.checkLBNF grammar
+      >>= uncurry Pass2.checkLBNF
+      >>= checkLBNF @b compileOpts backendOpts
+
+checkGrammarNoBackend :: A.Grammar -> (Warnings, RecoverableErrors, Either PFatalError LBNF)
+checkGrammarNoBackend grammar = runCheck $ do
+  uncurry Pass2.checkLBNF =<< Pass1.checkLBNF grammar
+
 
 checkLBNF
   :: forall b
    . Backend b
-  => GlobalOptions
+  => CompileOptions
   -> BackendOptions b
   -> LBNF
   -> Check (LBNF, BackendState b)
@@ -41,7 +57,7 @@ checkLBNF globalOpts backendOpts lbnf = do
     renameLabels (renameLabel @b) lbnf
       >>= renameDefines (renameDefine @b)
       >>= renameCategories (renameCategory @b)
-  let env = BackendEnv {envLbnf = lbnf, envGlobalOpts = globalOpts, envBackendOpts = backendOpts}
+  let env = BackendEnv {envLbnf = lbnf, envCompileOpts = globalOpts, envBackendOpts = backendOpts}
       resultState = runExcept $ initState @b env
   initialState <- case resultState of
     Left err -> fatalError (BackendInitFailed err)
@@ -51,7 +67,7 @@ checkLBNF globalOpts backendOpts lbnf = do
 
 checkFeatures
   :: Backend b
-  => GlobalOptions
+  => CompileOptions
   -> BackendOptions b
   -> BackendState b
   -> LBNF

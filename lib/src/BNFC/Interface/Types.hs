@@ -1,8 +1,8 @@
 module BNFC.Interface.Types
   ( module BNFC.Interface.Backend
-  , module BNFC.Interface.GlobalOptions
+  , module BNFC.Interface.CompileOptions
   )
 where
 
 import BNFC.Interface.Backend
-import BNFC.Interface.GlobalOptions
+import BNFC.Interface.CompileOptions

@@ -28,7 +28,7 @@ instance Backend 'Agda where
   manifest =
     Manifest
       { name = "Agda"
-      , invokeBy = "agda"
+      , commandName = "agda"
       , description =
           "Output Haskell code for use with Alex and Happy together with Agda bindings for AST, parser and printer"
       , kind = [Parser, Lexer]

@@ -1,0 +1,60 @@
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE DataKinds #-}
+{-# LANGUAGE TemplateHaskell #-}
+
+-- | Commands Subparsers.
+module BNFC.Commands where
+
+import BNFC.Backends
+import BNFC.Commands.Check
+import BNFC.Commands.Compile
+import BNFC.Interface.Backend
+import BNFC.Interface.CompileOptions
+import BNFC.Interface.Manifest
+import BNFC.Prelude
+import Options.Applicative
+
+data Command
+  = Compile CompileOptions BackendCommand
+  | Check CheckOptions
+  | ListBackends
+
+-- | subcommands parser.
+commandsParser :: Parser Command
+commandsParser =
+  hsubparser $
+    ( command
+        "check"
+        (info (Check <$> parseCheckOptions) (progDesc "Checks the LBNF file without running a backend"))
+    )
+      <> (genCommand @'Agda CmdAgda)
+      <> (genCommand @'C CmdC)
+      <> (genCommand @'Cpp CmdCpp)
+      <> (genCommand @'Haskell CmdHaskell)
+      <> (genCommand @'Java CmdJava)
+      <> (genCommand @'Latex CmdLatex)
+      <> (genCommand @'OCaml CmdOCaml)
+      <> (genCommand @'Rust CmdRust)
+      <> (genCommand @'Txt2Tags CmdTxt2Tags)
+
+-- | Generates a @Mod CommandFields Command@ to be used with Applicative
+genCommand
+  :: forall b
+   . Backend b
+  => (BackendOptions b -> BackendCommand)
+  -> Mod CommandFields Command
+genCommand mc =
+  command
+    (commandName mani)
+    ( info
+        (uncurry Compile <$> combineParsers compileOptionsParser (mc <$> parseOpts @b))
+        (progDesc . description $ mani)
+    )
+ where
+  mani = manifest @b
+
+combineParsers :: Parser a -> Parser b -> Parser (a, b)
+combineParsers = liftA2 (,)
+
+-- Parser a -> Parser b -> Parser (a, b)
+-- Parser BackendOptions, Parser CompileOptions

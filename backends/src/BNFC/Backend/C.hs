@@ -17,7 +17,7 @@ instance Backend 'C where
   manifest =
     Manifest
       { name = "C"
-      , invokeBy = "c"
+      , commandName = "c"
       , description = "Output C code"
       , kind = [Parser, Lexer]
       }

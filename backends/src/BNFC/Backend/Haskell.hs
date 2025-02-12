@@ -28,7 +28,7 @@ instance Backend 'Haskell where
   manifest =
     Manifest
       { name = "Haskell"
-      , invokeBy = "haskell"
+      , commandName = "haskell"
       , description = "Output Haskell code for use with Alex and Happy"
       , kind = [Parser, Lexer]
       }

@@ -22,7 +22,7 @@ instance Backend 'Rust where
   manifest =
     Manifest
       { name = "Rust"
-      , invokeBy = "rust"
+      , commandName = "rust"
       , description = "Output Rust code for use with Logos and LALRPop"
       , kind = [Parser, Lexer]
       }

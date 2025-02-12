@@ -20,7 +20,7 @@ instance Backend 'Txt2Tags where
   manifest =
     Manifest
       { name = "Txt2Tags"
-      , invokeBy = "txt2tags"
+      , commandName = "txt2tags"
       , description = "Output a text file to feed to txt2tags"
       , kind = [Documentation]
       }

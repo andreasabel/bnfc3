@@ -1,14 +1,14 @@
 module BNFC.Backend.Haskell.State where
 
 import BNFC.CF
-import BNFC.Interface.GlobalOptions
+import BNFC.Interface.CompileOptions
 
 import BNFC.Backend.Common.AbstractSyntax
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.Utilities.Utils
 
 data HaskellBackendState = HaskellSt
-  { globalOpt :: GlobalOptions
+  { globalOpt :: CompileOptions
   , haskellOpts :: HaskellBackendOptions
   , lexerParserTokens :: [Token]
   , astRules :: AST

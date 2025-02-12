@@ -16,7 +16,7 @@ instance Backend 'OCaml where
   manifest =
     Manifest
       { name = "OCaml"
-      , invokeBy = "ocaml"
+      , commandName = "ocaml"
       , description = "Output OCaml code"
       , kind = [Parser, Lexer]
       }

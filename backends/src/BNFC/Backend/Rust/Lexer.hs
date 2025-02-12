@@ -4,7 +4,7 @@ module BNFC.Backend.Rust.Lexer where
 
 import BNFC.CF
 import BNFC.Interface.Backend
-import BNFC.Interface.GlobalOptions
+import BNFC.Interface.CompileOptions
 import BNFC.Prelude
 import BNFC.Types.Position
 import BNFC.Types.Regex
@@ -27,7 +27,7 @@ rustLexer
   :: RustConstraint b
   => BackendExec b Result
 rustLexer = do
-  globalOpts <- asks envGlobalOpts
+  globalOpts <- asks envCompileOpts
   backendOpts <- asks envBackendOpts
   lbnf <- asks envLbnf
   rustToken <- generateRustToken
@@ -131,39 +131,39 @@ generateBuiltinTokens = do
   return . execWriter $ do
     if BDouble `elem` builtins
       then
-        tell
-          $ [__i|
+        tell $
+          [__i|
             #{sp}\#[regex(r"\\d+\\.\\d+(e-?\\d+)?", callbacks::double_cb)]
             #{sp}Double(#{show (floatRepr opts)}),
         |]
-          : []
+            : []
       else pure ()
     if BInteger `elem` builtins
       then
-        tell
-          $ [__i|
+        tell $
+          [__i|
             #{sp}\#[regex(r"\\d+", callbacks::integer_cb)]
             #{sp}Integer(#{show (intRepr opts)}),
         |]
-          : []
+            : []
       else pure ()
     if BChar `elem` builtins
       then
-        tell
-          $ [__i|
+        tell $
+          [__i|
             #{sp}\#[regex(r"'([^'\\\\]|\\\\[\\\\'tnrf])'", callbacks::char_cb)]
             #{sp}Character(char),
         |]
-          : []
+            : []
       else pure ()
     if BString `elem` builtins
       then
-        tell
-          $ [__i|
+        tell $
+          [__i|
             #{sp}\#[regex(r\#""([^\\\\"]|\\\\[\\\\"tnrf])*""\#, callbacks::str_cb)]
             #{sp}String(String),
         |]
-          : []
+            : []
       else pure ()
 
 generateCallbacksMod :: RustConstraint b => BackendExec b Text
@@ -171,8 +171,8 @@ generateCallbacksMod = do
   lbnf <- asks envLbnf
   opts <- asks envBackendOpts
   let fns = generateBuiltins (intRepr opts) (floatRepr opts) lbnf
-  return
-    $ if null fns
+  return $
+    if null fns
       then ""
       else
         mconcat $ List.intersperse ("\n" :: Text) (prelude : (fns <> [postlude]))

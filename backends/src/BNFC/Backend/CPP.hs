@@ -17,7 +17,7 @@ instance Backend 'Cpp where
   manifest =
     Manifest
       { name = "C++"
-      , invokeBy = "cpp"
+      , commandName = "cpp"
       , description = "Output C++ code"
       , kind = [Parser, Lexer]
       }
@@ -57,8 +57,8 @@ cppOptionsParser = CppOpts <$> oLineNumbers <*> oNameSpace
 
   -- name-space option
   oNameSpace =
-    optional
-      $ strOption
+    optional $
+      strOption
         ( short 'p'
             <> long "name-space"
             <> help "Prepend NAMESPACE to the package/module name"

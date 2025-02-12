@@ -1,7 +1,7 @@
 module BNFC.Backend.Agda.Test where
 
 import BNFC.Interface.Backend
-import BNFC.Interface.GlobalOptions
+import BNFC.Interface.CompileOptions
 import BNFC.Prelude
 
 import BNFC.Backend.Agda.Options

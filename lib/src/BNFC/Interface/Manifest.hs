@@ -4,7 +4,7 @@ import BNFC.Prelude
 
 data Manifest = Manifest
   { name :: String
-  , invokeBy :: String
+  , commandName :: String
   , description :: String
   , kind :: [BackendKind]
   }
