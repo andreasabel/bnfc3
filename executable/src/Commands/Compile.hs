@@ -5,6 +5,7 @@ module Commands.Compile (module X, runCompile) where
 
 import BNFC.Abs (Grammar)
 import BNFC.Backends
+import BNFC.Check.Run (checkGrammar, checkGrammarNoBackend)
 import BNFC.Interface.Backend
 import BNFC.Interface.CompileOptions (CompileOptions (..))
 import BNFC.Par (myLexer, pGrammar)
@@ -12,7 +13,6 @@ import BNFC.Prelude
 import System.Directory (getCurrentDirectory)
 import System.Exit (die, exitFailure)
 
-import BackendCheck (checkGrammar, checkGrammarNoBackend)
 import Commands.Compile.Options
 import Commands.Compile.Options qualified as X
 import Write

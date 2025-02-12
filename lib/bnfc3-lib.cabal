@@ -15,12 +15,12 @@ common common-options
     build-depends:
       , base                  >= 4.16    && < 5
       , text                  >= 1.2.3.1 && < 2.2
-      
+
     default-language:
       GHC2021
 
     default-extensions:
-      DefaultSignatures 
+      DefaultSignatures
       FunctionalDependencies
       LambdaCase
       NoImplicitPrelude
@@ -58,6 +58,7 @@ library
       BNFC.Par
       BNFC.Print
 
+      BNFC.Check.Backend
       BNFC.Check.Expressions
       BNFC.Check.Monad
       BNFC.Check.Pass1
@@ -79,12 +80,12 @@ library
       BNFC.Interface.Rename.Rule
       BNFC.Interface.Rename.Transform
       BNFC.Interface.Types
-      
+
       BNFC.Prelude
 
       BNFC.Types.Position
       BNFC.Types.Regex
-    
+
       BNFC.Utils
       BNFC.Utils.CFUtils
       BNFC.Utils.Decoration
@@ -112,5 +113,3 @@ library
       , optparse-applicative        ^>= 0.18.1.0
       , prettyprinter               ^>= 1.7.0
       , transformers                 >= 0.5.2
-
-

@@ -102,8 +102,6 @@ executable bnfc3
         -- Generated from Licence
         License
 
-        BackendCheck
-
         -- Option handling
         Options.InfoOptions
         Options.Version

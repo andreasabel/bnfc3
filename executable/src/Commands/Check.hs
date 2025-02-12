@@ -24,7 +24,7 @@ parseCheckOptions = CheckOptions <$> oInput
 runCheck :: CheckOptions -> IO ()
 runCheck opts = do
   file <- parseFile $ file opts
-  let (warnings, errs, eitherLbnf) = checkGrammar file
+  let (warnings, errs, eitherLbnf) = checkGrammarNoBackend file
   putStrLn "Checking grammar file..."
   if null warnings
     then
