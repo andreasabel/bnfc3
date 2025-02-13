@@ -1,40 +1,20 @@
 {-# LANGUAGE AllowAmbiguousTypes #-}
 {-# LANGUAGE DataKinds #-}
+{-# LANGUAGE QuasiQuotes #-}
 {-# LANGUAGE TypeApplications #-}
 {-# LANGUAGE TypeFamilies #-}
 
 module Commands.List where
 
 import BNFC.Backends
+import BNFC.Check.Monad (Feature (..), extractFeature)
 import BNFC.Interface.Backend
 import BNFC.Interface.Manifest
 import BNFC.Prelude
-import Options.Applicative as A
+import Data.String.Interpolate (i)
+import Options.Applicative qualified as A
 
-{-
-data Item = Foo | Bar | Baz
-
-class Class a where
-  str :: String
-
-instance Class 'Foo where
-  str = "foo"
-instance Class 'Bar where
-  str = "bar"
-instance Class 'Baz where
-  str = "baz"
-
-mapItems :: (forall i. Class i => a) -> [a]
-mapItems f = f @'Foo : f @'Bar : f @'Baz : []
-
-useMap :: [String]
-useMap = mapItems mapper
- where
-  mapper :: forall i. Class i => String
-  mapper = str @i
-
--- useMap should be ["foo", "bar", "baz"]
--}
+import Commands.List.Table
 
 allInfo :: [Info]
 allInfo =
@@ -50,29 +30,63 @@ allInfo =
     : []
 
 runList :: ListOptions -> IO ()
-runList opts = mapM_ (putStrLn . unpack . summary . iManifest) allInfo
- where
-  summary :: Manifest -> Text
-  summary mani =
-    name
-      <> " (`bnfc "
-      <> commandName
-      <> "`): "
-      <> k
-      <> " - "
-      <> description
-   where
-    Manifest
-      { name
-      , commandName
-      , description
-      , kind
-      } = mani
+runList opts =
+  ( mapM_ (putStrLn . unpack)
+      . linearizeTable
+      . fromRows
+      . map summary
+      $ allInfo
+  )
+    >> putStrLn ""
+    >> mapM_ (putStrLn . unpack) fullFeatureTable
 
-    k :: Text
-    k = pack $ case kind of
-      [] -> "no declared kind"
-      (x : xs) -> foldl (\ss s -> (show s) ++ "/" ++ ss) (show x) xs
+summary :: Info -> TableRow
+summary info =
+  [ [i|#{name} (`bnfc #{commandName}`): |]
+  , k
+  , " - "
+  , description
+  ]
+ where
+  Manifest {name, commandName, description, kind} = iManifest info
+  k :: Text
+  k = pack $ case kind of
+    [] -> "no declared kind"
+    (x : xs) -> foldl (\ss s -> (show s) ++ "/" ++ ss) (show x) xs
+
+allFeatures :: [Feature]
+allFeatures = enumFrom minBound
+
+fullFeatureTable :: [Text]
+fullFeatureTable = tableContent ++ app
+ where
+  (table, appendix) = featuresTable
+  tableContent = addRowSep "-" . linearizeTable . addColSep "|" $ table
+  app = zipWith (\idx text -> [i|(#{idx}): #{text}|]) [(1 :: Int) ..] appendix
+
+featuresTable :: (Table, [Text])
+featuresTable = (fromRows (header : rows), reverse appendix)
+ where
+  header = "" : map (name . iManifest) allInfo
+  (rows, appendix) = runState (mapM makeRow allFeatures) []
+
+makeRow :: Feature -> State [Text] TableRow
+makeRow feat =
+  (mapM (featureMarker . extractFeature feat . iFeatures) allInfo)
+    >>= (pure . (featureName feat :))
+
+featureName :: Feature -> Text
+featureName CollidingCatLabel = "Colliding Cat/Label"
+featureName LayoutSyntax = "Layout syntax"
+featureName Makefile = "Makefile"
+featureName PositionTokens = "Position tokens"
+featureName RegexMinus = "Regex minus"
+
+featureMarker :: FeatureSupport () -> State [Text] Text
+featureMarker Supported = pure " + "
+featureMarker Unsupported = pure " - "
+featureMarker (Dependent _ d) =
+  modify (d :) >> gets length <&> \x -> [i|(#{x})|]
 
 type ListOptions = ()
 
@@ -98,6 +112,7 @@ eraseFeatures feat =
     , featLayoutSyntax = eraseSupport (featLayoutSyntax feat)
     , featPositionTokens = eraseSupport (featPositionTokens feat)
     , featMakefile = eraseSupport (featMakefile feat)
+    , featRegexMinus = eraseSupport (featRegexMinus feat)
     }
 
 eraseSupport :: forall b. FeatureSupport b -> FeatureSupport ()

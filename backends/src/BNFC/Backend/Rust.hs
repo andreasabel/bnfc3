@@ -1,6 +1,7 @@
 module BNFC.Backend.Rust where
 
 import BNFC.Interface.Backend
+import BNFC.Interface.Features
 import BNFC.Interface.Manifest
 import BNFC.Interface.Rename as R
 import BNFC.Prelude
@@ -52,3 +53,8 @@ instance Backend 'Rust where
   -- parserTest = undefined
   makefile :: BackendExec 'Rust Result
   makefile = rustMakefile
+
+  features =
+    supportsDuplicateNames
+      <> layoutSyntaxIf (pure False) "Not supporting top-level layout syntax"
+      <> positionTokensIf (pure True) "Position in bytes, unless `--full-position`"

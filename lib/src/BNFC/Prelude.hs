@@ -26,6 +26,7 @@ import Control.Monad.State as X
   , execStateT
   , gets
   , modify
+  , runState
   )
 import Control.Monad.Trans as X (MonadTrans (..), lift)
 import Control.Monad.Trans.Control as X (MonadTransControl (..), liftThrough)

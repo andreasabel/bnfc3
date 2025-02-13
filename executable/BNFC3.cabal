@@ -114,6 +114,7 @@ executable bnfc3
         Commands.Compile.Options
         Commands.Compile.Utils
         Commands.List
+        Commands.List.Table
 
         Write
 
@@ -141,6 +142,7 @@ executable bnfc3
       , prettyprinter-ansi-terminal ^>= 1.1.2
       , pretty-show
       , split                       ^>= 0.2.4
+      , string-interpolate           >= 0.3.4.0
       , string-qq                   ^>= 0.0.4
       , transformers                 >= 0.5.2
       , template-haskell             >= 2.21.0.0
