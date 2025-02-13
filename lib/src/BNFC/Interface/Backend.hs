@@ -15,6 +15,8 @@ module BNFC.Interface.Backend
   , BackendExec
   , runBackendExec
   , BackendEnv (..)
+  , Feature (..)
+  , getFeature
   , Features (..)
   , FeatureSupport (..)
   , checkFeature
@@ -252,6 +254,24 @@ data FeatureSupport backend
       -- ^ A monad evaluating to if the feature is supported in one specific instance
       Text
       -- ^ A description as to when it is, and isn't, supported
+
+-- | Keys for each feature that a backend may support. Supposed to be used in conjunction with
+-- `allItems` and `getFeature`
+data Feature
+  = DuplicateNames
+  | LayoutSyntax
+  | Makefile
+  | PositionTokens
+  | RegexMinus
+  deriving (Bounded, Enum, Show)
+
+-- | Indexes a `Features` by a `Feature`
+getFeature :: forall a. Feature -> Features a -> FeatureSupport a
+getFeature DuplicateNames = featDuplicateNames
+getFeature LayoutSyntax = featLayoutSyntax
+getFeature Makefile = featMakefile
+getFeature PositionTokens = featPositionTokens
+getFeature RegexMinus = featRegexMinus
 
 -- | The sets of features that a backend may or may not support
 data Features backend = Features

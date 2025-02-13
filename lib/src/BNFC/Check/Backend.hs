@@ -16,7 +16,10 @@ import BNFC.Interface.Backend
   , BackendEnv (BackendEnv, envBackendOpts, envCompileOpts, envLbnf)
   , BackendOptions
   , BackendState
+  , Feature (..)
   , checkFeature
+  , features
+  , getFeature
   , initState
   , renameCategory
   , renameDefine
@@ -64,7 +67,7 @@ checkFeatures
   -> LBNF
   -> Check (BackendState b)
 checkFeatures co bo state lbnf = do
-  supportGate CollidingCatLabel catLabelCollide state
+  supportGate DuplicateNames catLabelCollide state
     >>= supportGate LayoutSyntax (layoutsAreUsed lbnf)
     >>= supportGate Makefile (optMakeFile co)
     >>= supportGate PositionTokens hasPosToken
@@ -95,7 +98,7 @@ checkFeatures co bo state lbnf = do
     :: Feature -> Bool -> BackendState b -> Check (BackendState b)
   supportGate _ False st = pure st
   supportGate feat True st = do
-    let support = checkFeature $ extractFeature feat (features @b)
+    let support = checkFeature $ getFeature feat (features @b)
     let (result, newSt, _logs) = runBackendExec @b support env st
     if result
       then return newSt

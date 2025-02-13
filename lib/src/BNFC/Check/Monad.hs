@@ -9,7 +9,7 @@ module BNFC.Check.Monad where
 
 import BNFC.Abs qualified as A
 import BNFC.CF
-import BNFC.Interface.Backend (FeatureSupport, Features (..))
+import BNFC.Interface.Backend (Feature (..), FeatureSupport, Features (..))
 import BNFC.Prelude
 import BNFC.Print (printTree)
 import BNFC.Types.Position
@@ -190,33 +190,13 @@ data RecoverableError
     FeatureNotSupported Feature
   deriving Show
 
-data Feature
-  = -- | Backend supports colliding categories and labels/defines (if renamed)
-    CollidingCatLabel
-  | -- | Backend supports layout syntax
-    LayoutSyntax
-  | -- | Backend can create a makefile
-    Makefile
-  | -- | Backend supports @position@ tokens
-    PositionTokens
-  | -- | Backend supports @RMinus@ regexes
-    RegexMinus
-  deriving (Bounded, Enum, Show)
-
 -- Will be displayed as "Backend does not support <pretty feature>"
-instance Pretty Feature where
-  pretty CollidingCatLabel = "collding category and labels/defines"
-  pretty LayoutSyntax = "layout syntax"
-  pretty Makefile = "creating makefiles"
-  pretty PositionTokens = "positional tokens"
-  pretty RegexMinus = "subtraction between regexes"
-
-extractFeature :: forall b. Feature -> Features b -> FeatureSupport b
-extractFeature CollidingCatLabel = featDuplicateNames
-extractFeature LayoutSyntax = featLayoutSyntax
-extractFeature Makefile = featMakefile
-extractFeature PositionTokens = featPositionTokens
-extractFeature RegexMinus = featRegexMinus
+featureDesc :: Feature -> Text
+featureDesc DuplicateNames = "collding category and labels/defines"
+featureDesc LayoutSyntax = "layout syntax"
+featureDesc Makefile = "creating makefiles"
+featureDesc PositionTokens = "positional tokens"
+featureDesc RegexMinus = "subtraction between regexes"
 
 -- | Any of these warnings drops the useless or redundant definition.
 data Warning
@@ -428,7 +408,9 @@ instance Pretty RecoverableError where
       EmptyGrammar ->
         "This grammar has no entry points."
       FeatureNotSupported feat ->
-        "This backend does not support" <+> pretty feat <> ", but it is required for this grammar."
+        "This backend does not support"
+          <+> pretty (featureDesc feat)
+          <> ", but it is required for this grammar."
 
 instance Pretty Warning where
   pretty =

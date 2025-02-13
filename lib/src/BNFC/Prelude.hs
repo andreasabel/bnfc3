@@ -5,6 +5,7 @@ module BNFC.Prelude
   , bnfc
   , spanEnd
   , forMM_
+  , allItems
   )
 where
 
@@ -85,6 +86,10 @@ spanEnd p l = go l [] [] l
   go yes rev_yes rev_no (x : xs)
     | p x = go yes (x : rev_yes) rev_no xs
     | otherwise = go xs [] (x : rev_yes ++ rev_no) xs
+
+-- * Enum utilities
+allItems :: (Bounded a, Enum a) => [a]
+allItems = enumFrom minBound
 
 -- * Monad utilities
 
