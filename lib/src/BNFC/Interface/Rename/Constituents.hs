@@ -4,11 +4,12 @@
 module BNFC.Interface.Rename.Constituents where
 
 import Data.List (intersperse)
-import Data.List.NonEmpty (reverse)
 import Data.List.NonEmpty qualified as NE
+import Data.Text qualified as T
 
 import BNFC.Prelude hiding (reverse)
 import BNFC.Utils.Text1 qualified as T1
+import BNFC.Utils.Tuple (mapSnd)
 
 -- | Checks whether the given character is a constituent separator, that is, a character that is
 -- used to separate constituents (words) in an identifier. Separators are @_@, @-@ and @ @ (space).
@@ -49,13 +50,22 @@ constituentSeparator = flip elem ['_', '-', ' ']
 
 -- Note: Could possibly change signature to @String1 -> Either Text1 (Text1, String1)@
 splitConstituent :: Text1 -> Either Text1 (Text1, Text1)
-splitConstituent input = result
+splitConstituent =
+  uncurry (maybeCombine (,)) . mapSnd T1.fromText . uncurry go . T1.uncons1
  where
-  (head, tail) = uncons input
-  (first, rest) = go (head :| []) (unpack tail)
-  result = case T1.fromString rest of
-    Nothing -> Left (fromString1 first)
-    Just r -> Right (fromString1 first, r)
+  -- splitConstituent input = result
+
+  -- (head, tail) = uncons input
+  -- (first, rest) = go (head :| []) (unpack tail)
+  -- result = case T1.fromString rest of
+  --   Nothing -> Left first
+  --   Just r -> Right (first, r)
+
+  uncons2 :: Text -> Maybe (Char, Char, Text)
+  uncons2 t = do
+    (c, t') <- T.uncons t
+    (c', t'') <- T.uncons t'
+    return (c, c', t'')
 
   -- The main loop.
   --
@@ -63,23 +73,43 @@ splitConstituent input = result
   -- nonempty s ince it starts with the first character of the string.
   --
   -- The second argument is the string to possibly pick more characters from
-  go :: String1 -> String -> (String1, String)
-  -- If no more characters, we are done!
-  go xs [] = (reverse xs, [])
-  -- Special case:
-  --  - if constituent ends in an uppercase character, AND
-  --  - the 2nd character in the input string is lowercase
-  --    (i.e. we are at BNFC|Parser)
-  -- then, we are also done
-  go (x :| xs) (y : y2 : ys) | isUpper x && isUpper y && isLower y2 = (reverse (x :| xs), y : y2 : ys)
-  -- Otherwise, do any of these (note, this is exhaustive since both arguments are non-empty):
-  go (x :| xs) (y : ys)
-    -- If we have a constituent separator, we are done! Reverse the string
-    | constituentSeparator y = (reverse (x :| xs), dropWhile constituentSeparator ys)
-    -- If last char is not uppercase, and next char is uppercase, we are done!
-    | not (isUpper x) && isUpper y = (reverse (x :| xs), y : ys)
-    -- Otherwise, pick the character
-    | otherwise = go (y :| x : xs) ys
+  go :: Text1 -> Text -> (Text1, Text)
+  go xs ys =
+    let x = T1.head xs
+     in case uncons2 ys of
+          -- Special case:
+          --  - if constituent ends in an uppercase character, AND
+          --  - the 2nd character in the input string is lowercase
+          --    (i.e. we are at BNFC|Parser)
+          -- then, we are also done
+          Just (y, y', ys') | isUpper x && isUpper y && isLower y' -> (T1.reverse xs, ys')
+          _ -> case T.uncons ys of
+            -- If we have a constituent separator, we are done! Reverse the string
+            Just (y, ys') | constituentSeparator y -> (T1.reverse xs, T.dropWhile constituentSeparator ys')
+            -- If last char is not uppercase, and next char is uppercase, we are done!
+            Just (y, ys') | not (isUpper x) && isUpper y -> (T1.reverse xs, ys')
+            -- Otherwise, pick the character
+            Just (y, ys') -> go (y `T1.cons` xs) ys'
+            -- If no more characters, we are done!
+            Nothing -> (T1.reverse xs, "")
+
+-- go :: String1 -> String -> (String1, String)
+-- -- If no more characters, we are done!
+-- go xs [] = (reverse xs, [])
+-- -- Special case:
+-- --  - if constituent ends in an uppercase character, AND
+-- --  - the 2nd character in the input string is lowercase
+-- --    (i.e. we are at BNFC|Parser)
+-- -- then, we are also done
+-- go (x :| xs) (y : y2 : ys) | isUpper x && isUpper y && isLower y2 = (reverse (x :| xs), y : y2 : ys)
+-- -- Otherwise, do any of these (note, this is exhaustive since both arguments are non-empty):
+-- go (x :| xs) (y : ys)
+--   -- If we have a constituent separator, we are done! Reverse the string
+--   | constituentSeparator y = (reverse (x :| xs), dropWhile constituentSeparator ys)
+--   -- If last char is not uppercase, and next char is uppercase, we are done!
+--   | not (isUpper x) && isUpper y = (reverse (x :| xs), y : ys)
+--   -- Otherwise, pick the character
+--   | otherwise = go (y :| x : xs) ys
 
 -- | Splits a string into constituents, retrieved by @splitConstituent@. This includes the most
 -- common "word boundaries" in identifiers.
@@ -167,7 +197,7 @@ formatIdentifier nc = formatIdentifierRules (namingConventionData nc)
 
 -- | Formats an identifier according to the given rules
 formatIdentifierRules :: NamingConventionData -> Text1 -> Text1
-formatIdentifierRules (NCD sep format) text = foldl (++?) first rest
+formatIdentifierRules (NCD sep format) text = foldl (<?>) first rest
  where
   constituents = splitIntoConstituents text
   (first :| formatted) = NE.zipWith formatConstituent format constituents
@@ -188,13 +218,14 @@ data ConstituentFormat
 
 -- | Formats one word according to the given format
 formatConstituent :: ConstituentFormat -> Text1 -> Text1
-formatConstituent format = fromJust . T1.fromString . f . T1.toString
+formatConstituent = \case
+  Uppercase -> T1.toUpper
+  Lowercase -> T1.toLower
+  OneUpper -> oneUpper
+  InitUpper -> \t1 ->
+    let (prefix, suffix) = T.span isUpper . T1.toText $ t1
+     in if T.null prefix
+          then oneUpper t1
+          else T1.newUnsafe $ prefix <> T.toLower suffix
  where
-  f :: String -> String
-  f = case format of
-    Uppercase -> fmap toUpper
-    Lowercase -> fmap toLower
-    OneUpper -> \(x : xs) -> toUpper x : fmap toLower xs
-    InitUpper -> \(x : xs) -> case span isUpper (x : xs) of
-      ([], _) -> toUpper x : fmap toLower xs
-      (a, b) -> a <> fmap toLower b
+  oneUpper = T1.mapHeadTail toUpper toLower

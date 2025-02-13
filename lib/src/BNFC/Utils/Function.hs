@@ -92,3 +92,12 @@ uncurry3 f (a, b, c) = f a b c
 uncurry4 :: (a -> b -> c -> d -> e) -> (a, b, c, d) -> e
 uncurry4 f (a, b, c, d) = f a b c d
 {-# INLINE uncurry4 #-}
+
+-- | Optionally combines a value @a@ with a @'Maybe' b@ by applying
+--   a binary function @f :: a -> b -> c@. The return type is @'Either' a b@;
+--   the @'Left'@ variant is returned when the @'Maybe'@ is @'Nothing'@, and
+--   otherwise @'Right'@, containing the result of the application of @f@.
+maybeCombine :: (a -> b -> c) -> a -> Maybe b -> Either a c
+maybeCombine f a = \case
+  Just b -> Right $ f a b
+  Nothing -> Left a

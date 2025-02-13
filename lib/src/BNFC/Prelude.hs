@@ -66,7 +66,7 @@ import BNFC.Utils.List2 as X (List2 (..))
 import BNFC.Utils.Panic as X
 import BNFC.Utils.Pretty as X
 import BNFC.Utils.Singleton as X
-import BNFC.Utils.Text1 as X hiding (fromString, head)
+import BNFC.Utils.Text1 as X hiding (fromString, head, map, reverse, singleton, toLower, toUpper)
 
 -- * List utilities
 
