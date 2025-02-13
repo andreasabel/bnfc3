@@ -76,6 +76,7 @@ library
       -- Common
       BNFC.Backend.Common.AbstractSyntax
       BNFC.Backend.Common.CF
+      BNFC.Backend.Common.EnumOption
       BNFC.Backend.Common.Makefile
       BNFC.Backend.Common.NamedVariables
       BNFC.Backend.Common.StringUtils

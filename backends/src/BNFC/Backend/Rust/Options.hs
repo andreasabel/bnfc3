@@ -4,10 +4,9 @@
 module BNFC.Backend.Rust.Options where
 
 import BNFC.Prelude
-import Data.Map qualified as Map
 import Options.Applicative
-import Text.ParserCombinators.ReadP (choice, string)
-import Text.Read (ReadPrec, lift, readMaybe)
+
+import BNFC.Backend.Common.EnumOption
 
 data RustBackendOptions = RustOpts
   { parserCrateName :: Text
@@ -23,9 +22,7 @@ instance Show FloatRepr where
   show F64 = "f64"
 
 instance Read FloatRepr where
-  readsPrec = deriveRead
-
--- new style: readPrec = deriveRead2
+  readsPrec = genReadsPrec
 
 data IntRepr
   = ISize
@@ -57,33 +54,11 @@ instance Show IntRepr where
   show U8 = "u8"
 
 instance Read IntRepr where
-  readsPrec = deriveRead
-
--- new style: readPrec = deriveRead2
-
-deriveRead :: forall a. (Bounded a, Enum a, Show a) => Int -> ReadS a
-deriveRead _ s = maybe [] ((: []) . (,"")) $ Map.lookup s items
- where
-  items = Map.fromList (map (\x -> (show x, x)) allValues)
-
-deriveRead2 :: forall a. (Bounded a, Enum a, Show a) => ReadPrec a
-deriveRead2 = Text.Read.lift . choice $ (map (\x -> string (show x) >> pure x) allValues)
-
-allValues :: (Bounded a, Enum a) => [a]
-allValues = enumFrom minBound
+  readsPrec = genReadsPrec
 
 rustOptionsParser :: Parser RustBackendOptions
 rustOptionsParser = RustOpts <$> oParserCrateName <*> oTestParserCrateName <*> oFloatRepr <*> oIntRepr
  where
-  withRead :: forall a. (Bounded a, Enum a, Read a, Show a) => ReadM a
-  withRead = (readMaybe <$> str) >>= maybe (readerError ("must be one of " <> allOptions @a)) return
-
-  allOptions :: forall a. (Bounded a, Enum a, Show a) => String
-  allOptions = foldl folder (show a) as
-   where
-    (a : as) = allValues @a
-    folder msg item = msg <> ", " <> show item
-
   oParserCrateName =
     strOption
       ( long "crate"
@@ -101,8 +76,7 @@ rustOptionsParser = RustOpts <$> oParserCrateName <*> oTestParserCrateName <*> o
       )
 
   oFloatRepr =
-    option
-      withRead
+    readOption
       ( long "float"
           <> value F64
           <> short 'f'
@@ -114,8 +88,7 @@ rustOptionsParser = RustOpts <$> oParserCrateName <*> oTestParserCrateName <*> o
       )
 
   oIntRepr =
-    option
-      withRead
+    readOption
       ( long "integer"
           <> value USize
           <> short 'i'
