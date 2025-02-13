@@ -82,12 +82,12 @@ splitConstituent =
           --  - the 2nd character in the input string is lowercase
           --    (i.e. we are at BNFC|Parser)
           -- then, we are also done
-          Just (y, y', ys') | isUpper x && isUpper y && isLower y' -> (T1.reverse xs, ys')
+          Just (y, y', _) | isUpper x && isUpper y && isLower y' -> (T1.reverse xs, ys)
           _ -> case T.uncons ys of
             -- If we have a constituent separator, we are done! Reverse the string
             Just (y, ys') | constituentSeparator y -> (T1.reverse xs, T.dropWhile constituentSeparator ys')
             -- If last char is not uppercase, and next char is uppercase, we are done!
-            Just (y, ys') | not (isUpper x) && isUpper y -> (T1.reverse xs, ys')
+            Just (y, _) | not (isUpper x) && isUpper y -> (T1.reverse xs, ys)
             -- Otherwise, pick the character
             Just (y, ys') -> go (y `T1.cons` xs) ys'
             -- If no more characters, we are done!
