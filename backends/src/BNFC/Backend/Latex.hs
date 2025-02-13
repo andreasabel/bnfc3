@@ -5,6 +5,7 @@ module BNFC.Backend.Latex where
 
 import BNFC.Interface.Backend
 import BNFC.Interface.CompileOptions
+import BNFC.Interface.Features
 import BNFC.Interface.Manifest
 import BNFC.Prelude
 
@@ -39,3 +40,9 @@ instance Backend 'Latex where
     opts <- asks envCompileOpts
     let cfName = takeBaseName $ optInput $ opts
     return [("Makefile", makefileString cfName)]
+  features =
+    supportsDuplicateNames
+      <> supportsLayoutSyntax
+      <> supportsMakefile
+      <> supportsPositionTokens
+      <> supportsRegexMinus

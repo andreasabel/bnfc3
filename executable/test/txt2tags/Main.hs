@@ -2,12 +2,12 @@
 
 module Main where
 
-import BNFC.Main (runBnfcArgs)
 import BNFC.Prelude
 import Data.ByteString.Lazy.UTF8 as BS (ByteString, fromString)
 import Test.Tasty
 import Test.Tasty.Golden
 
+import BNFC.Main (runBnfcCompileArgs)
 import Paths_BNFC3 (getDataDir)
 
 main :: IO ()
@@ -27,7 +27,7 @@ checkT2TFile dir (testName, testPath) =
   action :: IO ByteString
   action = do
     let filename = dir </> "examples" </> testPath <.> "cf"
-    ((Just result, _), _) <- runBnfcArgs [filename, "txt2tags"]
+    ((Just result, _), _) <- runBnfcCompileArgs ["txt2tags", filename]
     let (Just file) = lookup (testName <.> "t2t") result
     return $ BS.fromString file
 

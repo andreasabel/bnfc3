@@ -1,7 +1,7 @@
 {-# LANGUAGE AllowAmbiguousTypes #-}
 {-# LANGUAGE DataKinds #-}
 
-module Commands.Compile (module X, runCompile) where
+module Commands.Compile (module X, runCompile, runCompileResults) where
 
 import BNFC.Abs (Grammar)
 import BNFC.Backends
@@ -18,13 +18,18 @@ import Commands.Compile.Options qualified as X
 import Write
 
 runCompile :: CompileOptions -> BackendCommand -> IO ()
-runCompile compileOpts backend = do
+runCompile compileOpts backend = runCompileResults compileOpts backend >> pure ()
+
+runCompileResults :: CompileOptions -> BackendCommand -> IO ((Maybe Result, Maybe FilePath), Msgs)
+runCompileResults compileOpts backend = do
   grammar <- parseFile $ optInput compileOpts
   let run =
         if optNoBackendCheck compileOpts
           then runBnfcGrammarNoBackendCheck
           else runBnfcGrammar
-  execRun compileOpts $ run grammar compileOpts backend
+  let result = run grammar compileOpts backend
+  execRun compileOpts result
+  pure result
 
 type Msgs = [String]
 

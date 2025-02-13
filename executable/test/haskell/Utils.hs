@@ -1,10 +1,11 @@
 module Utils where
 
-import BNFC.Main (runBnfcArgs)
 import BNFC.Prelude
 import Data.ByteString.Lazy.UTF8 as BS (ByteString, fromString)
 import Test.Tasty
 import Test.Tasty.Golden
+
+import BNFC.Main (runBnfcCompileArgs)
 
 -- | Check file produced by action against golden file.
 checkFile

@@ -1,5 +1,4 @@
-module BNFC.Interface.Features
-where
+module BNFC.Interface.Features where
 
 import BNFC.Interface.Backend (Backend, BackendExec, FeatureSupport (..), Features (..))
 import BNFC.Prelude

@@ -4,6 +4,7 @@
 module BNFC.Backend.Agda where
 
 import BNFC.Interface.Backend
+import BNFC.Interface.Features
 import BNFC.Interface.Manifest
 import BNFC.Prelude
 import Options.Applicative
@@ -48,3 +49,8 @@ instance Backend 'Agda where
   parserTest = agdaParserTest
   makefile :: BackendExec 'Agda Result
   makefile = agdaMakefile
+  features =
+    supportsDuplicateNames
+      <> supportsLayoutSyntax
+      <> supportsPositionTokens
+      <> supportsMakefile

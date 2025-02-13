@@ -3,6 +3,7 @@
 module BNFC.Backend.Txt2Tags where
 
 import BNFC.Interface.Backend
+import BNFC.Interface.Features
 import BNFC.Interface.Manifest
 import BNFC.Prelude
 import Options.Applicative
@@ -41,3 +42,9 @@ instance Backend 'Txt2Tags where
   parserTest = return []
   makefile :: BackendExec 'Txt2Tags Result
   makefile = txt2tagsmakefile
+  features =
+    supportsDuplicateNames
+      <> supportsLayoutSyntax
+      <> supportsMakefile
+      <> supportsPositionTokens
+      <> supportsRegexMinus
