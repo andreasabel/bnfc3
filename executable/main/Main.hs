@@ -1,7 +1,8 @@
 module Main where
 
-import BNFC.Main (bnfc)
 import Prelude (IO)
+
+import BNFC.Main (bnfc)
 
 main :: IO ()
 main = bnfc
