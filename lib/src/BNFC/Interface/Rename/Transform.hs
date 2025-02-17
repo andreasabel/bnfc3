@@ -34,7 +34,7 @@ instance Pretty Transform where
     standardConventions :: [(NamingConventionData, Text)]
     standardConventions =
       map
-        (mapFst namingConventionData)
+        (mapFst $ prefix . namingConventionData)
         [ (SnakeCase, "snake_case")
         , (ScreamingSnakeCase, "SCREAMING_SNAKE_CASE")
         , (CamelCase, "camelCase")
@@ -45,4 +45,8 @@ instance Pretty Transform where
         , (ScreamingKebabCase, "SCREAMING-KEBAB-CASE")
         ]
     standardConvention :: Maybe Text
-    standardConvention = lookup ncd standardConventions
+    standardConvention = lookup (prefix ncd) standardConventions
+
+    prefix :: NamingConventionData -> NamingConventionData
+    prefix nc = nc {constituentFormat = neTake 4 $ constituentFormat nc}
+    neTake n (x :| xs) = x :| take n xs
