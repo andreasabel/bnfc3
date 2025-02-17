@@ -19,6 +19,11 @@ data Command
   | Check CheckOptions
   | List ListOptions
 
+data CommandResult
+  = CompileResult CompileResult
+  | CheckResult CheckResult
+  | ListResult ListResult
+
 backendParser :: Parser Command
 backendParser =
   hsubparser

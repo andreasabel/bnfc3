@@ -110,7 +110,7 @@ makefileDoc lbnf agdaOpts force cfName outDir pathToGrammar =
     target = unwords [absSintax, lexerSpec, parserSpec, parserTest, printer]
 
     recipe =
-      bnfc
+      bnfcName
         <> ( (if force then " -f " else " ")
                <> pathToGrammar
                <> " agda"

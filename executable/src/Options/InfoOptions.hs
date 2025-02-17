@@ -16,7 +16,7 @@ versionOption =
     <> help "Show version info."
 
 versionWords :: [String]
-versionWords = [bnfc, "version", version]
+versionWords = [bnfcName, "version", version]
 
 numericVersionOption :: Parser (a -> a)
 numericVersionOption =
@@ -28,4 +28,4 @@ licenseOption :: Parser (a -> a)
 licenseOption =
   infoOption license
     $ long "license"
-    <> help (unwords ["Show", bnfc, "license text."])
+    <> help (unwords ["Show", bnfcName, "license text."])

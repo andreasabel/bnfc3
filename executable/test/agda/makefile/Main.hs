@@ -13,7 +13,7 @@ main = do
   mapM_ (generate dir) examples
 
 generate :: FilePath -> FilePath -> IO ()
-generate dir testName = bnfcArgs ["agda", "-m", "-o", outDir, fileName, "-d"]
+generate dir testName = bnfcArgs ["agda", "-m", "-o", outDir, fileName, "-d"] >> pure ()
  where
   fileName = dir </> "examples" </> testName <.> "cf"
   outDir = dir </> "test/agda/makefile/makefile-test/files" </> takeBaseName testName

@@ -110,7 +110,7 @@ makefileDoc lbnf hsOpts force cfName outDir pathToGrammar =
     recipe =
       unwords
         $ concat
-          [ [bnfc]
+          [ [bnfcName]
           , ["-f" | force]
           , [pathToGrammar]
           , ["haskell"]

@@ -15,19 +15,19 @@ main = do
   mapM_ (generateGadt dir) examples
 
 generate :: FilePath -> FilePath -> IO ()
-generate dir testName = bnfcArgs ["-o", outDir, fileName, "haskell", "-d"]
+generate dir testName = bnfcArgs [fileName, "-o", outDir, "haskell", "-d"] >> pure ()
  where
   fileName = dir </> "examples" </> testName <.> "cf"
   outDir = dir </> "test/haskell/printer/printer-test/srcNormal"
 
 generateFunctor :: FilePath -> FilePath -> IO ()
-generateFunctor dir testName = bnfcArgs ["-o", outDir, fileName, "haskell", "-d", "--functor"]
+generateFunctor dir testName = bnfcArgs ["-o", outDir, fileName, "haskell", "-d", "--functor"] >> pure ()
  where
   fileName = dir </> "examples" </> testName <.> "cf"
   outDir = dir </> "test/haskell/printer/printer-test/srcFunctor"
 
 generateGadt :: FilePath -> FilePath -> IO ()
-generateGadt dir testName = bnfcArgs ["-o", outDir, fileName, "haskell", "-d", "--gadt"]
+generateGadt dir testName = bnfcArgs ["-o", outDir, fileName, "haskell", "-d", "--gadt"] >> pure ()
  where
   fileName = dir </> "examples" </> testName <.> "cf"
   outDir = dir </> "test/haskell/printer/printer-test/srcGadt"

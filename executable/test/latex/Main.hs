@@ -7,7 +7,7 @@ import Data.ByteString.Lazy.UTF8 as BS (ByteString, fromString)
 import Test.Tasty
 import Test.Tasty.Golden
 
-import BNFC.Main (runBnfcCompileArgs)
+import BNFC.Main (CommandResult (CompileResult), bnfcArgs)
 import Paths_BNFC3 (getDataDir)
 
 main :: IO ()
@@ -27,7 +27,7 @@ checkTexFile dir (testName, testPath) =
   action :: IO ByteString
   action = do
     let filename = dir </> "examples" </> testPath <.> "cf"
-    ((Just result, _), _) <- runBnfcCompileArgs ["latex", filename]
+    CompileResult ((Just result, _), _) <- bnfcArgs ["latex", filename]
     let (Just file) = lookup (testName <.> "tex") result
     return $ BS.fromString file
 

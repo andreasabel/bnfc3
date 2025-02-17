@@ -13,7 +13,7 @@ main = do
   mapM_ (generate dir) examples
 
 generate :: FilePath -> FilePath -> IO ()
-generate dir testName = bnfcArgs ["-m", "-o", outDir, fileName, "haskell", "-d"]
+generate dir testName = bnfcArgs ["haskell", "-m", "-o", outDir, fileName, "-d"] >> pure ()
  where
   fileName = dir </> "examples" </> testName <.> "cf"
   outDir = dir </> "test/haskell/makefile/makefile-test/files" </> takeBaseName testName

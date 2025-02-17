@@ -5,7 +5,7 @@ import Data.ByteString.Lazy.UTF8 as BS (ByteString, fromString)
 import Test.Tasty
 import Test.Tasty.Golden
 
-import BNFC.Main (runBnfcCompileArgs)
+import BNFC.Main (CommandResult (CompileResult), bnfcArgs)
 
 -- | Check file produced by action against golden file.
 checkFile
@@ -30,7 +30,7 @@ checkFile dir goldenDir checkName checkExt opts (testName, testPath) =
   action :: IO ByteString
   action = do
     let grammar = dir </> "examples" </> testPath <.> "cf"
-    ((Just result, _), _) <- runBnfcArgs $ [grammar, "haskell"] ++ opts
+    CompileResult ((Just result, _), _) <- bnfcArgs $ ["haskell", grammar] ++ opts
     -- If no file was generated (e.g. when no layout is used no Layout.hs is generated)
     -- we return the empty golden value.
     return

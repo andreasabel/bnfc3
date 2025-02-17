@@ -5,7 +5,7 @@ import System.Directory (doesFileExist)
 import Test.Tasty
 import Test.Tasty.HUnit
 
-import BNFC.Main (runBnfcCompileArgs)
+import BNFC.Main (bnfcArgs)
 import Paths_BNFC3 (getDataDir)
 
 main :: IO ()
@@ -25,7 +25,7 @@ assertFilesNotExist
   -> Assertion
 assertFilesNotExist baseDir dir = do
   let filename = baseDir </> "examples/LBNF/LBNF" <.> "cf"
-  _ <- runBnfcCompileArgs ["haskell", filename, "--dry-run", "-d"]
+  _ <- bnfcArgs ["haskell", filename, "--dry-run", "-d"]
   mapM_ (uncurry $ assertFileNotExists baseDir dir) files
 
 files :: [(FilePath, FilePath)]

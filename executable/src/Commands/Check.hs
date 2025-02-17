@@ -12,6 +12,9 @@ newtype CheckOptions = CheckOptions
   { file :: FilePath
   }
 
+type Msgs = [String]
+type CheckResult = Msgs
+
 parseCheckOptions :: Parser CheckOptions
 parseCheckOptions = CheckOptions <$> oInput
  where
@@ -21,7 +24,7 @@ parseCheckOptions = CheckOptions <$> oInput
       <> action "file"
       <> help "The LBNF grammar file."
 
-runCheck :: CheckOptions -> IO ()
+runCheck :: CheckOptions -> IO CheckResult
 runCheck opts = do
   file <- parseFile $ file opts
   let (warnings, errs, eitherLbnf) = checkGrammarNoBackend file
@@ -51,6 +54,7 @@ runCheck opts = do
       putStrLn "No fatal errors"
   ruler
   putStrLn "Check complete. Haha."
+  pure []
  where
   ruler = putStrLn $ replicate 70 '-'
   ruler2 = putStrLn $ replicate 70 '='

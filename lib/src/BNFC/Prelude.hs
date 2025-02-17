@@ -2,9 +2,8 @@
 module BNFC.Prelude
   ( module Prelude
   , module X
-  , bnfc
+  , bnfcName
   , spanEnd
-  , forMM_
   , allItems
   )
 where
@@ -97,5 +96,5 @@ allItems = enumFrom minBound
 -- * Global constants
 
 -- | Name of the BNFC executable.
-bnfc :: String
-bnfc = "bnfc3"
+bnfcName :: String
+bnfcName = "bnfc3"

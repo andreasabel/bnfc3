@@ -1,7 +1,7 @@
 {-# LANGUAGE AllowAmbiguousTypes #-}
 {-# LANGUAGE DataKinds #-}
 
-module Commands.Compile (module X, runCompile, runCompileResults) where
+module Commands.Compile (module X, runCompile, runCompileResults, CompileResult) where
 
 import BNFC.Abs (Grammar)
 import BNFC.Backends
@@ -16,8 +16,10 @@ import Commands.Compile.Options
 import Commands.Compile.Options qualified as X
 import Write
 
-runCompile :: CompileOptions -> BackendCommand -> IO ()
-runCompile compileOpts backend = runCompileResults compileOpts backend >> pure ()
+type CompileResult = ((Maybe Result, Maybe FilePath), Msgs)
+
+runCompile :: CompileOptions -> BackendCommand -> IO CompileResult
+runCompile compileOpts backend = runCompileResults compileOpts backend
 
 runCompileResults :: CompileOptions -> BackendCommand -> IO ((Maybe Result, Maybe FilePath), Msgs)
 runCompileResults compileOpts backend = do

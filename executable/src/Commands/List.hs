@@ -15,6 +15,8 @@ import Options.Applicative qualified as A
 
 import Commands.List.Table
 
+type ListResult = ()
+
 allInfo :: [Info]
 allInfo =
   getInfo @'Agda
@@ -28,7 +30,7 @@ allInfo =
     : getInfo @'Txt2Tags
     : []
 
-runList :: ListOptions -> IO ()
+runList :: ListOptions -> IO ListResult
 runList opts =
   ( mapM_ T.putStrLn
       . linearizeTable
