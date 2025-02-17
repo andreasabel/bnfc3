@@ -3,8 +3,7 @@
 module BNFC.Backend.Agda.Makefile where
 
 import BNFC.CF
-import BNFC.Interface.Backend
-import BNFC.Interface.CompileOptions
+import BNFC.Interface
 import BNFC.Prelude
 import Prettyprinter.Render.String
 

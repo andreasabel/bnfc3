@@ -1,7 +1,7 @@
 module BNFC.Backend.Haskell.InitState where
 
 import BNFC.CF
-import BNFC.Interface.Backend
+import BNFC.Interface
 import BNFC.Prelude
 import Data.Map qualified as Map
 

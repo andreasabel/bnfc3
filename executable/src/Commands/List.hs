@@ -7,8 +7,7 @@
 module Commands.List where
 
 import BNFC.Backends
-import BNFC.Interface.Backend
-import BNFC.Interface.Manifest
+import BNFC.Interface
 import BNFC.Prelude
 import Data.String.Interpolate (i)
 import Data.Text.IO qualified as T

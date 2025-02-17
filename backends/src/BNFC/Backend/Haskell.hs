@@ -4,10 +4,8 @@
 
 module BNFC.Backend.Haskell where
 
-import BNFC.Interface.Backend
-import BNFC.Interface.Features
-import BNFC.Interface.Manifest
-import BNFC.Interface.Rename as R
+import BNFC.Interface
+import BNFC.Interface.Rename qualified as R
 import BNFC.Prelude
 import Options.Applicative
 

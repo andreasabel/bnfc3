@@ -1,5 +1,5 @@
 -- | Global options parser.
-module BNFC.Interface.CompileOptions where
+module BNFC.Interface.CompileOptions (CompileOptions (..)) where
 
 import BNFC.Prelude
 

@@ -3,8 +3,7 @@
 module BNFC.Backend.Haskell.Layout (cf2layout, haskellLayout) where
 
 import BNFC.CF
-import BNFC.Interface.Backend
-import BNFC.Interface.CompileOptions
+import BNFC.Interface
 import BNFC.Prelude
 import Data.Map qualified as Map
 

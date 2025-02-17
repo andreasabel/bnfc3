@@ -1,13 +1,12 @@
 module Options where
 
-import BNFC.Interface.CompileOptions
+import BNFC.Interface
 import BNFC.Prelude
 import Options.Applicative
 import Options.Applicative.Help.Pretty qualified as P (pretty, vcat)
 import System.Environment (getArgs)
 
 import Commands
-import Commands.Compile (compileOptionsParser)
 import Options.InfoOptions
 
 -- programOptions :: Parser Command

@@ -3,8 +3,7 @@
 
 module BNFC.Backend.C where
 
-import BNFC.Interface.Backend
-import BNFC.Interface.Manifest
+import BNFC.Interface
 import BNFC.Prelude
 import Options.Applicative
 

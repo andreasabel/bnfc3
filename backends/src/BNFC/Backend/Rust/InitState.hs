@@ -1,6 +1,6 @@
 module BNFC.Backend.Rust.InitState where
 
-import BNFC.Interface.Backend
+import BNFC.Interface
 import BNFC.Prelude
 import Data.Map qualified as Map
 

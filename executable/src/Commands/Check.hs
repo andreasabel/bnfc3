@@ -2,7 +2,7 @@
 module Commands.Check where
 
 import BNFC.Abs
-import BNFC.Check.Run
+import BNFC.Check
 import BNFC.Par (myLexer, pGrammar)
 import BNFC.Prelude
 import Options.Applicative

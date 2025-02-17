@@ -6,9 +6,7 @@
 module Commands where
 
 import BNFC.Backends
-import BNFC.Interface.Backend
-import BNFC.Interface.CompileOptions
-import BNFC.Interface.Manifest
+import BNFC.Interface
 import BNFC.Prelude
 import Options.Applicative
 

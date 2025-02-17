@@ -3,8 +3,7 @@
 module BNFC.Backend.Rust.Lexer where
 
 import BNFC.CF
-import BNFC.Interface.Backend
-import BNFC.Interface.CompileOptions
+import BNFC.Interface
 import BNFC.Prelude
 import BNFC.Types.Position
 import BNFC.Types.Regex

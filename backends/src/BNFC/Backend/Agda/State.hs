@@ -1,7 +1,7 @@
 module BNFC.Backend.Agda.State where
 
 import BNFC.CF
-import BNFC.Interface.CompileOptions
+import BNFC.Interface
 
 import BNFC.Backend.Agda.Options
 import BNFC.Backend.Common.AbstractSyntax

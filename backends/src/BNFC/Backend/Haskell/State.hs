@@ -1,7 +1,7 @@
 module BNFC.Backend.Haskell.State where
 
 import BNFC.CF
-import BNFC.Interface.CompileOptions
+import BNFC.Interface
 
 import BNFC.Backend.Common.AbstractSyntax
 import BNFC.Backend.Haskell.Options

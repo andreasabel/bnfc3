@@ -1,6 +1,6 @@
 module BNFC.Backend.Haskell.Utilities.Constraint where
 
-import BNFC.Interface.Backend
+import BNFC.Interface
 
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State

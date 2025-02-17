@@ -6,7 +6,7 @@ module BNFC.Backend.Common.NamedVariables where
 import BNFC.CF
 import BNFC.Prelude
 import BNFC.Types.Position
-import Control.Arrow (left, (&&&))
+import Control.Arrow (left)
 import Data.Map qualified as Map
 
 import BNFC.Backend.Common.CF

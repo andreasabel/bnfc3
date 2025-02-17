@@ -58,6 +58,7 @@ library
       BNFC.Par
       BNFC.Print
 
+      BNFC.Check
       BNFC.Check.Backend
       BNFC.Check.Expressions
       BNFC.Check.Monad
@@ -93,6 +94,7 @@ library
       BNFC.Utils.List
       BNFC.Utils.List1
       BNFC.Utils.List2
+      BNFC.Utils.Monad
       BNFC.Utils.Panic
       BNFC.Utils.Pretty
       BNFC.Utils.Singleton

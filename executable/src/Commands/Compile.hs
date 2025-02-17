@@ -5,9 +5,8 @@ module Commands.Compile (module X, runCompile, runCompileResults) where
 
 import BNFC.Abs (Grammar)
 import BNFC.Backends
-import BNFC.Check.Run (checkGrammar, checkGrammarNoBackend)
-import BNFC.Interface.Backend
-import BNFC.Interface.CompileOptions (CompileOptions (..))
+import BNFC.Check
+import BNFC.Interface
 import BNFC.Par (myLexer, pGrammar)
 import BNFC.Prelude
 import System.Directory (getCurrentDirectory)
@@ -27,9 +26,7 @@ runCompileResults compileOpts backend = do
         if optNoBackendCheck compileOpts
           then runBnfcGrammarNoBackendCheck
           else runBnfcGrammar
-  let result = run grammar compileOpts backend
-  execRun compileOpts result
-  pure result
+  return (run grammar compileOpts backend) >>=/ execRun compileOpts
 
 type Msgs = [String]
 

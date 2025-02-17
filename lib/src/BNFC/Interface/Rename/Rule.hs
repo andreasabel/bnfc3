@@ -15,7 +15,6 @@ import BNFC.Interface.Rename.Decision (Decision (..))
 import BNFC.Interface.Rename.Pattern (Pattern (Always), matches, optimizePattern)
 import BNFC.Interface.Rename.Transform (Transform, transform)
 import BNFC.Prelude hiding (modifying)
-import BNFC.Utils.Tuple (traverseBoth)
 
 decide :: Rule -> Text1 -> Decision
 decide Accept _ = Unchanged

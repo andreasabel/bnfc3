@@ -10,8 +10,7 @@ import BNFC.Check.Backend qualified as BackendPass
 import BNFC.Check.Monad
 import BNFC.Check.Pass1 qualified as Pass1
 import BNFC.Check.Pass2 qualified as Pass2
-import BNFC.Interface.Backend
-import BNFC.Interface.CompileOptions
+import BNFC.Interface
 import BNFC.Prelude
 
 checkGrammar

@@ -1,8 +1,6 @@
 module BNFC.Backend.Rust where
 
-import BNFC.Interface.Backend
-import BNFC.Interface.Features
-import BNFC.Interface.Manifest
+import BNFC.Interface
 import BNFC.Interface.Rename as R
 import BNFC.Prelude
 import Options.Applicative

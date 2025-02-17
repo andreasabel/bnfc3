@@ -1,6 +1,6 @@
 module BNFC.Backend.Txt2Tags.InitState where
 
-import BNFC.Interface.Backend
+import BNFC.Interface
 import BNFC.Prelude
 
 import BNFC.Backend.Txt2Tags.Options (Txt2TagsBackendOptions)

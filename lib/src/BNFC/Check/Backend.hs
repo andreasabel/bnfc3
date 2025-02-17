@@ -11,7 +11,8 @@ import Data.Set qualified as Set
 
 import BNFC.CF
 import BNFC.Check.Monad
-import BNFC.Interface.Backend
+import BNFC.Interface
+import BNFC.Interface
   ( Backend (features)
   , BackendEnv (BackendEnv, envBackendOpts, envCompileOpts, envLbnf)
   , BackendOptions
@@ -26,8 +27,6 @@ import BNFC.Interface.Backend
   , renameLabel
   , runBackendExec
   )
-import BNFC.Interface.CompileOptions (CompileOptions (..))
-import BNFC.Interface.Rename
 import BNFC.Prelude
 import BNFC.Types.Position
 import BNFC.Types.Regex (hasRMinus)

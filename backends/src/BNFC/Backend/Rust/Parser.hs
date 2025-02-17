@@ -1,6 +1,6 @@
 module BNFC.Backend.Rust.Parser where
 
-import BNFC.Interface.Backend
+import BNFC.Interface
 import BNFC.Prelude
 
 import BNFC.Backend.Rust.Utilities.Constraint

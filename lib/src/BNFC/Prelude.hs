@@ -12,6 +12,7 @@ where
 -- Keep in order!
 -- By default, in alphabetical order.
 
+import Control.Arrow as X ((&&&), (***))
 import Control.Monad as X
 import Control.Monad.Except as X (Except, ExceptT (..), MonadError (..), runExcept, runExceptT)
 import Control.Monad.Extra as X (ifM, unlessM, whenM)
@@ -54,7 +55,7 @@ import Data.Set as X (Set)
 import Data.String as X (IsString (..))
 import Data.Text as X (Text, pack, unpack)
 import Data.Tuple as X
-import Lens.Micro as X
+import Lens.Micro as X hiding (both)
 import Lens.Micro.Mtl as X
 import System.FilePath as X
 import Prelude hiding (exp)
@@ -64,10 +65,12 @@ import BNFC.Utils.Function as X
 import BNFC.Utils.List as X
 import BNFC.Utils.List1 as X (List1, String1, inits, nonEmpty, tails, trim1, (<|), pattern (:|))
 import BNFC.Utils.List2 as X (List2 (..))
+import BNFC.Utils.Monad as X
 import BNFC.Utils.Panic as X
 import BNFC.Utils.Pretty as X
 import BNFC.Utils.Singleton as X
 import BNFC.Utils.Text1 as X hiding (fromString, head, map, reverse, singleton, toLower, toUpper)
+import BNFC.Utils.Tuple as X
 
 -- * List utilities
 
@@ -90,11 +93,6 @@ spanEnd p l = go l [] [] l
 -- * Enum utilities
 allItems :: (Bounded a, Enum a) => [a]
 allItems = enumFrom minBound
-
--- * Monad utilities
-
-forMM_ :: (Foldable t, Monad m) => m (t a) -> (a -> m ()) -> m ()
-forMM_ m f = mapM_ f =<< m
 
 -- * Global constants
 

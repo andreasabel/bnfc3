@@ -22,7 +22,6 @@ module BNFC.Interface.Backend
   , checkFeature
   ) where
 
-import Control.Arrow ((&&&))
 import Options.Applicative (Parser)
 
 import BNFC.CF

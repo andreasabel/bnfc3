@@ -3,7 +3,7 @@
 -- Defines useful functions to write the backend output to files.
 module Write (printFiles, writeFiles) where
 
-import BNFC.Interface.Backend
+import BNFC.Interface
 import BNFC.Prelude
 import Control.DeepSeq (rnf)
 import System.Directory (createDirectoryIfMissing)

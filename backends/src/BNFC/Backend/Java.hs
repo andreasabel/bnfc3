@@ -4,8 +4,7 @@
 
 module BNFC.Backend.Java where
 
-import BNFC.Interface.Backend
-import BNFC.Interface.Manifest
+import BNFC.Interface
 import BNFC.Prelude
 import Options.Applicative
 

@@ -3,7 +3,7 @@
 module BNFC.Backend.Agda.Utilities.Utils where
 
 import BNFC.CF
-import BNFC.Interface.Backend
+import BNFC.Interface
 import BNFC.Prelude
 import Data.List (intercalate)
 import Data.Map qualified as Map

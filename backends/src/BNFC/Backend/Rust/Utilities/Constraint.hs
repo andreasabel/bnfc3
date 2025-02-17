@@ -1,6 +1,6 @@
 module BNFC.Backend.Rust.Utilities.Constraint where
 
-import BNFC.Interface.Backend
+import BNFC.Interface
 
 import BNFC.Backend.Rust.Options
 import BNFC.Backend.Rust.State

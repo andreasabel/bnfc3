@@ -1,17 +1,9 @@
 module Commands.Compile.Options where
 
-import BNFC.Abs (Grammar)
 import BNFC.Backends
-import BNFC.Check.Run
-import BNFC.Interface.Backend
-import BNFC.Interface.CompileOptions (CompileOptions (..))
-import BNFC.Par (myLexer, pGrammar)
+import BNFC.Interface
 import BNFC.Prelude
 import Options.Applicative
-import System.Directory (getCurrentDirectory)
-import System.Exit (die, exitFailure)
-
-import Write
 
 data BackendCommand
   = CmdAgda (BackendOptions 'Agda)

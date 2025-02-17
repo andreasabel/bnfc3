@@ -2,8 +2,7 @@
 
 module BNFC.Backend.Txt2Tags.Makefile where
 
-import BNFC.Interface.Backend
-import BNFC.Interface.CompileOptions
+import BNFC.Interface
 import BNFC.Prelude
 import Prettyprinter.Render.String
 

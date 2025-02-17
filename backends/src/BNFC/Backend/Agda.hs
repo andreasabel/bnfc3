@@ -3,9 +3,7 @@
 
 module BNFC.Backend.Agda where
 
-import BNFC.Interface.Backend
-import BNFC.Interface.Features
-import BNFC.Interface.Manifest
+import BNFC.Interface
 import BNFC.Prelude
 import Options.Applicative
 

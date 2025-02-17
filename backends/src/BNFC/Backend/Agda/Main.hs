@@ -3,8 +3,7 @@
 module BNFC.Backend.Agda.Main (agdaMain) where
 
 import BNFC.CF
-import BNFC.Interface.Backend
-import BNFC.Interface.CompileOptions
+import BNFC.Interface
 import BNFC.Prelude
 import Data.List (sortBy)
 import Data.Map qualified as Map

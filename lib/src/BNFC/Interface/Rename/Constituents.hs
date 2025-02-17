@@ -9,7 +9,6 @@ import Data.Text qualified as T
 
 import BNFC.Prelude hiding (reverse)
 import BNFC.Utils.Text1 qualified as T1
-import BNFC.Utils.Tuple (mapSnd)
 
 -- | Checks whether the given character is a constituent separator, that is, a character that is
 -- used to separate constituents (words) in an identifier. Separators are @_@, @-@ and @ @ (space).

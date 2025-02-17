@@ -9,7 +9,7 @@ module BNFC.Check.Monad where
 
 import BNFC.Abs qualified as A
 import BNFC.CF
-import BNFC.Interface.Backend (Feature (..), FeatureSupport, Features (..))
+import BNFC.Interface
 import BNFC.Prelude
 import BNFC.Print (printTree)
 import BNFC.Types.Position

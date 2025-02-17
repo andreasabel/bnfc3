@@ -4,8 +4,7 @@ module BNFC.Backend.Haskell.AbstractSyntax (cf2abs, haskellAbstractSyntax, print
 where
 
 import BNFC.CF
-import BNFC.Interface.Backend
-import BNFC.Interface.CompileOptions
+import BNFC.Interface
 import BNFC.Prelude
 import Data.List (intersperse)
 import Data.Map qualified as Map
