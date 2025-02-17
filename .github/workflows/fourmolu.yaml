@@ -10,4 +10,5 @@ jobs:
         with:
           version: "0.18.0.0"
           pattern: |
+            **/*.hs
             !executable/test/haskell/layout/*.hs
