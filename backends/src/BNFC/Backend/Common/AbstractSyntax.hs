@@ -42,7 +42,7 @@ filterLabelsAST
   -> [(Label, ([Type], (Integer, ARHS)))]
   -> [(Label, ([Type], (Integer, ARHS)))]
 filterLabelsAST fNames =
-  filter (\(l, _) -> isALabel l && any (flip notElem fNames) (printLabelName l))
+  filter (\(l, _) -> isALabel l && all (flip notElem fNames) (printLabelName l))
 
 -- | Filter @Label@s that will be printed in the Pretty printer.
 filterLabelsPrinter
@@ -50,7 +50,7 @@ filterLabelsPrinter
   -> [(Label, ([Type], (Integer, ARHS)))]
   -> [(Label, ([Type], (Integer, ARHS)))]
 filterLabelsPrinter fNames =
-  filter (\(l, _) -> isPLabel l && any (flip notElem fNames) (printLabelName l))
+  filter (\(l, _) -> isPLabel l && all (flip notElem fNames) (printLabelName l))
 
 -- | Filter AST rules.
 filterASTRules :: LBNF -> AST -> AST
