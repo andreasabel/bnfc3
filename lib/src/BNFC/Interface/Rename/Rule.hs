@@ -79,3 +79,23 @@ modifyingAll = Modifying Always
 
 idRule :: Rule
 idRule = Accept
+
+instance Pretty Rule where
+  pretty = prt 0
+   where
+    prt :: forall ann. Int -> Rule -> Doc ann
+    prt _ (Renaming m) = "Renaming:" <+> vcat (map (\(k, v) -> nest 2 (pretty k <+> "to" <+> pretty v)) (Map.toList m))
+    prt _ (Modifying p t) = "Modifying" <+> pretty p <+> "by" <+> pretty t
+    prt _ (Rejecting p) = "Rejecting" <+> pretty p
+    prt _ seq@(Sequence _ _) = "Applying, in order:" <> vcat (collect seq)
+     where
+      collect :: Rule -> [Doc ann]
+      collect (Sequence a1 a2) = collect a1 ++ collect a2
+      collect r = [nest 4 $ prt 0 r]
+    prt 0 alt@(Alternative _ _) = "Either" <> vcat (collect alt)
+     where
+      collect :: Rule -> [Doc ann]
+      collect (Alternative a1 a2) = collect a1 ++ collect a2
+      collect r = [nest 4 $ prt 0 r]
+    prt _ alt@(Alternative _ _) = parens (prt 0 alt)
+    prt _ Accept = "Accepting all names"

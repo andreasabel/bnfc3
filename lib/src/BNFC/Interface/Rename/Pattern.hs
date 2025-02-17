@@ -5,6 +5,7 @@ module BNFC.Interface.Rename.Pattern
   , hasSuffix
   , optimizePattern
   , matches
+  , setPattern
   ) where
 
 import Data.Set qualified as S
@@ -49,6 +50,7 @@ optimizePattern (Intersection a b) = case (optimizePattern a, optimizePattern b)
   (a, Union b c) -> optimizePattern (Union (Intersection a b) (Intersection a c))
   -- Intersect sets
   (Set a, Set b) -> Set (S.intersection a b)
+  (a, b) -> Intersection a b
 optimizePattern (Union a b) = case (optimizePattern a, optimizePattern b) of
   -- Union sets
   (Set a, Set b) -> Set (S.union a b)
@@ -78,3 +80,27 @@ matches (Suffix suff) t = T.isSuffixOf (toText suff) (toText t)
 matches (Inverse pat) t = not (matches pat t)
 matches (Union p1 p2) t = matches p1 t || matches p2 t
 matches (Intersection p1 p2) t = matches p1 t && matches p2 t
+
+setPattern :: [Text] -> Pattern
+setPattern = Set . S.fromList . mapMaybe fromText
+
+-- "Renaming <pretty pattern>"
+instance Pretty Pattern where
+  pretty = prt 0
+   where
+    prt :: forall ann. Int -> Pattern -> Doc ann
+    prt _ (Set s) = if S.null s then "no names" else "the names" <+> hsep (map quote (S.toList s))
+    prt _ (Prefix pref) = "names starting with" <+> quote pref
+    prt _ (Suffix suff) = "names ending with" <+> quote suff
+    prt _ Always = "all names"
+    prt _ (Inverse p) = "names not fulfilling" <+> quote p
+    prt _ u@(Union _ _) = "any of these:" <> vcat (collect u)
+     where
+      collect :: Pattern -> [Doc ann]
+      collect (Union a1 a2) = collect a1 ++ collect a2
+      collect p = [nest 4 $ prt 0 p]
+    prt _ i@(Intersection _ _) = "names that are (all of these):" <> vcat (collect i)
+     where
+      collect :: Pattern -> [Doc ann]
+      collect (Intersection a1 a2) = collect a1 ++ collect a2
+      collect p = [nest 4 $ prt 0 p]

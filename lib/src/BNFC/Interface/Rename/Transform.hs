@@ -25,3 +25,24 @@ formatAs = formatCustom . namingConventionData
 -- | Formats the text according to the given custom naming convention. See @NamingConventionData@
 formatCustom :: NamingConventionData -> Transform
 formatCustom = NamingConvention
+
+instance Pretty Transform where
+  pretty (Prepending t) = "prepending" <+> quote t
+  pretty (Appending t) = "appending" <+> quote t
+  pretty (NamingConvention ncd) = maybe "converting to a custom casing convention" pretty standardConvention
+   where
+    standardConventions :: [(NamingConventionData, Text)]
+    standardConventions =
+      map
+        (mapFst namingConventionData)
+        [ (SnakeCase, "snake_case")
+        , (ScreamingSnakeCase, "SCREAMING_SNAKE_CASE")
+        , (CamelCase, "camelCase")
+        , (StrictCamelCase, "camelCase (strict)")
+        , (PascalCase, "PascalCase")
+        , (StrictPascalCase, "PascalCase (strict)")
+        , (KebabCase, "kebab-case")
+        , (ScreamingKebabCase, "SCREAMING-KEBAB-CASE")
+        ]
+    standardConvention :: Maybe Text
+    standardConvention = lookup ncd standardConventions
