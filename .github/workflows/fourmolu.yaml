@@ -9,3 +9,5 @@ jobs:
       - uses: haskell-actions/run-fourmolu@v9
         with:
           version: "0.18.0.0"
+          pattern: |
+            !executable/test/haskell/layout/*.hs
