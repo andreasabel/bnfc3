@@ -36,7 +36,7 @@ instance Backend 'Haskell where
   renameDefine :: Rule
   renameDefine = R.idRule
   renameCategory :: Rule
-  renameCategory = R.idRule
+  renameCategory = R.modifyingAll (R.Prepending "Cat")
   parseOpts :: Parser HaskellBackendOptions
   parseOpts = haskellOptionsParser
   initState

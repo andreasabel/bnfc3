@@ -25,6 +25,7 @@ import Lens.Micro.TH (makeLenses)
 import BNFC.Abs (HasPosition (..))
 import BNFC.Abs qualified as A
 import BNFC.CF
+import BNFC.Check.Messages
 import BNFC.Check.Monad
 import BNFC.Prelude
 import BNFC.Types.Position
@@ -130,7 +131,7 @@ checkDef def =
   nop = return $ Just def
   keep = (Just def <$)
   skip = (Nothing <$)
-  failure p err = skip $ atPosition p $ recoverableError err
+  failure p err = skip $ atPosition p $ deferredError err
   panicStr = "position cannot be Nothing"
 
   -- Run a computation if definition wasn't dropped.
@@ -269,11 +270,11 @@ parseICat = \case
     asks (fmap wpThing . Map.lookup (Cat x)) >>= \case
       Nothing -> do
         case parseBuiltinCat x of
-          Nothing -> recoverableError $ UnknownCatName x
-          Just (Left i) -> recoverableError $ CoerceIdentCat i
-          Just (Right b) -> recoverableError $ CoerceBuiltinCat b
-      Just KToken {} -> recoverableError $ CoerceTokenCat x
-      Just KList {} -> recoverableError $ CoerceListCat x
+          Nothing -> deferredError $ UnknownCatName x
+          Just (Left i) -> deferredError $ CoerceIdentCat i
+          Just (Right b) -> deferredError $ CoerceBuiltinCat b
+      Just KToken {} -> deferredError $ CoerceTokenCat x
+      Just KList {} -> deferredError $ CoerceListCat x
       Just KRules {} -> return ()
     return $ CoerceCat x n
   c@(Cat x) ->
@@ -287,7 +288,7 @@ parseICat = \case
             Just (Left i) -> return $ IdentCat i
             Just (Right b) -> return $ BuiltinCat b
             Nothing -> do
-              recoverableError $ UnknownCatName x
+              deferredError $ UnknownCatName x
               return $ BaseCat x -- fallback
 
 -- * Trash

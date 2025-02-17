@@ -7,7 +7,6 @@ import BNFC.Prelude
 import BNFC.Types.Position
 import Data.Map qualified as Map
 
-import BNFC.Backend.Common.CF
 import BNFC.Backend.Common.StringUtils (escapeChars)
 
 -- * Types
@@ -87,7 +86,7 @@ printExp functor functorParam exp =
 printExp1 :: Exp -> String
 printExp1 = \case
   (App label _fType exps) ->
-    printLabelName label
+    fromJust (printLabelName label)
       ++ concatMap
         ( \e ->
             if isApp1 e
@@ -104,9 +103,9 @@ printExp2 :: String -> Exp -> String
 printExp2 functorParam = \case
   (App label fType exps) ->
     if isTokenType $ targetType fType
-      then printLabelName label
+      then fromJust $ printLabelName label
       else
-        printLabelName label
+        fromJust (printLabelName label)
           ++ " "
           ++ functorParam
           ++ concatMap

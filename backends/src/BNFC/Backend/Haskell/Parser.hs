@@ -9,7 +9,6 @@ import Data.List (intersperse)
 import Data.Map qualified as Map
 
 import BNFC.Backend.Common.AbstractSyntax
-import BNFC.Backend.Common.CF
 import BNFC.Backend.Common.StringUtils (escapeChars)
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.Haskell.CF

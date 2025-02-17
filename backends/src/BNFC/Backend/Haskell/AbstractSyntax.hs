@@ -10,7 +10,6 @@ import Data.List (intersperse)
 import Data.Map qualified as Map
 
 import BNFC.Backend.Common.AbstractSyntax
-import BNFC.Backend.Common.CF
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.Haskell.CF
 import BNFC.Backend.Haskell.Options
@@ -383,7 +382,7 @@ positionInstances rules posTokens functor =
    where
     instanceCase :: (Label, [Type]) -> Doc ()
     instanceCase (l, ts) =
-      fromString (printLabelName l)
+      fromString (fromJust $ printLabelName l)
         <+> "p"
         <+> if null ts
           then "-> p"
@@ -464,8 +463,8 @@ printConstructor usedBuiltins tokenNames functor label items =
   constructor :: Doc ()
   constructor =
     if functor
-      then fromString (printLabelName label) <+> "a"
-      else fromString $ printLabelName label
+      then fromString (fromJust $ printLabelName label) <+> "a"
+      else fromString . fromJust $ printLabelName label
   arguments :: [Doc ()]
   arguments = printArg <$> items
 

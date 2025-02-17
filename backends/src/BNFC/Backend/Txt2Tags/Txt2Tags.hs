@@ -12,7 +12,6 @@ import Data.List (intercalate, intersperse)
 import Data.List.Split (chunksOf)
 import Data.Map qualified as Map
 
-import BNFC.Backend.Common.CF
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.Latex.Latex (reservedWords)
 import BNFC.Backend.Txt2Tags.Options

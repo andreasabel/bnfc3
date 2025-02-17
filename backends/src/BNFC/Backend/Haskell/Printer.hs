@@ -13,7 +13,6 @@ import Data.List
 import Data.Map qualified as Map
 
 import BNFC.Backend.Common.AbstractSyntax
-import BNFC.Backend.Common.CF
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.Haskell.CF
 import BNFC.Backend.Haskell.Options
@@ -396,14 +395,14 @@ printCase absModule functor (label, (p, arhs)) = case label of
       | null (printArgs arhs) =
           if functor
             then
-              "prt i" <+> parens (absModule <> (fromString . printLabelName) label <+> "_")
+              "prt i" <+> parens (absModule <> (fromString . fromJust . printLabelName) label <+> "_")
             else
-              "prt i" <+> absModule <> (fromString . printLabelName) label
+              "prt i" <+> absModule <> (fromString . fromJust . printLabelName) label
       | functor =
           "prt i"
             <+> "("
             <> absModule
-            <> (fromString . printLabelName) label
+            <> (fromString . fromJust . printLabelName) label
             <+> "_"
             <+> hsep (printArgs arhs)
             <> ")"
@@ -411,7 +410,7 @@ printCase absModule functor (label, (p, arhs)) = case label of
           "prt i"
             <+> "("
             <> absModule
-            <> (fromString . printLabelName) label
+            <> (fromString . fromJust . printLabelName) label
             <+> hsep (printArgs arhs)
             <> ")"
   LDef _ -> panic "LDef labels should have been filtered out"

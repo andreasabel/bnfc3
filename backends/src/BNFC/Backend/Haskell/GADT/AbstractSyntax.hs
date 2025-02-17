@@ -9,7 +9,6 @@ import Data.List (intersperse)
 import Data.Map qualified as Map
 
 import BNFC.Backend.Common.AbstractSyntax
-import BNFC.Backend.Common.CF
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.Haskell.AbstractSyntax (printFunctions)
 import BNFC.Backend.Haskell.CF
@@ -248,7 +247,7 @@ printTree usedBuiltins tokenText astRules tokens =
    where
     printCase :: Constructor -> Doc ()
     printCase (l, (ts, _)) =
-      fromString (printLabelName l)
+      fromString (fromJust $ printLabelName l)
         <+> "::"
         <+> if null ts
           then "Tree" <+> fromString ("'" ++ printTypeName t ++ "_")
@@ -315,7 +314,7 @@ composInstances labelsArhss =
     printRhs (arg, _, _) = "f" <+> arg
 
     label :: Doc ()
-    label = fromString $ printLabelName l
+    label = fromString . fromJust $ printLabelName l
 
     args :: [Doc ()]
     args = printArgs arhs
@@ -371,7 +370,7 @@ showInstances labelsArhss tokens =
     printArg arg = "P.showChar ' ' . P.showsPrec 1" <+> arg
 
     label :: Doc ()
-    label = fromString $ printLabelName l
+    label = fromString . fromJust $ printLabelName l
 
     args :: [Doc ()]
     args = printArgs arhs
@@ -419,7 +418,7 @@ johnMajorEq labelsRhss tokens =
     eq :: Doc () -> Doc ()
     eq arg = arg <+> "==" <+> arg <> "_"
     label :: Doc ()
-    label = fromString $ printLabelName l
+    label = fromString . fromJust $ printLabelName l
     args :: [Doc ()]
     args = printArgs arhs
 
@@ -451,7 +450,7 @@ indexes labelsTypes tokNames =
   catArg :: (Label, [Type]) -> Doc ()
   catArg (l, ts) =
     parens
-      ( fromString (printLabelName l)
+      ( fromString (fromJust $ printLabelName l)
           <+> hsep (replicate (length ts) "_")
       )
 
@@ -495,7 +494,7 @@ compareSame labelsRhss tokens =
     comp arg = "P.compare" <+> arg <+> arg <> "_"
 
     label :: Doc ()
-    label = fromString $ printLabelName l
+    label = fromString . fromJust $ printLabelName l
 
     args :: [Doc ()]
     args = printArgs arhs

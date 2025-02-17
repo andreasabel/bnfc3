@@ -16,7 +16,6 @@ import BNFC.Backend.Agda.State
 import BNFC.Backend.Agda.Utilities.ReservedWords
 import BNFC.Backend.Agda.Utilities.Utils
 import BNFC.Backend.Common.AbstractSyntax
-import BNFC.Backend.Common.CF
 import BNFC.Backend.Common.NamedVariables
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.Haskell.AbstractSyntax (cf2abs)
@@ -306,7 +305,7 @@ prData' absName style agdaDataName hsDataName labelsItems =
     ]
  where
   labels :: [Doc ()]
-  labels = fromString . printLabelName . fst <$> labelsItems
+  labels = fromString . fromJust . printLabelName . fst <$> labelsItems
 
 -- | Pretty-print AST definition in Agda syntax.
 prettyData :: ConstructorStyle -> Doc () -> [(Label, [Type])] -> Doc ()
@@ -329,7 +328,7 @@ printCase style typeName (label, args) =
         <+> typeName
  where
   constructor :: Doc ()
-  constructor = fromString $ printLabelName $ lowerLabel label
+  constructor = fromString . fromJust $ printLabelName $ lowerLabel label
 
 printConstructorArgs :: ConstructorStyle -> [Type] -> Doc ()
 printConstructorArgs style args =

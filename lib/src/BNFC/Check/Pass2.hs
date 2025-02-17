@@ -12,6 +12,7 @@ import BNFC.Abs (HasPosition (..))
 import BNFC.Abs qualified as A
 import BNFC.CF
 import BNFC.Check.Expressions
+import BNFC.Check.Messages
 import BNFC.Check.Monad
 import BNFC.Check.Pass1
   ( Pass1 (..)
@@ -140,7 +141,7 @@ checkEntryPoints = do
     rules <- use lbnfParserRules
     -- traceShowM rules
     if Map.null rules
-      then recoverableError EmptyGrammar
+      then deferredError EmptyGrammar
       else do
         -- Find non-terminal defined first (least Position value of RuleLabel).
         -- ParserRules = Map Cat (Map RHS (WithPosition RuleLabel))
@@ -240,14 +241,14 @@ checkLabel (WithPosition p l) ft@(FunType t ts) = atPosition p $ do
   elemType k =
     case t of
       ListType s -> k s
-      BaseType {} -> False <$ do recoverableError $ InvalidListLabel t
+      BaseType {} -> False <$ do deferredError $ InvalidListLabel t
   notListType :: LabelName -> M () -> M Bool
   notListType f k =
     case t of
-      ListType {} -> False <$ do recoverableError $ InvalidListRule f
+      ListType {} -> False <$ do deferredError $ InvalidListRule f
       BaseType {} -> True <$ k
-  errorUnless :: Bool -> RecoverableError -> M Bool
-  errorUnless b err = b <$ do unless b $ recoverableError err
+  errorUnless :: Bool -> DeferredError -> M Bool
+  errorUnless b err = b <$ do unless b $ deferredError err
 
 -- | Check list rules for uniform indexing.
 --   This flags rules like @(:).  [Exp] ::= Exp1 [Exp]@.
@@ -289,7 +290,7 @@ addSig f pt@(WithPosition _ t) = do
             -- Tolerate duplicate labels with same type, e.g.
             -- @op@ in @test/check/examples/DefinedRules.cf@.
             Just (WithPosition p t') ->
-              unless (t == t') $ recoverableError $ DuplicateLabel f p
+              unless (t == t') $ deferredError $ DuplicateLabel f p
         )
 
 checkRHS :: A.RHS -> M ARHS
@@ -363,7 +364,7 @@ addRule p origin parseable cat l items = atPosition p $ do
     -- If the same RHS already exist, raise an error and skip this rule for the parser.
     use lbnfParserRules
       >>= ( lookupRHS cat rhs >.> \case
-              Just (WithPosition p' _) -> recoverableError $ DuplicateRHS p'
+              Just (WithPosition p' _) -> deferredError $ DuplicateRHS p'
               Nothing -> do
                 modifying lbnfParserRules
                   $ Map.insertWith (Map.unionWith $ panic panicRHS) cat
@@ -435,9 +436,9 @@ checkCoercions p (A.Identifier (_, x)) n = atPosition p $ do
   case c0 of
     ListCat {} -> panic "Identifier cannot resolve to ListCat"
     CoerceCat {} -> return () -- this has been flagged already in pass 1
-    Cat BuiltinCat {} -> recoverableError CoercionsOfBuiltinCat
-    Cat (IdentCat _) -> recoverableError CoercionsOfIdentCat
-    Cat TokenCat {} -> recoverableError CoercionsOfTokenCat
+    Cat BuiltinCat {} -> deferredError CoercionsOfBuiltinCat
+    Cat (IdentCat _) -> deferredError CoercionsOfIdentCat
+    Cat TokenCat {} -> deferredError CoercionsOfTokenCat
     Cat (BaseCat ident) -> do
       let c = CoerceCat ident
       mapM_ (\(cat, rhs) -> addRule p FromCoercions Parseable cat LWild rhs)
@@ -470,7 +471,7 @@ checkDefine p (A.Identifier (_, x0)) args exp = atPosition p $ do
   let x = fromMaybe panicEmptyIdentifier $ nonEmpty x0
   sig <- use lbnfSignature
   case Map.lookup x sig of
-    Nothing -> recoverableError IgnoringUndeclaredFunction
+    Nothing -> deferredError IgnoringUndeclaredFunction
     Just (WithPosition _ ft) -> do
       fun <- lift . lift $ checkFunction p sig x args exp ft
       modifying lbnfFunctions $ Map.insert x $ WithPosition p fun
@@ -482,7 +483,7 @@ addTokenDef pos (A.Identifier (_, x0)) posTok reg = atPosition pos $ do
   modifying lbnfTokenDefs $ Map.insert x $ WithPosition pos def
   addSig x (WithPosition pos (FunType (BaseType (TokenCat x)) [BaseType (BuiltinCat BString)]))
   unless (satisfiable regex) $ warn $ EmptyToken x regex
-  when (nullable regex) $ recoverableError $ NullableToken x regex
+  when (nullable regex) $ deferredError $ NullableToken x regex
  where
   regex = normRegex reg
   def =
@@ -510,7 +511,7 @@ addLayoutKeyword we others p s = atPosition p $ do
       -- If it is there, ignore it with a recoverable error.
       use others
         >>= ( Map.lookup kw >.> \case
-                Just pold -> recoverableError $ ConflictingUsesOfLayoutKeyword kw pold
+                Just pold -> deferredError $ ConflictingUsesOfLayoutKeyword kw pold
                 Nothing ->
                   -- Check that keyword is defined in the grammar, otherwise ignore.
                   use lbnfKeywords
@@ -545,4 +546,4 @@ addBlockComment p s1 s2 = atPosition p
     (Nothing, Nothing) -> warn IgnoringEmptyBlockComment
     -- If one of the delimiters is null, this is a more harmful situation,
     -- we opt for an error here instead of a warning.
-    _ -> recoverableError IllformedBlockComment
+    _ -> deferredError IllformedBlockComment

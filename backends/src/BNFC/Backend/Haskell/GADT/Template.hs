@@ -9,7 +9,6 @@ import BNFC.Prelude
 import Data.List (intersperse)
 
 import BNFC.Backend.Common.AbstractSyntax
-import BNFC.Backend.Common.CF
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State
@@ -130,7 +129,7 @@ printTransTree absName lablesArhss =
       ]
    where
     label :: Doc ()
-    label = fromString $ printLabelName l
+    label = fromString . fromJust $ printLabelName l
     args :: [Doc ()]
     args = printArgs arhs
 
@@ -198,7 +197,7 @@ printCase absName functor (l, arhs) =
       hsep
         [ fromString absName
             <> dot
-            <> fromString (printLabelName l)
+            <> fromString (fromJust $ printLabelName l)
             <+> "_"
             <+> if null args then "-> failure x" else hsep args <+> "-> failure x"
         ]
@@ -206,7 +205,7 @@ printCase absName functor (l, arhs) =
       hsep
         [ fromString absName
             <> dot
-            <> fromString (printLabelName l)
+            <> fromString (fromJust $ printLabelName l)
             <+> if null args then "-> failure x" else hsep args <+> "-> failure x"
         ]
  where

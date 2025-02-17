@@ -6,7 +6,7 @@ import BNFC.Check
 import BNFC.Par (myLexer, pGrammar)
 import BNFC.Prelude
 import Options.Applicative
-import System.Exit (die, exitFailure)
+import System.Exit (die)
 
 newtype CheckOptions = CheckOptions
   { file :: FilePath
@@ -27,7 +27,9 @@ parseCheckOptions = CheckOptions <$> oInput
 runCheck :: CheckOptions -> IO CheckResult
 runCheck opts = do
   file <- parseFile $ file opts
-  let (warnings, errs, eitherLbnf) = checkGrammarNoBackend file
+  let (messages, eitherLbnf) = checkGrammarNoBackend file
+      warnings = checkWarnings messages
+      errs = checkDeferredErrors messages
   putStrLn "Checking grammar file..."
   if null warnings
     then

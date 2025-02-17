@@ -18,6 +18,10 @@ orElse :: Maybe a -> a -> a
 orElse Nothing = id
 orElse (Just x) = const x
 
+toMaybe :: Bool -> a -> Maybe a
+toMaybe True a = Just a
+toMaybe False _ = Nothing
+
 -- | Blackbird (B1) combinator. Function composition in which
 --   the second function is of arity 2.
 comp2 :: (c -> d) -> (a -> b -> c) -> a -> b -> d

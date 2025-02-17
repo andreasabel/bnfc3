@@ -71,6 +71,11 @@ runSpecialized
 runSpecialized compileOpts grammar backendOpts = runWriter $ do
   output $ unwords ["Checking", grammarFile]
   ruler2
+  unless (null infos) $ do
+    output "Informative messages:"
+    ruler
+    tell $ showError <$> infos
+    ruler
   unless (null warns) $ do
     output "Warnings"
     ruler
@@ -103,7 +108,10 @@ runSpecialized compileOpts grammar backendOpts = runWriter $ do
   output s = tell [s]
   ruler = output $ replicate 70 '-'
   ruler2 = output $ replicate 70 '='
-  (warns, errs, eitherLBNF) = checkGrammar @b compileOpts backendOpts grammar
+  (messages, eitherLBNF) = checkGrammar @b compileOpts backendOpts grammar
+  warns = checkWarnings messages
+  errs = checkDeferredErrors messages
+  infos = checkInformative messages
   grammarFile = optInput compileOpts
   showError err = concat [grammarFile, ":", show $ pretty err]
 
@@ -172,7 +180,9 @@ runBnfcGrammarNoBackendCheck grammar compileOpts backend = runWriter $ do
       failReturn
  where
   failReturn = return (Nothing, outputDir)
-  (warns, errs, eitherLBNF) = checkGrammarNoBackend grammar
+  (messages, eitherLBNF) = checkGrammarNoBackend grammar
+  warns = checkWarnings messages
+  errs = checkDeferredErrors messages
   output s = tell [s]
   ruler = output $ replicate 70 '-'
   ruler2 = output $ replicate 70 '='

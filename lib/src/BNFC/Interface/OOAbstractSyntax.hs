@@ -2,11 +2,8 @@ module BNFC.Interface.OOAbstractSyntax where
 
 import Data.Map qualified as Map
 
--- import BNFC.Backend.Common.CF
 import BNFC.CF
 import BNFC.Prelude
-import BNFC.Types.Position
-import BNFC.Utils.CFUtils
 
 -- data structured used to generated abstract syntax
 data Abs = Abs

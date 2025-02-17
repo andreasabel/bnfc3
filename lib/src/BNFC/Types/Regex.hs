@@ -496,7 +496,7 @@ mkRegMultilineComment begin end = joinSteps (rSeqs (RChar . cChar <$> begin)) al
         toStart =
           joinSteps
             ( RChar (CC CAny)
-                `RMinus` rAlts (RChar (cChar x) : map (RChar . cChar . fst) possibilities)
+                `rMinus` rAlts (RChar (cChar x) : map (RChar . cChar . fst) possibilities)
             )
             steps
         -- Adding a possiblity on top of the existing ones.

@@ -7,7 +7,6 @@ import BNFC.Prelude
 import Data.List (foldl')
 import Data.Map qualified as Map
 
-import BNFC.Backend.Common.CF
 import BNFC.Backend.Common.StringUtils
 import BNFC.Backend.Haskell.CF
 import BNFC.Backend.Haskell.Options

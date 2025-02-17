@@ -2,7 +2,6 @@ module BNFC.Main (bnfc, bnfcArgs, module X) where
 
 -- (Options (..), getOptInput, getOptInputGo, isDryRun, options')
 
-import BNFC.Interface
 import BNFC.Prelude
 import System.Environment (getArgs)
 

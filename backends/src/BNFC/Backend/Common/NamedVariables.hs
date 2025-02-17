@@ -9,8 +9,6 @@ import BNFC.Types.Position
 import Control.Arrow (left)
 import Data.Map qualified as Map
 
-import BNFC.Backend.Common.CF
-
 type IVar = (String, Int)
 
 -- The type of an instance variable

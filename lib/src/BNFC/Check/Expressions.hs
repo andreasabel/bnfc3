@@ -12,6 +12,7 @@ import Lens.Micro.TH (makeLensesFor)
 import BNFC.Abs (HasPosition (..))
 import BNFC.Abs qualified as A
 import BNFC.CF
+import BNFC.Check.Messages
 import BNFC.Check.Monad
 import BNFC.Prelude
 import BNFC.Types.Position
@@ -52,7 +53,7 @@ checkParameters = curry $ \case
   (a : as, []) ->
     [] <$ do
       atPosition (hasPosition a)
-        $ recoverableError
+        $ deferredError
         $ DroppingSpuriousParameters
         $ a
         :| as
@@ -63,7 +64,7 @@ checkParameters = curry $ \case
     p <- fmap (\(Position l c) -> (l, c)) <$> askPosition
     let xs = [1 .. length ts] <&> \n -> '_' :| show n
         dummies = map (A.Arg p . A.Identifier . (fromMaybe panicPositionNothing p,) . toList) xs
-    recoverableError $ NotEnoughParameters $ List1.fromList xs
+    deferredError $ NotEnoughParameters $ List1.fromList xs
     checkParameters dummies ts
 
   -- Check the first parameter against the first type.
@@ -86,8 +87,8 @@ checkParameters = curry $ \case
 checkExps :: LabelName -> [Type] -> [A.Exp] -> ReaderT Env Check [Exp]
 checkExps x = curry $ \case
   ([], []) -> return []
-  ([], e : es) -> [] <$ do recoverableError $ DroppingSpuriousArguments x $ e :| es
-  (t : ts, []) -> [] <$ do recoverableError $ MissingArguments x $ t :| ts
+  ([], e : es) -> [] <$ do deferredError $ DroppingSpuriousArguments x $ e :| es
+  (t : ts, []) -> [] <$ do deferredError $ MissingArguments x $ t :| ts
   (t : ts, e : es) -> (:) <$> checkExp t e <*> checkExps x ts es
 
 -- | Check an LBNF expression against the given type and return the
@@ -107,7 +108,7 @@ checkExp t = \case
       Nothing -> do
         ft@(FunType t' ts) <- lookupSig x
         -- If this is a proper function type, then we are missing arguments
-        mapM_ (recoverableError . MissingArguments x) $ nonEmpty ts
+        mapM_ (deferredError . MissingArguments x) $ nonEmpty ts
         inferred t' $> App (labelFromIdentifier x) ft []
   A.Cons p0 e0 es0 -> atPosition p0 $ do
     elemType $ \s -> do
@@ -124,12 +125,12 @@ checkExp t = \case
   -- Match inferred type against ascribed type.
   inferred t'
     | t == t' = return ()
-    | otherwise = recoverableError $ ExpectedVsInferredType t t'
+    | otherwise = deferredError $ ExpectedVsInferredType t t'
   -- Check whether the ascribed type is a list type.
   elemType k =
     case t of
       ListType s -> k s
-      BaseType {} -> fatalError $ ListsDontInhabitType t
+      BaseType {} -> instantError $ ListsDontInhabitType t
   -- List constructors
   nil = App LNil (FunType t []) []
   -- Precondition to cons: t == ListT s
@@ -138,7 +139,7 @@ checkExp t = \case
   lookupCxt x = Map.lookup x <$> view envContext
   lookupSig x = do
     (Map.lookup x <$> view envSignature) >>= \case
-      Nothing -> fatalError $ UndefinedLabel x
+      Nothing -> instantError $ UndefinedLabel x
       Just (WithPosition _ ft) -> return ft
 
   -- If a label applied to arguments is one of the parameters,

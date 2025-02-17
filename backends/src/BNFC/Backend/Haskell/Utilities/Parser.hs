@@ -24,8 +24,6 @@ import BNFC.Prelude
   , (<+>)
   )
 
-import BNFC.Backend.Common.CF
-
 tokenName :: Doc ()
 tokenName = "Token"
 

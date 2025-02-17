@@ -1,6 +1,8 @@
-module BNFC.Utils.CFUtils where
+module BNFC.CF.Utils where
 
-import BNFC.CF
+import Data.Map qualified as Map
+
+import BNFC.CF.CF
 import BNFC.Prelude
 import BNFC.Types.Position
 
@@ -12,21 +14,21 @@ import BNFC.Types.Position
 
 ---------------------------------------------------------------------------
 
--- | is @Cat@ coerced?
+-- | Is @Cat@ coerced?
 isCatCoerced :: Cat -> Bool
 isCatCoerced = \case
   (Cat _) -> False
   (ListCat _) -> False
   (CoerceCat _ _) -> True
 
--- | is @Cat@ list category?
+-- | Is @Cat@ list category?
 isCatList :: Cat -> Bool
 isCatList = \case
   (Cat _) -> False
   (ListCat _) -> True
   (CoerceCat _ _) -> False
 
--- | is @Cat@ between used builtins.
+-- | Is @Cat@ between used builtins?
 isCatBuiltin :: Cat -> Bool
 isCatBuiltin = \case
   (Cat bcat) -> case bcat of
@@ -37,7 +39,7 @@ isCatBuiltin = \case
   (ListCat c) -> isCatBuiltin c
   (CoerceCat _ _) -> False
 
--- Is a @BaseCat@ a builtin category.
+-- | Is a @BaseCat@ a builtin category?
 isBuiltin :: BaseCat -> Bool
 isBuiltin = \case
   BuiltinCat _ -> True
@@ -45,7 +47,7 @@ isBuiltin = \case
   TokenCat _ -> False
   BaseCat _ -> False
 
--- Is a @BaseCat@ an identifier.
+-- | Is a @BaseCat@ an identifier?
 isIdentifier :: BaseCat -> Bool
 isIdentifier = \case
   BuiltinCat _ -> False
@@ -53,13 +55,14 @@ isIdentifier = \case
   TokenCat _ -> False
   BaseCat _ -> False
 
--- Is a @BaseCat@ a token category.
+-- | Is a @BaseCat@ a token category?
 isToken :: BaseCat -> Bool
 isToken = \case
   BuiltinCat _ -> False
   IdentCat _ -> False
   TokenCat _ -> True
   BaseCat _ -> False
+
 -- ** Printing categories
 
 ------------------------------------------------------------------------
@@ -122,7 +125,7 @@ isList = \case
   LCons -> True
   LSg -> True
 
--- Will the @Label@ be used to print the AST ?
+-- | Will the @Label@ be used to print the AST ?
 isALabel :: Label -> Bool
 isALabel = \case
   LId _ -> True
@@ -132,7 +135,7 @@ isALabel = \case
   LCons -> False
   LSg -> False
 
--- Will the @Label@ be used to print the pretty printer ?
+-- | Will the @Label@ be used to print the pretty printer ?
 isPLabel :: Label -> Bool
 isPLabel = \case
   LId _ -> True
@@ -141,6 +144,7 @@ isPLabel = \case
   LNil -> True
   LCons -> True
   LSg -> True
+
 -- ** Printing labels
 
 ---------------------------------------------------------------------------
@@ -174,18 +178,39 @@ isItemListCat (NTerminal cat) = case cat of
 isItemBuiltin :: Item' a -> Bool
 isItemBuiltin (Terminal _) = False
 isItemBuiltin (NTerminal cat) = isCatBuiltin cat
--- ** Token definitions
+
+-- ** Layouts.
+
+-- This function doesn't check for layout stop since a layout stop can not
+-- occur without a layout start. This is checked in the checks performed before
+-- the state initialization.
+
+-- | Does the LBNF file use layout syntax?
+layoutsAreUsed :: LBNF -> Bool
+layoutsAreUsed lbnf =
+  isJust (_lbnfLayoutTop lbnf)
+    || not (Map.null (_lbnfLayoutStart lbnf))
+
+-- ** Tokens
 
 ---------------------------------------------------------------------------
 
--- | does a token definition contain a no position token.
+-- | Is the (with-position) token a non-positional token?
 isNoPositionToken :: WithPosition TokenDef -> Bool
 isNoPositionToken def = positionToken (wpThing def) == NoPositionToken
 
--- | does a token definition contain (with position) a position token.
+-- | Does the LBNF grammar contain any non-positional tokens?
+hasNoPositionToken :: LBNF -> Bool
+hasNoPositionToken = any isNoPositionToken . Map.elems . _lbnfTokenDefs
+
+-- | Is the (with-position) token a positional token?
 isPositionToken :: WithPosition TokenDef -> Bool
 isPositionToken def = positionToken (wpThing def) == PositionToken
 
--- | does a token definition contain a position token.
+-- | Does the LBNF grammar contain any positional tokens?
+hasPositionToken :: LBNF -> Bool
+hasPositionToken = any isPositionToken . Map.elems . _lbnfTokenDefs
+
+-- | Is the token a positional token?
 isPosToken :: TokenDef -> Bool
 isPosToken def = positionToken def == PositionToken

@@ -10,7 +10,6 @@ import BNFC.Prelude
 import Data.List (intersperse)
 import Data.Map qualified as Map
 
-import BNFC.Backend.Common.CF
 import BNFC.Backend.Haskell.Utilities.ReservedWords
 
 ---------------------------------------------------------------------------

@@ -5,28 +5,13 @@
 -- | Backend-specific checking
 module BNFC.Check.Backend where
 
-import Control.Monad.Extra (mapMaybeM)
 import Data.Map qualified as Map
 import Data.Set qualified as Set
 
 import BNFC.CF
+import BNFC.Check.Messages
 import BNFC.Check.Monad
 import BNFC.Interface
-import BNFC.Interface
-  ( Backend (features)
-  , BackendEnv (BackendEnv, envBackendOpts, envCompileOpts, envLbnf)
-  , BackendOptions
-  , BackendState
-  , Feature (..)
-  , checkFeature
-  , features
-  , getFeature
-  , initState
-  , renameCategory
-  , renameDefine
-  , renameLabel
-  , runBackendExec
-  )
 import BNFC.Prelude
 import BNFC.Types.Position
 import BNFC.Types.Regex (hasRMinus)
@@ -49,7 +34,7 @@ checkLBNF globalOpts backendOpts lbnf = do
   let env = BackendEnv {envLbnf = lbnf, envCompileOpts = globalOpts, envBackendOpts = backendOpts}
       resultState = runExcept $ initState @b env
   initialState <- case resultState of
-    Left err -> fatalError (BackendInitFailed err)
+    Left err -> instantError (BackendInitFailed err)
     Right s -> pure s
   newState <- checkFeatures @b globalOpts backendOpts initialState renamed
   pure (renamed, newState)
@@ -69,13 +54,10 @@ checkFeatures co bo state lbnf = do
   supportGate DuplicateNames catLabelCollide state
     >>= supportGate LayoutSyntax (layoutsAreUsed lbnf)
     >>= supportGate Makefile (optMakeFile co)
-    >>= supportGate PositionTokens hasPosToken
+    >>= supportGate PositionTokens (hasPositionToken lbnf)
     >>= supportGate RegexMinus hasRegexMinus
  where
   hasRegexMinus = any (hasRMinus . regexToken . wpThing) $ Map.elems (_lbnfTokenDefs lbnf)
-
-  hasPosToken :: Bool
-  hasPosToken = any ((== PositionToken) . positionToken) . map wpThing . Map.elems $ _lbnfTokenDefs lbnf
 
   catLabelCollide :: Bool
   catLabelCollide = not . Set.null $ Set.intersection labels cats
@@ -101,7 +83,7 @@ checkFeatures co bo state lbnf = do
     let (result, newSt, _logs) = runBackendExec @b support env st
     if result
       then return newSt
-      else recoverableError (FeatureNotSupported feat) >> return newSt
+      else deferredError (FeatureNotSupported feat) >> return newSt
    where
     env = BackendEnv {envLbnf = lbnf, envCompileOpts = co, envBackendOpts = bo}
 
@@ -156,38 +138,53 @@ renameDefines rule lbnf = toRename rule defines DefineRename >>= foldM folderLab
     define (LDef n) = Just (fromString1 n)
     define _ = Nothing
 
+data ToRename = ToRename {trFrom :: Text1, trTo :: Text1, firstSeen :: Position}
+
+instance Eq ToRename where
+  ToRename a1 b1 _ == ToRename a2 b2 _ = a1 == a2 && b1 == b2
+
+instance Ord ToRename where
+  compare (ToRename a1 b1 _) (ToRename a2 b2 _) = compare (a1, b1) (a2, b2)
+
 -- | Checks what items needs renaming according to a given rule
 toRename
   :: Rule
   -- ^ The renaming rule
   -> [WithPosition Text1]
   -- ^ The items to possibly rename
-  -> (Text1 -> Text1 -> Warning)
+  -> (Text1 -> Text1 -> Informative)
   -- ^ Function generating a warning for items to rename
-  -> Check [(WithPosition Text1, Text1)]
+  -> Check (Set ToRename)
   -- ^ The final list of what to rename with what, or an error if a name was rejected
-toRename rule items warning = flip mapMaybeM items $ \item -> case decide rule (wpThing item) of
-  Unchanged -> pure Nothing
-  Changed new ->
-    atPosition (wpPos item) (warn (warning (wpThing item) new))
-      >> pure (Just (item, new))
-  Rejected -> atPosition (wpPos item) (fatalError (RejectedName item))
+toRename rule items infoFn = foldM checkRule Set.empty items >>=/ logInfo
+ where
+  logInfo :: Set ToRename -> Check ()
+  logInfo = mapM_ $ \(ToRename from to pos) -> atPosition pos (info (infoFn from to))
 
-folderCat :: LBNF -> (WithPosition Text1, Text1) -> Check LBNF
+  checkRule :: Set ToRename -> WithPosition Text1 -> Check (Set ToRename)
+  checkRule set (WithPosition position name) = case decide rule name of
+    Changed new ->
+      let tr = ToRename {trFrom = name, trTo = new, firstSeen = position}
+       in pure $ Set.insert tr set
+    Unchanged -> pure set
+    Rejected -> atPosition position (deferredError (RejectedName name)) >> pure set
+
+folderCat :: LBNF -> ToRename -> Check LBNF
 folderCat = folder renameCat
 
-folderLabel :: LBNF -> (WithPosition Text1, Text1) -> Check LBNF
+folderLabel :: LBNF -> ToRename -> Check LBNF
 folderLabel = folder renameLabelAndDefine
 
 -- | Foldable version of @renameLabelAndDefine@/@renameCategory@. Takes LBNF data together with
 -- what to rename, and to what, runs @renameLabelAndDefine@ on it and returns
 -- the new LBNF data.
-folder :: (Text1 -> Text1 -> LBNF -> LBNF) -> LBNF -> (WithPosition Text1, Text1) -> Check LBNF
-folder f bnf (oldName, newName) = do
+folder :: (Text1 -> Text1 -> LBNF -> LBNF) -> LBNF -> ToRename -> Check LBNF
+folder f bnf (ToRename {trFrom = oldName, trTo = newName, firstSeen = pos}) =
   case Map.lookup (toString1 newName) (_lbnfSignature bnf) of
-    Just (WithPosition pos _) -> fatalError (RenamingCollides oldName (WithPosition pos newName))
-    Nothing -> pure ()
-  pure $ f (wpThing oldName) newName bnf
+    Just (WithPosition collisionPoint _) ->
+      atPosition pos (deferredError (RenamingCollides oldName (WithPosition collisionPoint newName)))
+        >> pure bnf
+    Nothing -> pure $ f oldName newName bnf
 
 extractLabel
   :: (Label -> Maybe a) -> WithPosition RuleLabel -> Maybe (WithPosition a)

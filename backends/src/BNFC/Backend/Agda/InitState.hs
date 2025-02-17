@@ -9,7 +9,6 @@ import BNFC.Backend.Agda.Options
 import BNFC.Backend.Agda.State
 import BNFC.Backend.Agda.Utilities.ReservedWords
 import BNFC.Backend.Agda.Utilities.Utils (AgdaConstraint)
-import BNFC.Backend.Common.CF
 import BNFC.Backend.Haskell.InitState
 import BNFC.Backend.Haskell.Utilities.InitState
 
@@ -65,4 +64,4 @@ filterLabelsAgdaAST
   -> [(Label, [Type])]
   -> [(Label, [Type])]
 filterLabelsAgdaAST fNames =
-  filter (\(l, _) -> isALabel l && notElem (printLabelName l) fNames)
+  filter (\(l, _) -> isALabel l && any (flip notElem fNames) (printLabelName l))

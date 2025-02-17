@@ -5,8 +5,6 @@ import BNFC.CF
 import BNFC.Prelude
 import Data.Map qualified as Map
 
-import BNFC.Backend.Common.CF
-
 -- | The abstract syntax is given by a list of types and their 'Constructor's.
 type AST = [(Type, [Constructor])]
 
@@ -44,7 +42,7 @@ filterLabelsAST
   -> [(Label, ([Type], (Integer, ARHS)))]
   -> [(Label, ([Type], (Integer, ARHS)))]
 filterLabelsAST fNames =
-  filter (\(l, _) -> isALabel l && notElem (printLabelName l) fNames)
+  filter (\(l, _) -> isALabel l && any (flip notElem fNames) (printLabelName l))
 
 -- | Filter @Label@s that will be printed in the Pretty printer.
 filterLabelsPrinter
@@ -52,7 +50,7 @@ filterLabelsPrinter
   -> [(Label, ([Type], (Integer, ARHS)))]
   -> [(Label, ([Type], (Integer, ARHS)))]
 filterLabelsPrinter fNames =
-  filter (\(l, _) -> isPLabel l && notElem (printLabelName l) fNames)
+  filter (\(l, _) -> isPLabel l && any (flip notElem fNames) (printLabelName l))
 
 -- | Filter AST rules.
 filterASTRules :: LBNF -> AST -> AST

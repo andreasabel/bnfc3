@@ -10,7 +10,7 @@ import BNFC.Types.Regex
 import Control.Monad.Writer (execWriter)
 import Data.List qualified as List
 import Data.Map qualified as Map
-import Data.String.Interpolate (i, __i)
+import Data.String.Interpolate (i, __i, __i'L)
 import Data.Text qualified as Text
 
 import BNFC.Backend.Rust.Options
@@ -170,34 +170,34 @@ generateCallbacksMod = do
   lbnf <- asks envLbnf
   opts <- asks envBackendOpts
   let fns = generateBuiltins (intRepr opts) (floatRepr opts) lbnf
+  let super :: Text = if (hasPositionToken lbnf) then "{Token, Position}" else "Token"
+  let body = mconcat $ List.intersperse ("\n    " :: Text) fns
   return
     $ if null fns
       then ""
       else
-        mconcat $ List.intersperse ("\n" :: Text) (prelude : (fns <> [postlude]))
- where
-  prelude :: Text
-  prelude =
-    [__i|
-    mod callbacks {
-        use super::Token;
-        use logos::Lexer;
+        [__i|
+      mod callbacks {
+          use super::#{super};
+          use logos::Lexer;
+        
+          #{body}
+      }
     |]
-  postlude :: Text
-  postlude = "}"
 
 generateBuiltins :: IntRepr -> FloatRepr -> LBNF -> [Text]
-generateBuiltins intRepr floatRepr lbnf = catMaybes usedCbs
+generateBuiltins intRepr floatRepr lbnf = concat . map (Text.split (== '\n')) $ (catMaybes usedCbs)
  where
   builtins :: [BuiltinCat]
   builtins = Map.keys (_lbnfParserBuiltins lbnf)
 
   ifBuiltin :: BuiltinCat -> Text -> Maybe Text
-  ifBuiltin cat text = if cat `elem` builtins then Just text else Nothing
+  ifBuiltin cat = toMaybe (cat `elem` builtins)
 
   usedCbs :: [Maybe Text]
   usedCbs =
-    [ if null (_lbnfTokenDefs lbnf) then Nothing else Just customCb
+    [ toMaybe (hasNoPositionToken lbnf) customCb
+    , toMaybe (hasPositionToken lbnf) customCbPos
     , ifBuiltin BChar charCb
     , ifBuiltin BDouble doubCb
     , ifBuiltin BInteger intCb
@@ -207,19 +207,27 @@ generateBuiltins intRepr floatRepr lbnf = catMaybes usedCbs
 
   customCb :: Text
   customCb =
-    [i|
+    [__i|
     pub(super) fn custom_cb(lex: &mut Lexer<Token>) -> String {
         lex.slice().to_owned()
     }
   |]
 
+  customCbPos :: Text
+  customCbPos =
+    [__i|
+    pub(super) fn custom_cb(lex: &mut Lexer<Token>) -> (Position, String) {
+        (lex.span(), lex.slice().to_owned())
+    }
+  |]
+
   charCb :: Text
   charCb =
-    [i|
+    [__i|
     pub(super) fn char_cb(lex: &mut Lexer<Token>) -> char {
         let slice = &lex.slice()[1..];
         let fst = slice.chars().nth(0).unwrap();
-        if fst == '\\' {
+        if fst == '\\\\' {
             handle_escape(slice.chars().nth(1).unwrap())
         } else {
             fst
@@ -229,7 +237,7 @@ generateBuiltins intRepr floatRepr lbnf = catMaybes usedCbs
 
   stringCb :: Text
   stringCb =
-    [i|
+    [__i|
     pub(super) fn str_cb(lex: &mut Lexer<Token>) -> String {
         let slice = lex.slice();
         let slice = &slice[1..slice.len() - 1];
@@ -242,7 +250,7 @@ generateBuiltins intRepr floatRepr lbnf = catMaybes usedCbs
             if last_escape {
                 last_escape = false;
                 return Some(handle_escape(c));
-            } else if c == '\\' {
+            } else if c == '\\\\' {
                 last_escape = true;
                 return None;
             } else {
@@ -254,7 +262,7 @@ generateBuiltins intRepr floatRepr lbnf = catMaybes usedCbs
 
   intCb :: Text
   intCb =
-    [i|
+    [__i|
     pub(super) fn integer_cb(lex: &mut Lexer<Token>) -> #{show intRepr} {
         lex.slice().parse().unwrap()
     }
@@ -262,7 +270,7 @@ generateBuiltins intRepr floatRepr lbnf = catMaybes usedCbs
 
   doubCb :: Text
   doubCb =
-    [i|
+    [__i|
     pub(super) fn double_cb(lex: &mut Lexer<Token>) -> #{show floatRepr} {
         lex.slice().parse().unwrap()
     }
@@ -270,7 +278,7 @@ generateBuiltins intRepr floatRepr lbnf = catMaybes usedCbs
 
   handleEscape :: Text
   handleEscape =
-    [i|
+    [__i|
     fn handle_escape(c: char) -> char {
         match c {
             'r' => '\\r',

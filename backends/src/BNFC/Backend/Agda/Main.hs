@@ -11,7 +11,6 @@ import Data.Map qualified as Map
 import BNFC.Backend.Agda.Options
 import BNFC.Backend.Agda.State
 import BNFC.Backend.Agda.Utilities.Utils (AgdaConstraint)
-import BNFC.Backend.Common.CF
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.Haskell.Utilities.Utils
 
