@@ -3,12 +3,13 @@
 module Main where
 
 import BNFC.Interface (FileContents (..))
-import BNFC.Main (CommandResult (CompileResult), CompileResult (..), bnfcArgsSilent)
 import BNFC.Prelude
 import Data.ByteString.Lazy.UTF8 as BS (ByteString, fromString)
-import Paths_BNFC3 (getDataDir)
 import Test.Tasty
 import Test.Tasty.Golden
+
+import BNFC.Main (CommandResult (CompileResult), CompileResult (..), bnfcArgsSilent)
+import Paths_BNFC3 (getDataDir)
 
 main :: IO ()
 main = do

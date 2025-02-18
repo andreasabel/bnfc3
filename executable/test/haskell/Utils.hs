@@ -1,11 +1,12 @@
 module Utils where
 
 import BNFC.Interface (FileContents (..))
-import BNFC.Main (CommandResult (CompileResult), CompileResult (..), bnfcArgsSilent)
 import BNFC.Prelude
 import Data.ByteString.Lazy.UTF8 as BS (ByteString, fromString)
 import Test.Tasty (TestTree)
 import Test.Tasty.Golden
+
+import BNFC.Main (CommandResult (CompileResult), CompileResult (..), bnfcArgsSilent)
 
 -- | Check file produced by action against golden file.
 checkFile
