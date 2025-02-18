@@ -31,8 +31,7 @@ handleCheckResult :: Monad m => FilePath -> CheckResult a -> CommandT m (Maybe a
 handleCheckResult file res = do
   let informative = getCheckInformative res
   if null informative
-    then
-      ruler >> output "No info messages"
+    then pure ()
     else do
       ruler2
       output "Messages:"
@@ -40,8 +39,7 @@ handleCheckResult file res = do
 
   let warnings = getCheckWarnings res
   if null warnings
-    then
-      ruler >> output "No warnings"
+    then pure ()
     else do
       ruler2
       output "Warnings:"

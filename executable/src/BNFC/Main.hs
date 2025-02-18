@@ -1,6 +1,4 @@
-module BNFC.Main (bnfc, bnfcArgs, module X) where
-
--- (Options (..), getOptInput, getOptInputGo, isDryRun, options')
+module BNFC.Main (bnfc, bnfcArgs, bnfcArgsSilent, module X) where
 
 import BNFC.Prelude
 import Data.Text.IO qualified as T
@@ -11,8 +9,6 @@ import Commands.Check as X (CheckCmdResult, runCheck)
 import Commands.Compile as X (CompileResult, runCompile)
 import Commands.List as X (ListResult, runList)
 import Options
-
--- type Err = Either String
 
 -- | BNFC main.
 bnfc :: IO ()
