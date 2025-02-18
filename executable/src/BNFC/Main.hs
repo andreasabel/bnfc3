@@ -6,7 +6,7 @@ import System.Environment (getArgs)
 
 import Commands as X (Command (..), CommandResult (..))
 import Commands.Check as X (CheckCmdResult, runCheck)
-import Commands.Compile as X (CompileResult, runCompile)
+import Commands.Compile as X (CompileResult (..), runCompile)
 import Commands.List as X (ListResult, runList)
 import Options
 

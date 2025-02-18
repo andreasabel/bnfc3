@@ -1,7 +1,7 @@
 {-# LANGUAGE AllowAmbiguousTypes #-}
 {-# LANGUAGE DataKinds #-}
 
-module Commands.Compile (module X, runCompile, runCompileResults, CompileResult) where
+module Commands.Compile (module X, runCompile, runCompileResults, CompileResult (..)) where
 
 import BNFC.Abs (Grammar)
 import BNFC.Backends
@@ -17,10 +17,10 @@ import Commands.Compile.Options qualified as X
 import Commands.Utils
 import Write
 
-data CompileResult = CompileResult {compileOutputs :: Maybe FileOutputs, compileDir :: Maybe FilePath}
+data CompileResult = CR {compileOutputs :: Maybe FileOutputs, compileDir :: Maybe FilePath}
 
 noCompileResult :: CompileResult
-noCompileResult = CompileResult Nothing Nothing
+noCompileResult = CR Nothing Nothing
 
 runCompile :: CompileOptions -> BackendCommand -> IO (CompileResult, [Text])
 runCompile compileOpts backend = runCompileResults compileOpts backend
@@ -88,7 +88,7 @@ runSpecialized compileOpts grammar backendOpts = do
           output "Check complete. Running backend..."
           let env = BackendEnv {envLbnf = lbnf, envCompileOpts = compileOpts, envBackendOpts = backendOpts}
               files = runBackend @b env st
-          return $ CompileResult (Just files) (optOutDir compileOpts)
+          return $ CR (Just files) (optOutDir compileOpts)
  where
   inputFile = optInput compileOpts
 
@@ -143,7 +143,7 @@ runBnfcGrammarNoBackendCheck grammar compileOpts backend = do
                     output (pack fatal)
                     pure noCompileResult
                   Right files -> do
-                    return $ CompileResult (Just files) (optOutDir compileOpts)
+                    return $ CR (Just files) (optOutDir compileOpts)
               )
 
 -- | Write to files.

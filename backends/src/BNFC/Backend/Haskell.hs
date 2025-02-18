@@ -32,13 +32,15 @@ instance Backend 'Haskell where
       , kind = [Parser, Lexer]
       }
   renameLabel :: Rule
-  -- renameLabel = R.idRule
-  renameLabel = R.modifyingAll (R.Prepending "Lab")
+  renameLabel = R.idRule
+
+  -- renameLabel = R.modifyingAll (R.Prepending "Lab")
   renameDefine :: Rule
   renameDefine = R.idRule
   renameCategory :: Rule
-  -- renameCategory = R.idRule
-  renameCategory = R.modifyingAll (R.Prepending "Cat")
+  renameCategory = R.idRule
+
+  -- renameCategory = R.modifyingAll (R.Prepending "Cat")
 
   parseOpts :: Parser HaskellBackendOptions
   parseOpts = haskellOptionsParser
