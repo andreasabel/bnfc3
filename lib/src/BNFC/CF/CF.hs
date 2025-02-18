@@ -530,7 +530,7 @@ getCatPrec = \case
 ---------------------------------------------------------------------------
 
 builtinCats :: [(BuiltinCat, String1)]
-builtinCats = map (\b -> (b, printBuiltinCat b)) [minBound .. maxBound]
+builtinCats = map (\b -> (b, printBuiltinCat b)) allItems
 
 printBuiltinCat :: BuiltinCat -> String1
 printBuiltinCat = \case

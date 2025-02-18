@@ -146,8 +146,8 @@
 -- ---------------------------------------------------------------------------
 
 -- -- | Print @Label@ name.
--- printLabelName :: Label -> String
--- printLabelName = \case
+-- getLabelName :: Label -> String
+-- getLabelName = \case
 --   LId lname -> toList lname
 --   LDef lname -> toList lname
 --   LWild -> panicName

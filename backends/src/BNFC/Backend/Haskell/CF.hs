@@ -86,7 +86,7 @@ printExp functor functorParam exp =
 printExp1 :: Exp -> String
 printExp1 = \case
   (App label _fType exps) ->
-    fromJust (printLabelName label)
+    fromJust (getLabelName label)
       ++ concatMap
         ( \e ->
             if isApp1 e
@@ -103,9 +103,9 @@ printExp2 :: String -> Exp -> String
 printExp2 functorParam = \case
   (App label fType exps) ->
     if isTokenType $ targetType fType
-      then fromJust $ printLabelName label
+      then fromJust $ getLabelName label
       else
-        fromJust (printLabelName label)
+        fromJust (getLabelName label)
           ++ " "
           ++ functorParam
           ++ concatMap

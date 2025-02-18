@@ -305,7 +305,7 @@ prData' absName style agdaDataName hsDataName labelsItems =
     ]
  where
   labels :: [Doc ()]
-  labels = fromString . fromJust . printLabelName . fst <$> labelsItems
+  labels = fromString . fromJust . getLabelName . fst <$> labelsItems
 
 -- | Pretty-print AST definition in Agda syntax.
 prettyData :: ConstructorStyle -> Doc () -> [(Label, [Type])] -> Doc ()
@@ -328,7 +328,7 @@ printCase style typeName (label, args) =
         <+> typeName
  where
   constructor :: Doc ()
-  constructor = fromString . fromJust $ printLabelName $ lowerLabel label
+  constructor = fromString . fromJust $ getLabelName $ lowerLabel label
 
 printConstructorArgs :: ConstructorStyle -> [Type] -> Doc ()
 printConstructorArgs style args =

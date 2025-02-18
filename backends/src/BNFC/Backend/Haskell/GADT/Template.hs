@@ -129,7 +129,7 @@ printTransTree absName lablesArhss =
       ]
    where
     label :: Doc ()
-    label = fromString . fromJust $ printLabelName l
+    label = fromString . fromJust $ getLabelName l
     args :: [Doc ()]
     args = printArgs arhs
 
@@ -197,7 +197,7 @@ printCase absName functor (l, arhs) =
       hsep
         [ fromString absName
             <> dot
-            <> fromString (fromJust $ printLabelName l)
+            <> fromString (fromJust $ getLabelName l)
             <+> "_"
             <+> if null args then "-> failure x" else hsep args <+> "-> failure x"
         ]
@@ -205,7 +205,7 @@ printCase absName functor (l, arhs) =
       hsep
         [ fromString absName
             <> dot
-            <> fromString (fromJust $ printLabelName l)
+            <> fromString (fromJust $ getLabelName l)
             <+> if null args then "-> failure x" else hsep args <+> "-> failure x"
         ]
  where

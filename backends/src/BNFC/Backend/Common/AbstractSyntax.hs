@@ -24,7 +24,7 @@ type ParserRuleGroup = (Cat, [(RHS, RuleLabel)])
 --   -> [Constructor]
 --   -> [Constructor]
 -- filterLabelsAST keep =
---   filter $ \(l,_) -> isALabel l && keep (printLabelName l)
+--   filter $ \(l,_) -> isALabel l && keep (getLabelName l)
 
 -- -- | Filter @Label@s that will be printed in the Pretty printer.
 
@@ -34,7 +34,7 @@ type ParserRuleGroup = (Cat, [(RHS, RuleLabel)])
 --   -> [Constructor]
 --   -> [Constructor]
 -- filterLabelsPrinter keep =
---   filter $ \(l,_) -> isPLabel l && keep (printLabelName l)
+--   filter $ \(l,_) -> isPLabel l && keep (getLabelName l)
 
 -- | Filter @Label@s that will be printed in the AST datatypes.
 filterLabelsAST
@@ -42,7 +42,7 @@ filterLabelsAST
   -> [(Label, ([Type], (Integer, ARHS)))]
   -> [(Label, ([Type], (Integer, ARHS)))]
 filterLabelsAST fNames =
-  filter (\(l, _) -> isALabel l && all (flip notElem fNames) (printLabelName l))
+  filter (\(l, _) -> isALabel l && all (flip notElem fNames) (getLabelName l))
 
 -- | Filter @Label@s that will be printed in the Pretty printer.
 filterLabelsPrinter
@@ -50,7 +50,7 @@ filterLabelsPrinter
   -> [(Label, ([Type], (Integer, ARHS)))]
   -> [(Label, ([Type], (Integer, ARHS)))]
 filterLabelsPrinter fNames =
-  filter (\(l, _) -> isPLabel l && all (flip notElem fNames) (printLabelName l))
+  filter (\(l, _) -> isPLabel l && all (flip notElem fNames) (getLabelName l))
 
 -- | Filter AST rules.
 filterASTRules :: LBNF -> AST -> AST

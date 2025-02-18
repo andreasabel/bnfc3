@@ -250,7 +250,7 @@ printTree usedBuiltins tokenText astRules tokens =
    where
     printCase :: Constructor -> Doc ()
     printCase (l, (ts, _)) =
-      fromString (fromJust $ printLabelName l)
+      fromString (fromJust $ getLabelName l)
         <+> "::"
         <+> if null ts
           then "Tree" <+> fromString ("'" ++ printTypeName t ++ "_")
@@ -317,7 +317,7 @@ composInstances labelsArhss =
     printRhs (arg, _, _) = "f" <+> arg
 
     label :: Doc ()
-    label = fromString . fromJust $ printLabelName l
+    label = fromString . fromJust $ getLabelName l
 
     args :: [Doc ()]
     args = printArgs arhs
@@ -373,7 +373,7 @@ showInstances labelsArhss tokens =
     printArg arg = "P.showChar ' ' . P.showsPrec 1" <+> arg
 
     label :: Doc ()
-    label = fromString . fromJust $ printLabelName l
+    label = fromString . fromJust $ getLabelName l
 
     args :: [Doc ()]
     args = printArgs arhs
@@ -421,7 +421,7 @@ johnMajorEq labelsRhss tokens =
     eq :: Doc () -> Doc ()
     eq arg = arg <+> "==" <+> arg <> "_"
     label :: Doc ()
-    label = fromString . fromJust $ printLabelName l
+    label = fromString . fromJust $ getLabelName l
     args :: [Doc ()]
     args = printArgs arhs
 
@@ -453,7 +453,7 @@ indexes labelsTypes tokNames =
   catArg :: (Label, [Type]) -> Doc ()
   catArg (l, ts) =
     parens
-      ( fromString (fromJust $ printLabelName l)
+      ( fromString (fromJust $ getLabelName l)
           <+> hsep (replicate (length ts) "_")
       )
 
@@ -497,7 +497,7 @@ compareSame labelsRhss tokens =
     comp arg = "P.compare" <+> arg <+> arg <> "_"
 
     label :: Doc ()
-    label = fromString . fromJust $ printLabelName l
+    label = fromString . fromJust $ getLabelName l
 
     args :: [Doc ()]
     args = printArgs arhs

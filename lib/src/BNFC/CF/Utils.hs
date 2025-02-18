@@ -8,11 +8,7 @@ import BNFC.Types.Position
 
 -- * Categories
 
----------------------------------------------------------------------------
-
 -- ** Distinguishing categories
-
----------------------------------------------------------------------------
 
 -- | Is @Cat@ coerced?
 isCatCoerced :: Cat -> Bool
@@ -28,7 +24,7 @@ isCatList = \case
   (ListCat _) -> True
   (CoerceCat _ _) -> False
 
--- | Is @Cat@ between used builtins?
+-- | Is @Cat@ a @BuiltinCat@ (of any dimension)?
 isCatBuiltin :: Cat -> Bool
 isCatBuiltin = \case
   (Cat bcat) -> case bcat of
@@ -63,9 +59,7 @@ isToken = \case
   TokenCat _ -> True
   BaseCat _ -> False
 
--- ** Printing categories
-
-------------------------------------------------------------------------
+-- ** Printing categories (todo: maybe this is more appropriate to have close to backends?)
 
 -- | Print @CatName@ from @Cat@ in AST generator.
 printCatName :: Cat -> String
@@ -93,13 +87,11 @@ printBaseCatName = \case
 printTypeName :: Type -> String
 printTypeName (BaseType b) = printBaseCatName b
 printTypeName (ListType t) = printTypeName t
--- * Labels
 
----------------------------------------------------------------------------
+-- * Labels
 
 -- ** Distinguishing labels
 
----------------------------------------------------------------------------
 isDef :: Label -> Bool
 isDef = \case
   LId _ -> False
@@ -145,13 +137,12 @@ isPLabel = \case
   LCons -> True
   LSg -> True
 
--- ** Printing labels
+-- ** Label names
 
----------------------------------------------------------------------------
-
--- | Print @Label@ name.
-printLabelName :: Label -> Maybe String
-printLabelName = \case
+-- | Gets the @Label@ name used in the grammar, that is, the identifier label or the define label.
+-- If the label is a wildcard, or any list operation, this returns Nothing.
+getLabelName :: Label -> Maybe String
+getLabelName = \case
   LId lname -> Just . toList $ lname
   LDef lname -> Just . toList $ lname
   LWild -> Nothing
@@ -161,39 +152,27 @@ printLabelName = \case
 
 -- * RHS
 
----------------------------------------------------------------------------
-
 -- ** Distinguishing items
 
----------------------------------------------------------------------------
+-- | Is @Item'@ a @NTerminal@?
 isNTerminal :: Item' a -> Bool
 isNTerminal (Terminal _) = False
 isNTerminal (NTerminal _) = True
+
+-- | Is @Item'@ a @ListCat@?
 isItemListCat :: Item' a -> Bool
 isItemListCat (Terminal _) = False
 isItemListCat (NTerminal cat) = case cat of
   (Cat _) -> False
   (ListCat _) -> True
   (CoerceCat _ _) -> False
+
+-- | Is @Item'@ a @BuiltinCat@ (of any dimension)?
 isItemBuiltin :: Item' a -> Bool
 isItemBuiltin (Terminal _) = False
 isItemBuiltin (NTerminal cat) = isCatBuiltin cat
 
--- ** Layouts.
-
--- This function doesn't check for layout stop since a layout stop can not
--- occur without a layout start. This is checked in the checks performed before
--- the state initialization.
-
--- | Does the LBNF file use layout syntax?
-layoutsAreUsed :: LBNF -> Bool
-layoutsAreUsed lbnf =
-  isJust (_lbnfLayoutTop lbnf)
-    || not (Map.null (_lbnfLayoutStart lbnf))
-
 -- ** Tokens
-
----------------------------------------------------------------------------
 
 -- | Is the (with-position) token a non-positional token?
 isNoPositionToken :: WithPosition TokenDef -> Bool
@@ -214,3 +193,15 @@ hasPositionToken = any isPositionToken . Map.elems . _lbnfTokenDefs
 -- | Is the token a positional token?
 isPosToken :: TokenDef -> Bool
 isPosToken def = positionToken def == PositionToken
+
+-- * Misc. grammar utilities
+
+-- | Does the LBNF file use layout syntax?
+
+-- Impl note: This function doesn't check for layout stop since a layout stop can not
+-- occur without a layout start. This is checked in the checks performed before
+-- the state initialization.
+layoutsAreUsed :: LBNF -> Bool
+layoutsAreUsed lbnf =
+  isJust (_lbnfLayoutTop lbnf)
+    || not (Map.null (_lbnfLayoutStart lbnf))

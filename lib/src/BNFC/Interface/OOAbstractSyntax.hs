@@ -33,7 +33,7 @@ lbnf2abs lbnf =
   posToks = toList <$> Map.keys (Map.filter isPositionToken tokens)
   noposToks = toList <$> Map.keys (Map.filter (not . isPositionToken) tokens)
   catc = printCatName <$> Map.keys astRules
-  labelc = (fromJust . printLabelName) <$> concatMap Map.keys (Map.elems astRules)
+  labelc = (fromJust . getLabelName) <$> concatMap Map.keys (Map.elems astRules)
   sig = _lbnfSignature lbnf
   def = _lbnfFunctions lbnf
 
@@ -48,7 +48,7 @@ allClasses lbnf = catClasses ++ labelClasses ++ tokenClasses
   catClasses = printCatName <$> Map.keys astRules
   -- classes coming from grammar labels
   labelClasses :: [String]
-  labelClasses = (fromJust . printLabelName) <$> concatMap Map.keys (Map.elems astRules)
+  labelClasses = (fromJust . getLabelName) <$> concatMap Map.keys (Map.elems astRules)
   -- classes coming from grammar tokens
   tokenClasses :: [String]
   tokenClasses = toList <$> Map.keys (Map.filter isPositionToken tokens)

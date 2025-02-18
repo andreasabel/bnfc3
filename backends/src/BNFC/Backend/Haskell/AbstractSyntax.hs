@@ -382,7 +382,7 @@ positionInstances rules posTokens functor =
    where
     instanceCase :: (Label, [Type]) -> Doc ()
     instanceCase (l, ts) =
-      fromString (fromJust $ printLabelName l)
+      fromString (fromJust $ getLabelName l)
         <+> "p"
         <+> if null ts
           then "-> p"
@@ -463,8 +463,8 @@ printConstructor usedBuiltins tokenNames functor label items =
   constructor :: Doc ()
   constructor =
     if functor
-      then fromString (fromJust $ printLabelName label) <+> "a"
-      else fromString . fromJust $ printLabelName label
+      then fromString (fromJust $ getLabelName label) <+> "a"
+      else fromString . fromJust $ getLabelName label
   arguments :: [Doc ()]
   arguments = printArg <$> items
 

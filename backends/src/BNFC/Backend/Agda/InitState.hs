@@ -63,4 +63,4 @@ filterLabelsAgdaAST
   -> [(Label, [Type])]
   -> [(Label, [Type])]
 filterLabelsAgdaAST fNames =
-  filter (\(l, _) -> isALabel l && any (flip notElem fNames) (printLabelName l))
+  filter (\(l, _) -> isALabel l && any (flip notElem fNames) (getLabelName l))

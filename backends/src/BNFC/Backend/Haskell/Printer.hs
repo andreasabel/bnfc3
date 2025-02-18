@@ -395,14 +395,14 @@ printCase absModule functor (label, (p, arhs)) = case label of
       | null (printArgs arhs) =
           if functor
             then
-              "prt i" <+> parens (absModule <> (fromString . fromJust . printLabelName) label <+> "_")
+              "prt i" <+> parens (absModule <> (fromString . fromJust . getLabelName) label <+> "_")
             else
-              "prt i" <+> absModule <> (fromString . fromJust . printLabelName) label
+              "prt i" <+> absModule <> (fromString . fromJust . getLabelName) label
       | functor =
           "prt i"
             <+> "("
             <> absModule
-            <> (fromString . fromJust . printLabelName) label
+            <> (fromString . fromJust . getLabelName) label
             <+> "_"
             <+> hsep (printArgs arhs)
             <> ")"
@@ -410,7 +410,7 @@ printCase absModule functor (label, (p, arhs)) = case label of
           "prt i"
             <+> "("
             <> absModule
-            <> (fromString . fromJust . printLabelName) label
+            <> (fromString . fromJust . getLabelName) label
             <+> hsep (printArgs arhs)
             <> ")"
   LDef _ -> panic "LDef labels should have been filtered out"
