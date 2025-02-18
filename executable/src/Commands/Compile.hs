@@ -9,13 +9,14 @@ import BNFC.Check
 import BNFC.Interface
 import BNFC.Par (myLexer, pGrammar)
 import BNFC.Prelude
+import Control.Monad.IO.Class
 import System.Directory (getCurrentDirectory)
 import System.Exit (die, exitFailure)
 
 import Commands.Compile.Options
 import Commands.Compile.Options qualified as X
+import Commands.Compile.Write
 import Commands.Utils
-import Write
 
 data CompileResult = CR {compileOutputs :: Maybe FileOutputs, compileDir :: Maybe FilePath}
 
@@ -34,14 +35,14 @@ runCompileResults compileOpts backend = do
           then runBnfcGrammarNoBackendCheck
           else runBnfcGrammar
   let (result, logs) = runIdentity . runCommandT $ run grammar compileOpts backend
-  execRun compileOpts result
-  pure (result, logs)
+  (_, moreLogs) <- runCommandM $ execRun compileOpts result
+  pure (result, logs ++ moreLogs)
 
 -- | Finish up computation by outputting logs and writing files
-execRun :: CompileOptions -> CompileResult -> IO ()
+execRun :: CompileOptions -> CompileResult -> CommandM ()
 execRun opts result = do
   case compileOutputs result of
-    Nothing -> exitFailure
+    Nothing -> lift exitFailure
     Just res ->
       if optDryRun opts
         then printResult (compileDir result) res
@@ -147,17 +148,17 @@ runBnfcGrammarNoBackendCheck grammar compileOpts backend = do
               )
 
 -- | Write to files.
-writeResult :: Maybe FilePath -> FileOutputs -> IO ()
+writeResult :: Maybe FilePath -> FileOutputs -> CommandM ()
 writeResult maybePath output = case maybePath of
   Just dir -> do
     writeFiles dir output
   Nothing -> do
-    dir <- getCurrentDirectory
+    dir <- lift getCurrentDirectory
     writeFiles dir output
 
 -- | Print result when dry-run option is chosen.
 --   Does not write anything.
-printResult :: Maybe FilePath -> FileOutputs -> IO ()
+printResult :: Maybe FilePath -> FileOutputs -> CommandM ()
 printResult maybePath output = do
-  dir <- maybe getCurrentDirectory pure maybePath
+  dir <- maybe (lift getCurrentDirectory) pure maybePath
   printFiles dir output

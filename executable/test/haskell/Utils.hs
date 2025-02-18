@@ -1,12 +1,11 @@
 module Utils where
 
 import BNFC.Interface (FileContents (..))
+import BNFC.Main (CommandResult (CompileResult), CompileResult (..), bnfcArgsSilent)
 import BNFC.Prelude
 import Data.ByteString.Lazy.UTF8 as BS (ByteString, fromString)
-import Test.Tasty
+import Test.Tasty (TestTree)
 import Test.Tasty.Golden
-
-import BNFC.Main (CommandResult (CompileResult), CompileResult (..), bnfcArgs)
 
 -- | Check file produced by action against golden file.
 checkFile
@@ -26,19 +25,24 @@ checkFile
 checkFile dir goldenDir checkName checkExt opts (testName, testPath) =
   goldenVsString testName golden action
  where
+  basePath :: FilePath
+  basePath = dir </> "test/haskell" </> goldenDir
   golden :: FilePath
-  golden = dir </> "test/haskell" </> goldenDir </> testName <.> "golden"
+  golden = basePath </> testName <.> "golden"
+  outDir :: FilePath
+  outDir = basePath </> "out" </> testName
   action :: IO ByteString
   action = do
     let grammar = dir </> "examples" </> testPath <.> "cf"
-    (CompileResult (CR {compileOutputs}), _) <- bnfcArgs $ ["haskell", grammar] ++ opts
+    (CompileResult (CR {compileOutputs}), _) <-
+      bnfcArgsSilent $ ["haskell", grammar, "-o", outDir] ++ opts
     -- If no file was generated (e.g. when no layout is used no Layout.hs is generated)
     -- we return the empty golden value.
-    let oldStyle = \x -> (filePath x, unpack $ fileContents x)
+    let oldStyle = \x -> (filePath x, BS.fromString . unpack $ fileContents x)
     return
       $ flip (maybe mempty) compileOutputs
       $ \files ->
-        maybe mempty BS.fromString $ lookup (checkName ++ testName <.> checkExt) (map oldStyle files)
+        fromMaybe mempty $ lookup (checkName ++ testName <.> checkExt) (map oldStyle files)
 
 -- Example files: name + path
 examples :: [(String, String)]

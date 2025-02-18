@@ -4,7 +4,7 @@ module Main where
 
 import BNFC.Prelude
 
-import BNFC.Main (bnfcArgs)
+import BNFC.Main (bnfcArgsSilent)
 import Paths_BNFC3 (getDataDir)
 
 main :: IO ()
@@ -15,19 +15,19 @@ main = do
   mapM_ (generateGadt dir) examples
 
 generate :: FilePath -> FilePath -> IO ()
-generate dir testName = bnfcArgs ["haskell", fileName, "-o", outDir, "-d"] >> pure ()
+generate dir testName = bnfcArgsSilent ["haskell", fileName, "-o", outDir, "-d"] >> pure ()
  where
   fileName = dir </> "examples" </> testName <.> "cf"
   outDir = dir </> "test/haskell/printer/printer-test/srcNormal"
 
 generateFunctor :: FilePath -> FilePath -> IO ()
-generateFunctor dir testName = bnfcArgs ["haskell", fileName, "-o", outDir, "-d", "--functor"] >> pure ()
+generateFunctor dir testName = bnfcArgsSilent ["haskell", fileName, "-o", outDir, "-d", "--functor"] >> pure ()
  where
   fileName = dir </> "examples" </> testName <.> "cf"
   outDir = dir </> "test/haskell/printer/printer-test/srcFunctor"
 
 generateGadt :: FilePath -> FilePath -> IO ()
-generateGadt dir testName = bnfcArgs ["haskell", fileName, "-o", outDir, "-d", "--gadt"] >> pure ()
+generateGadt dir testName = bnfcArgsSilent ["haskell", fileName, "-o", outDir, "-d", "--gadt"] >> pure ()
  where
   fileName = dir </> "examples" </> testName <.> "cf"
   outDir = dir </> "test/haskell/printer/printer-test/srcGadt"

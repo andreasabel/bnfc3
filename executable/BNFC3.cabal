@@ -124,8 +124,8 @@ library
         Commands.List
         Commands.List.Table
         Commands.Utils
+        Commands.Compile.Write
 
-        Write
 
             -- keep dependencies in sync with src/.ghci file
     build-depends:

@@ -3,74 +3,81 @@
 -- | Backend write module.
 --
 -- Defines useful functions to write the backend output to files.
-module Write (printFiles, writeFiles) where
+module Commands.Compile.Write (printFiles, writeFiles) where
 
 import BNFC.Interface
 import BNFC.Prelude
 import Control.DeepSeq (rnf)
+import Control.Monad.IO.Class
 import Data.Text.IO qualified as T
 import System.Directory (createDirectoryIfMissing)
-import System.IO (hClose, hGetContents, openFile, pattern ReadMode)
+import System.IO (hClose, openFile, pattern ReadMode)
 import System.IO.Error
 
-printFiles :: FilePath -> FileOutputs -> IO ()
+import Commands.Utils
+
+printFiles :: FilePath -> FileOutputs -> CommandM ()
 printFiles root = mapM_ (printFile root)
 
-printFile :: FilePath -> FileContents -> IO ()
+printFile :: FilePath -> FileContents -> CommandM ()
 printFile root contents = printFileRep (root </> filePath contents) (fileContents contents)
 
 -- | Print what files BNFC would write, without writing anything.
-printFileRep :: FilePath -> Text -> IO ()
+printFileRep :: FilePath -> Text -> CommandM ()
 printFileRep path s =
-  either newFile updateFile =<< tryIOError (readFile' path)
+  either newFile updateFile =<< liftIO (tryIOError (readFile' path))
  where
+  tPath = pack path
+
   -- Case: file does not exist yet.
   newFile _ = do
-    putStrLn $ "Would write new file " <> path
+    output $ "Would write new file " <> tPath
 
   -- Case: file exists with content @old@.
   updateFile old = do
     if s == old -- test is O(1) space, O(n) time
       then do
-        putStrLn $ "Would refresh unchanged file " <> path
+        output $ "Would refresh unchanged file " <> tPath
       else do
-        let bak = path <> ".bak"
-        putStrLn $ "Would write file " <> path <> " (saving old file as " <> bak <> ")"
+        let bak = tPath <> ".bak"
+        output $ "Would write file " <> tPath <> " (saving old file as " <> bak <> ")"
 
-writeFiles :: FilePath -> FileOutputs -> IO ()
+writeFiles :: FilePath -> FileOutputs -> CommandM ()
 writeFiles root =
   mapM_ (writeFile' root)
 
 -- writes file and creates directory if missing
-writeFile' :: FilePath -> FileContents -> IO ()
+writeFile' :: FilePath -> FileContents -> CommandM ()
 writeFile' root file = do
-  createDirectoryIfMissing True (root </> dropFileName (filePath file))
+  liftIO $ createDirectoryIfMissing True (root </> dropFileName (filePath file))
   writeFileRep (root </> (filePath file)) (fileContents file)
 
 -- | Write a file, after making a backup of an existing file with the same name.
 -- If an old version of the file exist and the new version is the same,
 -- keep the old file and don't create a .bak file.
 -- / New version by TH, 2010-09-23
-writeFileRep :: FilePath -> Text -> IO ()
+writeFileRep :: FilePath -> Text -> CommandM ()
 writeFileRep path s =
-  either newFile updateFile =<< tryIOError (readFile' path)
+  either newFile updateFile =<< liftIO (tryIOError (readFile' path))
  where
+  tPath = pack path
   -- Case: file does not exist yet.
   newFile _ = do
-    putStrLn $ "writing new file " <> path
-    T.writeFile path s
+    output $ "writing new file " <> tPath
+    lift $ T.writeFile path s
 
   -- Case: file exists with content @old@.
   updateFile old = do
     -- Write new content.
-    T.writeFile path s
+    lift $ T.writeFile path s
     if s == old -- test is O(1) space, O(n) time
       then do
-        putStrLn $ "refreshing unchanged file " <> path
+        output $ "refreshing unchanged file " <> tPath
       else do
         let bak = path <> ".bak"
-        putStrLn $ "writing file " <> path <> " (saving old file as " <> bak <> ")"
-        T.writeFile bak old
+            tBak = pack $ bak
+        output $ "writing file " <> tPath <> " (saving old file as " <> tBak <> ")"
+        lift $ T.writeFile bak old
 
 -- Force reading of contents of files to achieve compatibility with
 -- Windows IO handling, as combining lazy IO with `readFile` and
