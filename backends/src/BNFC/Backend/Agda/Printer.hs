@@ -15,7 +15,7 @@ import BNFC.Backend.Haskell.Utilities.Utils
 
 agdaPrinter
   :: AgdaConstraint b
-  => BackendExec b Result
+  => BackendExec b FileOutputs
 agdaPrinter = do
   lbnf <- asks envLbnf
   st <- get
@@ -27,7 +27,7 @@ agdaPrinter = do
       tks = tokens st
       funct = functor $ agdaOpts st
       prettyPrinter = cf2printer lbnf cfName inDirectory nSpace False rules tks funct TextToken
-  return [(mkFilePath inDirectory nSpace cfName "Print" "hs", prettyPrinter)]
+  return [FileContents (mkFilePath inDirectory nSpace cfName "Print" "hs") (pack prettyPrinter)]
 
 filterRules
   :: [String]

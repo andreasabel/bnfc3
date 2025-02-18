@@ -35,17 +35,17 @@ instance Backend 'Agda where
   initState
     :: BackendEnv 'Agda -> Except String (BackendState 'Agda)
   initState = agdaInitState
-  abstractSyntax :: BackendExec 'Agda Result
+  abstractSyntax :: BackendExec 'Agda FileOutputs
   abstractSyntax = agdaAbstractSyntax
-  printer :: BackendExec 'Agda Result
+  printer :: BackendExec 'Agda FileOutputs
   printer = agdaPrinter
-  lexer :: BackendExec 'Agda Result
+  lexer :: BackendExec 'Agda FileOutputs
   lexer = agdaLexer
-  parser :: BackendExec 'Agda Result
+  parser :: BackendExec 'Agda FileOutputs
   parser = agdaParser
-  parserTest :: BackendExec 'Agda Result
+  parserTest :: BackendExec 'Agda FileOutputs
   parserTest = agdaParserTest
-  makefile :: BackendExec 'Agda Result
+  makefile :: BackendExec 'Agda FileOutputs
   makefile = agdaMakefile
   features =
     supportsDuplicateNames

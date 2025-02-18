@@ -26,17 +26,17 @@ instance Backend 'C where
   initState
     :: BackendEnv 'C -> Except String (BackendState 'C)
   initState = undefined
-  abstractSyntax :: BackendExec 'C Result
+  abstractSyntax :: BackendExec 'C FileOutputs
   abstractSyntax = undefined
-  printer :: BackendExec 'C Result
+  printer :: BackendExec 'C FileOutputs
   printer = undefined
-  lexer :: BackendExec 'C Result
+  lexer :: BackendExec 'C FileOutputs
   lexer = undefined
-  parser :: BackendExec 'C Result
+  parser :: BackendExec 'C FileOutputs
   parser = undefined
-  parserTest :: BackendExec 'C Result
+  parserTest :: BackendExec 'C FileOutputs
   parserTest = undefined
-  makefile :: BackendExec 'C Result
+  makefile :: BackendExec 'C FileOutputs
   makefile = undefined
 
 newtype CBackendOptions = COpts Bool

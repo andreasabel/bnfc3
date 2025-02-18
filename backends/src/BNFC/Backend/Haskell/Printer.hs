@@ -23,7 +23,7 @@ import BNFC.Backend.Haskell.Utilities.Utils
 
 haskellPrinter
   :: HaskellConstraint b
-  => BackendExec b Result
+  => BackendExec b FileOutputs
 haskellPrinter = do
   lbnf <- asks envLbnf
   st <- get
@@ -37,7 +37,7 @@ haskellPrinter = do
       funct = functor $ haskellOpts st
       tt = tokenText $ haskellOpts st
       prettyPrinter = cf2printer lbnf cfName inDirectory nSpace useGadt rules tks funct tt
-  return [(mkFilePath inDirectory nSpace cfName "Print" "hs", prettyPrinter)]
+  return [FileContents (mkFilePath inDirectory nSpace cfName "Print" "hs") (pack prettyPrinter)]
 filterRules
   :: [String]
   -> [(Type, [(Label, ([Type], (Integer, ARHS)))])]

@@ -24,7 +24,7 @@ import BNFC.Backend.Haskell.Utilities.Utils
 
 haskellLexer
   :: HaskellConstraint b
-  => BackendExec b Result
+  => BackendExec b FileOutputs
 haskellLexer = do
   lbnf <- asks envLbnf
   st <- get
@@ -37,8 +37,9 @@ haskellLexer = do
       lexerSpecification = cf2lexer lbnf cfName inDirectory nSpace tt toks
   return
     $ if layoutsAreUsed lbnf
-      then (mkFilePath inDirectory nSpace cfName "Lex" "x", lexerSpecification) : layout
-      else [(mkFilePath inDirectory nSpace cfName "Lex" "x", lexerSpecification)]
+      then
+        FileContents (mkFilePath inDirectory nSpace cfName "Lex" "x") (pack lexerSpecification) : layout
+      else [FileContents (mkFilePath inDirectory nSpace cfName "Lex" "x") (pack lexerSpecification)]
 
 cf2lexer :: LBNF -> String -> Bool -> Maybe String -> TokenText -> [Token] -> String
 cf2lexer lbnf name inDir nameSpace tokenText toks =

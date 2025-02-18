@@ -38,18 +38,18 @@ instance Backend 'Rust where
   initState
     :: BackendEnv 'Rust -> Except String (BackendState 'Rust)
   initState = rustInitState
-  abstractSyntax :: BackendExec 'Rust Result
+  abstractSyntax :: BackendExec 'Rust FileOutputs
   abstractSyntax = rustAbstractSyntax
-  printer :: BackendExec 'Rust Result
+  printer :: BackendExec 'Rust FileOutputs
   printer = rustPrinter
-  lexer :: BackendExec 'Rust Result
+  lexer :: BackendExec 'Rust FileOutputs
   lexer = rustLexer
-  parser :: BackendExec 'Rust Result
+  parser :: BackendExec 'Rust FileOutputs
   parser = rustParser
 
-  -- parserTest :: BackendExec 'Rust Result
+  -- parserTest :: BackendExec 'Rust FileOutputs
   -- parserTest = undefined
-  makefile :: BackendExec 'Rust Result
+  makefile :: BackendExec 'Rust FileOutputs
   makefile = rustMakefile
 
   features =

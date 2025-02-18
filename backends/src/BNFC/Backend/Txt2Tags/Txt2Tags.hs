@@ -19,12 +19,12 @@ import BNFC.Backend.Txt2Tags.State
 
 txt2tags
   :: (Backend b, Txt2TagsBackendOptions ~ BackendOptions b, Txt2TagsBackendState ~ BackendState b)
-  => BackendExec b Result
+  => BackendExec b FileOutputs
 txt2tags = do
   lbnf <- asks envLbnf
   st <- get
   let cfName = takeBaseName $ optInput $ globalOpt st
-  return [(cfName <.> "t2t", cf2string lbnf cfName)]
+  return [FileContents (cfName <.> "t2t") (pack $ cf2string lbnf cfName)]
 
 cf2string :: LBNF -> String -> String
 cf2string lbnf cfName = docToString defaultLayoutOptions $ cf2doc lbnf cfName

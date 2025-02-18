@@ -19,7 +19,7 @@ import BNFC.Backend.Haskell.Utilities.Utils
 
 agdaParser
   :: AgdaConstraint b
-  => BackendExec b Result
+  => BackendExec b FileOutputs
 agdaParser = do
   lbnf <- asks envLbnf
   st <- get
@@ -38,8 +38,8 @@ agdaParser = do
         cf2agdaparser lbnf rulesCats categories cfName inDirectory nSpace
       parserHaskell = cf2parser lbnf rules cfName inDirectory nSpace TextToken toks funct
   return
-    [ (mkFilePath inDirectory nSpace cfName "Parser" "agda", parserAgda)
-    , (mkFilePath inDirectory nSpace cfName "Par" "y", parserHaskell)
+    [ FileContents (mkFilePath inDirectory nSpace cfName "Parser" "agda") (pack parserAgda)
+    , FileContents (mkFilePath inDirectory nSpace cfName "Par" "y") (pack parserHaskell)
     ]
  where
   -- Import builtins which were used as list categories.

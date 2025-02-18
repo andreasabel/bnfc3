@@ -5,7 +5,7 @@ module BNFC.Backend.Latex.Makefile where
 import BNFC.Prelude
 import Prettyprinter.Render.String
 
--- latexmakefile :: LBNF -> State LatexBackendState Result
+-- latexmakefile :: LBNF -> State LatexBackendState FileOutputs
 -- latexmakefile _ = do
 --   st <- get
 --   let cfName = takeBaseName $ optInput $ globalOpt st

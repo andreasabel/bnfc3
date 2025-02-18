@@ -20,7 +20,7 @@ import BNFC.Backend.Haskell.Utilities.Utils
 
 haskellParser
   :: HaskellConstraint b
-  => BackendExec b Result
+  => BackendExec b FileOutputs
 haskellParser = do
   lbnf <- asks envLbnf
   st <- get
@@ -33,7 +33,7 @@ haskellParser = do
       tt = tokenText $ haskellOpts st
       parserSpecification =
         cf2parser lbnf rules cfName inDirectory nSpace tt toks funct
-  return [(mkFilePath inDirectory nSpace cfName "Par" "y", parserSpecification)]
+  return [FileContents (mkFilePath inDirectory nSpace cfName "Par" "y") (pack parserSpecification)]
 
 cf2parser
   :: LBNF

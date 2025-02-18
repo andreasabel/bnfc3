@@ -13,7 +13,7 @@ import Data.Map qualified as Map
 
 import BNFC.Backend.Common.Utils as Utils
 
--- latex :: LBNF -> State LatexBackendState Result
+-- latex :: LBNF -> State LatexBackendState FileOutputs
 -- latex lbnf = do
 --   st <- get
 --   let cfName = takeBaseName $ optInput $ globalOpt st

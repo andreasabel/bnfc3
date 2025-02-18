@@ -10,7 +10,7 @@ import BNFC.Backend.Common.AbstractSyntax
 import BNFC.Backend.Haskell.Template (cf2template)
 import BNFC.Backend.Haskell.Utilities.Utils
 
-agdaTemplate :: LBNF -> State AgdaBackendState Result
+agdaTemplate :: LBNF -> State AgdaBackendState FileOutputs
 agdaTemplate lbnf = do
   st <- get
   let cfName = takeBaseName $ optInput $ globalOpt st

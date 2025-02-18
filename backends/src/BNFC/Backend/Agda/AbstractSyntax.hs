@@ -26,7 +26,7 @@ import BNFC.Backend.Haskell.Utilities.Utils
 
 agdaAbstractSyntax
   :: AgdaConstraint b
-  => BackendExec b Result
+  => BackendExec b FileOutputs
 agdaAbstractSyntax = do
   lbnf <- asks envLbnf
   st <- get
@@ -50,14 +50,14 @@ agdaAbstractSyntax = do
         cf2template hsRules tokensNames cfName inDirectory nSpace funct
       astAgda = cf2AST lbnf cfName inDirectory nSpace agdaRules agdaFuns toks tokensNames funct
   return
-    ( [ (mkFilePath inDirectory nSpace cfName "Abs" "hs", absSyntaxHaskell)
-      , (mkFilePath inDirectory nSpace cfName "Skel" "hs", templateHaskell)
-      , (mkFilePath inDirectory nSpace cfName "AST" "agda", astAgda)
+    ( [ FileContents (mkFilePath inDirectory nSpace cfName "Abs" "hs") (pack absSyntaxHaskell)
+      , FileContents (mkFilePath inDirectory nSpace cfName "Skel" "hs") (pack templateHaskell)
+      , FileContents (mkFilePath inDirectory nSpace cfName "AST" "agda") (pack astAgda)
       ]
         <> (ioLib <> main)
     )
 
--- agdaAbstractSyntax :: LBNF -> State AgdaBackendState Result
+-- agdaAbstractSyntax :: LBNF -> State AgdaBackendState FileOutputs
 -- agdaAbstractSyntax lbnf = do
 --   st <- get
 --   ioLib <- agdaIOLib

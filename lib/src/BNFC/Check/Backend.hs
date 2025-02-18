@@ -31,7 +31,7 @@ checkLBNF globalOpts backendOpts lbnf = do
     renameLabels (renameLabel @b) lbnf
       >>= renameDefines (renameDefine @b)
       >>= renameCategories (renameCategory @b)
-  let env = BackendEnv {envLbnf = lbnf, envCompileOpts = globalOpts, envBackendOpts = backendOpts}
+  let env = BackendEnv {envLbnf = renamed, envCompileOpts = globalOpts, envBackendOpts = backendOpts}
       resultState = runExcept $ initState @b env
   initialState <- case resultState of
     Left err -> instantError (BackendInitFailed err)

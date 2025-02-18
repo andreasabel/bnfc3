@@ -28,17 +28,17 @@ instance Backend 'Txt2Tags where
   initState
     :: BackendEnv 'Txt2Tags -> Except String (BackendState 'Txt2Tags)
   initState = txt2tagsInitState
-  abstractSyntax :: BackendExec 'Txt2Tags Result
+  abstractSyntax :: BackendExec 'Txt2Tags FileOutputs
   abstractSyntax = txt2tags
-  printer :: BackendExec 'Txt2Tags Result
+  printer :: BackendExec 'Txt2Tags FileOutputs
   printer = return []
-  lexer :: BackendExec 'Txt2Tags Result
+  lexer :: BackendExec 'Txt2Tags FileOutputs
   lexer = return []
-  parser :: BackendExec 'Txt2Tags Result
+  parser :: BackendExec 'Txt2Tags FileOutputs
   parser = return []
-  parserTest :: BackendExec 'Txt2Tags Result
+  parserTest :: BackendExec 'Txt2Tags FileOutputs
   parserTest = return []
-  makefile :: BackendExec 'Txt2Tags Result
+  makefile :: BackendExec 'Txt2Tags FileOutputs
   makefile = txt2tagsmakefile
   features =
     supportsDuplicateNames

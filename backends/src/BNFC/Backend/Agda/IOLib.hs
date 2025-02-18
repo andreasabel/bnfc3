@@ -13,16 +13,16 @@ import BNFC.Backend.Haskell.Utilities.Utils
 
 agdaIOLib
   :: AgdaConstraint b
-  => BackendExec b Result
+  => BackendExec b FileOutputs
 agdaIOLib = do
   st <- get
   let cfName = takeBaseName $ optInput $ globalOpt st
       inDirectory = inDir $ agdaOpts st
       nSpace = nameSpace $ agdaOpts st
       ioLib = cf2IOLib cfName inDirectory nSpace
-  return [(mkFilePath inDirectory nSpace cfName "IOLib" "agda", ioLib)]
+  return [FileContents (mkFilePath inDirectory nSpace cfName "IOLib" "agda") $ pack ioLib]
 
--- agdaIOLib :: State AgdaBackendState Result
+-- agdaIOLib :: State AgdaBackendState FileOutputs
 -- agdaIOLib = do
 --   st <- get
 --   let cfName = takeBaseName $ optInput $ globalOpt st

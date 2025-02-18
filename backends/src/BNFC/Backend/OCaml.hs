@@ -24,17 +24,17 @@ instance Backend 'OCaml where
   initState
     :: BackendEnv 'OCaml -> Except String (BackendState 'OCaml)
   initState = undefined
-  abstractSyntax :: BackendExec 'OCaml Result
+  abstractSyntax :: BackendExec 'OCaml FileOutputs
   abstractSyntax = undefined
-  printer :: BackendExec 'OCaml Result
+  printer :: BackendExec 'OCaml FileOutputs
   printer = undefined
-  lexer :: BackendExec 'OCaml Result
+  lexer :: BackendExec 'OCaml FileOutputs
   lexer = undefined
-  parser :: BackendExec 'OCaml Result
+  parser :: BackendExec 'OCaml FileOutputs
   parser = undefined
-  parserTest :: BackendExec 'OCaml Result
+  parserTest :: BackendExec 'OCaml FileOutputs
   parserTest = undefined
-  makefile :: BackendExec 'OCaml Result
+  makefile :: BackendExec 'OCaml FileOutputs
   makefile = undefined
 
 newtype OcamlBackendOptions = OcamlOpts Bool

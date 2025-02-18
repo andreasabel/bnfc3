@@ -24,7 +24,7 @@ sp = "    "
 
 rustLexer
   :: RustConstraint b
-  => BackendExec b Result
+  => BackendExec b FileOutputs
 rustLexer = do
   globalOpts <- asks envCompileOpts
   backendOpts <- asks envBackendOpts
@@ -42,10 +42,9 @@ rustLexer = do
         #{rustMod}
   |]
   return
-    [
-      ( unpack (parserCrateName backendOpts) </> "src" </> addExtension "lexer" "rs"
-      , lexerSpecification
-      )
+    [ FileContents
+        (unpack (parserCrateName backendOpts) </> "src" </> addExtension "lexer" "rs")
+        lexerSpecification
     ]
 
 generateRustToken :: RustConstraint b => BackendExec b Text

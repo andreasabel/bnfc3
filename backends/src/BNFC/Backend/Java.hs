@@ -25,17 +25,17 @@ instance Backend 'Java where
   initState
     :: BackendEnv 'Java -> Except String (BackendState 'Java)
   initState = undefined
-  abstractSyntax :: BackendExec 'Java Result
+  abstractSyntax :: BackendExec 'Java FileOutputs
   abstractSyntax = undefined
-  printer :: BackendExec 'Java Result
+  printer :: BackendExec 'Java FileOutputs
   printer = undefined
-  lexer :: BackendExec 'Java Result
+  lexer :: BackendExec 'Java FileOutputs
   lexer = undefined
-  parser :: BackendExec 'Java Result
+  parser :: BackendExec 'Java FileOutputs
   parser = undefined
-  parserTest :: BackendExec 'Java Result
+  parserTest :: BackendExec 'Java FileOutputs
   parserTest = undefined
-  makefile :: BackendExec 'Java Result
+  makefile :: BackendExec 'Java FileOutputs
   makefile = undefined
 
 data JavaBackendOptions = JavaOpts

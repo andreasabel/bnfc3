@@ -5,5 +5,5 @@ import BNFC.Prelude
 
 import BNFC.Backend.Rust.Utilities.Constraint
 
-rustAbstractSyntax :: RustConstraint b => BackendExec b Result
+rustAbstractSyntax :: RustConstraint b => BackendExec b FileOutputs
 rustAbstractSyntax = pure []

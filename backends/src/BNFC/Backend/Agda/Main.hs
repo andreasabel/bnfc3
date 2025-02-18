@@ -16,7 +16,7 @@ import BNFC.Backend.Haskell.Utilities.Utils
 
 agdaMain
   :: AgdaConstraint b
-  => BackendExec b Result
+  => BackendExec b FileOutputs
 agdaMain = do
   lbnf <- asks envLbnf
   st <- get
@@ -24,7 +24,7 @@ agdaMain = do
       inDirectory = inDir $ agdaOpts st
       nSpace = nameSpace $ agdaOpts st
       main = cf2main lbnf cfName inDirectory nSpace
-  return [(mkFilePath inDirectory nSpace cfName "Main" "agda", main)]
+  return [FileContents (mkFilePath inDirectory nSpace cfName "Main" "agda") (pack main)]
 
 cf2main :: LBNF -> String -> Bool -> Maybe String -> String
 cf2main lbnf cfName inDir nameSpace =

@@ -1,3 +1,5 @@
+{-# LANGUAGE OverloadedStrings #-}
+
 -- | @bnfc check@ command
 module Commands.Check where
 
@@ -6,14 +8,14 @@ import BNFC.Check
 import BNFC.Par (myLexer, pGrammar)
 import BNFC.Prelude
 import Options.Applicative
-import System.Exit (die)
+
+import Commands.Utils
 
 newtype CheckOptions = CheckOptions
   { file :: FilePath
   }
 
-type Msgs = [String]
-type CheckResult = Msgs
+type CheckCmdResult = Bool
 
 parseCheckOptions :: Parser CheckOptions
 parseCheckOptions = CheckOptions <$> oInput
@@ -24,6 +26,20 @@ parseCheckOptions = CheckOptions <$> oInput
       <> action "file"
       <> help "The LBNF grammar file."
 
+runCheck :: CheckOptions -> IO (CheckCmdResult, [Text])
+runCheck opts = runCommandM (runCheck' opts)
+
+runCheck' :: CheckOptions -> CommandM CheckCmdResult
+runCheck' opts = do
+  f <- lift $ parseFile $ file opts
+  output $ "Checking " <> (pack $ file opts)
+  result <- handleCheckResult (file opts) (checkGrammarNoBackend f)
+  ruler2
+  case result of
+    Just _ -> output "Check successful" >> pure True
+    Nothing -> output "Check failed due to previous errors" >> pure False
+
+{-
 runCheck :: CheckOptions -> IO CheckResult
 runCheck opts = do
   file <- parseFile $ file opts
@@ -56,16 +72,8 @@ runCheck opts = do
       putStrLn "No fatal errors"
   ruler
   putStrLn "Check complete. Haha."
-  pure []
+  pure ()
  where
   ruler = putStrLn $ replicate 70 '-'
   ruler2 = putStrLn $ replicate 70 '='
-  showError err = concat [file opts, ":", show $ pretty err]
-
-parseFile :: FilePath -> IO Grammar
-parseFile filename = dieIfError . pGrammar . myLexer =<< readFile filename
-
-dieIfError :: Err a -> IO a
-dieIfError = either die return
-
-type Err = Either String
+  showError err = concat [file opts, ":", show $ pretty err]-}

@@ -32,33 +32,34 @@ instance Backend 'Haskell where
       , kind = [Parser, Lexer]
       }
   renameLabel :: Rule
-  renameLabel = R.idRule
+  -- renameLabel = R.idRule
+  renameLabel = R.modifyingAll (R.Prepending "Lab")
   renameDefine :: Rule
   renameDefine = R.idRule
   renameCategory :: Rule
-  renameCategory = R.idRule
+  -- renameCategory = R.idRule
+  renameCategory = R.modifyingAll (R.Prepending "Cat")
 
-  -- renameCategory = R.modifyingAll (R.Prepending "Cat")
   parseOpts :: Parser HaskellBackendOptions
   parseOpts = haskellOptionsParser
   initState
     :: BackendEnv 'Haskell -> Except String (BackendState 'Haskell)
   initState = haskellInitState
-  abstractSyntax :: BackendExec 'Haskell Result
+  abstractSyntax :: BackendExec 'Haskell FileOutputs
   abstractSyntax = do
     st <- get
     if gadt $ haskellOpts st
       then haskellAbstractSyntaxGADT
       else haskellAbstractSyntax
-  printer :: BackendExec 'Haskell Result
+  printer :: BackendExec 'Haskell FileOutputs
   printer = haskellPrinter
-  lexer :: BackendExec 'Haskell Result
+  lexer :: BackendExec 'Haskell FileOutputs
   lexer = haskellLexer
-  parser :: BackendExec 'Haskell Result
+  parser :: BackendExec 'Haskell FileOutputs
   parser = haskellParser
-  parserTest :: BackendExec 'Haskell Result
+  parserTest :: BackendExec 'Haskell FileOutputs
   parserTest = haskellParserTest
-  makefile :: BackendExec 'Haskell Result
+  makefile :: BackendExec 'Haskell FileOutputs
   makefile = haskellmakefile
 
   features =

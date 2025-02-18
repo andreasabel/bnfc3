@@ -16,7 +16,7 @@ import BNFC.Backend.Haskell.Utilities.Utils
 
 haskellGADTTemplate
   :: (Backend b, HaskellBackendOptions ~ BackendOptions b, HaskellBackendState ~ BackendState b)
-  => BackendExec b Result
+  => BackendExec b FileOutputs
 haskellGADTTemplate = do
   lbnf <- asks envLbnf
   st <- get
@@ -27,7 +27,7 @@ haskellGADTTemplate = do
       nSpace = nameSpace $ haskellOpts st
       funct = functor $ haskellOpts st
       template = cf2template rules tokensNames cfName inDirectory nSpace funct
-  return [(mkFilePath inDirectory nSpace cfName "Skel" "hs", template)]
+  return [FileContents (mkFilePath inDirectory nSpace cfName "Skel" "hs") (pack template)]
 
 cf2template
   :: AST

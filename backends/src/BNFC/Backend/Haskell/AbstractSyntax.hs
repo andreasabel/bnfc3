@@ -20,7 +20,7 @@ import BNFC.Backend.Haskell.Utilities.Utils
 
 haskellAbstractSyntax
   :: HaskellConstraint b
-  => BackendExec b Result
+  => BackendExec b FileOutputs
 haskellAbstractSyntax = do
   lbnf <- asks envLbnf
   st <- get
@@ -37,7 +37,7 @@ haskellAbstractSyntax = do
       gen = generic $ haskellOpts st
       absSyntax =
         cf2abs lbnf cfName inDirectory nSpace rules funs toks funct gen hasData tt
-  return $ (mkFilePath inDirectory nSpace cfName "Abs" "hs", absSyntax) : template
+  return $ FileContents (mkFilePath inDirectory nSpace cfName "Abs" "hs") (pack absSyntax) : template
 
 cf2abs
   :: LBNF

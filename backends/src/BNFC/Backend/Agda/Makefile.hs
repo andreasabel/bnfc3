@@ -17,7 +17,7 @@ import BNFC.Backend.Haskell.Utilities.Utils
 
 agdaMakefile
   :: AgdaConstraint b
-  => BackendExec b Result
+  => BackendExec b FileOutputs
 agdaMakefile = do
   lbnf <- asks envLbnf
   st <- get
@@ -26,7 +26,7 @@ agdaMakefile = do
       cfName = takeBaseName $ optInput $ globalOpt st
       pathToGrammar = optInput $ globalOpt st
       outDir = optOutDir $ globalOpt st
-  return [("Makefile", cf2makefile lbnf opts force cfName outDir pathToGrammar)]
+  return [FileContents "Makefile" $ pack $ cf2makefile lbnf opts force cfName outDir pathToGrammar]
 
 cf2makefile
   :: LBNF

@@ -18,25 +18,25 @@ instance Backend 'Latex where
       , description = "Output LaTeX code to generate a PDF description of the language"
       , kind = [Documentation]
       }
-  abstractSyntax :: BackendExec 'Latex Result
+  abstractSyntax :: BackendExec 'Latex FileOutputs
   abstractSyntax = do
     lbnf <- asks envLbnf
     opts <- asks envCompileOpts
     let cfName = takeBaseName $ optInput opts
-    return [(cfName <.> "tex", cf2string lbnf cfName)]
-  printer :: BackendExec 'Latex Result
+    return [FileContents (cfName <.> "tex") (pack $ cf2string lbnf cfName)]
+  printer :: BackendExec 'Latex FileOutputs
   printer = return []
-  lexer :: BackendExec 'Latex Result
+  lexer :: BackendExec 'Latex FileOutputs
   lexer = return []
-  parser :: BackendExec 'Latex Result
+  parser :: BackendExec 'Latex FileOutputs
   parser = return []
-  parserTest :: BackendExec 'Latex Result
+  parserTest :: BackendExec 'Latex FileOutputs
   parserTest = return []
-  makefile :: BackendExec 'Latex Result
+  makefile :: BackendExec 'Latex FileOutputs
   makefile = do
     opts <- asks envCompileOpts
     let cfName = takeBaseName $ optInput $ opts
-    return [("Makefile", makefileString cfName)]
+    return [FileContents "Makefile" (pack $ makefileString cfName)]
   features =
     supportsDuplicateNames
       <> supportsLayoutSyntax

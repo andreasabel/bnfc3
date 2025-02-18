@@ -17,7 +17,7 @@ import BNFC.Backend.Haskell.Utilities.Utils
 
 haskellParserTest
   :: HaskellConstraint b
-  => BackendExec b Result
+  => BackendExec b FileOutputs
 haskellParserTest = do
   lbnf <- asks envLbnf
   st <- get
@@ -26,7 +26,7 @@ haskellParserTest = do
       inDirectory = inDir $ haskellOpts st
       nSpace = nameSpace $ haskellOpts st
       test = cf2test lbnf cfName tt inDirectory nSpace
-  return [(mkFilePath inDirectory nSpace cfName "Test" "hs", test)]
+  return [FileContents (mkFilePath inDirectory nSpace cfName "Test" "hs") (pack test)]
 
 cf2test :: LBNF -> String -> TokenText -> Bool -> Maybe String -> String
 cf2test lbnf cfName tt inDir nameSpace =

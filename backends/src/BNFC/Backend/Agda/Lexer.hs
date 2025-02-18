@@ -14,7 +14,7 @@ import BNFC.Backend.Haskell.Utilities.Utils
 
 agdaLexer
   :: AgdaConstraint b
-  => BackendExec b Result
+  => BackendExec b FileOutputs
 agdaLexer = do
   lbnf <- asks envLbnf
   st <- get
@@ -27,6 +27,6 @@ agdaLexer = do
   return
     $ if layoutsAreUsed lbnf
       then
-        (mkFilePath inDirectory nSpace cfName "Lex" "x", lexerSpecification)
-          : [(mkFilePath inDirectory nSpace cfName "Layout" "hs", layout)]
-      else [(mkFilePath inDirectory nSpace cfName "Lex" "x", lexerSpecification)]
+        FileContents (mkFilePath inDirectory nSpace cfName "Lex" "x") (pack lexerSpecification)
+          : [FileContents (mkFilePath inDirectory nSpace cfName "Layout" "hs") (pack layout)]
+      else [FileContents (mkFilePath inDirectory nSpace cfName "Lex" "x") (pack lexerSpecification)]

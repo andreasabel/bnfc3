@@ -25,17 +25,17 @@ instance Backend 'Cpp where
   initState
     :: BackendEnv 'Cpp -> Except String (BackendState 'Cpp)
   initState = undefined
-  abstractSyntax :: BackendExec 'Cpp Result
+  abstractSyntax :: BackendExec 'Cpp FileOutputs
   abstractSyntax = undefined
-  printer :: BackendExec 'Cpp Result
+  printer :: BackendExec 'Cpp FileOutputs
   printer = undefined
-  lexer :: BackendExec 'Cpp Result
+  lexer :: BackendExec 'Cpp FileOutputs
   lexer = undefined
-  parser :: BackendExec 'Cpp Result
+  parser :: BackendExec 'Cpp FileOutputs
   parser = undefined
-  parserTest :: BackendExec 'Cpp Result
+  parserTest :: BackendExec 'Cpp FileOutputs
   parserTest = undefined
-  makefile :: BackendExec 'Cpp Result
+  makefile :: BackendExec 'Cpp FileOutputs
   makefile = undefined
 
 data CppBackendOptions = CppOpts

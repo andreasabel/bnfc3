@@ -21,7 +21,7 @@ import BNFC.Backend.Haskell.Utilities.Utils
 
 haskellAbstractSyntaxGADT
   :: (Backend b, HaskellBackendOptions ~ BackendOptions b, HaskellBackendState ~ BackendState b)
-  => BackendExec b Result
+  => BackendExec b FileOutputs
 haskellAbstractSyntaxGADT = do
   lbnf <- asks envLbnf
   st <- get
@@ -37,8 +37,11 @@ haskellAbstractSyntaxGADT = do
         cf2abs lbnf cfName inDirectory nSpace rules funs toks tt
       composOpPath = mkFilePath inDirectory nSpace cfName "ComposOp" "hs"
       composOpMod = composOp (mkModule inDirectory nSpace cfName "ComposOp")
-      composOpFile = [(composOpPath, composOpMod)]
-  return $ [(mkFilePath inDirectory nSpace cfName "Abs" "hs", absSyntax)] ++ template ++ composOpFile
+      composOpFile = [FileContents composOpPath $ pack composOpMod]
+  return
+    $ [FileContents (mkFilePath inDirectory nSpace cfName "Abs" "hs") (pack absSyntax)]
+    ++ template
+    ++ composOpFile
 
 cf2abs
   :: LBNF

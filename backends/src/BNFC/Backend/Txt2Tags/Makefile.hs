@@ -11,12 +11,12 @@ import BNFC.Backend.Txt2Tags.State
 
 txt2tagsmakefile
   :: (Backend b, Txt2TagsBackendState ~ BackendState b)
-  => BackendExec b Result
+  => BackendExec b FileOutputs
 txt2tagsmakefile = do
   st <- get
   let cfName = takeBaseName $ optInput $ globalOpt st
       t = target $ txtOpts st
-  return [("Makefile", makefileString cfName t)]
+  return [FileContents ("Makefile") (pack $ makefileString cfName t)]
 
 makefileString :: String -> String -> String
 makefileString cfName target =

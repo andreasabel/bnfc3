@@ -123,6 +123,7 @@ library
         Commands.Compile.Utils
         Commands.List
         Commands.List.Table
+        Commands.Utils
 
         Write
 

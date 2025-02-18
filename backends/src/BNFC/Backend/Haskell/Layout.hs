@@ -15,7 +15,7 @@ import BNFC.Backend.Haskell.Utilities.Utils
 
 haskellLayout
   :: HaskellConstraint b
-  => BackendExec b Result
+  => BackendExec b FileOutputs
 haskellLayout = do
   lbnf <- asks envLbnf
   st <- get
@@ -23,7 +23,7 @@ haskellLayout = do
       inDirectory = inDir $ haskellOpts st
       nSpace = nameSpace $ haskellOpts st
       layout = cf2layout lbnf cfName inDirectory nSpace
-  return [(mkFilePath inDirectory nSpace cfName "Layout" "hs", layout)]
+  return [FileContents (mkFilePath inDirectory nSpace cfName "Layout" "hs") (pack layout)]
 
 cf2layout :: LBNF -> String -> Bool -> Maybe String -> String
 cf2layout lbnf cfName inDir nameSpace =

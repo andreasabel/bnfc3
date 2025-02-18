@@ -12,7 +12,7 @@ import BNFC.Backend.Haskell.Utilities.Utils
 
 agdaParserTest
   :: AgdaConstraint b
-  => BackendExec b Result
+  => BackendExec b FileOutputs
 agdaParserTest = do
   lbnf <- asks envLbnf
   st <- get
@@ -20,4 +20,4 @@ agdaParserTest = do
       inDirectory = inDir $ agdaOpts st
       nSpace = nameSpace $ agdaOpts st
       test = cf2test lbnf cfName TextToken inDirectory nSpace
-  return [(mkFilePath inDirectory nSpace cfName "Test" "hs", test)]
+  return [FileContents (mkFilePath inDirectory nSpace cfName "Test" "hs") (pack test)]

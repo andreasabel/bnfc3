@@ -21,7 +21,7 @@ data Command
 
 data CommandResult
   = CompileResult CompileResult
-  | CheckResult CheckResult
+  | CheckCmdResult CheckCmdResult
   | ListResult ListResult
 
 backendParser :: Parser Command
