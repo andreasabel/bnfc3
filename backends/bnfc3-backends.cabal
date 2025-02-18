@@ -5,6 +5,12 @@ version:            0.0.0.0
 category: Parsing
 synopsis: A compiler front-end generator.
 
+tested-with:
+    GHC == 9.8.1
+    GHC == 9.6.3
+    GHC == 9.4.7
+    GHC == 9.2.8
+
 common common-options
     build-depends:
       , base                  >= 4.16    && < 5
