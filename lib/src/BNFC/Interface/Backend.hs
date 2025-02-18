@@ -81,8 +81,8 @@ type FileOutputs = [FileContents]
 -- @
 --
 -- To add rules labels, defines, and categories must fulfil (which may, for example, restrict
--- certain keywords, and rename some items to another naming convention), use @renameLabel :: Rule@,
--- @renameDefine :: Rule@, and @renameCategory :: Rule@. See @BNFC.Interface.Rename@ for more.
+-- certain keywords, and rename some items to another naming convention), use @labelRule :: Rule@,
+-- @defineRule :: Rule@, and @categoryRule :: Rule@. See @BNFC.Interface.Rename@ for more.
 class Backend backend where
   -- | The type containing the parsable command-line options for this backend. Defaults to () if
   -- not provided
@@ -100,22 +100,22 @@ class Backend backend where
   manifest :: Manifest
 
   -- | The 'Rule' that labels have to adhear to
-  renameLabel :: Rule
+  labelRule :: Rule
 
   -- | The default 'Rule' that labels adhead to is no rule
-  renameLabel = idRule
+  labelRule = idRule
 
   -- | The 'Rule' that defines have to adhear to
-  renameDefine :: Rule
+  defineRule :: Rule
 
   -- | The default 'Rule' that defines adhead to is no rule
-  renameDefine = idRule
+  defineRule = idRule
 
   -- | The 'Rule' that categories have to adhear to
-  renameCategory :: Rule
+  categoryRule :: Rule
 
   -- | The default 'Rule' that categories adhead to is no rule
-  renameCategory = idRule
+  categoryRule = idRule
 
   -- | A parser for the command-line options for this backend
   parseOpts :: Parser (BackendOptions backend)

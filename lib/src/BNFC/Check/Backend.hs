@@ -28,9 +28,9 @@ checkLBNF
   -> Check (LBNF, BackendState b)
 checkLBNF globalOpts backendOpts lbnf = do
   renamed <-
-    renameLabels (renameLabel @b) lbnf
-      >>= renameDefines (renameDefine @b)
-      >>= renameCategories (renameCategory @b)
+    renameLabels (labelRule @b) lbnf
+      >>= renameDefines (defineRule @b)
+      >>= renameCategories (categoryRule @b)
   let env = BackendEnv {envLbnf = renamed, envCompileOpts = globalOpts, envBackendOpts = backendOpts}
       resultState = runExcept $ initState @b env
   initialState <- case resultState of

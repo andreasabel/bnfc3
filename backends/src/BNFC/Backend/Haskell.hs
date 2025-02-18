@@ -31,16 +31,16 @@ instance Backend 'Haskell where
       , description = "Output Haskell code for use with Alex and Happy"
       , kind = [Parser, Lexer]
       }
-  renameLabel :: Rule
-  renameLabel = R.idRule
+  labelRule :: Rule
+  labelRule = R.idRule
 
-  -- renameLabel = R.modifyingAll (R.Prepending "Lab")
-  renameDefine :: Rule
-  renameDefine = R.idRule
-  renameCategory :: Rule
-  renameCategory = R.idRule
+  -- labelRule = R.modifyingAll (R.Prepending "Lab")
+  defineRule :: Rule
+  defineRule = R.idRule
+  categoryRule :: Rule
+  categoryRule = R.idRule
 
-  -- renameCategory = R.modifyingAll (R.Prepending "Cat")
+  -- categoryRule = R.modifyingAll (R.Prepending "Cat")
 
   parseOpts :: Parser HaskellBackendOptions
   parseOpts = haskellOptionsParser

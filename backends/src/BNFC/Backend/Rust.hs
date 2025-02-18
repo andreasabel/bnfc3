@@ -25,12 +25,12 @@ instance Backend 'Rust where
       , description = "Output Rust code for use with Logos and LALRPop"
       , kind = [Parser, Lexer]
       }
-  renameLabel :: Rule
-  renameLabel = R.idRule
-  renameDefine :: Rule
-  renameDefine = R.idRule
-  renameCategory :: Rule
-  renameCategory = R.idRule
+  labelRule :: Rule
+  labelRule = R.idRule
+  defineRule :: Rule
+  defineRule = R.idRule
+  categoryRule :: Rule
+  categoryRule = R.idRule
 
   parseOpts :: Parser RustBackendOptions
   parseOpts = rustOptionsParser
