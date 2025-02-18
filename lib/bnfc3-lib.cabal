@@ -95,7 +95,6 @@ library
       BNFC.Interface.Rename.Pattern
       BNFC.Interface.Rename.Rule
       BNFC.Interface.Rename.Transform
-      BNFC.Interface.Types
 
       BNFC.Prelude
 
