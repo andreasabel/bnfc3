@@ -46,10 +46,10 @@ handleCheckResult file res = do
       mapM_ (showFile file) warnings
 
   case res of
-    CheckSuccess _ res -> do
+    CheckSuccess _ r -> do
       ruler
       output "No errors"
-      pure $ Just res
+      pure $ Just r
     CheckFailure msgs maybeFatal -> do
       ruler2
       output "Errors:"

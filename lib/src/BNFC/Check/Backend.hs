@@ -50,8 +50,8 @@ checkFeatures
   -> BackendState b
   -> LBNF
   -> Check (BackendState b)
-checkFeatures co bo state lbnf = do
-  supportGate DuplicateNames catLabelCollide state
+checkFeatures co bo st lbnf = do
+  supportGate DuplicateNames catLabelCollide st
     >>= supportGate LayoutSyntax (layoutsAreUsed lbnf)
     >>= supportGate Makefile (optMakeFile co)
     >>= supportGate PositionTokens (hasPositionToken lbnf)
@@ -77,10 +77,10 @@ checkFeatures co bo state lbnf = do
 
   supportGate
     :: Feature -> Bool -> BackendState b -> Check (BackendState b)
-  supportGate _ False st = pure st
-  supportGate feat True st = do
+  supportGate _ False st' = pure st'
+  supportGate feat True st' = do
     let support = checkFeature $ getFeature feat (features @b)
-    let (result, newSt, _logs) = runBackendExec @b support env st
+    let (result, newSt, _logs) = runBackendExec @b support env st'
     if result
       then return newSt
       else deferredError (FeatureNotSupported feat) >> return newSt
@@ -159,15 +159,15 @@ toRename
 toRename rule items infoFn = foldM checkRule Set.empty items >>=/ logInfo
  where
   logInfo :: Set ToRename -> Check ()
-  logInfo = mapM_ $ \(ToRename from to pos) -> atPosition pos (info (infoFn from to))
+  logInfo = mapM_ $ \(ToRename f t p) -> atPosition p $ info $ infoFn f t
 
   checkRule :: Set ToRename -> WithPosition Text1 -> Check (Set ToRename)
-  checkRule set (WithPosition position name) = case decide rule name of
-    Changed new ->
-      let tr = ToRename {trFrom = name, trTo = new, firstSeen = position}
-       in pure $ Set.insert tr set
-    Unchanged -> pure set
-    Rejected -> atPosition position (deferredError (RejectedName name)) >> pure set
+  checkRule setRename (WithPosition position oldName) = case decide rule oldName of
+    Changed newName ->
+      let tr = ToRename {trFrom = oldName, trTo = newName, firstSeen = position}
+       in pure $ Set.insert tr setRename
+    Unchanged -> pure setRename
+    Rejected -> atPosition position (deferredError (RejectedName oldName)) >> pure setRename
 
 folderCat :: LBNF -> ToRename -> Check LBNF
 folderCat = folder renameCat
@@ -206,7 +206,7 @@ renameLabelAndDefine
   -> LBNF
   -- ^ The structure in which to rename
   -> LBNF
-renameLabelAndDefine from to lbnf =
+renameLabelAndDefine old new lbnf =
   lbnf
     { _lbnfSignature = newSig
     , _lbnfFunctions = newFunc
@@ -238,7 +238,7 @@ renameLabelAndDefine from to lbnf =
     x -> x
 
   ifThen :: LabelName -> LabelName
-  ifThen is | is == toString1 from = toString1 to
+  ifThen is | is == toString1 old = toString1 new
   ifThen is = is
 
 -- | Unconditionally changes the name of a category to a new name.
@@ -251,7 +251,7 @@ renameCat
   -> LBNF
   -- ^ The structure in which to rename
   -> LBNF
-renameCat from to lbnf =
+renameCat old new lbnf =
   lbnf
     { _lbnfSignature = newSigs
     , _lbnfFunctions = newFns
@@ -300,13 +300,13 @@ renameCat from to lbnf =
   ifThenFn (Function params body ty) = Function (paramMap <$> params) (expMap body) (ifThenT ty)
    where
     paramMap :: Parameter -> Parameter
-    paramMap (Parameter name ty) = Parameter name (ifThenT ty)
+    paramMap (Parameter name t) = Parameter name (ifThenT t)
     expMap :: Exp -> Exp
     expMap (App lab fnty exps) = App lab (ifThenFT fnty) (expMap <$> exps)
     expMap e = e
 
   ifThenFT :: FunType -> FunType
-  ifThenFT (FunType tt at) = FunType (ifThenT tt) (ifThenT <$> at)
+  ifThenFT (FunType tt argType) = FunType (ifThenT tt) (ifThenT <$> argType)
 
   ifThenT :: Type -> Type
   ifThenT (BaseType bc) = BaseType (ifThenB bc)
@@ -324,5 +324,5 @@ renameCat from to lbnf =
   ifThenB others = others
 
   ifThen :: CatName -> CatName
-  ifThen is | is == toString1 from = toString1 to
+  ifThen is | is == toString1 old = toString1 new
   ifThen is = is

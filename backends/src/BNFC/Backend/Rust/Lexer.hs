@@ -10,7 +10,7 @@ import BNFC.Types.Regex
 import Control.Monad.Writer (execWriter)
 import Data.List qualified as List
 import Data.Map qualified as Map
-import Data.String.Interpolate (i, __i, __i'L)
+import Data.String.Interpolate (__i)
 import Data.Text qualified as Text
 
 import BNFC.Backend.Rust.Options
@@ -28,7 +28,6 @@ rustLexer
 rustLexer = do
   globalOpts <- asks envCompileOpts
   backendOpts <- asks envBackendOpts
-  lbnf <- asks envLbnf
   rustToken <- generateRustToken
   rustMod <- generateCallbacksMod
   let cfName = takeBaseName . optInput $ globalOpts
@@ -105,7 +104,7 @@ generateSymbols = do
     case Map.lookup sym defSymbols of
       Just t -> return t
       Nothing -> do
-        let text = new 'S' (show (Map.size defSymbols))
+        let text = text1 'S' (show (Map.size defSymbols))
         modify (\s -> s {symbols = Map.insert sym text (symbols s)})
         return text
 

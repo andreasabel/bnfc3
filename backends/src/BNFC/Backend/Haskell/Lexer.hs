@@ -15,7 +15,6 @@ import BNFC.Backend.Common.StringUtils (escapeChars)
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.Haskell.CF
 import BNFC.Backend.Haskell.Layout
-import BNFC.Backend.Haskell.Lexing
 import BNFC.Backend.Haskell.Options
 import BNFC.Backend.Haskell.State
 import BNFC.Backend.Haskell.Utilities.Constraint (HaskellConstraint)

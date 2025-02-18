@@ -1,3 +1,5 @@
+{-# OPTIONS_GHC -Wno-type-equality-out-of-scope #-}
+
 module BNFC.Backend.Haskell.Utilities.Constraint where
 
 import BNFC.Interface

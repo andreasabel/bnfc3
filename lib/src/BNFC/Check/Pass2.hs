@@ -57,7 +57,7 @@ checkLBNF grammar pass1@Pass1 {_stDefinedCats, _stUsedCats, _stKeywords} =
             Nothing -> mempty
       }
   -- Partition keywords and symbols.
-  (symbols, keywords) = Map.partitionWithKey (\k _ -> not . isIdentifier . theKeyword $ k) _stKeywords
+  (symbols, keywords) = Map.partitionWithKey (\k _ -> not . isValidIdent . theKeyword $ k) _stKeywords
 
   symbolsKeywords =
     Map.fromList
@@ -69,8 +69,8 @@ checkLBNF grammar pass1@Pass1 {_stDefinedCats, _stUsedCats, _stKeywords} =
         [1 ..]
 
   -- \| Recognizer for identifiers (@Ident@), needs to match 'identRegex'.
-  isIdentifier :: String1 -> Bool
-  isIdentifier s = isAlpha (List1.head s) && all isIdentRest s
+  isValidIdent :: String1 -> Bool
+  isValidIdent s = isAlpha (List1.head s) && all isIdentRest s
    where
     isIdentRest c = isAlphaNum c || c == '_' || c == '\''
 

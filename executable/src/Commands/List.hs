@@ -31,7 +31,7 @@ allInfo =
     : []
 
 runList :: ListOptions -> IO ListResult
-runList opts =
+runList _ =
   ( mapM_ T.putStrLn
       . linearizeTable
       . fromRows

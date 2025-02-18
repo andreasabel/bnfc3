@@ -1,6 +1,6 @@
 module Commands.List.Table where
 
-import BNFC.Prelude
+import BNFC.Prelude hiding (width)
 import Data.List (intersperse)
 import Data.Text qualified as Text
 
@@ -12,20 +12,20 @@ data Table = Table
   }
 
 addColSep :: Text -> Table -> Table
-addColSep sep (Table trows twidths) =
+addColSep separator (Table trows twidths) =
   Table {rows, rowWidth}
  where
-  rows = map (intersperse sep) trows
-  rowWidth = intersperse (Text.length sep) twidths
+  rows = map (intersperse separator) trows
+  rowWidth = intersperse (Text.length separator) twidths
 
 addRowSep :: Text -> [Text] -> [Text]
-addRowSep sep rows = intersperse sepLine rows
+addRowSep separator rows = intersperse sepLine rows
  where
   maxLen = maximum $ map Text.length rows
-  times = case maxLen `divMod` (Text.length sep) of
+  times = case maxLen `divMod` (Text.length separator) of
     (n, 0) -> n
     (n, _) -> n + 1
-  sepLine = Text.replicate times sep
+  sepLine = Text.replicate times separator
 
 fromRows :: [TableRow] -> Table
 fromRows = foldr addRow emptyTable

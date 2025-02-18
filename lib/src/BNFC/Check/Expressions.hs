@@ -113,10 +113,10 @@ checkExp t = \case
   A.Cons p0 e0 es0 -> atPosition p0 $ do
     elemType $ \s -> do
       e <- checkExp s e0
-      cons s e <$> checkExp t es0
+      lCons s e <$> checkExp t es0
   A.List p0 es0 -> atPosition p0 $ do
     elemType $ \s -> do
-      foldr (cons s) nil <$> mapM (checkExp s) es0
+      foldr (lCons s) nil <$> mapM (checkExp s) es0
   A.LitInteger _ l -> inferred tInteger $> LitInteger l
   A.LitDouble _ l -> inferred tDouble $> LitDouble l
   A.LitChar _ l -> inferred tChar $> LitChar l
@@ -133,8 +133,8 @@ checkExp t = \case
       BaseType {} -> instantError $ ListsDontInhabitType t
   -- List constructors
   nil = App LNil (FunType t []) []
-  -- Precondition to cons: t == ListT s
-  cons s e es = App LCons (FunType t [s, t]) [e, es]
+  -- Precondition to lCons: t == ListT s
+  lCons s e es = App LCons (FunType t [s, t]) [e, es]
 
   lookupCxt x = Map.lookup x <$> view envContext
   lookupSig x = do

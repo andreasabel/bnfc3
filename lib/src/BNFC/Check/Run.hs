@@ -48,7 +48,7 @@ data CheckResult a
   | CheckFailure CheckMessages (Maybe PInstantError)
 
 getCheckInformative :: CheckResult a -> [PInformative]
-getCheckInformative (CheckSuccess (info, _) _) = info
+getCheckInformative (CheckSuccess (i, _) _) = i
 getCheckInformative (CheckFailure msgs _) = checkInformative msgs
 
 getCheckWarnings :: CheckResult a -> [PWarning]

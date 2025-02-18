@@ -7,11 +7,9 @@ import BNFC.Abs (Grammar)
 import BNFC.Backends
 import BNFC.Check
 import BNFC.Interface
-import BNFC.Par (myLexer, pGrammar)
 import BNFC.Prelude
-import Control.Monad.IO.Class
 import System.Directory (getCurrentDirectory)
-import System.Exit (die, exitFailure)
+import System.Exit (exitFailure)
 
 import Commands.Compile.Options
 import Commands.Compile.Options qualified as X
@@ -149,16 +147,16 @@ runBnfcGrammarNoBackendCheck grammar compileOpts backend = do
 
 -- | Write to files.
 writeResult :: Maybe FilePath -> FileOutputs -> CommandM ()
-writeResult maybePath output = case maybePath of
+writeResult maybePath files = case maybePath of
   Just dir -> do
-    writeFiles dir output
+    writeFiles dir files
   Nothing -> do
     dir <- lift getCurrentDirectory
-    writeFiles dir output
+    writeFiles dir files
 
 -- | Print result when dry-run option is chosen.
 --   Does not write anything.
 printResult :: Maybe FilePath -> FileOutputs -> CommandM ()
-printResult maybePath output = do
+printResult maybePath files = do
   dir <- maybe (lift getCurrentDirectory) pure maybePath
-  printFiles dir output
+  printFiles dir files

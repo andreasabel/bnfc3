@@ -33,7 +33,6 @@ import Prelude
   , seq
   , undefined
   , ($)
-  , (++)
   , (.)
   )
 

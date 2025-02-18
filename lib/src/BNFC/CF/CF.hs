@@ -1,5 +1,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE TemplateHaskell #-}
+{-# OPTIONS_GHC -Wno-unused-top-binds #-}
 
 -- | The internal representation of LBNF grammars.
 --
@@ -393,9 +394,9 @@ type AItem =
   Item' String1
   -- ^ AST/printer flavor.
 
-type Item =
-  Item' Keyword
-  -- ^ Parser flavor.
+-- type Item =
+--   Item' Keyword
+-- \^ Parser flavor.
 
 -- | The bare rhs of a rule.
 type RHS' a = [Item' a]

@@ -4,25 +4,6 @@ module BNFC.Backend.Haskell.Utilities.Parser where
 
 import BNFC.CF
 import BNFC.Prelude
-  ( Bool
-  , Doc
-  , Foldable (null)
-  , Int
-  , IsString (fromString)
-  , Semigroup ((<>))
-  , Show (show)
-  , String
-  , emptyDoc
-  , filter
-  , otherwise
-  , snd
-  , unwords
-  , zip
-  , ($)
-  , (++)
-  , (.)
-  , (<+>)
-  )
 
 tokenName :: Doc ()
 tokenName = "Token"

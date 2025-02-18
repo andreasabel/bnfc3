@@ -16,7 +16,7 @@ import BNFC.Backend.Agda.State
 import BNFC.Backend.Agda.Utilities.ReservedWords
 import BNFC.Backend.Agda.Utilities.Utils
 import BNFC.Backend.Common.AbstractSyntax
-import BNFC.Backend.Common.NamedVariables
+import BNFC.Backend.Common.NamedVariables hiding (varName)
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.Haskell.AbstractSyntax (cf2abs)
 import BNFC.Backend.Haskell.CF

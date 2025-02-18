@@ -1,6 +1,6 @@
 module BNFC.Interface.Features where
 
-import BNFC.Interface.Backend (Backend, BackendExec, FeatureSupport (..), Features (..))
+import BNFC.Interface.Backend (BackendExec, FeatureSupport (..), Features (..))
 import BNFC.Prelude
 
 -- | Feature flag indicating that a backend supports conflicting label and

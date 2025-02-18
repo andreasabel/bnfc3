@@ -196,11 +196,11 @@ formatIdentifier nc = formatIdentifierRules (namingConventionData nc)
 
 -- | Formats an identifier according to the given rules
 formatIdentifierRules :: NamingConventionData -> Text1 -> Text1
-formatIdentifierRules (NCD sep format) text = foldl (<?>) first rest
+formatIdentifierRules (NCD separator format) text = foldl (<?>) h rest
  where
   constituents = splitIntoConstituents text
-  (first :| formatted) = NE.zipWith formatConstituent format constituents
-  rest = sep : intersperse sep (toText <$> formatted)
+  (h :| t) = NE.zipWith formatConstituent format constituents
+  rest = separator : intersperse separator (toText <$> t)
 
 -- | How to format one constituent (word) of an identifier
 data ConstituentFormat

@@ -3,9 +3,7 @@
 -- | @bnfc check@ command
 module Commands.Check where
 
-import BNFC.Abs
 import BNFC.Check
-import BNFC.Par (myLexer, pGrammar)
 import BNFC.Prelude
 import Options.Applicative
 

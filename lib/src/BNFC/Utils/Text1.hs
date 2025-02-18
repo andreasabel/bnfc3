@@ -4,12 +4,10 @@ module BNFC.Utils.Text1
   ( Text1
   , fromText
   , newUnsafe
-  , new
+  , text1
   , uncons
   , cons
   , unconsString
-  , fromText
-  , toText
   , fromString
   , toString
   , fromString1
@@ -103,8 +101,8 @@ singleton :: Char -> Text1
 singleton = Text1 . T.singleton
 
 -- | Construct a 'Text1' from a 'Char' and a 'String'.
-new :: Char -> String -> Text1
-new c s = Text1 $ pack (c : s)
+text1 :: Char -> String -> Text1
+text1 c s = Text1 $ pack (c : s)
 
 -- | Returns the head of the 'Text1'.
 head :: Text1 -> Char

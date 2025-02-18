@@ -5,7 +5,6 @@ import BNFC.Interface
 import BNFC.Prelude
 import Data.Map qualified as Map
 
-import BNFC.Backend.Agda.Options
 import BNFC.Backend.Agda.State
 import BNFC.Backend.Agda.Utilities.ReservedWords
 import BNFC.Backend.Agda.Utilities.Utils (AgdaConstraint)
