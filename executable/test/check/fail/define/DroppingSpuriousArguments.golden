@@ -1,5 +1,6 @@
 ======================================================================
-Errors
-----------------------------------------------------------------------
+Errors:
 /test/check/fail/define/DroppingSpuriousArguments.cf:7:15: Error: Function EInt has too many arguments.
 Dropping the last argument.
+======================================================================
+Check failed due to previous errors

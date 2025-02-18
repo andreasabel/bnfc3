@@ -1,5 +1,6 @@
 ======================================================================
-Errors
-----------------------------------------------------------------------
+Errors:
 /test/check/fail/CoercionsOfTokenCat.cf:7:1: Error: Definition is incompatible with previous one at 6:1.
 /test/check/fail/CoercionsOfTokenCat.cf:7:1: Error: Ignoring 'coercions' pragma applied to token category.
+======================================================================
+Check failed due to previous errors

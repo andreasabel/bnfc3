@@ -1,4 +1,5 @@
 ======================================================================
-Errors
-----------------------------------------------------------------------
+Errors:
 /test/check/fail/define/MissingArguments.cf:7:15: Error: Not enough arguments given to 'EInt'.
+======================================================================
+Check failed due to previous errors

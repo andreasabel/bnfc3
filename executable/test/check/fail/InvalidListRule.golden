@@ -1,4 +1,5 @@
 ======================================================================
-Errors
-----------------------------------------------------------------------
+Errors:
 /test/check/fail/InvalidListRule.cf:5:1: Error: Ordinary labels like 'Cons' cannot be used for list categories.
+======================================================================
+Check failed due to previous errors

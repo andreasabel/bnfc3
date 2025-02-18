@@ -1,5 +1,6 @@
 ======================================================================
-Errors
-----------------------------------------------------------------------
+Errors:
 /test/check/fail/define/DroppingSpuriousParameters.cf:7:13: Error: This 'define' has too many parameters.
 Dropping 'x', 'y'.
+======================================================================
+Check failed due to previous errors

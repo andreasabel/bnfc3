@@ -1,6 +1,8 @@
 ======================================================================
-Warnings
-----------------------------------------------------------------------
+Warnings:
 /test/check/succeed/EmptyCommentDelimiter.cf:6:1: Warning: Ignoring empty line comment definition.
 /test/check/succeed/EmptyCommentDelimiter.cf:7:1: Warning: Ignoring empty block comment definition.
 ----------------------------------------------------------------------
+No errors
+======================================================================
+Check successful

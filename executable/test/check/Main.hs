@@ -8,7 +8,7 @@ import Data.List (stripPrefix)
 import Test.Tasty
 import Test.Tasty.Golden
 
-import BNFC.Main (CommandResult (CheckResult), bnfcArgs)
+import BNFC.Main (CommandResult (CheckCmdResult), bnfcArgsSilent)
 import Paths_BNFC3 (getDataDir)
 
 main :: IO ()
@@ -43,8 +43,8 @@ checkFile root dir name =
   action :: IO ByteString
   action = do
     let filename = file <.> "cf"
-    CheckResult msgs <- bnfcArgs ["check", filename]
-    return $ BS.fromString $ unlines $ map (strip root) $ drop 1 msgs
+    (CheckCmdResult _success, msgs) <- bnfcArgsSilent ["check", filename]
+    return $ BS.fromString $ unlines $ map (strip root . unpack) $ drop 1 msgs
   strip :: String -> String -> String
   strip pref full = fromMaybe full $ stripPrefix pref full
 

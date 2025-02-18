@@ -1,5 +1,6 @@
 ======================================================================
-Errors
-----------------------------------------------------------------------
+Errors:
 /test/check/fail/delimiters.cf:4:1: Error: Ignoring pragma 'delimiters'. It has been removed in BNFC 2.9.
 /test/check/fail/delimiters.cf: Error: This grammar has no entry points.
+======================================================================
+Check failed due to previous errors

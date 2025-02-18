@@ -1,3 +1,5 @@
 ======================================================================
-Fatal error:
+Errors:
 /test/check/fail/define/ListsDontInhabitType.cf:6:14: Fatal error: Cannot use list expressions at type 'Exp'.
+======================================================================
+Check failed due to previous errors

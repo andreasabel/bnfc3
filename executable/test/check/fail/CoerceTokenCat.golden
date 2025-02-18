@@ -1,5 +1,6 @@
 ======================================================================
-Errors
-----------------------------------------------------------------------
+Errors:
 /test/check/fail/CoerceTokenCat.cf:4:7: Error: Token categories (like 'Id') cannot have a precedence level.
 /test/check/fail/CoerceTokenCat.cf:5:15: Error: Token categories (like 'Id') cannot have a precedence level.
+======================================================================
+Check failed due to previous errors

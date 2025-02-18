@@ -1,6 +1,5 @@
 ======================================================================
-Warnings
-----------------------------------------------------------------------
+Warnings:
 /test/check/examples/Cubicaltt.cf:12:1: Warning: Label 'Module' clashes with category of the same name defined at 12:1.
 /test/check/examples/Cubicaltt.cf:64:1: Warning: Label 'System' clashes with category of the same name defined at 64:1.
 /test/check/examples/Cubicaltt.cf:66:1: Warning: Label 'Face' clashes with category of the same name defined at 66:1.
@@ -9,3 +8,6 @@ Warnings
 /test/check/examples/Cubicaltt.cf:91:1: Warning: Label 'Tele' clashes with category of the same name defined at 91:1.
 /test/check/examples/Cubicaltt.cf:96:1: Warning: Label 'PTele' clashes with category of the same name defined at 96:1.
 ----------------------------------------------------------------------
+No errors
+======================================================================
+Check successful

@@ -1,4 +1,5 @@
 ======================================================================
-Errors
-----------------------------------------------------------------------
+Errors:
 /test/check/fail/NullableToken.cf:6:1: Error: Token 'Identifier' matches the empty string, which might make the lexer loop.
+======================================================================
+Check failed due to previous errors

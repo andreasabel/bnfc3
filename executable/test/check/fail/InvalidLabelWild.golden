@@ -1,4 +1,5 @@
 ======================================================================
-Errors
-----------------------------------------------------------------------
+Errors:
 /test/check/fail/InvalidLabelWild.cf:5:1: Error: Coercion label '_' cannot be used for rule of type 'Foo Integer -> Foo'.
+======================================================================
+Check failed due to previous errors

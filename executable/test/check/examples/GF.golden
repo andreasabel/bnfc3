@@ -1,8 +1,10 @@
 ======================================================================
-Warnings
-----------------------------------------------------------------------
+Warnings:
 /test/check/examples/GF.cf:237:1: Warning: List rule uses different precedence levels ('Patt1') of the base category 'Patt'.
 Cannot implement a faithful printer for such rules.
 /test/check/examples/GF.cf:238:1: Warning: List rule uses different precedence levels ('Patt1', '[Patt]') of the base category 'Patt'.
 Cannot implement a faithful printer for such rules.
 ----------------------------------------------------------------------
+No errors
+======================================================================
+Check successful
