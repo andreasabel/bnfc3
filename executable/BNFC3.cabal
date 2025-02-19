@@ -156,9 +156,6 @@ library
       , string-qq                   ^>= 0.0.4
       , transformers                 >= 0.5.2
 
-    build-tool-depends:
-      , alex:alex                   >= 3.2.5 && < 4
-      , happy:happy                 >= 1.19  && < 3
 
 -- * Test suites
 
@@ -172,6 +169,10 @@ common common-test-suite-options
         , bnfc3-lib
         , bnfc3-backends
         , filepath
+
+    build-tool-depends:
+      , alex:alex                   >= 3.2.5 && < 4
+      , happy:happy                 >= 1.19  && < 3
 
 test-suite bnfc3-test-agda
     import:           common-test-suite-options
