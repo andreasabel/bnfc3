@@ -2,7 +2,7 @@ module BNFC.CF.Utils where
 
 import Data.Map qualified as Map
 
-import BNFC.CF.CF
+import BNFC.CF.Types
 import BNFC.Prelude
 import BNFC.Types.Position
 

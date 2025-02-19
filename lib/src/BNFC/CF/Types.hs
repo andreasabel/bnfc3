@@ -5,7 +5,7 @@
 -- | The internal representation of LBNF grammars.
 --
 -- Pragmas have been desugared as far as possible.
-module BNFC.CF.CF
+module BNFC.CF.Types
   ( PositionToken (..)
   , Parseable (..)
   , Separator' (..)
