@@ -159,8 +159,8 @@ library
       , microlens-mtl               ^>= 0.2.0.1
       , monad-control               ^>= 1.0.2.3
       , mtl                          >= 2.2.2    && < 2.4
-      , optparse-applicative        ^>= 0.18.1.0
+      , optparse-applicative        ^>= 0.17.1.0
       , prettyprinter               ^>= 1.7.0
-      , split                       ^>= 0.2.4
-      , string-interpolate           >= 0.3.4.0
+      , split                       ^>= 0.2.3.5
+      , string-interpolate           >= 0.3.2.1
       , transformers                 >= 0.5.2
