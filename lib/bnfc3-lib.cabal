@@ -12,9 +12,10 @@ data-files:
     src/BNFC.cf
 
 tested-with:
-    GHC == 9.8.1
-    GHC == 9.6.3
-    GHC == 9.4.7
+    GHC == 9.10.1
+    GHC == 9.8.4
+    GHC == 9.6.6
+    GHC == 9.4.8
     GHC == 9.2.8
 
 common common-options

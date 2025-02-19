@@ -30,9 +30,10 @@ maintainer:         bnfc-dev@googlegroups.com
 -- copyright:
 
 tested-with:
-    GHC == 9.8.1
-    GHC == 9.6.3
-    GHC == 9.4.7
+    GHC == 9.10.1
+    GHC == 9.8.4
+    GHC == 9.6.6
+    GHC == 9.4.8
     GHC == 9.2.8
 
 extra-source-files:
@@ -154,7 +155,6 @@ library
       , string-interpolate           >= 0.3.2.1
       , string-qq                   ^>= 0.0.4
       , transformers                 >= 0.5.2
-      , template-haskell             >= 2.19.0.0
 
     build-tool-depends:
       , alex:alex                   >= 3.2.5 && < 4
