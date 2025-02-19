@@ -1,0 +1,6 @@
+resolver: nightly-2025-02-18
+
+packages:
+  - lib/
+  - backends/
+  - executable/

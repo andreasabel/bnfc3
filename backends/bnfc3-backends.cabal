@@ -152,14 +152,14 @@ library
       , bnfc3-lib
       , containers                   >= 0.6.0.1  && < 0.8
       , deepseq                      >= 1.4.2.0  && < 1.6
-      , extra                       ^>= 1.7.9
-      , filepath                    ^>= 1.4
+      , extra                        >= 1.7.9
+      , filepath                     >= 1.4
       , microlens                   ^>= 0.4.12
       , microlens-th                ^>= 0.4.3.9
       , microlens-mtl               ^>= 0.2.0.1
       , monad-control               ^>= 1.0.2.3
       , mtl                          >= 2.2.2    && < 2.4
-      , optparse-applicative        ^>= 0.17.1.0
+      , optparse-applicative         >= 0.17.1.0
       , prettyprinter               ^>= 1.7.0
       , split                       ^>= 0.2.3.5
       , string-interpolate           >= 0.3.2.1

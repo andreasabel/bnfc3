@@ -34,7 +34,7 @@ executable makefile-test
       , array                        ^>=0.5.4.0
       , base
       , containers                   >= 0.6.0.1 && < 0.7
-      , filepath                     ^>=1.4
+      , filepath                      >=1.4
       , pretty-show
       , prettyprinter                ^>=1.7.0
       , prettyprinter-ansi-terminal  ^>=1.1.2
