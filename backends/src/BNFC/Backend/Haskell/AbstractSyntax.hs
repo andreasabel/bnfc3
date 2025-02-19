@@ -74,7 +74,7 @@ cf2doc lbnf cfName inDir nameSpace astRules functions toks functor generic hasDa
     $ prologue lbnf usedBuiltins cfName inDir nameSpace functor generic hasData tokenText
     : toBePrinted
  where
-  usedBuiltins = toList . printBuiltinCat <$> Map.keys (_lbnfASTBuiltins lbnf)
+  usedBuiltins = toList . builtinCatToIdentifier <$> Map.keys (_lbnfASTBuiltins lbnf)
   tokenNames = toList <$> Map.keys (_lbnfTokenDefs lbnf)
   -- @defPosition@: should the @BNCF'Position@ type be defined?
   defPosition = hasPosTokens || functor

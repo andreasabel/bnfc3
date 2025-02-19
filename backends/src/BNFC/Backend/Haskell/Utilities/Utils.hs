@@ -20,7 +20,7 @@ data Token = Builtin BuiltinCat | Identifier | UserDefined CatName
 
 printTokenName :: Token -> String
 printTokenName = \case
-  Builtin b -> toList $ printBuiltinCat b
+  Builtin b -> toList $ builtinCatToIdentifier b
   Identifier -> "Ident"
   UserDefined s -> toList s
 

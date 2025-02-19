@@ -65,15 +65,7 @@ module BNFC.CF.Types
   , lbnfParserRules
   , lbnfSignature
   , lbnfTokenDefs
-  , catToType
-  , catToIdentifier
-  , getCatPrec
-  , builtinCats
-  , printBuiltinCat
-  , printIdentCat
   , labelFromIdentifier
-  , rhsCats
-  , rhsType
   , parseBuiltinCat
   , parseKeyword
   , parseASeparator
@@ -494,54 +486,6 @@ makeLenses ''LBNF
 
 ---------------------------------------------------------------------------
 
--- ** Categories
-
----------------------------------------------------------------------------
-
--- | Convert 'Cat' to 'Type', converting 'CoerceCat' to 'BaseCat'.
-catToType :: Cat -> Type
-catToType = \case
-  Cat c -> BaseType c
-  ListCat c -> ListType $ catToType c
-  CoerceCat x _ -> BaseType $ BaseCat x
-
-catToIdentifier :: Cat -> String1
-catToIdentifier = \case
-  Cat x -> baseCatToIdentifier x
-  CoerceCat x n -> List1.appendList x $ show n
-  ListCat c -> "List" <> catToIdentifier c
-
-baseCatToIdentifier :: BaseCat -> String1
-baseCatToIdentifier = \case
-  BuiltinCat b -> printBuiltinCat b
-  IdentCat i -> printIdentCat i
-  TokenCat x -> x
-  BaseCat x -> x
-
--- | get @Cat@ coercion number, returns 0 if @Cat@ is not coerced.
-getCatPrec :: Cat -> Integer
-getCatPrec = \case
-  (Cat _) -> 0
-  (ListCat c) -> getCatPrec c
-  (CoerceCat _ i) -> i
-
--- ** Builtin categories
-
----------------------------------------------------------------------------
-
-builtinCats :: [(BuiltinCat, String1)]
-builtinCats = map (\b -> (b, printBuiltinCat b)) allItems
-
-printBuiltinCat :: BuiltinCat -> String1
-printBuiltinCat = \case
-  BChar -> "Char"
-  BDouble -> "Double"
-  BInteger -> "Integer"
-  BString -> "String"
-
-printIdentCat :: IdentCat -> String1
-printIdentCat BIdent = "Ident"
-
 parseBuiltinCat :: String1 -> Maybe (Either IdentCat BuiltinCat)
 parseBuiltinCat = (`Map.lookup` dict)
  where
@@ -574,24 +518,6 @@ labelFromIdentifier x
   | otherwise = panic "label has to start with letter"
  where
   c = List1.head x
-
--- ** RHS
-
----------------------------------------------------------------------------
-
--- | Get the non-terminals of a rhs in left-to-right order.
-rhsCats :: RHS' a -> [Cat]
-rhsCats = mapMaybe $ \case
-  Terminal {} -> Nothing
-  NTerminal c -> Just c
-
--- | Get the types of a rhs.
-rhsType :: RHS' a -> [Type]
-rhsType = map catToType . rhsCats
-
--- ** Functions
-
----------------------------------------------------------------------------
 
 -- ** Keywords
 

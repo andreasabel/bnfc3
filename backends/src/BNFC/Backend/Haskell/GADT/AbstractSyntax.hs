@@ -87,7 +87,7 @@ cf2doc lbnf cfName inDir nameSpace astRules functions tokens tokenText =
 
   emptyTree = not (hasData || hasTokens || hasFunctions)
 
-  usedBuiltins = map (toList . printBuiltinCat) (Map.keys $ _lbnfASTBuiltins lbnf)
+  usedBuiltins = map (toList . builtinCatToIdentifier) (Map.keys $ _lbnfASTBuiltins lbnf)
 
   labelsArhss :: [(Label, ARHS)]
   labelsArhss = (\(l, (_, tup)) -> (l, snd tup)) <$> concatMap snd astRules

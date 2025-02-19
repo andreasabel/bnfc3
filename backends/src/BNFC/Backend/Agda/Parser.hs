@@ -46,7 +46,7 @@ agdaParser = do
   builtinsToImport :: [Cat] -> [BuiltinCat] -> [String]
   builtinsToImport cats builtins =
     let builtinsListCats = printCatName <$> filter (\a -> isCatList a && isCatBuiltin a) cats
-        builtins' = toList . printBuiltinCat <$> builtins
+        builtins' = toList . builtinCatToIdentifier <$> builtins
      in filter (`elem` builtinsListCats) builtins'
 
 cf2agdaparser

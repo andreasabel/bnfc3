@@ -5,8 +5,58 @@ import Data.Map qualified as Map
 import BNFC.CF.Types
 import BNFC.Prelude
 import BNFC.Types.Position
+import BNFC.Utils.List1 qualified as List1
 
 -- * Categories
+
+-- | Convert 'Cat' to 'Type', converting 'CoerceCat' to 'BaseCat'.
+catToType :: Cat -> Type
+catToType = \case
+  Cat c -> BaseType c
+  ListCat c -> ListType $ catToType c
+  CoerceCat x _ -> BaseType $ BaseCat x
+
+-- | Convert 'Cat' to an identifier, prefixing List categories with "List" and
+-- suffixing coerced categories with the number.
+catToIdentifier :: Cat -> String1
+catToIdentifier = \case
+  Cat x -> baseCatToIdentifier x
+  CoerceCat x n -> List1.appendList x $ show n
+  ListCat c -> "List" <> catToIdentifier c
+
+-- | Get @Cat@ coercion number, returns 0 if @Cat@ is not coerced.
+getCatPrec :: Cat -> Integer
+getCatPrec = \case
+  (Cat _) -> 0
+  (ListCat c) -> getCatPrec c
+  (CoerceCat _ i) -> i
+
+-- ** Conversion to identifiers
+
+-- | Converts a 'BaseCat' to an identifier (the standard BNFC names).
+baseCatToIdentifier :: BaseCat -> String1
+baseCatToIdentifier = \case
+  BuiltinCat b -> builtinCatToIdentifier b
+  IdentCat i -> identCatToIdentifier i
+  TokenCat x -> x
+  BaseCat x -> x
+
+-- ** Builtin categories
+
+-- | All builtin cats and their identifiers (their normal BNFC names).
+builtinCats :: [(BuiltinCat, String1)]
+builtinCats = map (\b -> (b, builtinCatToIdentifier b)) allItems
+
+-- | Converts a 'BuiltinCat' to an identifier (the standard BNFC names).
+builtinCatToIdentifier :: BuiltinCat -> String1
+builtinCatToIdentifier = \case
+  BChar -> "Char"
+  BDouble -> "Double"
+  BInteger -> "Integer"
+  BString -> "String"
+
+identCatToIdentifier :: IdentCat -> String1
+identCatToIdentifier BIdent = "Ident"
 
 -- ** Distinguishing categories
 
@@ -80,8 +130,8 @@ printCatNamePrec' = \case
   CoerceCat c i -> toList c ++ show i
 printBaseCatName :: BaseCat -> String
 printBaseCatName = \case
-  BuiltinCat b -> toList $ printBuiltinCat b
-  IdentCat i -> toList $ printIdentCat i
+  BuiltinCat b -> toList $ builtinCatToIdentifier b
+  IdentCat i -> toList $ identCatToIdentifier i
   TokenCat c -> toList c
   BaseCat c -> toList c
 printTypeName :: Type -> String
@@ -172,7 +222,19 @@ isItemBuiltin :: Item' a -> Bool
 isItemBuiltin (Terminal _) = False
 isItemBuiltin (NTerminal cat) = isCatBuiltin cat
 
--- ** Tokens
+-- ** Extracting
+
+-- | Get the non-terminals of a rhs in left-to-right order.
+rhsCats :: RHS' a -> [Cat]
+rhsCats = mapMaybe $ \case
+  Terminal {} -> Nothing
+  NTerminal c -> Just c
+
+-- | Get the types of a rhs.
+rhsType :: RHS' a -> [Type]
+rhsType = map catToType . rhsCats
+
+-- * Tokens
 
 -- | Is the (with-position) token a non-positional token?
 isNoPositionToken :: WithPosition TokenDef -> Bool

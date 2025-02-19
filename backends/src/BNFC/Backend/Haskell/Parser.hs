@@ -81,7 +81,7 @@ cf2doc lbnf rules cfName inDir nameSpace tokenText tokens functor =
   delimiter :: Doc ()
   delimiter = "%%"
   usedBuiltins :: [String]
-  usedBuiltins = toList . printBuiltinCat <$> Map.keys (_lbnfParserBuiltins lbnf)
+  usedBuiltins = toList . builtinCatToIdentifier <$> Map.keys (_lbnfParserBuiltins lbnf)
 
 generatePatterns :: Bool -> RHS -> (String, [String])
 generatePatterns _ [] = ("{- empty -}", [])

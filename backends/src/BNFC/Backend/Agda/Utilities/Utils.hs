@@ -121,7 +121,7 @@ data ConstructorStyle
 nameSuggestion :: Type -> String
 nameSuggestion = \case
   BaseType bc -> case bc of
-    BuiltinCat b -> nameFor $ printBuiltinCat b
+    BuiltinCat b -> nameFor $ builtinCatToIdentifier b
     IdentCat _ -> "x"
     TokenCat _ -> "x"
     BaseCat x -> nameFor x

@@ -477,7 +477,7 @@ printerBindings absName astCats builtins toks =
       ++ map (\b -> (builtinDoc b, "x")) builtins
 
   builtinDoc :: BuiltinCat -> Doc ()
-  builtinDoc b = fromString $ toList $ printBuiltinCat b
+  builtinDoc b = fromString $ toList $ builtinCatToIdentifier b
 
 prPrinterBindings :: [(Doc (), Doc ())] -> Doc ()
 prPrinterBindings names =
