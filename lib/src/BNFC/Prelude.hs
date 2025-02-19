@@ -37,7 +37,7 @@ import Data.Bifunctor as X
 import Data.Char as X
 import Data.Containers.ListUtils as X (nubOrd)
 import Data.Either as X
-import Data.Foldable as X (all, fold, toList)
+import Data.Foldable as X (all, fold, foldl', toList)
 import Data.Function as X (on)
 import Data.Functor as X hiding (unzip)
 -- (<&>) is also exported by Lens.Micro

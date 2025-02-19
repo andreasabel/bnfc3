@@ -154,7 +154,7 @@ library
       , string-interpolate           >= 0.3.4.0
       , string-qq                   ^>= 0.0.4
       , transformers                 >= 0.5.2
-      , template-haskell             >= 2.21.0.0
+      , template-haskell             >= 2.20.0.0
 
     build-tool-depends:
       , alex:alex                   >= 3.2.5 && < 4
