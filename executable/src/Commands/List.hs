@@ -10,10 +10,10 @@ import BNFC.Backends
 import BNFC.Interface
 import BNFC.Prelude
 import Data.String.Interpolate (i)
-import Data.Text.IO qualified as T
 import Options.Applicative qualified as A
 
 import Commands.List.Table
+import Commands.Utils
 
 type ListResult = ()
 
@@ -30,16 +30,16 @@ allInfo =
     : getInfo @'Txt2Tags
     : []
 
-runList :: ListOptions -> IO ListResult
-runList _ =
-  ( mapM_ T.putStrLn
-      . linearizeTable
-      . fromRows
-      . map summary
-      $ allInfo
-  )
-    >> putStrLn ""
-    >> mapM_ T.putStrLn fullFeatureTable
+runList :: ListOptions -> IO (ListResult, [Text])
+runList _ = runCommandM $ do
+  let tables = fromRows . map summary $ allInfo
+  mapM_ output
+    . linearizeTable
+    $ tables
+
+  output ""
+  mapM_ output fullFeatureTable
+  pure ()
 
 summary :: Info -> TableRow
 summary info =

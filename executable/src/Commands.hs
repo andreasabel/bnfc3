@@ -14,16 +14,22 @@ import Commands.Check
 import Commands.Compile
 import Commands.List
 
+-- | The command invocations, with arguments, to BNFC
 data Command
   = Compile CompileOptions BackendCommand
   | Check CheckOptions
   | List ListOptions
 
+-- | The result of a command invocation (excluding logs)
 data CommandResult
   = CompileResult CompileResult
   | CheckCmdResult CheckCmdResult
   | ListResult ListResult
 
+-- | Parser for backend commands
+
+-- Impl note: Add new backends here to add them to the BNFC compile command.
+-- Keep in alphabetical order!
 backendParser :: Parser Command
 backendParser =
   hsubparser
@@ -39,20 +45,23 @@ backendParser =
     <> (genCommand @'Txt2Tags CmdTxt2Tags)
     <> metavar "BACKEND"
 
--- | subcommands parser.
-commandsParser :: Parser Command
-commandsParser =
+-- | Parser for other (non-backend) commands
+otherParser :: Parser Command
+otherParser =
   hsubparser
-    ( ( command
+    $ ( command
           "check"
           (info (Check <$> parseCheckOptions) (progDesc "Performs a general check on the LBNF file"))
       )
-        <> ( command
-               "list"
-               (info (List <$> parseListOptions) (progDesc "Lists all backends and associated information"))
-           )
-    )
-    <|> backendParser
+    <> ( command
+           "list"
+           (info (List <$> parseListOptions) (progDesc "Lists all backends and associated information"))
+       )
+
+-- | Parser for all subcommands.
+commandsParser :: Parser Command
+commandsParser =
+  otherParser <|> backendParser
 
 -- | Generates a @Mod CommandFields Command@ to be used with Applicative
 genCommand
@@ -70,8 +79,6 @@ genCommand mc =
  where
   mani = manifest @b
 
+-- | Combines two parsers into a parser that parses them both
 combineParsers :: Parser a -> Parser b -> Parser (a, b)
 combineParsers = liftA2 (,)
-
--- Parser a -> Parser b -> Parser (a, b)
--- Parser BackendOptions, Parser CompileOptions

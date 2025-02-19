@@ -14,16 +14,18 @@ import Options
 bnfc :: IO ()
 bnfc = getArgs >>= bnfcArgs >> pure ()
 
+-- | Entrypoint with argument vector, giving results and messages. Messages are also printed to stdout.
 bnfcArgs :: [String] -> IO (CommandResult, [Text])
-bnfcArgs args = bnfcArgsSilent args >>=/ printResult
+bnfcArgs args = bnfcArgsSilent args >>=/ printResult . snd
 
--- | Entrypoint with argument vector.
+-- | Entrypoint with argument vector, giving results and messages. Messages are not printed to stdout.
 bnfcArgsSilent :: [String] -> IO (CommandResult, [Text])
 bnfcArgsSilent s =
   options' s >>= \case
     Check opts -> runCheck opts <&> mapFst CheckCmdResult
     Compile compileOpts backendOpts -> runCompile compileOpts backendOpts <&> mapFst CompileResult
-    List opts -> runList opts <&> \x -> (ListResult x, [])
+    List opts -> runList opts <&> mapFst ListResult
 
-printResult :: (a, [Text]) -> IO ()
-printResult (_, msgs) = mapM_ T.putStrLn msgs
+-- | Prints the result of a command.
+printResult :: [Text] -> IO ()
+printResult msgs = mapM_ T.putStrLn msgs
