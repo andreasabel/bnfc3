@@ -178,7 +178,7 @@ generateCallbacksMod = do
       mod callbacks {
           use super::#{super};
           use logos::Lexer;
-        
+
           #{body}
       }
     |]
