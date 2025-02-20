@@ -9,8 +9,8 @@ import Options.Applicative
 import BNFC.Backend.Common.EnumOption
 
 data RustBackendOptions = RustOpts
-  { parserCrateName :: Text
-  , testParserCrateName :: Text
+  { parserCrateName :: FilePath
+  , testParserCrateName :: FilePath
   , floatRepr :: FloatRepr
   , intRepr :: IntRepr
   }
@@ -20,6 +20,10 @@ data FloatRepr = F32 | F64 deriving (Bounded, Enum)
 instance Show FloatRepr where
   show F32 = "f32"
   show F64 = "f64"
+
+instance ToText FloatRepr where
+  toText F32 = "f32"
+  toText F64 = "f64"
 
 instance Read FloatRepr where
   readsPrec = genReadsPrec
@@ -52,6 +56,20 @@ instance Show IntRepr where
   show U32 = "u32"
   show U16 = "u16"
   show U8 = "u8"
+
+instance ToText IntRepr where
+  toText ISize = "isize"
+  toText I128 = "i128"
+  toText I64 = "i64"
+  toText I32 = "i32"
+  toText I16 = "i16"
+  toText I8 = "i8"
+  toText USize = "usize"
+  toText U128 = "u128"
+  toText U64 = "u64"
+  toText U32 = "u32"
+  toText U16 = "u16"
+  toText U8 = "u8"
 
 instance Read IntRepr where
   readsPrec = genReadsPrec

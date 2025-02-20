@@ -200,7 +200,7 @@ formatIdentifierRules (NCD separator format) text = foldl (<?>) h rest
  where
   constituents = splitIntoConstituents text
   (h :| t) = NE.zipWith formatConstituent format constituents
-  rest = separator : intersperse separator (toText <$> t)
+  rest = separator : intersperse separator (asText <$> t)
 
 -- | How to format one constituent (word) of an identifier
 data ConstituentFormat
@@ -222,7 +222,7 @@ formatConstituent = \case
   Lowercase -> T1.toLower
   OneUpper -> oneUpper
   InitUpper -> \t1 ->
-    let (prefix, suffix) = T.span isUpper . T1.toText $ t1
+    let (prefix, suffix) = T.span isUpper . T1.asText $ t1
      in if T.null prefix
           then oneUpper t1
           else T1.newUnsafe $ prefix <> T.toLower suffix

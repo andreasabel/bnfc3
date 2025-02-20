@@ -16,6 +16,7 @@ import Data.Text qualified as Text
 import BNFC.Backend.Rust.Options
 import BNFC.Backend.Rust.State
 import BNFC.Backend.Rust.Utilities.Constraint
+import BNFC.Backend.Rust.Utilities.Mod
 import BNFC.Backend.Rust.Utilities.Text
 
 -- | Indent
@@ -30,6 +31,7 @@ rustLexer = do
   backendOpts <- asks envBackendOpts
   rustToken <- generateRustToken
   rustMod <- generateCallbacksMod
+  path <- modPath ModLexer
   let cfName = takeBaseName . optInput $ globalOpts
   let lexerSpecification =
         [__i|
@@ -42,7 +44,8 @@ rustLexer = do
   |]
   return
     [ FileContents
-        (unpack (parserCrateName backendOpts) </> "src" </> addExtension "lexer" "rs")
+        -- (parserCrateName backendOpts </> "src" </> addExtension "lexer" "rs")
+        path
         lexerSpecification
     ]
 
@@ -100,12 +103,12 @@ generateSymbols = do
  where
   symbolName :: Symbol -> BackendExec b Text1
   symbolName sym = do
-    defSymbols <- gets symbols
+    defSymbols <- gets rustSymbols
     case Map.lookup sym defSymbols of
       Just t -> return t
       Nothing -> do
         let text = text1 'S' (show (Map.size defSymbols))
-        modify (\s -> s {symbols = Map.insert sym text (symbols s)})
+        modify (\s -> s {rustSymbols = Map.insert sym text (rustSymbols s)})
         return text
 
 generateTokens :: RustConstraint b => BackendExec b [Text]
@@ -283,7 +286,7 @@ generateBuiltins intRepr floatRepr lbnf = concat . map (Text.split (== '\n')) $ 
             'n' => '\\n',
             't' => '\\t',
             'f' => '\\u{C}',
-            '\\' => '\\\\',
+            '\\\\' => '\\\\',
             '\\'' => '\\'',
             '\\"' => '\\"',
             c => panic!("Unknown escape {c}"),

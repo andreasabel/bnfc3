@@ -20,7 +20,7 @@ module BNFC.Utils.Text1
   , toLower
   , reverse
   , map
-  , ToText (..)
+  , AsText (..)
   , (<?>)
   , singleton
   , uncons1
@@ -55,14 +55,14 @@ import BNFC.Utils.Tuple (mapFst)
 -- | Converts a type to 'Data.Text.Text'. It should only be
 -- implemented on types where such a conversion can be done
 -- efficiently.
-class ToText a where
-  toText :: a -> Text
+class AsText a where
+  asText :: a -> Text
 
-instance ToText Text where
-  toText = id
+instance AsText Text where
+  asText = id
 
-instance ToText Text1 where
-  toText (Text1 t) = t
+instance AsText Text1 where
+  asText (Text1 t) = t
 
 -- Unsafe unless at least one term is non-empty (Text1)
 class Text1Append a b where
@@ -74,11 +74,11 @@ class Text1Append a b where
 
   infixr 5 <?>
 
-instance ToText a => Text1Append a Text1 where
-  (<?>) a (Text1 t) = Text1 $ toText a <> t
+instance AsText a => Text1Append a Text1 where
+  (<?>) a (Text1 t) = Text1 $ asText a <> t
 
-instance ToText b => Text1Append Text1 b where
-  (<?>) (Text1 t) b = Text1 $ t <> toText b
+instance AsText b => Text1Append Text1 b where
+  (<?>) (Text1 t) b = Text1 $ t <> asText b
 
 -- | A non-empty variant of 'Data.Text.Text'.
 newtype Text1 = Text1 Text deriving (Eq, Monoid, Ord, Semigroup)
@@ -117,8 +117,8 @@ uncons (Text1 t) = (T.head t, T.tail t)
 uncons1 :: Text1 -> (Text1, Text)
 uncons1 (Text1 t) = mapFst Text1 $ T.splitAt 1 t
 
-cons :: ToText a => Char -> a -> Text1
-cons c = Text1 . T.cons c . toText
+cons :: AsText a => Char -> a -> Text1
+cons c = Text1 . T.cons c . asText
 infixr 5 `cons` -- same priority as Data.Text.cons
 
 unconsString :: Text1 -> (Char, String)

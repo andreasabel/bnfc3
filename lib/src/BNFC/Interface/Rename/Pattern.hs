@@ -75,8 +75,8 @@ hasSuffix = maybe Always Suffix . fromText
 matches :: Pattern -> Text1 -> Bool
 matches Always _ = True
 matches (Set s) t = S.member t s
-matches (Prefix pref) t = T.isPrefixOf (toText pref) (toText t)
-matches (Suffix suff) t = T.isSuffixOf (toText suff) (toText t)
+matches (Prefix pref) t = T.isPrefixOf (asText pref) (asText t)
+matches (Suffix suff) t = T.isSuffixOf (asText suff) (asText t)
 matches (Inverse pat) t = not (matches pat t)
 matches (Union p1 p2) t = matches p1 t || matches p2 t
 matches (Intersection p1 p2) t = matches p1 t && matches p2 t

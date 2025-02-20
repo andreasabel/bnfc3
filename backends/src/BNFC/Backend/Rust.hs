@@ -28,7 +28,7 @@ instance Backend 'Rust where
   labelRule :: Rule
   labelRule = R.idRule
   defineRule :: Rule
-  defineRule = R.idRule
+  defineRule = fromJust $ R.renaming [("for", "for_"), ("if", "if_")]
   categoryRule :: Rule
   categoryRule = R.idRule
 

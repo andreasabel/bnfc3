@@ -112,6 +112,7 @@ library
       BNFC.Utils.Panic
       BNFC.Utils.Pretty
       BNFC.Utils.Singleton
+      BNFC.Utils.Text
       BNFC.Utils.Text1
       BNFC.Utils.Tuple
 

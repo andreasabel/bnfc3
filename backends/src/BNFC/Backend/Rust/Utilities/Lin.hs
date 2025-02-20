@@ -1,0 +1,121 @@
+module BNFC.Backend.Rust.Utilities.Lin (Linearize (..), LinearizeMaybe (..)) where
+
+import BNFC.CF qualified as CF
+import BNFC.Interface
+import BNFC.Prelude
+import BNFC.Utils.Text qualified as T
+import Data.String.Interpolate (i, __i)
+import Data.Text qualified as T
+
+import BNFC.Backend.Rust.Utilities.Abs
+import BNFC.Backend.Rust.Utilities.Constraint
+
+class Linearize a where
+  lin :: forall b. RustConstraint b => a -> BackendExec b Text
+
+class LinearizeMaybe a where
+  linMaybe :: forall b. RustConstraint b => a -> BackendExec b (Maybe Text)
+
+instance Linearize Ident where
+  lin = return . toText
+  {-# INLINE lin #-}
+
+instance Linearize Text where
+  lin = return
+
+instance LinearizeMaybe [Attribute] where
+  linMaybe attrs = do
+    -- ffmap T.unlines . mapM lin
+    as <- mapM lin attrs
+    return $ if null as then Nothing else Just . T.unlines $ as
+
+instance Linearize Type where
+  lin = \case
+    Primitive t -> lin t
+    Box t -> T.encircle "::std::boxed::Box<" ">" <$> lin t
+    Compound t -> lin t
+    Vec t -> T.encircle "::std::vec::Vec<" ">" <$> lin t
+
+-- Function ts t -> do
+--   ls <- mapM lin ts
+--   l <- lin t
+--   return $ T.concat ["fn (", T.intercalate ", " ls, ") -> ", l]
+
+-- instance Linearize Type where
+--   lin = return . toText
+--   {-# INLINE lin #-}
+
+instance LinearizeMaybe Visibility where
+  linMaybe =
+    return . \case
+      Pub -> Just "pub"
+      PubSuper -> Just "pub(super)"
+      PubCrate -> Just "pub(crate)"
+      Private -> Nothing
+
+instance Linearize Fields where
+  lin :: forall b. RustConstraint b => Fields -> BackendExec b Text
+  lin = \case
+    FieldsUnit -> return ";"
+    FieldsUnnamed fs -> do
+      fields <- mapM (linField Nothing) fs
+      return $ case fields of
+        [] -> ";"
+        -- [f] -> T.concat ["(", f, ");"]
+        fs -> T.concat ["(", T.intercalate ", " fs, ");"]
+    FieldsNamed fs -> do
+      fields <- mapM (uncurry linField . mapFst Just) fs
+      return $ case fields of
+        [] -> ";"
+        fs -> T.concat [" {\n,", T.concat . fmap (T.encircle "  " ",\n") $ fs, "}"]
+   where
+    linField :: Maybe Ident -> Field -> BackendExec b Text
+    linField i f = do
+      attrs <- fmap (fromMaybe "") . linMaybe . fieldAttrs $ f
+      vis <- fmap (maybe "" (<> " ")) . linMaybe . fieldVisibility $ f
+      ident <- maybe (return "") (fmap (<> ": ") . lin) i
+      t <- lin . fieldType $ f
+      return $ T.concat [attrs, vis, ident, t]
+
+instance Linearize Definition where
+  lin = \case
+    DefStruct s -> lin s
+    DefEnum e -> lin e
+    DefFunction f -> lin f
+
+instance Linearize StructDef where
+  lin s = do
+    attrs <- fmap (fromMaybe "") . linMaybe . structAttrs $ s
+    vis <- fmap (maybe "" (<> " ")) . linMaybe . structVisibility $ s
+    ident <- lin . structIdent $ s
+    fields <- lin . structFields $ s
+    return $ T.concat [attrs, vis, "struct ", ident, fields]
+
+instance Linearize EnumDef where
+  lin e = do
+    attrs <- fmap (fromMaybe "") . linMaybe . enumAttrs $ e
+    vis <- fmap (maybe "" (<> " ")) . linMaybe . enumVisibility $ e
+    ident <- lin . enumIdent $ e
+    variants <- fmap T.concat . ffmap (T.encircle "  " "\n") . mapM lin . enumVariants $ e
+    return $ T.concat [attrs, vis, "enum ", ident, " {\n", variants, "}"]
+
+instance Linearize EnumVariant where
+  lin v = do
+    attrs <- fmap (fromMaybe "") . linMaybe . variantAttrs $ v
+    ident <- lin . variantIdent $ v
+    fields <- lin . variantFields $ v
+    return $ T.concat [attrs, ident, fields]
+
+instance Linearize FunctionDef where
+  lin f = do
+    ident <- lin . fnIdent $ f
+    args <- fmap (T.intercalate ", ") . mapM lin . fnArgs $ f
+    ret <- lin . fnRet $ f
+    let body = fnBody f
+    return $ T.concat ["fn ", ident, "(", args, ") -> ", ret, " {\n  ", body, "\n}"]
+
+instance Linearize FunctionArg where
+  lin a = do
+    ident <- lin . argIdent $ a
+    t <- lin . argType $ a
+    return $ T.concat [ident, ": ", t]

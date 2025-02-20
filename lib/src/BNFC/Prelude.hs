@@ -5,11 +5,21 @@ module BNFC.Prelude
   , bnfcName
   , spanEnd
   , allItems
+  , (<$$>)
+  , ffmap
   )
 where
 
 -- Keep in order!
 -- By default, in alphabetical order.
+
+-- (<&>) is also exported by Lens.Micro
+-- import Data.Functor.Compat          ( (<&>) )
+
+-- extra: export functions individually
+-- import Data.List.Extra              ( trim )
+
+-- containers: only export types and operators
 
 import Control.Arrow as X ((&&&), (***))
 import Control.Monad as X
@@ -40,13 +50,6 @@ import Data.Either as X
 import Data.Foldable as X (all, fold, foldl', toList)
 import Data.Function as X (on)
 import Data.Functor as X hiding (unzip)
--- (<&>) is also exported by Lens.Micro
--- import Data.Functor.Compat          ( (<&>) )
-
--- extra: export functions individually
--- import Data.List.Extra              ( trim )
-
--- containers: only export types and operators
 import Data.Map as X (Map)
 import Data.Maybe as X
 import Data.Semigroup as X (Semigroup (..))
@@ -68,6 +71,7 @@ import BNFC.Utils.Monad as X
 import BNFC.Utils.Panic as X
 import BNFC.Utils.Pretty as X
 import BNFC.Utils.Singleton as X
+import BNFC.Utils.Text as X (ToText (..))
 import BNFC.Utils.Text1 as X hiding (fromString, head, map, reverse, singleton, toLower, toUpper)
 import BNFC.Utils.Tuple as X
 
@@ -98,3 +102,12 @@ allItems = enumFrom minBound
 -- | Name of the BNFC executable.
 bnfcName :: String
 bnfcName = "bnfc3"
+
+(<$$>) :: (Functor f, Functor g) => (a -> b) -> f (g a) -> f (g b)
+(<$$>) = fmap . fmap
+{-# INLINE (<$$>) #-}
+infixl 4 <$$>
+
+ffmap :: (Functor f, Functor g) => (a -> b) -> f (g a) -> f (g b)
+ffmap = (<$$>)
+{-# INLINE ffmap #-}

@@ -4,5 +4,5 @@ import BNFC.CF (Symbol)
 import BNFC.Prelude
 
 data RustBackendState = RustSt
-  { symbols :: Map Symbol Text1
+  { rustSymbols :: Map Symbol Text1
   }
