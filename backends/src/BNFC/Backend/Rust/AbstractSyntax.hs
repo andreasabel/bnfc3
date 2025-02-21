@@ -2,33 +2,40 @@
 
 module BNFC.Backend.Rust.AbstractSyntax where
 
-import BNFC.CF
 import BNFC.Interface
-import BNFC.Interface.Backend (FileContents (FileContents))
 import BNFC.Prelude hiding (enclose)
-import BNFC.Types.Position
 import BNFC.Utils.Text qualified as T
-import Data.List (unfoldr)
-import Data.Map qualified as Map
-import Data.String.Interpolate (i, __i)
 import Data.Text qualified as T
 
-import BNFC.Backend.Rust.Options (RustBackendOptions (parserCrateName))
 import BNFC.Backend.Rust.State
 import BNFC.Backend.Rust.Utilities.Abs
-import BNFC.Backend.Rust.Utilities.Constraint
 import BNFC.Backend.Rust.Utilities.Convert
 import BNFC.Backend.Rust.Utilities.Lin
 import BNFC.Backend.Rust.Utilities.Mod
+import BNFC.Backend.Rust.Utilities.Types
 
 rustAbstractSyntax :: RustConstraint b => BackendExec b FileOutputs
 rustAbstractSyntax = do
-  abs <- asks envLbnf >>= rustAbs
-  definitions <- fmap (T.intercalate "\n\n") . mapM lin . absDefinitions $ abs
+  -- abs <- asks envLbnf >>= genRustAbs
+  defs <- definitions
+  variants <- variantsMod
   let imports = modImport ModLexer
-      contents = T.intercalate "\n\n" [imports, definitions]
+      contents = T.intercalate "\n\n" [imports, variants, "use variants::*;", defs]
   path <- modPath ModAbs
   return [FileContents path contents]
+
+definitions :: RustConstraint b => BackendExec b Text
+definitions = do
+  abs <- gets rustAbs
+  enums <- mapM lin . absEnums $ abs
+  fns <- mapM lin . absFunctions $ abs
+  return $ T.intercalate "\n\n" $ concat [enums, fns]
+
+variantsMod :: RustConstraint b => BackendExec b Text
+variantsMod = do
+  enums <- gets (absEnums . rustAbs) -- <&> mapMaybe defEnum
+  let imports = map ((T.encircle "    pub use super::" ";") . toText . enumIdent) enums
+  return . T.unlines $ "pub mod variants {" : imports <> ["}"]
 
 -- rustAbstractSyntax :: RustConstraint b => BackendExec b FileOutputs
 -- rustAbstractSyntax = do

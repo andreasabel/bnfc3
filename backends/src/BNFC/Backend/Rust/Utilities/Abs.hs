@@ -5,6 +5,7 @@ module BNFC.Backend.Rust.Utilities.Abs
   , Attribute
   , Ident (..)
   , Fields (..)
+  , isUnit
   , Type (..)
   , Field (..)
   , StructDef (..)
@@ -12,20 +13,19 @@ module BNFC.Backend.Rust.Utilities.Abs
   , EnumVariant (..)
   , FunctionDef (..)
   , FunctionArg (..)
+  , defEnum
+  , defStruct
+  , defFunction
   ) where
 
-import BNFC.Interface
 import BNFC.Prelude
-import BNFC.Utils.Text qualified as T
-import Data.Map qualified as Map
-
-import BNFC.Backend.Rust.Utilities.Constraint
 
 data RustAbs = RustAbs
-  { absDefinitions :: [Definition]
-  -- absStructs :: [StructDef]
-  -- absEnums :: [EnumDef]
-  -- absFunctions :: [FunctionDef]
+  { -- absDefinitions :: [Definition]
+    -- absStructs :: [StructDef]
+    absEnums :: [EnumDef]
+  , absFunctions :: [FunctionDef]
+  , absStructs :: [StructDef]
   -- absEnumVariants :: Map Ident Ident
   }
 
@@ -34,11 +34,23 @@ data RustAbs = RustAbs
 
 data Definition = DefStruct StructDef | DefEnum EnumDef | DefFunction FunctionDef
 
-data Visibility = Pub | PubCrate | PubSuper | Private
+defStruct :: Definition -> Maybe StructDef
+defStruct (DefStruct struct) = Just struct
+defStruct _ = Nothing
+
+defEnum :: Definition -> Maybe EnumDef
+defEnum (DefEnum enum) = Just enum
+defEnum _ = Nothing
+
+defFunction :: Definition -> Maybe FunctionDef
+defFunction (DefFunction func) = Just func
+defFunction _ = Nothing
+
+data Visibility = Pub | PubCrate | PubSuper | Private deriving Eq
 
 type Attribute = Text
 
-newtype Ident = Ident Text
+newtype Ident = Ident Text deriving Eq
 
 instance ToText Ident where
   toText (Ident i) = i
@@ -47,12 +59,18 @@ data Fields
   = FieldsNamed [(Ident, Field)]
   | FieldsUnnamed [Field]
   | FieldsUnit
+  deriving Eq
+
+isUnit :: Fields -> Bool
+isUnit FieldsUnit = True
+isUnit _ = False
 
 data Type
   = Primitive Ident
   | Compound Ident
   | Box Type
   | Vec Type
+  deriving Eq
 
 -- \| Function [Type] Type
 
@@ -61,6 +79,7 @@ data Field = Field
   , fieldAttrs :: [Attribute]
   , fieldType :: Type
   }
+  deriving Eq
 
 data StructDef = Struct
   { structIdent :: Ident

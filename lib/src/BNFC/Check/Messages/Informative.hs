@@ -16,8 +16,8 @@ instance Pretty Informative where
   pretty =
     ("Note:" <+>) . \case
       DefineRename f t ->
-        "The backend renamed the definition" <+> quote f <+> "t" <+> quote t
+        "The backend renamed the definition" <+> quote f <+> "to" <+> quote t
       LabelRename f t ->
-        "The backend renamed the label" <+> quote f <+> "t" <+> quote t
+        "The backend renamed the label" <+> quote f <+> "to" <+> quote t
       CategoryRename f t ->
-        "The backend renamed the category" <+> quote f <+> "t" <+> quote t
+        "The backend renamed the category" <+> quote f <+> "to" <+> quote t

@@ -385,7 +385,7 @@ mkRegComment s = rSeqs [initial, after, end]
 -- >>> debugPrint $ mkRegMultilineComment "<!--" "-->"
 -- {"<!--"}(char-'-')*'-'((char-'-')+'-')*'-'((char-["->"])(char-'-')*'-'((char-'-')+'-')*'-'|'-')*'>'
 mkRegMultilineComment :: String -> String -> Regex
-mkRegMultilineComment begin end = joinSteps (rSeqs (RChar . cChar <$> begin)) allSteps
+mkRegMultilineComment begin end = joinSteps (rSeqs (rChar <$> begin)) allSteps
  where
   -- This handles cases beyond comment terminators such as "*/" and "-->".
   -- In the general but unlikely case, a comment terminator may have
@@ -445,7 +445,7 @@ mkRegMultilineComment begin end = joinSteps (rSeqs (RChar . cChar <$> begin)) al
   -- in @steps@ a defined regex.  However, it is not clear whether this sharing
   -- is utilized in the regex → NFA construction in the lexer generators.
   joinSteps :: Regex -> [Regex] -> Regex
-  joinSteps = foldr (flip RSeq)
+  joinSteps = foldr (flip rSeq)
   -- Transitions of the spine of the automaton, with last transition first in the list.
   allSteps :: [Regex]
   allSteps = fst $ foldl next ([], []) end
@@ -464,7 +464,7 @@ mkRegMultilineComment begin end = joinSteps (rSeqs (RChar . cChar <$> begin)) al
       -- step = r(i,i+1) is the regular expression to go to next state.
       -- We can idle on state a(1..i) and then take the transition to a(1..i+1).
       step :: Regex
-      step = RStar idle `RSeq` RChar (cChar x)
+      step = rStar idle `rSeq` rChar x
       -- @idle@ presents all the possibilities to stay on the current state
       -- or fall back to a previous state and then again advance to the present state.
       -- We consider first the possibility to fall back to the start state a(1..0),
@@ -478,7 +478,7 @@ mkRegMultilineComment begin end = joinSteps (rSeqs (RChar . cChar <$> begin)) al
       --   * the last j-1 characters we processed, a(i-j+2..j) are a(1..j-1),
       --   * we cannot transition to a(1..j+1), a(1..j+2), ..., a(1..i).
       idle :: Regex
-      idle = foldl RAlt toStart $ map snd possibilities
+      idle = foldl rAlt toStart $ map snd possibilities
        where
         -- List of possibilities to go back to a previous state upon
         -- the given character and how to return to the present state.
@@ -495,8 +495,8 @@ mkRegMultilineComment begin end = joinSteps (rSeqs (RChar . cChar <$> begin)) al
         toStart :: Regex
         toStart =
           joinSteps
-            ( RChar (CC CAny)
-                `rMinus` rAlts (RChar (cChar x) : map (RChar . cChar . fst) possibilities)
+            ( RChar cAny
+                `rMinus` rAlts (rChar x : map (rChar . fst) possibilities)
             )
             steps
         -- Adding a possiblity on top of the existing ones.
@@ -506,7 +506,7 @@ mkRegMultilineComment begin end = joinSteps (rSeqs (RChar . cChar <$> begin)) al
           (z, cond, stepss) -- Investigating possibility to fall back to a(1..j) where cond says this is in principle
           -- possible if we read @z@, not @x@, and none of the previous possibilities.
           -- @steps@ brings us back to the current state (after falling back).
-            | cond, z `notElem` exclude = (z, joinSteps (RChar (cChar z)) stepss) : poss
+            | cond, z `notElem` exclude = (z, joinSteps (rChar z) stepss) : poss
             | otherwise = poss
            where
             -- To fall back with @z@, we need to exclude the possibility of

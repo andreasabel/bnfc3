@@ -5,7 +5,8 @@ import BNFC.Prelude
 import Data.Map qualified as Map
 
 import BNFC.Backend.Rust.State
-import BNFC.Backend.Rust.Utilities.Constraint
+import BNFC.Backend.Rust.Utilities.Convert
+import BNFC.Backend.Rust.Utilities.Types
 
-rustInitState :: RustConstraint b => BackendEnv b -> Except String (BackendState b)
-rustInitState _ = pure $ RustSt Map.empty
+rustInitState :: forall b. RustConstraint b => BackendEnv b -> Except String (BackendState b)
+rustInitState = return . RustSt Map.empty . runReader (genRustAbs @b)

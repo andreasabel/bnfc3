@@ -23,10 +23,11 @@ import Data.Text qualified as T
 
 import BNFC.Backend.Rust.Options
 import BNFC.Backend.Rust.Utilities.Abs
-import BNFC.Backend.Rust.Utilities.Constraint
+import BNFC.Backend.Rust.Utilities.Abs (RustAbs (absFunctions, absStructs))
+import BNFC.Backend.Rust.Utilities.Types
 
 class Convert a b where
-  convert :: RustConstraint c => a -> BackendExec c b
+  convert :: RustConstraint c => a -> EnvReader c b
 
 instance Convert CF.Type Type where
   convert = \case
@@ -99,46 +100,55 @@ convertExp = \case
     App LCons _ (e1 : e2 : []) -> convertExp e1 : convertListExp e2
     _ -> error "invalid list"
 
-instance Convert (String1, [(LabelName, [Cat])]) Definition where
+instance Convert (String1, [(LabelName, [Cat])]) EnumDef where
   convert (name, rules) = do
     ident <- convert name
     let attrs = ["#[derive(Debug)]"]
         visibility = Pub
-    case rules of
-      [] ->
-        return
-          . DefStruct
-          $ Struct
-            { structIdent = ident
-            , structAttrs = attrs
-            , structVisibility = visibility
-            , structFields = FieldsUnit
-            }
-      [r] -> do
-        fields <- mapM convert . snd $ r
-        return
-          . DefStruct
-          $ Struct
-            { structIdent = ident
-            , structAttrs = attrs
-            , structVisibility = visibility
-            , structFields = FieldsUnnamed fields
-            }
-      rs -> do
-        variants <- mapM convert rs
-        return
-          . DefEnum
-          $ Enum
-            { enumIdent = ident
-            , enumAttrs = attrs
-            , enumVisibility = visibility
-            , enumVariants = variants
-            }
+    variants <- mapM convert rules
+    return
+      Enum
+        { enumIdent = ident
+        , enumAttrs = attrs
+        , enumVisibility = visibility
+        , enumVariants = variants
+        }
+
+-- case rules of
+--   [] ->
+--     return
+--       . DefStruct
+--       $ Struct
+--         { structIdent = ident
+--         , structAttrs = attrs
+--         , structVisibility = visibility
+--         , structFields = FieldsUnit
+--         }
+--   [r] -> do
+--     fields <- mapM convert . snd $ r
+--     return
+--       . DefStruct
+--       $ Struct
+--         { structIdent = ident
+--         , structAttrs = attrs
+--         , structVisibility = visibility
+--         , structFields = FieldsUnnamed fields
+--         }
+--   rs -> do
+--     variants <- mapM convert rs
+--     return
+--       . DefEnum
+--       $ Enum
+--         { enumIdent = ident
+--         , enumAttrs = attrs
+--         , enumVisibility = visibility
+--         , enumVariants = variants
+--         }
 
 instance Convert Cat Field where
   convert c = do
     let attrs = []
-        visibility = Pub
+        visibility = Private
     t <- convert c
     return
       Field
@@ -160,15 +170,20 @@ instance Convert (LabelName, [Cat]) EnumVariant where
         , variantFields = FieldsUnnamed fields
         }
 
-rustAbs :: forall b. RustConstraint b => LBNF -> BackendExec b RustAbs
-rustAbs lbnf = do
-  fnDefs <- mapM convert . Map.toList . _lbnfFunctions $ lbnf
-  defs <- mapM convert . mapMaybe filterType . Map.toList . _lbnfASTRulesAP $ lbnf
+genRustAbs :: forall b. RustConstraint b => EnvReader b RustAbs
+genRustAbs = do
+  lbnf <- asks envLbnf
+  fns <- mapM convert . Map.toList . _lbnfFunctions $ lbnf
+  enums <- mapM convert . mapMaybe filterType . Map.toList . _lbnfASTRulesAP $ lbnf
+  -- structs
   -- TODO: Used builtins
   return
     RustAbs
       { -- absFunctions = fnDefs
-        absDefinitions = defs <> fmap DefFunction fnDefs
+        -- absDefinitions = defs <> fmap DefFunction fnDefs
+        absFunctions = fns
+      , absEnums = enums
+      , absStructs = []
       }
  where
   filterType
@@ -194,13 +209,13 @@ nTerminal :: Item' String1 -> Maybe Cat
 nTerminal (NTerminal c) = Just c
 nTerminal _ = Nothing
 
--- linCat :: RustConstraint b => Cat -> BackendExec b Text
+-- linCat :: RustConstraint b => Cat -> EnvReader b Text
 -- linCat = \case
 --   Cat b -> linBaseCat b
 --   ListCat c -> linVecType <$> linCat c
 --   CoerceCat c _ -> return . toText $ c
 
--- linCatBoxed :: RustConstraint b => Cat -> BackendExec b Text
+-- linCatBoxed :: RustConstraint b => Cat -> EnvReader b Text
 -- linCatBoxed = \case
 --   Cat b -> linBaseCatBoxed b
 --   CoerceCat c _ -> return . linBoxType . toText $ c

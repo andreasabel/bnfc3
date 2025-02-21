@@ -146,8 +146,9 @@ library
       BNFC.Backend.Rust.Printer
       BNFC.Backend.Rust.State
       BNFC.Backend.Rust.Utilities.Abs
-      BNFC.Backend.Rust.Utilities.Constraint
+      BNFC.Backend.Rust.Utilities.Types
       BNFC.Backend.Rust.Utilities.Convert
+      BNFC.Backend.Rust.Utilities.StaticFiles
       BNFC.Backend.Rust.Utilities.Lin
       BNFC.Backend.Rust.Utilities.Mod
       BNFC.Backend.Rust.Utilities.Regex

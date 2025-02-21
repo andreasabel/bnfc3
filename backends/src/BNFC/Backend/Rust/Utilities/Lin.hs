@@ -1,14 +1,12 @@
 module BNFC.Backend.Rust.Utilities.Lin (Linearize (..), LinearizeMaybe (..)) where
 
-import BNFC.CF qualified as CF
 import BNFC.Interface
 import BNFC.Prelude
 import BNFC.Utils.Text qualified as T
-import Data.String.Interpolate (i, __i)
 import Data.Text qualified as T
 
 import BNFC.Backend.Rust.Utilities.Abs
-import BNFC.Backend.Rust.Utilities.Constraint
+import BNFC.Backend.Rust.Utilities.Types
 
 class Linearize a where
   lin :: forall b. RustConstraint b => a -> BackendExec b Text
@@ -56,17 +54,17 @@ instance LinearizeMaybe Visibility where
 instance Linearize Fields where
   lin :: forall b. RustConstraint b => Fields -> BackendExec b Text
   lin = \case
-    FieldsUnit -> return ";"
+    FieldsUnit -> return ""
     FieldsUnnamed fs -> do
       fields <- mapM (linField Nothing) fs
       return $ case fields of
-        [] -> ";"
+        [] -> ""
         -- [f] -> T.concat ["(", f, ");"]
-        fs -> T.concat ["(", T.intercalate ", " fs, ");"]
+        fs -> T.concat ["(", T.intercalate ", " fs, ")"]
     FieldsNamed fs -> do
       fields <- mapM (uncurry linField . mapFst Just) fs
       return $ case fields of
-        [] -> ";"
+        [] -> ""
         fs -> T.concat [" {\n,", T.concat . fmap (T.encircle "  " ",\n") $ fs, "}"]
    where
     linField :: Maybe Ident -> Field -> BackendExec b Text
@@ -89,7 +87,8 @@ instance Linearize StructDef where
     vis <- fmap (maybe "" (<> " ")) . linMaybe . structVisibility $ s
     ident <- lin . structIdent $ s
     fields <- lin . structFields $ s
-    return $ T.concat [attrs, vis, "struct ", ident, fields]
+    let semicolon = if isUnit . structFields $ s then ";" else ""
+    return $ T.concat [attrs, vis, "struct ", ident, fields, semicolon]
 
 instance Linearize EnumDef where
   lin e = do
@@ -104,7 +103,7 @@ instance Linearize EnumVariant where
     attrs <- fmap (fromMaybe "") . linMaybe . variantAttrs $ v
     ident <- lin . variantIdent $ v
     fields <- lin . variantFields $ v
-    return $ T.concat [attrs, ident, fields]
+    return $ T.concat [attrs, ident, fields, ","]
 
 instance Linearize FunctionDef where
   lin f = do

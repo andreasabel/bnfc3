@@ -27,7 +27,16 @@ import Control.Monad.Except as X (Except, ExceptT (..), MonadError (..), runExce
 import Control.Monad.Extra as X (ifM, unlessM, whenM)
 import Control.Monad.Identity as X (Identity (runIdentity))
 import Control.Monad.RWS.Strict as X (RWST (..), evalRWST, runRWST)
-import Control.Monad.Reader as X (MonadReader (..), ReaderT (..), asks, mapReaderT, runReaderT)
+import Control.Monad.Reader as X
+  ( MonadReader (..)
+  , Reader
+  , ReaderT (..)
+  , asks
+  , mapReader
+  , mapReaderT
+  , runReader
+  , runReaderT
+  )
 import Control.Monad.State as X
   ( MonadState (..)
   , State
