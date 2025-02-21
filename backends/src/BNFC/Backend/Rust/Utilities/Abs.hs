@@ -6,6 +6,7 @@ module BNFC.Backend.Rust.Utilities.Abs
   , Ident (..)
   , Fields (..)
   , isUnit
+  , isTupleStruct
   , Type (..)
   , Field (..)
   , StructDef (..)
@@ -94,6 +95,10 @@ data StructDef = Struct
   , structVisibility :: Visibility
   , structFields :: Fields
   }
+
+isTupleStruct :: StructDef -> Bool
+isTupleStruct (Struct {structFields = FieldsNamed _}) = False
+isTupleStruct _ = True
 
 data EnumDef = Enum
   { enumIdent :: Ident

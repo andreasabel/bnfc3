@@ -10,13 +10,14 @@ import BNFC.Types.Regex
 import Control.Monad.Writer (execWriter)
 import Data.List qualified as List
 import Data.Map qualified as Map
-import Data.String.Interpolate (__i)
+import Data.String.Interpolate (i, __i)
 import Data.Text qualified as Text
 
 import BNFC.Backend.Rust.Options
 import BNFC.Backend.Rust.State
 import BNFC.Backend.Rust.Utilities.Mod
 import BNFC.Backend.Rust.Utilities.StaticFiles
+import BNFC.Backend.Rust.Utilities.StdLib
 import BNFC.Backend.Rust.Utilities.Text
 import BNFC.Backend.Rust.Utilities.Types
 
@@ -63,7 +64,7 @@ posDecl = do
   return
     $ if usePos
       then
-        ("pub type Position = ::std::ops::Range<usize>;" :: Text)
+        ([i|pub type Position = #{posTy};|] :: Text)
       else ""
 
 generateRustToken :: RustConstraint b => BackendExec b Text
@@ -185,7 +186,7 @@ generateBuiltinTokens = do
         tell
           $ [__i|
             #{sp}\#[regex(r\#""([^\\\\"]|\\\\[\\\\"tnrf])*""\#, callbacks::str_cb)]
-            #{sp}String(String),
+            #{sp}String(#{strTy}),
         |]
           : []
       else pure ()
@@ -233,7 +234,7 @@ generateBuiltins intRepr floatRepr lbnf = concat . map (Text.split (== '\n')) $ 
   customCb :: Text
   customCb =
     [__i|
-    pub(super) fn custom_cb(lex: &mut Lexer<Token>) -> String {
+    pub(super) fn custom_cb(lex: &mut Lexer<Token>) -> #{strTy} {
         lex.slice().to_owned()
     }
   |]
@@ -241,7 +242,7 @@ generateBuiltins intRepr floatRepr lbnf = concat . map (Text.split (== '\n')) $ 
   customCbPos :: Text
   customCbPos =
     [__i|
-    pub(super) fn custom_cb_pos(lex: &mut Lexer<Token>) -> (String, Position) {
+    pub(super) fn custom_cb_pos(lex: &mut Lexer<Token>) -> (#{strTy}, Position) {
         (lex.slice().to_owned(), lex.span())
     }
   |]
@@ -263,7 +264,7 @@ generateBuiltins intRepr floatRepr lbnf = concat . map (Text.split (== '\n')) $ 
   stringCb :: Text
   stringCb =
     [__i|
-    pub(super) fn str_cb(lex: &mut Lexer<Token>) -> String {
+    pub(super) fn str_cb(lex: &mut Lexer<Token>) -> #{strTy} {
         let slice = lex.slice();
         let slice = &slice[1..slice.len() - 1];
         slice.chars().filter_map(escape_handler()).collect()

@@ -153,6 +153,7 @@ library
       BNFC.Backend.Rust.Utilities.Mod
       BNFC.Backend.Rust.Utilities.Regex
       BNFC.Backend.Rust.Utilities.Text
+      BNFC.Backend.Rust.Utilities.StdLib
 
     build-depends:
       , bnfc3-lib

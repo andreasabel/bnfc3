@@ -24,6 +24,7 @@ import Data.Text qualified as T
 import BNFC.Backend.Rust.Options
 import BNFC.Backend.Rust.Utilities.Abs
 import BNFC.Backend.Rust.Utilities.Abs (RustAbs (absFunctions, absStructs))
+import BNFC.Backend.Rust.Utilities.StdLib
 import BNFC.Backend.Rust.Utilities.Types
 
 class Convert a b where
@@ -40,7 +41,7 @@ instance Convert BaseCat Type where
       BChar -> return . Primitive . Ident $ "char"
       BDouble -> asks $ Primitive . Ident . toText . floatRepr . envBackendOpts
       BInteger -> asks $ Primitive . Ident . toText . intRepr . envBackendOpts
-      BString -> return . Compound . Ident $ "String"
+      BString -> return . Compound . Ident $ strTy
     IdentCat _ -> return . Compound . Ident $ "Ident"
     TokenCat t -> return . Compound . Ident . toText $ t
     BaseCat c -> return . Compound . Ident . toText $ c
@@ -90,9 +91,9 @@ convertExp = \case
     LId l -> toText l
     LDef _ -> error "Cannot linearize label LDef"
     LWild -> error "Cannot linearize label LWild"
-    LNil -> "::std::vec::Vec::new"
-    LSg -> "(|x| ::std::vec![x])"
-    LCons -> "::std::vec::Vec::push"
+    LNil -> vecNil
+    LSg -> vecSg
+    LCons -> vecPush
   convertListExp :: Exp -> [Text]
   convertListExp = \case
     App LCons _ (e : (App LNil _ _) : []) -> [convertExp e]

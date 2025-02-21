@@ -65,7 +65,7 @@ instance Linearize Fields where
       fields <- mapM (uncurry linField . mapFst Just) fs
       return $ case fields of
         [] -> ""
-        fs -> T.concat [" {\n,", T.concat . fmap (T.encircle "  " ",\n") $ fs, "}"]
+        fs -> T.concat [" {\n", T.concat . fmap (T.encircle "  " ",\n") $ fs, "}"]
    where
     linField :: Maybe Ident -> Field -> BackendExec b Text
     linField i f = do
@@ -87,7 +87,7 @@ instance Linearize StructDef where
     vis <- fmap (maybe "" (<> " ")) . linMaybe . structVisibility $ s
     ident <- lin . structIdent $ s
     fields <- lin . structFields $ s
-    let semicolon = if isUnit . structFields $ s then ";" else ""
+    let semicolon = if isTupleStruct s then ";" else ""
     return $ T.concat [attrs, vis, "struct ", ident, fields, semicolon]
 
 instance Linearize EnumDef where

@@ -2,26 +2,59 @@
 
 module BNFC.Backend.Rust.AbstractSyntax where
 
+import BNFC.CF
 import BNFC.Interface
 import BNFC.Prelude hiding (enclose)
+import BNFC.Types.Position
 import BNFC.Utils.Text qualified as T
+import Data.Map qualified as Map
 import Data.Text qualified as T
 
 import BNFC.Backend.Rust.State
 import BNFC.Backend.Rust.Utilities.Abs
 import BNFC.Backend.Rust.Utilities.Lin
 import BNFC.Backend.Rust.Utilities.Mod
+import BNFC.Backend.Rust.Utilities.StdLib
 import BNFC.Backend.Rust.Utilities.Types
 
 rustAbstractSyntax :: RustConstraint b => BackendExec b FileOutputs
 rustAbstractSyntax = do
   genBy <- modGenBy ModAbs
   defs <- definitions
+  tokenDefs <- tokenDefinitions
   variants <- variantsMod
   let imports = modImport ModLexer
-      contents = T.intercalate "\n\n" [genBy, imports, variants, "use variants::*;", defs]
+      contents = T.intercalate "\n\n" [genBy, imports, variants, "use variants::*;", tokenDefs, defs]
   path <- modPath ModAbs
   return [FileContents path contents]
+
+tokenDefinitions :: forall b. RustConstraint b => BackendExec b Text
+tokenDefinitions = do
+  tokens <- asks envLbnf <&> _lbnfTokenDefs <&> Map.toList
+  defs <- forM tokens $ \(label, token) ->
+    lin
+      $ Struct
+        { structIdent = Ident . toText $ label
+        , structAttrs =
+            if isPosToken (wpThing token)
+              then ["#[derive(Debug)]"]
+              else ["#[derive(Debug)]", "#[repr(transparent)]"]
+        , structFields = if isPosToken (wpThing token) then posFields else noPosFields
+        , structVisibility = Pub
+        }
+  return $ T.intercalate "\n\n" defs
+ where
+  field :: Text -> Field
+  field ty =
+    Field
+      { fieldVisibility = Pub
+      , fieldType = Compound . Ident $ ty
+      , fieldAttrs = []
+      }
+  posFields :: Fields
+  posFields = FieldsNamed [(Ident "pos", field posTy), (Ident "value", field strTy)]
+  noPosFields :: Fields
+  noPosFields = FieldsUnnamed [field strTy]
 
 definitions :: forall b. RustConstraint b => BackendExec b Text
 definitions = do
