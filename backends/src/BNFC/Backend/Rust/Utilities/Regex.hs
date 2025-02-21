@@ -34,7 +34,7 @@ regexToString' insideSeq = \case
       $ L2.intersperse
         "|"
         (fmap regexToString regexes)
-  RMinus _ _ -> error "RMinus not supported"
+  RMinus _ _ -> error "RMinus not supported -- BCC should have caught this"
   REps -> ""
   RSeqs seqs -> concatMap (regexToString' True) seqs
   -- Internal note for RStar, RPlus, ROpt: We do need to parenthesize alternations, as usual, if
@@ -59,12 +59,11 @@ parIf :: Bool -> String -> String
 parIf True = par
 parIf False = id
 
--- | A non-accepting regex (which shouldn't exist, and always errors)
+-- | A non-accepting regex (which shouldn't really exist)
 nonAcceptingRegex :: String
-nonAcceptingRegex = error "Non-accepting regex" -- could be [x--x]
+nonAcceptingRegex = "[x--x]"
 
--- | Converts a char class to a (standalone) Regex string, errors on
--- non-representable char classes
+-- | Converts a char class to a (standalone) Regex string, returning "[x--x]" on non-accepting char classes
 charClassToString :: CharClass -> String
 charClassToString (CMinus CAny CAny) = nonAcceptingRegex
 charClassToString (CMinus CAny (CAlt a)) = if null a then "." else [i|[^#{atomsToString a}]|]
