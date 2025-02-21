@@ -11,31 +11,57 @@ regexToText :: Regex -> Text
 regexToText = pack . regexToString
 
 -- | Converts a Regex to the inner part of a Rust string
-
--- Todo: Fix real precedence
 regexToString :: Regex -> String
-regexToString = \case
+regexToString = regexToString' False
+
+-- | Converts a part of a Regex to the inner part of a Rust string. The first argument
+-- indicates whether the regex is inside a sequence (and alternations thus needs to be escaped).
+
+-- Impl note:
+-- There are two cases where we need parenthesis in Regex:
+-- 1. When we have an alternation within a sequence (sequence binds tighter than alternation)
+-- 2. When we have a sequence or alternation before a quantifier
+--
+-- (1) is ensured by the parameter insideSeq
+-- (2) is ensured by parMult
+regexToString' :: Bool -> Regex -> String
+regexToString' insideSeq = \case
   RChar cl -> charClassToString cl
   RAlts regexes ->
-    concat
+    parIf insideSeq
+      . concat
       . L2.toList
       $ L2.intersperse
         "|"
         (fmap regexToString regexes)
   RMinus _ _ -> error "RMinus not supported"
   REps -> ""
-  RSeqs seqs -> par $ concatMap regexToString seqs
-  RStar r -> regexToString r <> "*"
-  RPlus r -> regexToString r <> "+"
-  ROpt r -> regexToString r <> "?"
+  RSeqs seqs -> concatMap (regexToString' True) seqs
+  -- Internal note for RStar, RPlus, ROpt: We do need to parenthesize alternations, as usual, if
+  -- we are @insideSeq@, however parMult accounts for that already.
+  RStar r -> parMult r <> "*"
+  RPlus r -> parMult r <> "+"
+  ROpt r -> parMult r <> "?"
 
 -- | Wraps a string in parenthesis
 par :: String -> String
 par s = [i|(#{s})|]
 
+-- | Converts a Regex to a string, wrapping it in parenthesis if the regex is a sequence or
+-- alternation (to be able to use quanifiers)
+parMult :: Regex -> String
+parMult r@(RSeqs _) = par $ regexToString r
+parMult r@(RAlts _) = par $ regexToString r
+parMult r = regexToString r
+
+-- | Wraps a String in parenthesis if the given Bool is True
+parIf :: Bool -> String -> String
+parIf True = par
+parIf False = id
+
 -- | A non-accepting regex (which shouldn't exist, and always errors)
 nonAcceptingRegex :: String
-nonAcceptingRegex = error "Non-accepting regex"
+nonAcceptingRegex = error "Non-accepting regex" -- could be [x--x]
 
 -- | Converts a char class to a (standalone) Regex string, errors on
 -- non-representable char classes
@@ -85,4 +111,4 @@ reservedInClass = "-[]^"
 
 -- | A string of characters which are reserved outside a char class
 reservedOutsideClass :: String
-reservedOutsideClass = "|[]()^$\\+*?{}"
+reservedOutsideClass = "|[]()^$\\+*?{}" -- note, {} is only reserved in multiplier positions
