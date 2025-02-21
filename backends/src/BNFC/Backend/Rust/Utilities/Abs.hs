@@ -16,6 +16,7 @@ module BNFC.Backend.Rust.Utilities.Abs
   , defEnum
   , defStruct
   , defFunction
+  , allDefs
   ) where
 
 import BNFC.Prelude
@@ -32,7 +33,13 @@ data RustAbs = RustAbs
 -- enumVariantFullPath :: Ident -> Abs -> Text
 -- enumVariantFullPath ident abs = T.concat ["::crate::", toText . fromJust . Map.lookup ident . absEnumVariants $ abs, "::", toText ident]
 
+-- | A definition, which may be a Struct, Enum or Function definition
 data Definition = DefStruct StructDef | DefEnum EnumDef | DefFunction FunctionDef
+
+-- | Gets a list of all definitions from a 'RustAbs'
+allDefs :: RustAbs -> [Definition]
+allDefs RustAbs {absEnums, absFunctions, absStructs} =
+  map DefStruct absStructs ++ map DefEnum absEnums ++ map DefFunction absFunctions
 
 defStruct :: Definition -> Maybe StructDef
 defStruct (DefStruct struct) = Just struct

@@ -9,27 +9,24 @@ import Data.Text qualified as T
 
 import BNFC.Backend.Rust.State
 import BNFC.Backend.Rust.Utilities.Abs
-import BNFC.Backend.Rust.Utilities.Convert
 import BNFC.Backend.Rust.Utilities.Lin
 import BNFC.Backend.Rust.Utilities.Mod
 import BNFC.Backend.Rust.Utilities.Types
 
 rustAbstractSyntax :: RustConstraint b => BackendExec b FileOutputs
 rustAbstractSyntax = do
-  -- abs <- asks envLbnf >>= genRustAbs
+  genBy <- modGenBy ModAbs
   defs <- definitions
   variants <- variantsMod
   let imports = modImport ModLexer
-      contents = T.intercalate "\n\n" [imports, variants, "use variants::*;", defs]
+      contents = T.intercalate "\n\n" [genBy, imports, variants, "use variants::*;", defs]
   path <- modPath ModAbs
   return [FileContents path contents]
 
-definitions :: RustConstraint b => BackendExec b Text
+definitions :: forall b. RustConstraint b => BackendExec b Text
 definitions = do
-  abs <- gets rustAbs
-  enums <- mapM lin . absEnums $ abs
-  fns <- mapM lin . absFunctions $ abs
-  return $ T.intercalate "\n\n" $ concat [enums, fns]
+  abs <- gets rustAbs <&> allDefs
+  mapM lin abs <&> T.intercalate "\n\n"
 
 variantsMod :: RustConstraint b => BackendExec b Text
 variantsMod = do
