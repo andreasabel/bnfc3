@@ -83,6 +83,7 @@ import BNFC.Utils.Singleton as X
 import BNFC.Utils.Text as X (ToText (..))
 import BNFC.Utils.Text1 as X hiding (fromString, head, map, reverse, singleton, toLower, toUpper)
 import BNFC.Utils.Tuple as X
+import BNFC.Version as X
 
 -- * List utilities
 
