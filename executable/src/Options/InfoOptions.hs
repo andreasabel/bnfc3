@@ -16,7 +16,7 @@ versionOption =
     <> help "Show version info."
 
 versionWords :: [String]
-versionWords = [bnfcName, "version", version]
+versionWords = [bnfcName, "version", version, "(library version", bnfcVersion <> ")"]
 
 numericVersionOption :: Parser (a -> a)
 numericVersionOption =
