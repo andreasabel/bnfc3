@@ -6,12 +6,15 @@ import BNFC.CF
   , BuiltinCat (..)
   , Cat
   , Cat' (..)
+  , CatName
   , Exp (..)
   , Item' (..)
   , LBNF (..)
   , Label (..)
   , LabelName
   , Parameter (..)
+  , TokenDef
+  , isPosToken
   )
 import BNFC.CF qualified as CF
 import BNFC.Interface
@@ -23,7 +26,6 @@ import Data.Text qualified as T
 
 import BNFC.Backend.Rust.Options
 import BNFC.Backend.Rust.Utilities.Abs
-import BNFC.Backend.Rust.Utilities.Abs (RustAbs (absFunctions, absStructs))
 import BNFC.Backend.Rust.Utilities.StdLib
 import BNFC.Backend.Rust.Utilities.Types
 
@@ -41,7 +43,7 @@ instance Convert BaseCat Type where
       BChar -> return . Primitive . Ident $ "char"
       BDouble -> asks $ Primitive . Ident . toText . floatRepr . envBackendOpts
       BInteger -> asks $ Primitive . Ident . toText . intRepr . envBackendOpts
-      BString -> return . Compound . Ident $ strTy
+      BString -> return . Compound . Ident $ strType
     IdentCat _ -> return . Compound . Ident $ "Ident"
     TokenCat t -> return . Compound . Ident . toText $ t
     BaseCat c -> return . Compound . Ident . toText $ c
@@ -61,9 +63,9 @@ instance Convert Parameter FunctionArg where
     t' <- convert t
     return Arg {argIdent = ident, argType = t'}
 
-instance Convert (LabelName, WithPosition CF.Function) FunctionDef where
+instance Convert (LabelName, CF.Function) FunctionDef where
   convert (l, wf) = do
-    let (CF.Function ps e t) = wpThing wf
+    let (CF.Function ps e t) = wf
     ident <- convert l
     args <- mapM convert ps
     ret <- convert t
@@ -115,37 +117,6 @@ instance Convert (String1, [(LabelName, [Cat])]) EnumDef where
         , enumVariants = variants
         }
 
--- case rules of
---   [] ->
---     return
---       . DefStruct
---       $ Struct
---         { structIdent = ident
---         , structAttrs = attrs
---         , structVisibility = visibility
---         , structFields = FieldsUnit
---         }
---   [r] -> do
---     fields <- mapM convert . snd $ r
---     return
---       . DefStruct
---       $ Struct
---         { structIdent = ident
---         , structAttrs = attrs
---         , structVisibility = visibility
---         , structFields = FieldsUnnamed fields
---         }
---   rs -> do
---     variants <- mapM convert rs
---     return
---       . DefEnum
---       $ Enum
---         { enumIdent = ident
---         , enumAttrs = attrs
---         , enumVisibility = visibility
---         , enumVariants = variants
---         }
-
 instance Convert Cat Field where
   convert c = do
     let attrs = []
@@ -171,20 +142,74 @@ instance Convert (LabelName, [Cat]) EnumVariant where
         , variantFields = FieldsUnnamed fields
         }
 
+instance Convert (CatName, TokenDef) StructDef where
+  convert (name, token) = do
+    ident <- convert name
+    let visibility = Pub
+        attrs =
+          if isPosToken token
+            then ["#[derive(Debug)]"]
+            else ["#[derive(Debug)]", "#[repr(transparent)]"]
+        fields =
+          if isPosToken token
+            then posFields
+            else FieldsUnnamed [field strType]
+    return
+      Struct
+        { structIdent = ident
+        , structAttrs = attrs
+        , structVisibility = visibility
+        , structFields = fields
+        }
+   where
+    field t =
+      Field
+        { fieldVisibility = Pub
+        , fieldAttrs = []
+        , fieldType = Compound . Ident $ t
+        }
+    posFields = FieldsNamed [(Ident "pos", field posType), (Ident "value", field strType)]
+
+-- tokenDefinitions :: forall b. RustConstraint b => BackendExec b Text
+-- tokenDefinitions = do
+--   tokens <- asks envLbnf <&> _lbnfTokenDefs <&> Map.toList
+--   defs <- forM tokens $ \(label, token) ->
+--     lin
+--       $ Struct
+--         { structIdent = Ident . toText $ label
+--         , structAttrs =
+--             if isPosToken (wpThing token)
+--               then ["#[derive(Debug)]"]
+--               else ["#[derive(Debug)]", "#[repr(transparent)]"]
+--         , structFields = if isPosToken (wpThing token) then posFields else noPosFields
+--         , structVisibility = Pub
+--         }
+--   return $ T.unparagraphs defs
+--  where
+--   field :: Text -> Field
+--   field ty =
+--     Field
+--       { fieldVisibility = Pub
+--       , fieldType = Compound . Ident $ ty
+--       , fieldAttrs = []
+--       }
+--   posFields :: Fields
+--   posFields = FieldsNamed [(Ident "pos", field posTy), (Ident "value", field strTy)]
+--   noPosFields :: Fields
+--   noPosFields = FieldsUnnamed [field strTy]
+
 genRustAbs :: forall b. RustConstraint b => EnvReader b RustAbs
 genRustAbs = do
   lbnf <- asks envLbnf
-  fns <- mapM convert . Map.toList . _lbnfFunctions $ lbnf
+  structs <- mapM (convert . mapSnd wpThing) . Map.toList . _lbnfTokenDefs $ lbnf
   enums <- mapM convert . mapMaybe filterType . Map.toList . _lbnfASTRulesAP $ lbnf
-  -- structs
+  fns <- mapM (convert . mapSnd wpThing) . Map.toList . _lbnfFunctions $ lbnf
   -- TODO: Used builtins
   return
     RustAbs
-      { -- absFunctions = fnDefs
-        -- absDefinitions = defs <> fmap DefFunction fnDefs
-        absFunctions = fns
+      { absFunctions = fns
       , absEnums = enums
-      , absStructs = []
+      , absStructs = structs
       }
  where
   filterType
@@ -209,15 +234,3 @@ lId _ = Nothing
 nTerminal :: Item' String1 -> Maybe Cat
 nTerminal (NTerminal c) = Just c
 nTerminal _ = Nothing
-
--- linCat :: RustConstraint b => Cat -> EnvReader b Text
--- linCat = \case
---   Cat b -> linBaseCat b
---   ListCat c -> linVecType <$> linCat c
---   CoerceCat c _ -> return . toText $ c
-
--- linCatBoxed :: RustConstraint b => Cat -> EnvReader b Text
--- linCatBoxed = \case
---   Cat b -> linBaseCatBoxed b
---   CoerceCat c _ -> return . linBoxType . toText $ c
---   c -> linCat c

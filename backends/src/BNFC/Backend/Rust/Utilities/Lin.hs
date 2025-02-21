@@ -20,6 +20,7 @@ instance Linearize Ident where
 
 instance Linearize Text where
   lin = return
+  {-# INLINE lin #-}
 
 instance LinearizeMaybe [Attribute] where
   linMaybe attrs = do
@@ -60,7 +61,7 @@ instance Linearize Fields where
       return $ case fields of
         [] -> ""
         -- [f] -> T.concat ["(", f, ");"]
-        fs -> T.concat ["(", T.intercalate ", " fs, ")"]
+        fs -> T.concat ["(", T.uncsvs fs, ")"]
     FieldsNamed fs -> do
       fields <- mapM (uncurry linField . mapFst Just) fs
       return $ case fields of
@@ -69,9 +70,9 @@ instance Linearize Fields where
    where
     linField :: Maybe Ident -> Field -> BackendExec b Text
     linField i f = do
-      attrs <- fmap (fromMaybe "") . linMaybe . fieldAttrs $ f
-      vis <- fmap (maybe "" (<> " ")) . linMaybe . fieldVisibility $ f
-      ident <- maybe (return "") (fmap (<> ": ") . lin) i
+      attrs <- fmap T.fromMaybe . linMaybe . fieldAttrs $ f
+      vis <- fmap (T.maybe T.spacer) . linMaybe . fieldVisibility $ f
+      let ident = T.fromMaybe . fmap ((<> ": ") . toText) $ i -- maybe (return "") (fmap (<> ": ") . lin) i
       t <- lin . fieldType $ f
       return $ T.concat [attrs, vis, ident, t]
 
@@ -83,8 +84,8 @@ instance Linearize Definition where
 
 instance Linearize StructDef where
   lin s = do
-    attrs <- fmap (fromMaybe "") . linMaybe . structAttrs $ s
-    vis <- fmap (maybe "" (<> " ")) . linMaybe . structVisibility $ s
+    attrs <- fmap T.fromMaybe . linMaybe . structAttrs $ s
+    vis <- fmap (T.maybe T.spacer) . linMaybe . structVisibility $ s
     ident <- lin . structIdent $ s
     fields <- lin . structFields $ s
     let semicolon = if isTupleStruct s then ";" else ""
@@ -92,15 +93,15 @@ instance Linearize StructDef where
 
 instance Linearize EnumDef where
   lin e = do
-    attrs <- fmap (fromMaybe "") . linMaybe . enumAttrs $ e
-    vis <- fmap (maybe "" (<> " ")) . linMaybe . enumVisibility $ e
+    attrs <- fmap T.fromMaybe . linMaybe . enumAttrs $ e
+    vis <- fmap (T.maybe T.spacer) . linMaybe . enumVisibility $ e
     ident <- lin . enumIdent $ e
     variants <- fmap T.concat . ffmap (T.encircle "  " "\n") . mapM lin . enumVariants $ e
     return $ T.concat [attrs, vis, "enum ", ident, " {\n", variants, "}"]
 
 instance Linearize EnumVariant where
   lin v = do
-    attrs <- fmap (fromMaybe "") . linMaybe . variantAttrs $ v
+    attrs <- fmap T.fromMaybe . linMaybe . variantAttrs $ v
     ident <- lin . variantIdent $ v
     fields <- lin . variantFields $ v
     return $ T.concat [attrs, ident, fields, ","]
@@ -108,7 +109,7 @@ instance Linearize EnumVariant where
 instance Linearize FunctionDef where
   lin f = do
     ident <- lin . fnIdent $ f
-    args <- fmap (T.intercalate ", ") . mapM lin . fnArgs $ f
+    args <- fmap T.uncsvs . mapM lin . fnArgs $ f
     ret <- lin . fnRet $ f
     let body = fnBody f
     return $ T.concat ["fn ", ident, "(", args, ") -> ", ret, " {\n  ", body, "\n}"]
@@ -118,3 +119,12 @@ instance Linearize FunctionArg where
     ident <- lin . argIdent $ a
     t <- lin . argType $ a
     return $ T.concat [ident, ": ", t]
+
+instance Linearize [StructDef] where
+  lin = fmap T.unparagraphs . mapM lin
+
+instance Linearize [EnumDef] where
+  lin = fmap T.unparagraphs . mapM lin
+
+instance Linearize [FunctionDef] where
+  lin = fmap T.unparagraphs . mapM lin

@@ -5,7 +5,6 @@ module BNFC.Backend.Rust.Utilities.StaticFiles where
 import BNFC.Interface
 import BNFC.Prelude
 import Data.String.Interpolate (__i)
-import Data.Text (Text)
 
 import BNFC.Backend.Rust.Options
 import BNFC.Backend.Rust.Utilities.Mod
@@ -42,7 +41,7 @@ parserLibFile = do
 parserLib :: Text
 parserLib =
   [__i|
-pub mod #{path ModLexer};
-pub mod #{path ModParser};
-pub mod #{path ModAbs};
+pub mod #{modFullName ModLexer};
+pub mod #{modFullName ModParser};
+pub mod #{modFullName ModAbs};
 |]

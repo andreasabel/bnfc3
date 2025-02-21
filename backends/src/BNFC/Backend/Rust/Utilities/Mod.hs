@@ -13,35 +13,54 @@ import BNFC.Backend.Rust.Utilities.Types
 
 data Mod = ModLexer | ModParser | ModAbs | ModVariants deriving Eq
 
-class File a where
-  path :: a -> FilePath
+modName :: Mod -> Text
+modName = \case
+  ModLexer -> "lexer"
+  ModParser -> "parser"
+  ModAbs -> "abs"
+  ModVariants -> "variants"
 
-instance Show Mod where
-  show = unpack . toText
+modFullName :: Mod -> Text
+modFullName = \case
+  ModVariants -> "abs::variants"
+  m -> modName m
 
-instance ToText Mod where
-  toText = \case
-    ModLexer -> "lexer"
-    ModParser -> "parser"
-    ModAbs -> "abs"
-    ModVariants -> "abs::variants"
+modFile :: Mod -> FilePath
+modFile = \case
+  ModLexer -> "lexer"
+  ModParser -> "parser"
+  ModAbs -> "abs"
+  ModVariants -> "abs"
 
-instance File Mod where
-  path = \case
-    ModLexer -> "lexer"
-    ModParser -> "parser"
-    ModAbs -> "abs"
-    ModVariants -> "abs"
+-- class File a where
+--   path :: a -> FilePath
+
+-- instance Show Mod where
+--   show = unpack . toText
+
+-- instance ToText Mod where
+--   toText = \case
+--     ModLexer -> "lexer"
+--     ModParser -> "parser"
+--     ModAbs -> "abs"
+--     ModVariants -> "abs::variants"
+
+-- instance File Mod where
+--   path = \case
+--     ModLexer -> "lexer"
+--     ModParser -> "parser"
+--     ModAbs -> "abs"
+--     ModVariants -> "abs"
 
 modPath :: RustConstraint b => Mod -> BackendExec b FilePath
 modPath mod = do
   crate <- asks $ parserCrateName . envBackendOpts
-  return $ crate </> "src" </> show mod <.> "rs"
+  return $ crate </> "src" </> modFile mod <.> "rs"
 
 -- | Generates an import for a module. This import is relative: it uses "super::" as to be agnostic
 -- to the overall crate structure
 modImport :: Mod -> Text
-modImport = T.encircle "use super::" ";" . toText
+modImport = T.encircle "use super::" ";" . modFullName
 
 modImports :: [Mod] -> Text
 modImports = T.unlines . fmap modImport

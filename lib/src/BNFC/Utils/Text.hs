@@ -1,7 +1,19 @@
-module BNFC.Utils.Text (ToText (..), separate, enclose, encircle) where
+module BNFC.Utils.Text
+  ( ToText (..)
+  , separate
+  , enclose
+  , encircle
+  , maybe
+  , fromMaybe
+  , spacel
+  , spacer
+  , unparagraphs
+  , uncsv
+  , uncsvs
+  ) where
 
 import Data.Text
-import Prelude (Char, Double, Float, Int, Integer, Show (..), String, ($), (.))
+import Prelude (Char, Double, Float, Int, Integer, Maybe (..), Show (..), String, ($), (.))
 
 import BNFC.Utils.List1 (String1, pattern (:|))
 import BNFC.Utils.Text1 (Text1, asText)
@@ -49,3 +61,26 @@ enclose s = encircle s s
 
 encircle :: Text -> Text -> Text -> Text
 encircle lhs rhs inner = concat [lhs, inner, rhs]
+
+fromMaybe :: Maybe Text -> Text
+fromMaybe (Just t) = t
+fromMaybe _ = ""
+
+maybe :: (Text -> Text) -> Maybe Text -> Text
+maybe f (Just t) = f t
+maybe _ Nothing = ""
+
+spacel :: Text -> Text
+spacel t = append " " t
+
+spacer :: Text -> Text
+spacer t = append t " "
+
+unparagraphs :: [Text] -> Text
+unparagraphs = intercalate "\n\n"
+
+uncsv :: [Text] -> Text
+uncsv = intercalate ","
+
+uncsvs :: [Text] -> Text
+uncsvs = intercalate ", "

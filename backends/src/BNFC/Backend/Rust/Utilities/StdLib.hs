@@ -2,11 +2,11 @@ module BNFC.Backend.Rust.Utilities.StdLib where
 
 import Data.Text
 
-strTy :: Text
-strTy = "::std::string::String"
+strType :: Text
+strType = "::std::string::String"
 
-vecTy :: Text
-vecTy = "::std::vec::Vec"
+vecType :: Text
+vecType = "::std::vec::Vec"
 
 vecNil :: Text
 vecNil = "::std::vec::Vec::new"
@@ -17,5 +17,5 @@ vecPush = "::std::vec::Vec::push"
 vecSg :: Text
 vecSg = "(|x| ::std::vec![x])"
 
-posTy :: Text
-posTy = "::std::ops::Range<usize>"
+posType :: Text
+posType = "::std::ops::Range<usize>"
