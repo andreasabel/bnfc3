@@ -23,9 +23,9 @@ rustAbstractSyntax = do
   return [FileContents path contents]
 
 definitions :: RustConstraint b => BackendExec b Text
-definitions = do
-  abs <- gets rustAbs
-  T.unparagraphs <$> mapM ($ abs) [lin . absStructs, lin . absEnums, lin . absFunctions]
+definitions =
+  T.unparagraphs
+    <$> traverse (gets rustAbs >>=) [linP . absStructs, linP . absEnums, linP . absFunctions]
 
 variantsMod :: RustConstraint b => BackendExec b Text
 variantsMod = do

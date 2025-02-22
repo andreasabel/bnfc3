@@ -1,4 +1,14 @@
-module BNFC.Backend.Rust.Utilities.Lin (Linearize (..), LinearizeMaybe (..)) where
+-- {-# LANGUAGE IncoherentInstances #-}
+{-# LANGUAGE UndecidableInstances #-}
+
+module BNFC.Backend.Rust.Utilities.Lin
+  ( Linearize (..)
+  , LinearizeMaybe (..)
+  , LinearizeConcat (..)
+  , linP
+  , linL
+  , Linearizable (..)
+  ) where
 
 import BNFC.Interface
 import BNFC.Prelude
@@ -9,10 +19,31 @@ import BNFC.Backend.Rust.Utilities.Abs
 import BNFC.Backend.Rust.Utilities.Types
 
 class Linearize a where
-  lin :: forall b. RustConstraint b => a -> BackendExec b Text
+  lin :: RustConstraint b => a -> BackendExec b Text
 
 class LinearizeMaybe a where
-  linMaybe :: forall b. RustConstraint b => a -> BackendExec b (Maybe Text)
+  linMaybe :: RustConstraint b => a -> BackendExec b (Maybe Text)
+
+class LinearizeConcat f where
+  linConcat :: (Linearize a, RustConstraint b) => (f Text -> Text) -> f a -> BackendExec b Text
+
+instance Traversable f => LinearizeConcat f where
+  linConcat f = fmap f . mapM lin
+  {-# INLINE linConcat #-}
+
+linP :: (Linearize a, RustConstraint b) => [a] -> BackendExec b Text
+linP = linConcat T.unparagraphs
+{-# INLINE linP #-}
+
+linL :: (Linearize a, RustConstraint b) => [a] -> BackendExec b Text
+linL = linConcat T.concat
+{-# INLINE linL #-}
+
+data Linearizable = forall a. Linearize a => Lin a
+
+instance Linearize Linearizable where
+  lin (Lin l) = lin l
+  {-# INLINE lin #-}
 
 instance Linearize Ident where
   lin = return . toText
@@ -120,11 +151,11 @@ instance Linearize FunctionArg where
     t <- lin . argType $ a
     return $ T.concat [ident, ": ", t]
 
-instance Linearize [StructDef] where
-  lin = fmap T.unparagraphs . mapM lin
+-- instance Linearize [StructDef] where
+--   lin = fmap T.unparagraphs . mapM lin
 
-instance Linearize [EnumDef] where
-  lin = fmap T.unparagraphs . mapM lin
+-- instance Linearize [EnumDef] where
+--   lin = fmap T.unparagraphs . mapM lin
 
-instance Linearize [FunctionDef] where
-  lin = fmap T.unparagraphs . mapM lin
+-- instance Linearize [FunctionDef] where
+--   lin = fmap T.unparagraphs . mapM lin
