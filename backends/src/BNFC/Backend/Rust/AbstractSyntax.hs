@@ -28,6 +28,10 @@ definitions =
     <$> traverse (gets rustAbs >>=) [linP . absStructs, linP . absEnums, linP . absFunctions]
 
 variantsMod :: RustConstraint b => BackendExec b Text
-variantsMod = do
-  mods <- gets $ fmap ((T.encircle "  pub use super::" ";") . toText . enumIdent) . absEnums . rustAbs -- <&> mapMaybe defEnum
-  return $ T.concat ["pub mod variants {\n", T.unlines mods, "}\n\nuse variants::*;"]
+variantsMod =
+  gets
+    $ T.encircle "pub mod variants {\n" "}\n\nuse variants::*;"
+    . T.unlines
+    <$> fmap (T.encircle "  pub use super::" ";" . toText . enumIdent)
+    . absEnums
+    . rustAbs

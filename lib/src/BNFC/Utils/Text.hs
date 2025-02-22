@@ -10,10 +10,23 @@ module BNFC.Utils.Text
   , unparagraphs
   , uncsv
   , uncsvs
+  , concatParagraphs
   ) where
 
 import Data.Text
-import Prelude (Char, Double, Float, Int, Integer, Maybe (..), Show (..), String, ($), (.))
+import Prelude
+  ( Char
+  , Double
+  , Float
+  , Int
+  , Integer
+  , Maybe (..)
+  , Show (..)
+  , String
+  , fmap
+  , ($)
+  , (.)
+  )
 
 import BNFC.Utils.List1 (String1, pattern (:|))
 import BNFC.Utils.Text1 (Text1, asText)
@@ -84,3 +97,6 @@ uncsv = intercalate ","
 
 uncsvs :: [Text] -> Text
 uncsvs = intercalate ", "
+
+concatParagraphs :: [[Text]] -> Text
+concatParagraphs = unparagraphs . fmap unlines

@@ -7,6 +7,7 @@ module BNFC.Backend.Rust.Utilities.Lin
   , LinearizeConcat (..)
   , linP
   , linL
+  , linC
   , Linearizable (..)
   ) where
 
@@ -36,8 +37,12 @@ linP = linConcat T.unparagraphs
 {-# INLINE linP #-}
 
 linL :: (Linearize a, RustConstraint b) => [a] -> BackendExec b Text
-linL = linConcat T.concat
+linL = linConcat T.unlines
 {-# INLINE linL #-}
+
+linC :: (Linearize a, RustConstraint b) => [a] -> BackendExec b Text
+linC = linConcat T.concat
+{-# INLINE linC #-}
 
 data Linearizable = forall a. Linearize a => Lin a
 
@@ -55,7 +60,6 @@ instance Linearize Text where
 
 instance LinearizeMaybe [Attribute] where
   linMaybe attrs = do
-    -- ffmap T.unlines . mapM lin
     as <- mapM lin attrs
     return $ if null as then Nothing else Just . T.unlines $ as
 
@@ -65,15 +69,6 @@ instance Linearize Type where
     Box t -> T.encircle "::std::boxed::Box<" ">" <$> lin t
     Compound t -> lin t
     Vec t -> T.encircle "::std::vec::Vec<" ">" <$> lin t
-
--- Function ts t -> do
---   ls <- mapM lin ts
---   l <- lin t
---   return $ T.concat ["fn (", T.intercalate ", " ls, ") -> ", l]
-
--- instance Linearize Type where
---   lin = return . toText
---   {-# INLINE lin #-}
 
 instance LinearizeMaybe Visibility where
   linMaybe =
@@ -92,12 +87,12 @@ instance Linearize Fields where
       return $ case fields of
         [] -> ""
         -- [f] -> T.concat ["(", f, ");"]
-        fs -> T.concat ["(", T.uncsvs fs, ")"]
+        fs -> T.encircle "(" ")" . T.uncsvs $ fs
     FieldsNamed fs -> do
       fields <- mapM (uncurry linField . mapFst Just) fs
       return $ case fields of
         [] -> ""
-        fs -> T.concat [" {\n", T.concat . fmap (T.encircle "  " ",\n") $ fs, "}"]
+        fs -> T.encircle " {\n" "}" . T.concat . fmap (T.encircle "  " ",\n") $ fs
    where
     linField :: Maybe Ident -> Field -> BackendExec b Text
     linField i f = do
@@ -127,7 +122,7 @@ instance Linearize EnumDef where
     attrs <- fmap T.fromMaybe . linMaybe . enumAttrs $ e
     vis <- fmap (T.maybe T.spacer) . linMaybe . enumVisibility $ e
     ident <- lin . enumIdent $ e
-    variants <- fmap T.concat . ffmap (T.encircle "  " "\n") . mapM lin . enumVariants $ e
+    variants <- linConcat (T.concat . fmap (T.encircle "  " "\n")) . enumVariants $ e
     return $ T.concat [attrs, vis, "enum ", ident, " {\n", variants, "}"]
 
 instance Linearize EnumVariant where
@@ -140,7 +135,7 @@ instance Linearize EnumVariant where
 instance Linearize FunctionDef where
   lin f = do
     ident <- lin . fnIdent $ f
-    args <- fmap T.uncsvs . mapM lin . fnArgs $ f
+    args <- linConcat T.uncsvs . fnArgs $ f
     ret <- lin . fnRet $ f
     let body = fnBody f
     return $ T.concat ["fn ", ident, "(", args, ") -> ", ret, " {\n  ", body, "\n}"]
@@ -150,12 +145,3 @@ instance Linearize FunctionArg where
     ident <- lin . argIdent $ a
     t <- lin . argType $ a
     return $ T.concat [ident, ": ", t]
-
--- instance Linearize [StructDef] where
---   lin = fmap T.unparagraphs . mapM lin
-
--- instance Linearize [EnumDef] where
---   lin = fmap T.unparagraphs . mapM lin
-
--- instance Linearize [FunctionDef] where
---   lin = fmap T.unparagraphs . mapM lin
