@@ -26,11 +26,11 @@ instance Backend 'Rust where
       , kind = [Parser, Lexer]
       }
   labelRule :: Rule
-  labelRule = R.idRule
+  labelRule = R.modifying (R.setPattern upperKeywords) (R.Prepending "r#")
   defineRule :: Rule
-  defineRule = R.modifying (R.setPattern keywords) (R.Prepending "r#")
+  defineRule = R.modifying (R.setPattern lowerKeywords) (R.Prepending "r#")
   categoryRule :: Rule
-  categoryRule = R.idRule
+  categoryRule = R.modifying (R.setPattern upperKeywords) (R.Prepending "r#")
 
   parseOpts :: Parser RustBackendOptions
   parseOpts = rustOptionsParser
@@ -57,8 +57,11 @@ instance Backend 'Rust where
       <> layoutSyntaxIf (pure False) "Not supporting top-level layout syntax"
       <> positionTokensIf (pure True) "Position in bytes, unless `--full-position`"
 
-keywords :: [Text]
-keywords =
+upperKeywords :: [Text]
+upperKeywords = ["Self"]
+
+lowerKeywords :: [Text]
+lowerKeywords =
   [ "as"
   , "break"
   , "const"
@@ -83,7 +86,6 @@ keywords =
   , "ref"
   , "return"
   , "self"
-  , "Self"
   , "static"
   , "struct"
   , "super"
