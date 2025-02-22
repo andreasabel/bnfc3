@@ -28,7 +28,7 @@ instance Backend 'Rust where
   labelRule :: Rule
   labelRule = R.idRule
   defineRule :: Rule
-  defineRule = fromJust $ R.renaming [("for", "for_"), ("if", "if_")]
+  defineRule = R.modifying (R.setPattern keywords) (R.Prepending "r#")
   categoryRule :: Rule
   categoryRule = R.idRule
 
@@ -56,3 +56,59 @@ instance Backend 'Rust where
     supportsDuplicateNames
       <> layoutSyntaxIf (pure False) "Not supporting top-level layout syntax"
       <> positionTokensIf (pure True) "Position in bytes, unless `--full-position`"
+
+keywords :: [Text]
+keywords =
+  [ "as"
+  , "break"
+  , "const"
+  , "continue"
+  , "crate"
+  , "else"
+  , "enum"
+  , "extern"
+  , "false"
+  , "fn"
+  , "for"
+  , "if"
+  , "impl"
+  , "in"
+  , "let"
+  , "loop"
+  , "match"
+  , "mod"
+  , "move"
+  , "mut"
+  , "pub"
+  , "ref"
+  , "return"
+  , "self"
+  , "Self"
+  , "static"
+  , "struct"
+  , "super"
+  , "trait"
+  , "true"
+  , "type"
+  , "unsafe"
+  , "use"
+  , "where"
+  , "while"
+  , "async"
+  , "await"
+  , "dyn"
+  , "abstract"
+  , "become"
+  , "box"
+  , "do"
+  , "final"
+  , "macro"
+  , "override"
+  , "priv"
+  , "typeof"
+  , "unsized"
+  , "virtual"
+  , "yield"
+  , "try"
+  , "gen"
+  ]
