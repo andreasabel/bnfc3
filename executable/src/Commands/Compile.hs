@@ -9,7 +9,6 @@ import BNFC.Check
 import BNFC.Interface
 import BNFC.Prelude
 import System.Directory (getCurrentDirectory)
-import System.Exit (exitFailure)
 
 import Commands.Compile.Options
 import Commands.Compile.Options qualified as X
@@ -40,7 +39,7 @@ runCompileResults compileOpts backend = do
 execRun :: CompileOptions -> CompileResult -> CommandM ()
 execRun opts result = do
   case compileOutputs result of
-    Nothing -> lift exitFailure
+    Nothing -> output "No files emitted"
     Just res ->
       if optDryRun opts
         then printResult (compileDir result) res
