@@ -22,6 +22,7 @@ data CheckMessages = CheckMessages
   -- ^ Informative pieces of information that are not erroneous in any way, but
   -- nevertheless should be highlighted
   }
+  deriving Show
 
 -- | Checks if the messages contains an error message that should terminate
 -- the compilation pipeline

@@ -46,6 +46,7 @@ checkGrammarNoBackend grammar = uncurry finalize $ checkGrammarNoBackendRaw gram
 data CheckResult a
   = CheckSuccess ([PInformative], [PWarning]) a
   | CheckFailure CheckMessages (Maybe PInstantError)
+  deriving Show
 
 getCheckInformative :: CheckResult a -> [PInformative]
 getCheckInformative (CheckSuccess (i, _) _) = i
