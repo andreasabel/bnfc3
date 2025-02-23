@@ -26,11 +26,11 @@ instance Backend 'Rust where
       , kind = [Parser, Lexer]
       }
   labelRule :: Rule
-  labelRule = R.modifying (R.setPattern upperKeywords) (R.Prepending "r#")
+  labelRule = upperRule
   defineRule :: Rule
-  defineRule = R.modifying (R.setPattern lowerKeywords) (R.Prepending "r#")
+  defineRule = lowerRule
   categoryRule :: Rule
-  categoryRule = R.modifying (R.setPattern upperKeywords) (R.Prepending "r#")
+  categoryRule = upperRule
 
   parseOpts :: Parser RustBackendOptions
   parseOpts = rustOptionsParser
@@ -57,60 +57,70 @@ instance Backend 'Rust where
       <> layoutSyntaxIf (pure False) "Not supporting top-level layout syntax"
       <> positionTokensIf (pure True) "Position in bytes, unless `--full-position`"
 
-upperKeywords :: [Text]
-upperKeywords = ["Self"]
+upperRule :: Rule
+upperRule = R.rejecting upperForbidden
 
-lowerKeywords :: [Text]
+lowerRule :: Rule
+lowerRule = R.Sequence (R.rejecting lowerForbidden) (R.modifying lowerKeywords (R.Prepending "r#"))
+
+-- | Uppercase identifiers forbidden in Rust (which cannot be raw identifiers)
+upperForbidden :: R.Pattern
+upperForbidden = R.setPattern ["Self"]
+
+-- | Lowercase identifiers forbidden in Rust (which cannot be raw identifiers)
+lowerForbidden :: R.Pattern
+lowerForbidden = R.setPattern ["crate", "self", "super"]
+
+-- | Lowercase identifiers which are reserved but allowed as raw identifiers
+lowerKeywords :: R.Pattern
 lowerKeywords =
-  [ "as"
-  , "break"
-  , "const"
-  , "continue"
-  , "crate"
-  , "else"
-  , "enum"
-  , "extern"
-  , "false"
-  , "fn"
-  , "for"
-  , "if"
-  , "impl"
-  , "in"
-  , "let"
-  , "loop"
-  , "match"
-  , "mod"
-  , "move"
-  , "mut"
-  , "pub"
-  , "ref"
-  , "return"
-  , "self"
-  , "static"
-  , "struct"
-  , "super"
-  , "trait"
-  , "true"
-  , "type"
-  , "unsafe"
-  , "use"
-  , "where"
-  , "while"
-  , "async"
-  , "await"
-  , "dyn"
-  , "abstract"
-  , "become"
-  , "box"
-  , "do"
-  , "final"
-  , "macro"
-  , "override"
-  , "priv"
-  , "typeof"
-  , "unsized"
-  , "virtual"
-  , "yield"
-  , "try"
-  , "gen"
-  ]
+  R.setPattern
+    [ "as"
+    , "break"
+    , "const"
+    , "continue"
+    , "else"
+    , "enum"
+    , "extern"
+    , "false"
+    , "fn"
+    , "for"
+    , "if"
+    , "impl"
+    , "in"
+    , "let"
+    , "loop"
+    , "match"
+    , "mod"
+    , "move"
+    , "mut"
+    , "pub"
+    , "ref"
+    , "return"
+    , "static"
+    , "struct"
+    , "trait"
+    , "true"
+    , "type"
+    , "unsafe"
+    , "use"
+    , "where"
+    , "while"
+    , "async"
+    , "await"
+    , "dyn"
+    , "abstract"
+    , "become"
+    , "box"
+    , "do"
+    , "final"
+    , "macro"
+    , "override"
+    , "priv"
+    , "typeof"
+    , "unsized"
+    , "virtual"
+    , "yield"
+    , "try"
+    , "gen"
+    ]
