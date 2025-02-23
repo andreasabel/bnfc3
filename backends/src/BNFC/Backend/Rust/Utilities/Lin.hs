@@ -164,7 +164,7 @@ instance Linearize ImplBlock where
     fns <- linP implFns
     let indentNonEmpty x = if T.null x then "" else "    " <> x
     let fns' = T.unlines . map indentNonEmpty . T.lines $ fns
-    return $ T.concat ["impl ", ident, "{\n", fns', "\n}"]
+    return $ T.concat ["impl ", ident, " {\n", fns', "\n}"]
 
 instance Linearize [StructDef] where
   lin = fmap T.unparagraphs . mapM lin

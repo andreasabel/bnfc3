@@ -194,6 +194,12 @@ instance Convert Cat Field where
             _ -> t
         }
 
+posFieldName :: Text
+posFieldName = "pos"
+
+valFieldName :: Text
+valFieldName = "value"
+
 instance Convert (CatName, TokenDef) StructDef where
   convert (name, token) = do
     ident <- convert name
@@ -220,7 +226,28 @@ instance Convert (CatName, TokenDef) StructDef where
         , fieldAttrs = []
         , fieldType = Compound . Ident $ t
         }
-    posFields = FieldsNamed [(Ident "pos", field posType), (Ident "value", field strType)]
+    posFields = FieldsNamed [(Ident posFieldName, field posType), (Ident valFieldName, field strType)]
+
+instance Convert (CatName, TokenDef) ImplBlock where
+  convert (name, token) = do
+    ident <- convert name
+    -- This is cheating - we are saying that the type (usize, usize) is of the compound type "(usize, usize)"
+    let ty = Compound . Ident $ if isPosToken token then strAndPos else strType
+    let name = Ident $ if isPosToken token then [i|(#{valFieldName}, #{posFieldName})|] else "val"
+    let body = if isPosToken token then [i|Self { #{valFieldName}, #{posFieldName} }|] else "Self(val)"
+    let constr =
+          FnDef
+            { fnIdent = Ident "new"
+            , fnArgs = [Arg name ty]
+            , fnBody = body
+            , fnRet = Compound ident
+            , fnVis = Pub
+            }
+    return
+      ImplBlock
+        { implIdent = ident
+        , implFns = [constr]
+        }
 
 -- tokenDefinitions :: forall b. RustConstraint b => BackendExec b Text
 -- tokenDefinitions = do
@@ -256,6 +283,7 @@ genRustAbs = do
   structs <- mapM (convert . mapSnd wpThing) . Map.toList . _lbnfTokenDefs $ lbnf
   enums <- mapM convert . mapMaybe filterType . Map.toList . _lbnfASTRulesAP $ lbnf
   impls <- mapM convert . mapMaybe filterType . Map.toList . _lbnfASTRulesAP $ lbnf
+  tImpls <- mapM (convert . mapSnd wpThing) . Map.toList . _lbnfTokenDefs $ lbnf
   fns <- mapM (convert . mapSnd wpThing) . Map.toList . _lbnfFunctions $ lbnf
   -- TODO: Used builtins
   return
@@ -263,7 +291,7 @@ genRustAbs = do
       { absFunctions = fns
       , absEnums = enums
       , absStructs = structs
-      , absImpls = impls
+      , absImpls = impls <> tImpls
       }
  where
   filterType

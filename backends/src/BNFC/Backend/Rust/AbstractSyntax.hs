@@ -18,7 +18,7 @@ rustAbstractSyntax = do
   genBy <- modGenBy ModAbs
   defs <- definitions
   variants <- variantsMod
-  let contents = T.unparagraphs [genBy, variants, defs]
+  let contents = T.unparagraphs [genBy, "#![allow(non_snake_case)]", variants, defs]
   path <- modPath ModAbs
   return [FileContents path contents]
 

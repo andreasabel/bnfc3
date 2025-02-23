@@ -1,6 +1,7 @@
 module BNFC.Backend.Rust.Utilities.StdLib where
 
 import Data.Text
+import Prelude ((<>))
 
 strType :: Text
 strType = "::std::string::String"
@@ -22,3 +23,6 @@ boxNew = "::std::boxed::Box::new"
 
 posType :: Text
 posType = "::std::ops::Range<usize>"
+
+strAndPos :: Text
+strAndPos = "(" <> strType <> ", " <> posType <> ")"
