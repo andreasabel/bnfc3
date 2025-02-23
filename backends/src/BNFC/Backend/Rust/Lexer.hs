@@ -43,6 +43,8 @@ rustLexer = do
         use logos::Logos;
         #{pos}
 
+        type Error = ();
+
         #{rustToken}
 
         #{rustMod}
@@ -74,7 +76,8 @@ generateRustToken = do
   let tokens = Text.intercalate "\n" (concat allStuff)
   let output =
         [__i|
-        \#[derive(Logos, Debug)]
+        \#[derive(Logos, Debug, Clone)]
+        \#[logos(error = Error)]
         \#[logos(skip #{skip})]
         pub enum Token {
         #{tokens}

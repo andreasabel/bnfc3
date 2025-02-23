@@ -9,10 +9,22 @@ import Data.Text qualified as Text
 
 import BNFC.Backend.Rust.Utilities.Regex
 
-newtype RawRustString = RRS {raw :: Text}
+newtype RawRustString = RRS {raw :: Text} deriving (Eq, Ord)
+
+instance AsText RawRustString where
+  asText = raw
 
 instance Show RawRustString where
   show = Text.unpack . raw
+
+rawStringIfNeeded :: Text -> Text
+rawStringIfNeeded text =
+  if needed
+    then
+      asText . textToRawRustString $ text
+    else "\"" <> text <> "\""
+ where
+  needed = Text.any (\c -> c `elem` ("\\\"" :: [Char])) text
 
 regexToRawRustString :: Regex -> RawRustString
 regexToRawRustString = textToRawRustString . regexToText

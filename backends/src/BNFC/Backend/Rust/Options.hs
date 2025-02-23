@@ -15,7 +15,7 @@ data RustBackendOptions = RustOpts
   , intRepr :: IntRepr
   }
 
-data FloatRepr = F32 | F64 deriving (Bounded, Enum)
+data FloatRepr = F32 | F64 deriving (Bounded, Enum, Eq, Ord)
 
 instance Show FloatRepr where
   show F32 = "f32"
@@ -41,7 +41,7 @@ data IntRepr
   | U32
   | U16
   | U8
-  deriving (Bounded, Enum)
+  deriving (Bounded, Enum, Eq, Ord)
 
 instance Show IntRepr where
   show ISize = "isize"

@@ -1,3 +1,4 @@
+{-# LANGUAGE QuasiQuotes #-}
 -- {-# LANGUAGE IncoherentInstances #-}
 {-# LANGUAGE UndecidableInstances #-}
 
@@ -11,12 +12,20 @@ module BNFC.Backend.Rust.Utilities.Lin
   , Linearizable (..)
   ) where
 
+import BNFC.CF qualified as CF
 import BNFC.Interface
 import BNFC.Prelude
 import BNFC.Utils.Text qualified as T
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.String.Interpolate (i)
 import Data.Text qualified as T
 
+import BNFC.Backend.Rust.Options
 import BNFC.Backend.Rust.Utilities.Abs
+import BNFC.Backend.Rust.Utilities.LalrAbs
+import BNFC.Backend.Rust.Utilities.StdLib
+import BNFC.Backend.Rust.Utilities.Text
 import BNFC.Backend.Rust.Utilities.Types
 
 class Linearize a where
@@ -145,3 +154,55 @@ instance Linearize FunctionArg where
     ident <- lin . argIdent $ a
     t <- lin . argType $ a
     return $ T.concat [ident, ": ", t]
+
+instance Linearize [StructDef] where
+  lin = fmap T.unparagraphs . mapM lin
+
+instance Linearize [EnumDef] where
+  lin = fmap T.unparagraphs . mapM lin
+
+instance Linearize [FunctionDef] where
+  lin = fmap T.unparagraphs . mapM lin
+
+instance Linearize BoundBuiltinCat where
+  lin cat = return $ case cat of
+    BoundChar -> [i|"Char" => lexer::Token::Char(<char>),|]
+    BoundDouble repr -> [i|"Double" => lexer::Token::Double(<#{show repr}>),|]
+    BoundInteger repr -> [i|"Integer" => lexer::Token::Integer(<#{show repr}>),|]
+    BoundString -> [i|"String" => lexer::Token::String(<#{strType}>),|]
+
+instance Linearize (TokenRef, Text) where
+  lin (ref, name) = return $ [i|#{asText ref} => lexer::Token::#{name},|]
+
+instance Linearize (Text, CF.PositionToken) where
+  lin (name, pos) = return $ [i|#{rawStringIfNeeded name} => lexer::Token::T#{name}(#{contained}),|]
+   where
+    contained = case pos of
+      CF.NoPositionToken -> "<::std::string::String>" :: Text
+      CF.PositionToken -> "<(::std::string::String, std::ops::Range<usize>)>" :: Text
+
+instance Linearize ParserBinding where
+  lin ParserBinding {symbolsAndKeywords, builtinTokens, customTokens} = do
+    opts <- asks envBackendOpts
+    let indent = \text -> T.replicate 8 " " <> text
+
+    symKws <- mapM lin (Map.toList symbolsAndKeywords)
+    builtins <- mapM lin (Set.toList builtinTokens)
+    tokens <- mapM lin (Map.toList customTokens)
+
+    return
+      . T.concatParagraphs
+      $ [ [ "extern {"
+          , "    type Location = ();"
+          , "    type Error = lexer::Error;"
+          , ""
+          , "    enum lexer::Token {"
+          ]
+            <> map indent ("// Symbols and keywords" : symKws)
+        , map indent ("// Builtin tokens" : builtins)
+        , map indent ("// Text tokens" : tokens)
+        ,
+          [ "    }"
+          , "}"
+          ]
+        ]
