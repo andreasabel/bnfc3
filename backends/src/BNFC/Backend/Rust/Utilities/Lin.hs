@@ -182,6 +182,9 @@ instance Linearize BoundBuiltinCat where
     BoundInteger repr -> [i|"Integer" => lexer::Token::Integer(<#{show repr}>),|]
     BoundString -> [i|"String" => lexer::Token::String(<#{strType}>),|]
 
+instance Linearize TokenRef where
+  lin = return . asText
+
 instance Linearize (TokenRef, Text) where
   lin (ref, name) = return $ [i|#{asText ref} => lexer::Token::#{name},|]
 
@@ -191,6 +194,28 @@ instance Linearize (Text, CF.PositionToken) where
     contained = case pos of
       CF.NoPositionToken -> "<::std::string::String>" :: Text
       CF.PositionToken -> "<(::std::string::String, std::ops::Range<usize>)>" :: Text
+
+instance Linearize LalrCategory where
+  lin LalrCategory {catName, catType, clauses, public} = do
+    let pub :: Text = if public then "pub " else ""
+    n <- lin catName
+    t <- lin catType
+    cl <- mapM lin clauses
+    let body = map (T.encircle "    " ",") cl
+    return . T.unlines $ [i||#{pub}#{n}: abs::#{t} {|] : body <> ["}"]
+
+instance Linearize Clause where
+  lin Clause {clauseLhs, callRhs, rhsExtras} = do
+    lhs <- T.intercalate " " <$> mapM lin clauseLhs
+    preArgs <- map (\x -> x <> ", ") <$> mapM lin rhsExtras
+    return [i|#{lhs} => #{callRhs}(#{preArgs}<>)|]
+
+instance Linearize LhsItem where
+  lin =
+    \case
+      (CapturedToken name) -> T.encircle "<" ">" <$> lin name
+      (NonCapturedToken name) -> lin name
+      (LhsCat ident) -> T.encircle "<" ">" <$> lin ident
 
 instance Linearize ParserBinding where
   lin ParserBinding {symbolsAndKeywords, builtinTokens, customTokens} = do

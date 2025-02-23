@@ -1,6 +1,6 @@
 module BNFC.Backend.Rust.Utilities.LalrAbs where
 
-import BNFC.CF
+import BNFC.CF (PositionToken)
 import BNFC.Interface
 import BNFC.Prelude
 import BNFC.Types.Position
@@ -9,6 +9,7 @@ import Data.Set qualified as Set
 
 import BNFC.Backend.Rust.Options
 import BNFC.Backend.Rust.State
+import BNFC.Backend.Rust.Utilities.Abs
 import BNFC.Backend.Rust.Utilities.Text
 import BNFC.Backend.Rust.Utilities.Types
 
@@ -19,6 +20,21 @@ newtype TokenRef = TokenRef Text deriving (Eq, Ord)
 
 instance AsText TokenRef where
   asText (TokenRef t) = t
+
+data LalrCategory = LalrCategory
+  { catName :: Ident
+  , catType :: Ident
+  , clauses :: [Clause]
+  , public :: Bool
+  }
+
+data Clause = Clause
+  { clauseLhs :: [LhsItem]
+  , callRhs :: Text
+  , rhsExtras :: [Ident]
+  }
+
+data LhsItem = CapturedToken TokenRef | NonCapturedToken TokenRef | LhsCat Ident
 
 data ParserBinding = ParserBinding
   { symbolsAndKeywords :: Map TokenRef Text
