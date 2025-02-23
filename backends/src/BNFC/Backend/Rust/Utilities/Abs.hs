@@ -14,6 +14,7 @@ module BNFC.Backend.Rust.Utilities.Abs
   , EnumVariant (..)
   , FunctionDef (..)
   , FunctionArg (..)
+  , ImplBlock (..)
   , defEnum
   , defStruct
   , defFunction
@@ -28,6 +29,7 @@ data RustAbs = RustAbs
     absEnums :: [EnumDef]
   , absFunctions :: [FunctionDef]
   , absStructs :: [StructDef]
+  , absImpls :: [ImplBlock]
   -- absEnumVariants :: Map Ident Ident
   }
 
@@ -78,6 +80,7 @@ data Type
   | Compound Ident
   | Box Type
   | Vec Type
+  -- \| Self
   deriving Eq
 
 -- \| Function [Type] Type
@@ -113,11 +116,17 @@ data EnumVariant = Variant
   , variantFields :: Fields
   }
 
+data ImplBlock = ImplBlock
+  { implIdent :: Ident
+  , implFns :: [FunctionDef]
+  }
+
 data FunctionDef = FnDef
   { fnIdent :: Ident
   , fnArgs :: [FunctionArg]
   , fnRet :: Type
   , fnBody :: Text
+  , fnVis :: Visibility
   }
 
 data FunctionArg = Arg

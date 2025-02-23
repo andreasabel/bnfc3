@@ -17,5 +17,8 @@ vecPush = "::std::vec::Vec::push"
 vecSg :: Text
 vecSg = "(|x| ::std::vec![x])"
 
+boxNew :: Text
+boxNew = "::std::boxed::Box::new"
+
 posType :: Text
 posType = "::std::ops::Range<usize>"

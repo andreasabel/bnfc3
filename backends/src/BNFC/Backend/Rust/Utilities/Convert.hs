@@ -1,3 +1,5 @@
+{-# LANGUAGE QuasiQuotes #-}
+
 module BNFC.Backend.Rust.Utilities.Convert where
 
 import BNFC.CF
@@ -23,6 +25,7 @@ import BNFC.Types.Position (WithPosition (..))
 import BNFC.Utils.Text qualified as T
 import Data.Map qualified as Map
 import Data.Set qualified as Set
+import Data.String.Interpolate (i)
 import Data.Text qualified as T
 
 import BNFC.Backend.Rust.Options
@@ -79,12 +82,14 @@ instance Convert (LabelName, CF.Function) FunctionDef where
         , fnArgs = args
         , fnRet = ret
         , fnBody = convertExp e
+        , fnVis = Pub
         }
 
 convertExp :: Exp -> Text
 convertExp = \case
   a@(App LCons _ _) -> vecMacro . convertListExp $ a
-  App l _ es -> T.encircle (convertLabel l <> "(") ")" . T.intercalate ", " . fmap convertExp $ es
+  App l _ es ->
+    T.encircle (convertLabel l <> "(") ")" . T.intercalate ", " . fmap convertExp $ es
   Var x -> toText . paramName $ x
   LitInteger n -> toText n
   LitDouble d -> toText d
@@ -94,7 +99,8 @@ convertExp = \case
   vecMacro = T.encircle "::std::vec![" "]" . T.intercalate ", "
   convertLabel :: Label -> Text
   convertLabel = \case
-    LId l -> toText l
+    -- TODO: Är detta för fult? Eller ska vi byta andra ställen till variants:: oxå (typ impl-blocks)?
+    LId l -> "variants::" <> toText l
     LDef _ -> error "Cannot linearize label LDef"
     LWild -> error "Cannot linearize label LWild"
     LNil -> vecNil
@@ -110,7 +116,7 @@ convertExp = \case
 instance Convert (String1, [(LabelName, [Cat])]) EnumDef where
   convert (name, rules) = do
     ident <- convert name
-    let attrs = ["#[derive(Debug)]"]
+    let attrs = ["#[derive(Debug, Clone)]"]
         visibility = Pub
     variants <- mapM convert rules
     return
@@ -119,6 +125,59 @@ instance Convert (String1, [(LabelName, [Cat])]) EnumDef where
         , enumAttrs = attrs
         , enumVisibility = visibility
         , enumVariants = variants
+        }
+
+instance Convert (LabelName, [Cat]) EnumVariant where
+  convert (l, cs) = do
+    ident <- convert l
+    fields <- mapM convert cs
+    return
+      Variant
+        { variantAttrs = []
+        , variantIdent = ident
+        , variantFields = FieldsUnnamed fields
+        }
+
+instance Convert (String1, [(LabelName, [Cat])]) ImplBlock where
+  convert (name, rules) = do
+    ident <- convert name
+    fns <- mapM convert (map (ident,) rules)
+
+    return
+      ImplBlock
+        { implIdent = ident
+        , implFns = fns
+        }
+
+instance Convert (Ident, (LabelName, [Cat])) FunctionDef where
+  convert (tyN, (l, cs)) = do
+    varN :: Ident <- convert l
+    fields <- mapM convert cs
+    let names = map (\i -> Ident $ "x" <> toText i) [1 :: Int ..]
+    let args = zipWith Arg names fields
+    let consName = Ident $ "new" <> unescape (toText varN)
+    constrs <- forM args $ \Arg {argIdent, argType} -> do
+      case argType of
+        Compound _ -> return $ T.concat [boxNew, "(", toText argIdent, ")"]
+        _ -> return $ toText argIdent
+    -- TODO: Ska vi ha tomma varianter såhär:
+    -- enum Foo {
+    --    Bar
+    -- }
+    -- eller
+    -- enum Foo {
+    --    Bar()
+    -- }
+    let app = if null constrs then "" else T.encircle "(" ")" $ T.intercalate "," constrs
+    let body = [i|#{toText tyN}::#{toText varN}#{app}|]
+
+    return
+      $ FnDef
+        { fnIdent = consName
+        , fnArgs = args
+        , fnRet = Compound tyN
+        , fnBody = body
+        , fnVis = Pub
         }
 
 instance Convert Cat Field where
@@ -135,25 +194,14 @@ instance Convert Cat Field where
             _ -> t
         }
 
-instance Convert (LabelName, [Cat]) EnumVariant where
-  convert (l, cs) = do
-    ident <- convert l
-    fields <- mapM convert cs
-    return
-      Variant
-        { variantAttrs = []
-        , variantIdent = ident
-        , variantFields = FieldsUnnamed fields
-        }
-
 instance Convert (CatName, TokenDef) StructDef where
   convert (name, token) = do
     ident <- convert name
     let visibility = Pub
         attrs =
           if isPosToken token
-            then ["#[derive(Debug)]"]
-            else ["#[derive(Debug)]", "#[repr(transparent)]"]
+            then ["#[derive(Debug, Clone)]"]
+            else ["#[derive(Debug, Clone)]", "#[repr(transparent)]"]
         fields =
           if isPosToken token
             then posFields
@@ -207,6 +255,7 @@ genRustAbs = do
   lbnf <- asks envLbnf
   structs <- mapM (convert . mapSnd wpThing) . Map.toList . _lbnfTokenDefs $ lbnf
   enums <- mapM convert . mapMaybe filterType . Map.toList . _lbnfASTRulesAP $ lbnf
+  impls <- mapM convert . mapMaybe filterType . Map.toList . _lbnfASTRulesAP $ lbnf
   fns <- mapM (convert . mapSnd wpThing) . Map.toList . _lbnfFunctions $ lbnf
   -- TODO: Used builtins
   return
@@ -214,6 +263,7 @@ genRustAbs = do
       { absFunctions = fns
       , absEnums = enums
       , absStructs = structs
+      , absImpls = impls
       }
  where
   filterType

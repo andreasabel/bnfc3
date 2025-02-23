@@ -79,6 +79,8 @@ instance Linearize Type where
     Compound t -> lin t
     Vec t -> T.encircle "::std::vec::Vec<" ">" <$> lin t
 
+-- Self -> return "Self"
+
 instance LinearizeMaybe Visibility where
   linMaybe =
     return . \case
@@ -101,7 +103,7 @@ instance Linearize Fields where
       fields <- mapM (uncurry linField . mapFst Just) fs
       return $ case fields of
         [] -> ""
-        fs -> T.encircle " {\n" "}" . T.concat . fmap (T.encircle "  " ",\n") $ fs
+        fs -> T.encircle " {\n" "}" . T.concat . fmap (T.encircle "    " ",\n") $ fs
    where
     linField :: Maybe Ident -> Field -> BackendExec b Text
     linField i f = do
@@ -131,7 +133,7 @@ instance Linearize EnumDef where
     attrs <- fmap T.fromMaybe . linMaybe . enumAttrs $ e
     vis <- fmap (T.maybe T.spacer) . linMaybe . enumVisibility $ e
     ident <- lin . enumIdent $ e
-    variants <- linConcat (T.concat . fmap (T.encircle "  " "\n")) . enumVariants $ e
+    variants <- linConcat (T.concat . fmap (T.encircle "    " "\n")) . enumVariants $ e
     return $ T.concat [attrs, vis, "enum ", ident, " {\n", variants, "}"]
 
 instance Linearize EnumVariant where
@@ -146,14 +148,23 @@ instance Linearize FunctionDef where
     ident <- lin . fnIdent $ f
     args <- linConcat T.uncsvs . fnArgs $ f
     ret <- lin . fnRet $ f
+    vis <- fmap (T.maybe T.spacer) . linMaybe . fnVis $ f
     let body = fnBody f
-    return $ T.concat ["fn ", ident, "(", args, ") -> ", ret, " {\n  ", body, "\n}"]
+    return $ T.concat [vis, "fn ", ident, "(", args, ") -> ", ret, " {\n  ", body, "\n}"]
 
 instance Linearize FunctionArg where
   lin a = do
     ident <- lin . argIdent $ a
     t <- lin . argType $ a
     return $ T.concat [ident, ": ", t]
+
+instance Linearize ImplBlock where
+  lin ImplBlock {implIdent, implFns} = do
+    ident <- lin implIdent
+    fns <- linP implFns
+    let indentNonEmpty x = if T.null x then "" else "    " <> x
+    let fns' = T.unlines . map indentNonEmpty . T.lines $ fns
+    return $ T.concat ["impl ", ident, "{\n", fns', "\n}"]
 
 instance Linearize [StructDef] where
   lin = fmap T.unparagraphs . mapM lin
@@ -190,19 +201,20 @@ instance Linearize ParserBinding where
     builtins <- mapM lin (Set.toList builtinTokens)
     tokens <- mapM lin (Map.toList customTokens)
 
+    let content =
+          T.concatParagraphs
+            [ map indent ("// Symbols and keywords" : symKws)
+            , map indent ("// Builtin tokens" : builtins)
+            , map indent ("// Text tokens" : tokens)
+            ]
     return
-      . T.concatParagraphs
-      $ [ [ "extern {"
-          , "    type Location = ();"
-          , "    type Error = lexer::Error;"
-          , ""
-          , "    enum lexer::Token {"
-          ]
-            <> map indent ("// Symbols and keywords" : symKws)
-        , map indent ("// Builtin tokens" : builtins)
-        , map indent ("// Text tokens" : tokens)
-        ,
-          [ "    }"
-          , "}"
-          ]
+      . T.unlines
+      $ [ "extern {"
+        , "    type Location = ();"
+        , "    type Error = lexer::Error;"
+        , ""
+        , "    enum lexer::Token {"
+        , content
+        , "    }"
+        , "}"
         ]

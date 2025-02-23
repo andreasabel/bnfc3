@@ -25,13 +25,15 @@ rustAbstractSyntax = do
 definitions :: RustConstraint b => BackendExec b Text
 definitions =
   T.unparagraphs
-    <$> traverse (gets rustAbs >>=) [linP . absStructs, linP . absEnums, linP . absFunctions]
+    <$> traverse
+      (gets rustAbs >>=)
+      [linP . absStructs, linP . absEnums, linP . absFunctions, linP . absImpls]
 
 variantsMod :: RustConstraint b => BackendExec b Text
 variantsMod =
   gets
-    $ T.encircle "pub mod variants {\n" "}\n\nuse variants::*;"
+    $ T.encircle "pub mod variants {\n" "}"
     . T.unlines
-    <$> fmap (T.encircle "  pub use super::" ";" . toText . enumIdent)
+    <$> fmap (T.encircle "    pub use super::" "::*;" . toText . enumIdent)
     . absEnums
     . rustAbs

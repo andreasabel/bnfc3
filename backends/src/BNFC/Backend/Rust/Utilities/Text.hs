@@ -9,6 +9,10 @@ import Data.Text qualified as Text
 
 import BNFC.Backend.Rust.Utilities.Regex
 
+-- | Removes an optional @r#@ prefix from a string.
+unescape :: Text -> Text
+unescape t = if "r#" `Text.isPrefixOf` t then Text.drop 2 t else t
+
 newtype RawRustString = RRS {raw :: Text} deriving (Eq, Ord)
 
 instance AsText RawRustString where
