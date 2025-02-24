@@ -73,6 +73,7 @@ import Prelude hiding (exp)
 
 import BNFC.Utils.Decoration as X
 import BNFC.Utils.Function as X
+import BNFC.Utils.Functor as X
 import BNFC.Utils.List as X
 import BNFC.Utils.List1 as X (List1, String1, inits, nonEmpty, tails, trim1, (<|), pattern (:|))
 import BNFC.Utils.List2 as X (List2 (..))
@@ -80,7 +81,7 @@ import BNFC.Utils.Monad as X
 import BNFC.Utils.Panic as X
 import BNFC.Utils.Pretty as X
 import BNFC.Utils.Singleton as X
-import BNFC.Utils.Text as X (ToText (..))
+import BNFC.Utils.Text as X (AsText (..), ToText (..), (<$?>))
 import BNFC.Utils.Text1 as X hiding (fromString, head, map, reverse, singleton, toLower, toUpper)
 import BNFC.Utils.Tuple as X
 import BNFC.Version as X
@@ -112,12 +113,3 @@ allItems = enumFrom minBound
 -- | Name of the BNFC executable.
 bnfcName :: String
 bnfcName = "bnfc3"
-
-(<$$>) :: (Functor f, Functor g) => (a -> b) -> f (g a) -> f (g b)
-(<$$>) = fmap . fmap
-{-# INLINE (<$$>) #-}
-infixl 4 <$$>
-
-ffmap :: (Functor f, Functor g) => (a -> b) -> f (g a) -> f (g b)
-ffmap = (<$$>)
-{-# INLINE ffmap #-}

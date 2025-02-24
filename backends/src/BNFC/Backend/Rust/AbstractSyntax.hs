@@ -11,10 +11,14 @@ import BNFC.Backend.Rust.State
 import BNFC.Backend.Rust.Utilities.Abs
 import BNFC.Backend.Rust.Utilities.Lin
 import BNFC.Backend.Rust.Utilities.Mod
+import BNFC.Backend.Rust.Utilities.Path
+import BNFC.Backend.Rust.Utilities.StaticFiles
+import BNFC.Backend.Rust.Utilities.Text qualified as T
 import BNFC.Backend.Rust.Utilities.Types
 
 rustAbstractSyntax :: RustConstraint b => BackendExec b FileOutputs
 rustAbstractSyntax = do
+  modReg ModAbs
   genBy <- modGenBy ModAbs
   defs <- definitions
   variants <- variantsMod
@@ -34,6 +38,6 @@ variantsMod =
   gets
     $ T.encircle "pub mod variants {\n" "}"
     . T.unlines
-    <$> fmap (T.encircle "    pub use super::" "::*;" . toText . enumIdent)
+    <$> fmap (T.encircle (T.indent "pub use super::") "::*;" . toText . enumIdent)
     . absEnums
     . rustAbs

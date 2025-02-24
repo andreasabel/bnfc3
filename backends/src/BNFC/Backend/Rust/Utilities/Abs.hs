@@ -62,6 +62,9 @@ type Attribute = Text
 
 newtype Ident = Ident Text deriving Eq
 
+instance AsText Ident where
+  asText (Ident i) = i
+
 instance ToText Ident where
   toText (Ident i) = i
 

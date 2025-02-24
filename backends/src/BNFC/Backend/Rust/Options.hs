@@ -75,7 +75,7 @@ instance Read IntRepr where
   readsPrec = genReadsPrec
 
 rustOptionsParser :: Parser RustBackendOptions
-rustOptionsParser = RustOpts <$> oParserCrateName <*> oTestParserCrateName <*> oFloatRepr <*> oIntRepr
+rustOptionsParser = RustOpts <$> oParserCrateName <*> oTestParserCrateName <*> oFloatRepr <*> oIntRepr -- <*> oNoFlatAst
  where
   oParserCrateName =
     strOption
@@ -116,3 +116,5 @@ rustOptionsParser = RustOpts <$> oParserCrateName <*> oTestParserCrateName <*> o
             )
           <> metavar "REPR"
       )
+
+-- oNoFlatAst = flag (long "no-flat-ast" <> help "Disable flattening of AST")

@@ -21,6 +21,13 @@ newtype TokenRef = TokenRef Text deriving (Eq, Ord)
 instance AsText TokenRef where
   asText (TokenRef t) = t
 
+data Lalrpop = Lalrpop
+  { lalrImports :: [Text]
+  , lalrVars :: [(Ident, Type)]
+  , lalrCategories :: [LalrCategory]
+  , lalrParserBinding :: ParserBinding
+  }
+
 data LalrCategory = LalrCategory
   { catName :: Ident
   , catType :: Ident
@@ -28,11 +35,13 @@ data LalrCategory = LalrCategory
   , public :: Bool
   }
 
-data Clause = Clause
-  { clauseLhs :: [LhsItem]
-  , callRhs :: Text
-  , rhsExtras :: [Ident]
-  }
+data Clause
+  = Clause
+      { clauseLhs :: [LhsItem]
+      , callRhs :: Text
+      , rhsExtras :: [Ident]
+      }
+  | CoerceClause [LhsItem]
 
 data LhsItem = CapturedToken TokenRef | NonCapturedToken TokenRef | LhsCat Ident
 

@@ -8,6 +8,8 @@ import Data.List.NonEmpty qualified as NE
 import Data.Text qualified as T
 
 import BNFC.Prelude hiding (reverse)
+import BNFC.Utils.Text (AsText (..))
+import BNFC.Utils.Text qualified as T
 import BNFC.Utils.Text1 qualified as T1
 
 -- | Checks whether the given character is a constituent separator, that is, a character that is
@@ -222,7 +224,7 @@ formatConstituent = \case
   Lowercase -> T1.toLower
   OneUpper -> oneUpper
   InitUpper -> \t1 ->
-    let (prefix, suffix) = T.span isUpper . T1.asText $ t1
+    let (prefix, suffix) = T.span isUpper . T.asText $ t1
      in if T.null prefix
           then oneUpper t1
           else T1.newUnsafe $ prefix <> T.toLower suffix

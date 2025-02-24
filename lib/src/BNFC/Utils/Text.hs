@@ -11,6 +11,11 @@ module BNFC.Utils.Text
   , uncsv
   , uncsvs
   , concatParagraphs
+  , spacelN
+  , quote
+  , quot
+  , (<$?>)
+  , AsText (..)
   ) where
 
 import Data.Text
@@ -24,12 +29,25 @@ import Prelude
   , Show (..)
   , String
   , fmap
+  , id
+  , otherwise
   , ($)
   , (.)
+  , (<>)
   )
 
+import BNFC.Utils.Functor
 import BNFC.Utils.List1 (String1, pattern (:|))
-import BNFC.Utils.Text1 (Text1, asText)
+
+-- | Converts a type to 'Data.Text.Text'. It should only be
+-- implemented on types where such a conversion can be done
+-- efficiently.
+class AsText a where
+  asText :: a -> Text
+
+instance AsText Text where
+  asText = id
+  {-# INLINE asText #-}
 
 class ToText a where
   toText :: a -> Text
@@ -60,10 +78,6 @@ instance ToText String where
 
 instance ToText String1 where
   toText (c :| cs) = pack $ c : cs
-  {-# INLINE toText #-}
-
-instance ToText Text1 where
-  toText = asText
   {-# INLINE toText #-}
 
 separate :: Text -> Text -> Text -> Text
@@ -100,3 +114,26 @@ uncsvs = intercalate ", "
 
 concatParagraphs :: [[Text]] -> Text
 concatParagraphs = unparagraphs . fmap unlines
+
+-- | Prepends a number of spaces to a text, if it is non-empty
+spacelN :: Int -> Text -> Text
+spacelN n t = append (replicate n " ") <$?> t
+
+concatMapParagraphs :: (Text -> Text) -> [[Text]] -> Text
+concatMapParagraphs f = concatParagraphs . ffmap f
+
+infixl 5 <$?>
+
+-- | Maps a function onto a text if the text is non-empty
+(<$?>) :: (Text -> Text) -> Text -> Text
+f <$?> t
+  | null t = empty
+  | otherwise = f t
+
+-- | Adds quotes @""@ around a string
+quote :: Text -> Text
+quote = enclose "\""
+
+-- | Like 'quote' but not as wide
+quot :: Text -> Text
+quot = enclose "'"

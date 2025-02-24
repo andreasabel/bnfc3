@@ -10,6 +10,7 @@ import BNFC.Backend.Rust.InitState
 import BNFC.Backend.Rust.Lexer
 import BNFC.Backend.Rust.Makefile
 import BNFC.Backend.Rust.Options
+import BNFC.Backend.Rust.OtherFiles
 import BNFC.Backend.Rust.Parser
 import BNFC.Backend.Rust.Printer
 import BNFC.Backend.Rust.State
@@ -46,6 +47,8 @@ instance Backend 'Rust where
   lexer = rustLexer
   parser :: BackendExec 'Rust FileOutputs
   parser = rustParser
+  otherFiles :: BackendExec 'Rust FileOutputs
+  otherFiles = rustOtherFiles
 
   -- parserTest :: BackendExec 'Rust FileOutputs
   -- parserTest = undefined

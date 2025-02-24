@@ -44,6 +44,17 @@ instance Convert CF.Type Type where
     CF.ListType t -> Vec <$> convert t
     CF.BaseType b -> convert b
 
+-- instance Convert BaseCat Ident where
+--   convert = \case
+--     BuiltinCat b -> case b of
+--       BChar -> return . Ident $ "char"
+--       BDouble -> asks $ Ident . toText . floatRepr . envBackendOpts
+--       BInteger -> asks $ Ident . toText . intRepr . envBackendOpts
+--       BString -> return . Ident $ strType
+--     IdentCat _ -> return . Ident $ "Ident"
+--     TokenCat t -> return . Ident . toText $ t
+--     BaseCat c -> return . Ident . toText $ c
+
 instance Convert BaseCat Type where
   convert = \case
     BuiltinCat b -> case b of
@@ -332,6 +343,56 @@ instance Convert CF.UsedBuiltins (Set BoundBuiltinCat) where
 instance Convert Text TokenRef where
   convert = return . TokenRef . rawStringIfNeeded
 
+instance Convert CatName LalrCategory where
+  convert name = do
+    ident <- convert name
+    clause <- convert name
+    entrypts <- asks envLbnf <&> _lbnfEntryPoints
+    let isEntry = or [Map.null entrypts, Map.member (Cat (TokenCat name)) entrypts]
+
+    return
+      LalrCategory
+        { catName = ident
+        , catType = Ident $ "abs::" <> toText ident
+        , clauses = [clause]
+        , public = isEntry
+        }
+
+instance Convert CatName Clause where
+  convert name = do
+    ident :: Ident <- convert name
+    let idT = toText @Ident ident
+    ref <- convert idT
+    return
+      Clause
+        { clauseLhs = [CapturedToken ref]
+        , callRhs = "abs::" <> idT <> "::new"
+        , rhsExtras = []
+        }
+
+instance Convert CF.UsedBuiltins [LalrCategory] where
+  convert = mapM convert . Map.keys
+
+instance Convert CF.BuiltinCat LalrCategory where
+  convert =
+    ( \case
+        CF.BChar -> mkCat "Char" "char"
+        CF.BDouble -> mkCat "Double" =<< asks (pack . show . floatRepr . envBackendOpts)
+        CF.BInteger -> mkCat "Integer" =<< asks (pack . show . intRepr . envBackendOpts)
+        CF.BString -> mkCat "String" strType
+    )
+   where
+    mkCat :: forall b. RustConstraint b => Text -> Text -> EnvReader b LalrCategory
+    mkCat tokenName tyName = do
+      tn <- convert tokenName
+      return
+        LalrCategory
+          { catName = Ident tokenName
+          , catType = Ident tyName
+          , clauses = [CoerceClause [CapturedToken tn]]
+          , public = False
+          }
+
 -- CatName = String1
 instance Convert String1 TokenRef where
   convert = convert . asText . fromString1
@@ -365,3 +426,70 @@ instance Convert (CF.CatName, CF.TokenDef) (Text, CF.PositionToken) where
 
 instance Convert CF.TokenDefs (Map Text CF.PositionToken) where
   convert defs = Map.fromList <$> mapM convert (Map.toList (Map.map wpThing defs))
+
+instance Convert CF.ASTRules [LalrCategory] where
+  convert rules = mapM convert $ Map.toList (Map.map (map (mapSnd (CF.aruleRHS . wpThing)) . Map.toList) rules)
+
+instance Convert (CF.Cat, [(CF.Label, CF.ARHS)]) LalrCategory where
+  convert (cat, rules) = do
+    clauses <- mapM (convert . (cat,)) rules
+    isEntryPoint <- asks $ Map.member cat . _lbnfEntryPoints . envLbnf
+    return
+      LalrCategory
+        { catName = lalrCatName cat -- include coercions
+        , catType = lalrCatType cat -- not including coercions
+        , clauses = clauses
+        , public = isEntryPoint
+        }
+
+instance Convert (CF.Cat, (Label, CF.ARHS)) Clause where
+  convert (cat, (label, rhs)) = do
+    lhs :: [LhsItem] <- mapM convert rhs
+    convert (cat, label, lhs)
+
+instance Convert (CF.Cat, CF.Label, [LhsItem]) Clause where
+  convert (_, CF.LWild, items) = return . CoerceClause $ items
+  convert (cat, l, items) = return Clause {clauseLhs = items, callRhs = toCall, rhsExtras = []}
+   where
+    toCall = case l of
+      (LId lname) -> asText (lalrCatType cat) <> "::new" <> toText lname
+      (LDef defname) -> "abs::" <> toText defname
+      LNil -> vecNil
+      LSg -> vecSg
+      LCons -> vecCons
+
+lalrCatName :: Cat -> Ident
+lalrCatName =
+  Ident . \case
+    Cat b -> case b of
+      BuiltinCat b' -> case b' of
+        BChar -> "Char"
+        BDouble -> "Double"
+        BInteger -> "Integer"
+        BString -> "String"
+      IdentCat _ -> "Ident"
+      TokenCat t -> toText t
+      BaseCat c -> toText c
+    ListCat c -> T.append "List" . toText $ lalrCatName c
+    CoerceCat c n -> toText c <> toText n
+
+lalrCatType :: Cat -> Ident
+lalrCatType =
+  Ident . \case
+    Cat b -> case b of
+      BuiltinCat b' -> case b' of
+        BChar -> "Char"
+        BDouble -> "Double"
+        BInteger -> "Integer"
+        BString -> strType
+      IdentCat _ -> "Ident"
+      TokenCat t -> "abs::" <> toText t
+      BaseCat c -> "abs::" <> toText c
+    ListCat c -> toVecType . toText . lalrCatType $ c
+    CoerceCat c _ -> toText . lalrCatType $ (Cat (BaseCat c))
+
+instance Convert CF.AItem LhsItem where
+  convert =
+    \case
+      (CF.Terminal sym) -> NonCapturedToken <$> convert sym
+      (CF.NTerminal cat) -> return . LhsCat . lalrCatName $ cat

@@ -109,6 +109,7 @@ library
       BNFC.Utils
       BNFC.Utils.Decoration
       BNFC.Utils.Function
+      BNFC.Utils.Functor
       BNFC.Utils.List
       BNFC.Utils.List1
       BNFC.Utils.List2

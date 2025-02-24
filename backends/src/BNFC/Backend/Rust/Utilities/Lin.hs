@@ -23,9 +23,12 @@ import Data.Text qualified as T
 
 import BNFC.Backend.Rust.Options
 import BNFC.Backend.Rust.Utilities.Abs
+import BNFC.Backend.Rust.Utilities.Dependency
 import BNFC.Backend.Rust.Utilities.LalrAbs
 import BNFC.Backend.Rust.Utilities.StdLib
-import BNFC.Backend.Rust.Utilities.Text
+import BNFC.Backend.Rust.Utilities.StdLib (toVecType)
+import BNFC.Backend.Rust.Utilities.Text (rawStringIfNeeded)
+import BNFC.Backend.Rust.Utilities.Text qualified as T
 import BNFC.Backend.Rust.Utilities.Types
 
 class Linearize a where
@@ -53,6 +56,10 @@ linC :: (Linearize a, RustConstraint b) => [a] -> BackendExec b Text
 linC = linConcat T.concat
 {-# INLINE linC #-}
 
+linI :: (Linearize a, RustConstraint b) => [a] -> BackendExec b Text
+linI items = mapM lin items <&> map T.indent <&> T.unlines
+{-# INLINE linI #-}
+
 data Linearizable = forall a. Linearize a => Lin a
 
 instance Linearize Linearizable where
@@ -75,9 +82,9 @@ instance LinearizeMaybe [Attribute] where
 instance Linearize Type where
   lin = \case
     Primitive t -> lin t
-    Box t -> T.encircle "::std::boxed::Box<" ">" <$> lin t
+    Box t -> toBoxType <$> lin t
     Compound t -> lin t
-    Vec t -> T.encircle "::std::vec::Vec<" ">" <$> lin t
+    Vec t -> toVecType <$> lin t
 
 -- Self -> return "Self"
 
@@ -201,21 +208,41 @@ instance Linearize LalrCategory where
     n <- lin catName
     t <- lin catType
     cl <- mapM lin clauses
-    let body = map (T.encircle "    " ",") cl
-    return . T.unlines $ [i||#{pub}#{n}: abs::#{t} {|] : body <> ["}"]
+    let pre = T.concat [pub, n, ": ", t, " = "] -- pub Exp: abs::Exp =
+    return $ case cl of
+      [one] -> T.concat [pre, one, ";"]
+      cs ->
+        let body = map (T.encircle "    " ",") cs
+         in T.unlines $ (pre <> "{") : body <> ["}"]
 
 instance Linearize Clause where
+  lin (CoerceClause items) = do
+    let allArgs = all (not . isNonCapture) items
+    T.intercalate " " <$> mapM lin (map (allArgs,) items)
   lin Clause {clauseLhs, callRhs, rhsExtras} = do
-    lhs <- T.intercalate " " <$> mapM lin clauseLhs
-    preArgs <- map (\x -> x <> ", ") <$> mapM lin rhsExtras
-    return [i|#{lhs} => #{callRhs}(#{preArgs}<>)|]
+    let noArgs = all isNonCapture clauseLhs
+    let allArgs = all (not . isNonCapture) clauseLhs
+    let args = if noArgs then "" else ("<>" :: Text)
+    lhs <- T.intercalate " " <$> mapM lin (map (allArgs,) clauseLhs)
+    preArgs <- T.concat . fmap (\x -> x <> ", ") <$> mapM lin rhsExtras
+    return [i|#{lhs} => #{callRhs}(#{preArgs}#{args})|]
+
+isNonCapture (NonCapturedToken _) = True
+isNonCapture _ = False
 
 instance Linearize LhsItem where
-  lin =
-    \case
-      (CapturedToken name) -> T.encircle "<" ">" <$> lin name
-      (NonCapturedToken name) -> lin name
-      (LhsCat ident) -> T.encircle "<" ">" <$> lin ident
+  lin = lin . (False,)
+
+instance Linearize (Bool, LhsItem) where
+  lin (implicit, token) =
+    ( \case
+        (CapturedToken name) -> capture <$> lin name
+        (NonCapturedToken name) -> lin name
+        (LhsCat ident) -> capture <$> lin ident
+    )
+      token
+   where
+    capture = if implicit then id else T.encircle "<" ">"
 
 instance Linearize ParserBinding where
   lin ParserBinding {symbolsAndKeywords, builtinTokens, customTokens} = do
@@ -243,3 +270,37 @@ instance Linearize ParserBinding where
         , "    }"
         , "}"
         ]
+
+instance Linearize Lalrpop where
+  lin Lalrpop {lalrImports, lalrVars, lalrCategories, lalrParserBinding} = do
+    let imports = T.unlines lalrImports
+    vars <- forM lalrVars $ \(ident, ty) -> do
+      i <- lin ident
+      t <- lin ty
+      return $ T.concat [i, ": ", t]
+    let gArgs = T.encircle "(" ")" <$?> T.intercalate ", " vars
+    cats <- linP lalrCategories
+    bind <- lin lalrParserBinding
+
+    return
+      . T.unparagraphs
+      $ [ imports
+        , T.concat ["grammar", gArgs, ";"]
+        , cats
+        , bind
+        ]
+
+instance Linearize [Dependency] where
+  lin ds = do
+    let (ns, bs) = partitionWith partition ds
+    return
+      $ T.unparagraphs
+        [ T.append "[dependencies]\n" <$?> T.unlines ns
+        , T.append "[build-dependencies]\n" <$?> T.unlines bs
+        ]
+   where
+    partition (Dependency t n v fs) =
+      let d = T.concat [n, " = ", T.quote v]
+       in case t of
+            Normal -> Left d
+            Build -> Right d

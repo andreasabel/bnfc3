@@ -109,3 +109,12 @@ maybeCombine :: (a -> b -> c) -> a -> Maybe b -> Either a c
 maybeCombine f a = \case
   Just b -> Right $ f a b
   Nothing -> Left a
+
+partitionWith :: forall a b c. (a -> Either b c) -> [a] -> ([b], [c])
+partitionWith f = go [] []
+ where
+  go :: [b] -> [c] -> [a] -> ([b], [c])
+  go bs cs [] = (bs, cs)
+  go bs cs (a : as) = case f a of
+    Left b -> go (b : bs) cs as
+    Right c -> go bs (c : cs) as

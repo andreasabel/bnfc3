@@ -57,7 +57,7 @@ type FileOutputs = [FileContents]
 -- @
 --
 -- Then, implement any of the functions 'abstractSyntax', 'printer', 'lexer', 'parser',
--- 'parserTest', and 'makefile' (all with signature @:: BackendExec backend Result@) that is
+-- 'parserTest', 'otherFiles', and 'makefile' (all with signature @:: BackendExec backend Result@) that is
 -- appropriate for this backend.
 --
 -- To add custom options to the backend, make a new type @MyBackendOpts@, create a 'Parser' for it
@@ -152,6 +152,12 @@ class Backend backend where
   parserTest :: BackendExec backend FileOutputs
   parserTest = pure []
 
+  -- | Generates other files if the backend requires other files to be
+  -- generated, which do not clearly fit into any of the other file generation
+  -- commands
+  otherFiles :: BackendExec backend FileOutputs
+  otherFiles = pure []
+
   -- | Generates a makefile
   makefile :: BackendExec backend FileOutputs
   makefile = pure []
@@ -177,6 +183,7 @@ runBackend env st = fst . flip3 evalBackendExec st env $ do
       , parserTest @backend
       , abstractSyntax @backend
       , printer @backend
+      , otherFiles @backend
       ]
   make <- if optMakeFile globalOpts then makefile @backend else return []
   return . concat $ make : files
@@ -188,7 +195,7 @@ runBackendWithoutSt
    . Backend backend
   => BackendEnv backend
   -> Except String FileOutputs
-runBackendWithoutSt = uncurry fmap . (runBackend &&& (initState @backend))
+runBackendWithoutSt = uncurry (fmap) . (runBackend &&& (initState @backend))
 
 -- | The 'BackendExecT' monad transformer is a monad transformer that, for a @'Backend' b@, allows
 -- reading 'CompileOptions', @'BackendOptions' b@, and allows reading and writing to the state

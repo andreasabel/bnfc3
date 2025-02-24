@@ -142,19 +142,22 @@ library
       BNFC.Backend.Rust.Lexer
       BNFC.Backend.Rust.Makefile
       BNFC.Backend.Rust.Options
+      BNFC.Backend.Rust.OtherFiles
       BNFC.Backend.Rust.Parser
       BNFC.Backend.Rust.Printer
       BNFC.Backend.Rust.State
       BNFC.Backend.Rust.Utilities.Abs
-      BNFC.Backend.Rust.Utilities.Types
+      BNFC.Backend.Rust.Utilities.Dependency
       BNFC.Backend.Rust.Utilities.Convert
-      BNFC.Backend.Rust.Utilities.StaticFiles
       BNFC.Backend.Rust.Utilities.LalrAbs
       BNFC.Backend.Rust.Utilities.Lin
       BNFC.Backend.Rust.Utilities.Mod
+      BNFC.Backend.Rust.Utilities.Path
       BNFC.Backend.Rust.Utilities.Regex
-      BNFC.Backend.Rust.Utilities.Text
+      BNFC.Backend.Rust.Utilities.StaticFiles
       BNFC.Backend.Rust.Utilities.StdLib
+      BNFC.Backend.Rust.Utilities.Text
+      BNFC.Backend.Rust.Utilities.Types
 
     build-depends:
       , bnfc3-lib

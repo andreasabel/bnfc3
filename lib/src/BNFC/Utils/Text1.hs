@@ -20,7 +20,6 @@ module BNFC.Utils.Text1
   , toLower
   , reverse
   , map
-  , AsText (..)
   , (<?>)
   , singleton
   , uncons1
@@ -50,19 +49,16 @@ import Prelude
 
 import BNFC.Utils.List1 (String1)
 import BNFC.Utils.Pretty
+import BNFC.Utils.Text (AsText (..), ToText (..))
 import BNFC.Utils.Tuple (mapFst)
-
--- | Converts a type to 'Data.Text.Text'. It should only be
--- implemented on types where such a conversion can be done
--- efficiently.
-class AsText a where
-  asText :: a -> Text
-
-instance AsText Text where
-  asText = id
 
 instance AsText Text1 where
   asText (Text1 t) = t
+  {-# INLINE asText #-}
+
+instance ToText Text1 where
+  toText = asText
+  {-# INLINE toText #-}
 
 -- Unsafe unless at least one term is non-empty (Text1)
 class Text1Append a b where

@@ -16,6 +16,7 @@ import Data.Text qualified as Text
 import BNFC.Backend.Rust.Options
 import BNFC.Backend.Rust.State
 import BNFC.Backend.Rust.Utilities.Mod
+import BNFC.Backend.Rust.Utilities.Path
 import BNFC.Backend.Rust.Utilities.StaticFiles
 import BNFC.Backend.Rust.Utilities.StdLib
 import BNFC.Backend.Rust.Utilities.Text
@@ -29,6 +30,7 @@ rustLexer
   :: RustConstraint b
   => BackendExec b FileOutputs
 rustLexer = do
+  modReg ModLexer
   globalOpts <- asks envCompileOpts
   rustToken <- generateRustToken
   rustMod <- generateCallbacksMod
@@ -43,21 +45,23 @@ rustLexer = do
         use logos::Logos;
         #{pos}
 
-        type Error = ();
+        pub type Error = ();
 
         #{rustToken}
 
         #{rustMod}
   |]
-  cargoToml <- parserCargoTomlFile
-  libRs <- parserLibFile
+  -- cargoToml <- parserCargoTomlFile
+  -- libRs <- parserLibFile
+  -- buildRs <- buildScriptFile
 
   return
     [ FileContents
         path
         lexerSpecification
-    , cargoToml
-    , libRs
+        -- , cargoToml
+        -- , libRs
+        -- , buildRs
     ]
 
 posDecl :: RustConstraint b => BackendExec b Text
@@ -180,7 +184,7 @@ generateBuiltinTokens = do
         tell
           $ [__i|
             #{sp}\#[regex(r"'([^'\\\\]|\\\\[\\\\'tnrf])'", callbacks::char_cb)]
-            #{sp}Character(char),
+            #{sp}Char(char),
         |]
           : []
       else pure ()
