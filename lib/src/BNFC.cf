@@ -9,10 +9,6 @@
 
 Grammar . Grammar ::= [Def] ;
 
-define if = Grammar [] ;
-
-if . Grammar ::= "EmptyGrammar";
-
 -- separator Def ";" ;  -- Note: this still permits a final semicolon.
 [].       [Def] ::= ;
 (:[]).    [Def] ::= Def ;
