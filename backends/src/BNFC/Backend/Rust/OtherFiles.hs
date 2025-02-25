@@ -35,7 +35,7 @@ cargo = do
           , T.quote "0.1.0"
           , "\nedition = "
           , T.quote "2021"
-          , T.append "\n" <$?> ds
+          , T.append "\n\n" <$?> ds
           ]
   return $ FileContents path contents
 

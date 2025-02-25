@@ -53,6 +53,7 @@ import Control.Monad.Trans.Control as X (MonadTransControl (..), liftThrough)
 import Control.Monad.Trans.Except as X (except, withExcept)
 import Control.Monad.Writer as X (MonadWriter (..), Writer, WriterT (..), runWriter)
 import Data.Bifunctor as X
+import Data.Bool as X (bool)
 import Data.Char as X
 import Data.Containers.ListUtils as X (nubOrd)
 import Data.Either as X

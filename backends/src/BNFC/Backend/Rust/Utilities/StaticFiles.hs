@@ -77,6 +77,7 @@ modGenBy m = do
     ModParser -> "Parser"
     ModAbs -> "AST"
     ModVariants -> "AST variants"
+    ModPrinter -> "Pretty-printer"
 
 modReg :: RustConstraint b => Mod -> BackendExec b ()
 modReg mod = modify (\s@RustSt {rustMods} -> s {rustMods = Set.insert mod rustMods})

@@ -19,6 +19,9 @@ module BNFC.Backend.Rust.Utilities.Abs
   , defStruct
   , defFunction
   , allDefs
+  , ImplBlock (..)
+  -- , ImplBlocks (..)
+  , ImplForBlock (..)
   ) where
 
 import BNFC.Prelude
@@ -29,7 +32,6 @@ data RustAbs = RustAbs
     absEnums :: [EnumDef]
   , absFunctions :: [FunctionDef]
   , absStructs :: [StructDef]
-  , absImpls :: [ImplBlock]
   -- absEnumVariants :: Map Ident Ident
   }
 
@@ -79,10 +81,13 @@ isUnit FieldsUnit = True
 isUnit _ = False
 
 data Type
-  = Primitive Ident
-  | Compound Ident
+  = AbsType Ident
+  | Exact Ident
   | Box Type
   | Vec Type
+  | Borrow Type
+  | BorrowMut Type
+  | Self
   -- \| Self
   deriving Eq
 
@@ -100,7 +105,13 @@ data StructDef = Struct
   , structAttrs :: [Attribute]
   , structVisibility :: Visibility
   , structFields :: Fields
+  , structImpl :: ImplBlock
   }
+
+-- data ImplBlocks = ImplBlocks
+--   { generalImpl :: Maybe ImplBlock
+--   , traitImpls :: [ImplForBlock]
+--   }
 
 isTupleStruct :: StructDef -> Bool
 isTupleStruct (Struct {structFields = FieldsNamed _}) = False
@@ -111,6 +122,7 @@ data EnumDef = Enum
   , enumAttrs :: [Attribute]
   , enumVisibility :: Visibility
   , enumVariants :: [EnumVariant]
+  , enumImpl :: ImplBlock
   }
 
 data EnumVariant = Variant
@@ -120,15 +132,19 @@ data EnumVariant = Variant
   }
 
 data ImplBlock = ImplBlock
-  { implIdent :: Ident
-  , implFns :: [FunctionDef]
+  { implFns :: [FunctionDef]
+  }
+
+data ImplForBlock = ImplForBlock
+  { implFor :: Ident
+  , implForFns :: [FunctionDef]
   }
 
 data FunctionDef = FnDef
   { fnIdent :: Ident
   , fnArgs :: [FunctionArg]
   , fnRet :: Type
-  , fnBody :: Text
+  , fnBody :: [Text]
   , fnVis :: Visibility
   }
 

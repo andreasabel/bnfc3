@@ -8,7 +8,7 @@ import BNFC.Utils.Text qualified as T
 import Data.String.Interpolate (i)
 import Data.Text qualified as T
 
-data Mod = ModLexer | ModParser | ModAbs | ModVariants deriving (Eq, Ord)
+data Mod = ModLexer | ModParser | ModAbs | ModVariants | ModPrinter deriving (Eq, Ord)
 
 modName :: Mod -> Text
 modName = \case
@@ -16,6 +16,7 @@ modName = \case
   ModParser -> "parser"
   ModAbs -> "abs"
   ModVariants -> "variants"
+  ModPrinter -> "printer"
 
 modFullName :: Mod -> Text
 modFullName = \case
@@ -24,17 +25,14 @@ modFullName = \case
 
 modFileName :: Mod -> FilePath
 modFileName = \case
-  ModLexer -> "lexer"
   ModParser -> "grammar"
-  ModAbs -> "abs"
   ModVariants -> "abs"
+  mod -> unpack $ modName mod
 
 modFileExt :: Mod -> String
 modFileExt = \case
-  ModLexer -> "rs"
   ModParser -> "lalrpop"
-  ModAbs -> "rs"
-  ModVariants -> "rs"
+  _ -> "rs"
 
 -- | Generates an import for a module. This import is relative: it uses "super::" as to be agnostic
 -- to the overall crate structure

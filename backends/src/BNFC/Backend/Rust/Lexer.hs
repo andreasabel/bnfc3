@@ -43,26 +43,36 @@ rustLexer = do
         #{genBy}
 
         use logos::Logos;
+        use std::num::{ParseFloatError, ParseIntError};
         #{pos}
 
-        pub type Error = ();
+        #{errorTy}
 
         #{rustToken}
 
         #{rustMod}
   |]
-  -- cargoToml <- parserCargoTomlFile
-  -- libRs <- parserLibFile
-  -- buildRs <- buildScriptFile
 
   return
     [ FileContents
         path
         lexerSpecification
-        -- , cargoToml
-        -- , libRs
-        -- , buildRs
     ]
+
+errorTy :: Text
+errorTy =
+  [i|
+\#[derive(Default, Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum Error {
+    \#[error("Failed to lex token")]
+    \#[default]
+    Lexer,
+    \#[error("Failed to parse integer: {0}")]
+    ParseInt(\#[from] ParseIntError),
+    \#[error("Failed to parse double: {0}")]
+    ParseDouble(\#[from] ParseFloatError),
+}
+|]
 
 posDecl :: RustConstraint b => BackendExec b Text
 posDecl = do
@@ -212,6 +222,8 @@ generateCallbacksMod = do
         [__i|
       mod callbacks {
           use super::#{super};
+          \#[allow(unused_imports)]
+          use std::num::{ParseFloatError, ParseIntError};
           use logos::Lexer;
 
           #{body}
@@ -296,16 +308,16 @@ generateBuiltins intRepr floatRepr lbnf = concat . map (Text.split (== '\n')) $ 
   intCb :: Text
   intCb =
     [__i|
-    pub(super) fn integer_cb(lex: &mut Lexer<Token>) -> #{show intRepr} {
-        lex.slice().parse().unwrap()
+    pub(super) fn integer_cb(lex: &mut Lexer<Token>) -> Result<#{show intRepr}, ParseIntError> {
+        lex.slice().parse()
     }
   |]
 
   doubCb :: Text
   doubCb =
     [__i|
-    pub(super) fn double_cb(lex: &mut Lexer<Token>) -> #{show floatRepr} {
-        lex.slice().parse().unwrap()
+    pub(super) fn double_cb(lex: &mut Lexer<Token>) -> Result<#{show floatRepr}, ParseFloatError> {
+        lex.slice().parse()
     }
   |]
 

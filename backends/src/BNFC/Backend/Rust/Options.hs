@@ -13,6 +13,7 @@ data RustBackendOptions = RustOpts
   , testParserCrateName :: FilePath
   , floatRepr :: FloatRepr
   , intRepr :: IntRepr
+  , noFlatAst :: Bool
   }
 
 data FloatRepr = F32 | F64 deriving (Bounded, Enum, Eq, Ord)
@@ -75,7 +76,7 @@ instance Read IntRepr where
   readsPrec = genReadsPrec
 
 rustOptionsParser :: Parser RustBackendOptions
-rustOptionsParser = RustOpts <$> oParserCrateName <*> oTestParserCrateName <*> oFloatRepr <*> oIntRepr -- <*> oNoFlatAst
+rustOptionsParser = RustOpts <$> oParserCrateName <*> oTestParserCrateName <*> oFloatRepr <*> oIntRepr <*> oNoFlatAst
  where
   oParserCrateName =
     strOption
@@ -117,4 +118,4 @@ rustOptionsParser = RustOpts <$> oParserCrateName <*> oTestParserCrateName <*> o
           <> metavar "REPR"
       )
 
--- oNoFlatAst = flag (long "no-flat-ast" <> help "Disable flattening of AST")
+  oNoFlatAst = switch (long "no-flat-ast" <> help "Disable flattened representation of AST")

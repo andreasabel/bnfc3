@@ -31,7 +31,7 @@ definitions =
   T.unparagraphs
     <$> traverse
       (gets rustAbs >>=)
-      [linP . absStructs, linP . absEnums, linP . absFunctions, linP . absImpls]
+      [linP . absStructs, linP . absEnums, linP . absFunctions]
 
 variantsMod :: RustConstraint b => BackendExec b Text
 variantsMod =
