@@ -140,12 +140,12 @@ instance Linearize StructDef where
     vis <- fmap (T.maybe T.spacer) . linMaybe . structVisibility $ s
     ident <- lin . structIdent $ s
     fields <- lin . structFields $ s
-    -- impls <- linMaybe . (structIdent s,) . structImpls $ s
     impl <- lin . (structIdent s,) . structImpl $ s
+    tImpls <- mapM lin $ structImplFors s
     let semicolon = if isTupleStruct s then ";" else ""
-    --     struct = T.concat [attrs, vis, "struct ", ident, fields, semicolon]
-    -- linP . catMaybes $ [Just struct, impl]
-    return $ T.concat [attrs, vis, "struct ", ident, fields, semicolon, "\n\n", impl]
+        struct = T.concat [attrs, vis, "struct ", ident, fields, semicolon]
+
+    linP $ [struct, impl] <> tImpls
 
 instance Linearize EnumDef where
   lin e = do
@@ -153,11 +153,11 @@ instance Linearize EnumDef where
     vis <- fmap (T.maybe T.spacer) . linMaybe . enumVisibility $ e
     ident <- lin . enumIdent $ e
     variants <- linConcat (T.concat . fmap (T.encircle "    " "\n")) . enumVariants $ e
-    -- impls <- linMaybe . (enumIdent e,) . enumImpls $ e
     impl <- lin . (enumIdent e,) . enumImpl $ e
-    -- let enum = T.concat [attrs, vis, "enum ", ident, " {\n", variants, "}"]
-    -- linP . catMaybes $ [Just enum, impl]
-    return $ T.concat [attrs, vis, "enum ", ident, " {\n", variants, "}", "\n\n", impl]
+    tImpls <- mapM lin $ enumImplFors e
+    let enum = T.concat [attrs, vis, "enum ", ident, " {\n", variants, "}"]
+
+    linP $ [enum, impl] <> tImpls
 
 instance Linearize EnumVariant where
   lin v = do

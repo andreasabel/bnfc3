@@ -146,6 +146,7 @@ instance Convert (String1, [(LabelName, [Cat])]) EnumDef where
         , enumVisibility = visibility
         , enumVariants = variants
         , enumImpl = impl
+        , enumImplFors = implDisplay ident : []
         }
 
 instance Convert (LabelName, [Cat]) EnumVariant where
@@ -202,6 +203,27 @@ instance Convert Cat Field where
             _ -> t
         }
 
+implDisplay :: Ident -> (Ident, ImplForBlock)
+implDisplay ty =
+  ( Ident "std::fmt::Display"
+  , ImplForBlock
+      { implFor = ty
+      , implForFns = [fmt]
+      }
+  )
+ where
+  fmt =
+    FnDef
+      { fnIdent = Ident "fmt"
+      , fnArgs =
+          [ Arg (Ident "self") (Borrow Self)
+          , Arg (Ident "fmt") (BorrowMut (Exact (Ident "std::fmt::Formatter")))
+          ]
+      , fnRet = Exact (Ident "std::fmt::Result")
+      , fnBody = "self.linearize(0, fmt)" : []
+      , fnVis = Private
+      }
+
 posFieldName :: Text
 posFieldName = "pos"
 
@@ -228,6 +250,7 @@ instance Convert (CatName, TokenDef) StructDef where
         , structVisibility = visibility
         , structFields = fields
         , structImpl = impl
+        , structImplFors = implDisplay ident : []
         }
    where
     field t =

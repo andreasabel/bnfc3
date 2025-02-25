@@ -106,12 +106,8 @@ data StructDef = Struct
   , structVisibility :: Visibility
   , structFields :: Fields
   , structImpl :: ImplBlock
+  , structImplFors :: [(Ident, ImplForBlock)]
   }
-
--- data ImplBlocks = ImplBlocks
---   { generalImpl :: Maybe ImplBlock
---   , traitImpls :: [ImplForBlock]
---   }
 
 isTupleStruct :: StructDef -> Bool
 isTupleStruct (Struct {structFields = FieldsNamed _}) = False
@@ -123,6 +119,7 @@ data EnumDef = Enum
   , enumVisibility :: Visibility
   , enumVariants :: [EnumVariant]
   , enumImpl :: ImplBlock
+  , enumImplFors :: [(Ident, ImplForBlock)]
   }
 
 data EnumVariant = Variant

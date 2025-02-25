@@ -22,7 +22,14 @@ rustAbstractSyntax = do
   genBy <- modGenBy ModAbs
   defs <- definitions
   variants <- variantsMod
-  let contents = T.unparagraphs [genBy, "#![allow(non_snake_case)]", variants, defs]
+  let contents =
+        T.unparagraphs
+          [ genBy
+          , "#![allow(non_snake_case)]"
+          , "use super::printer::Linearize;"
+          , variants
+          , defs
+          ]
   path <- modPath ModAbs
   return [FileContents path contents]
 
