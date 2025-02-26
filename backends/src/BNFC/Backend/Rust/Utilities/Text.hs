@@ -27,7 +27,7 @@ rawStringIfNeeded text =
   if needed
     then
       asText . textToRawRustString $ text
-    else "\"" <> text <> "\""
+    else T.concat ["\"", text, "\""]
  where
   needed = T.any (\c -> c `elem` ("\\\"" :: [Char])) text
 

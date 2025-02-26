@@ -13,8 +13,11 @@ module BNFC.Utils.Text
   , concatParagraphs
   , spacelN
   , quote
+  , nonNullMap
   , quot
   , (<$?>)
+  , nl
+  , nr
   , AsText (..)
   ) where
 
@@ -28,12 +31,12 @@ import Prelude
   , Maybe (..)
   , Show (..)
   , String
+  , flip
   , fmap
   , id
   , otherwise
   , ($)
   , (.)
-  , (<>)
   )
 
 import BNFC.Utils.Functor
@@ -130,6 +133,9 @@ f <$?> t
   | null t = empty
   | otherwise = f t
 
+nonNullMap :: (Text -> Text) -> Text -> Text
+nonNullMap = (<$?>)
+
 -- | Adds quotes @""@ around a string
 quote :: Text -> Text
 quote = enclose "\""
@@ -137,3 +143,9 @@ quote = enclose "\""
 -- | Like 'quote' but not as wide
 quot :: Text -> Text
 quot = enclose "'"
+
+nl :: Text -> Text
+nl = append "\n"
+
+nr :: Text -> Text
+nr = flip append "\n"

@@ -26,8 +26,8 @@ import BNFC.Backend.Rust.Options
 import BNFC.Backend.Rust.Utilities.Abs
 import BNFC.Backend.Rust.Utilities.Dependency
 import BNFC.Backend.Rust.Utilities.LalrAbs
+import BNFC.Backend.Rust.Utilities.Mod
 import BNFC.Backend.Rust.Utilities.StdLib
-import BNFC.Backend.Rust.Utilities.StdLib (toVecType)
 import BNFC.Backend.Rust.Utilities.Text (rawStringIfNeeded)
 import BNFC.Backend.Rust.Utilities.Text qualified as T
 import BNFC.Backend.Rust.Utilities.Types
@@ -37,12 +37,22 @@ getNonEmpty x = if T.null x then Nothing else Just x
 
 flattened :: RustConstraint b => BackendExec b Text -> BackendExec b Text -> BackendExec b Text
 flattened = (asks (noFlatAst . envBackendOpts) >>=) `comp2` bool
+{-# INLINE flattened #-}
 
 class Linearize a where
   lin :: RustConstraint b => a -> BackendExec b Text
 
 class LinearizeMaybe a where
   linMaybe :: RustConstraint b => a -> BackendExec b (Maybe Text)
+
+linMaybeWith
+  :: (LinearizeMaybe a, RustConstraint b) => (Maybe Text -> Text) -> a -> BackendExec b Text
+linMaybeWith f = fmap f . linMaybe
+{-# INLINE linMaybeWith #-}
+
+linMaybeMap :: (LinearizeMaybe a, RustConstraint b) => (Text -> Text) -> a -> BackendExec b Text
+linMaybeMap f = fmap (T.maybe f) . linMaybe
+{-# INLINE linMaybeMap #-}
 
 class LinearizeConcat f where
   linConcat :: (Linearize a, RustConstraint b) => (f Text -> Text) -> f a -> BackendExec b Text
@@ -81,10 +91,23 @@ instance Linearize Text where
   lin = return
   {-# INLINE lin #-}
 
+instance Linearize a => LinearizeMaybe (Maybe a) where
+  linMaybe = sequence . fmap lin
+
 instance LinearizeMaybe [Attribute] where
   linMaybe attrs = do
     as <- mapM lin attrs
     return $ if null as then Nothing else Just . T.unlines $ as
+
+-- linBorrow (Ident "T") (Just "'a") == "&'a T"
+-- linBorrow (Ident "T") Nothing     == "&T"
+linBorrow :: Text -> Maybe LifeTime -> Text
+linBorrow ident = T.encircle "&" ident . T.maybe T.spacer
+
+-- linBorrowMut (Ident "T") (Just "'a") == "&'a mut T"
+-- linBorrowMut (Ident "T") Nothing     == "&mut T"
+linBorrowMut :: Text -> Maybe LifeTime -> Text
+linBorrowMut ident = T.encircle "&" ("mut " <> ident) . T.maybe T.spacer
 
 instance Linearize Type where
   lin = \case
@@ -92,9 +115,31 @@ instance Linearize Type where
     Box t -> toBoxType <$> lin t
     AbsType t -> lin t
     Vec t -> toVecType <$> lin t
-    Borrow t -> T.append "&" <$> lin t
-    BorrowMut t -> T.append "&mut " <$> lin t
+    Borrow t l -> do
+      t' <- lin t
+      l' <- linMaybe l
+      return $ linBorrow t' l'
+    BorrowMut t l -> do
+      t' <- lin t
+      l' <- linMaybe l
+      return $ linBorrowMut t' l'
     Self -> return "Self"
+
+linTypeQualified :: RustConstraint b => Type -> BackendExec b Text
+linTypeQualified = \case
+  Exact t -> lin t
+  AbsType t -> T.append (modName ModAbs <> "::") <$> lin t
+  Box t -> toBoxType <$> linTypeQualified t
+  Vec t -> toVecType <$> linTypeQualified t
+  Borrow t l -> do
+    t' <- linTypeQualified t
+    l' <- linMaybe l
+    return $ linBorrow t' l'
+  BorrowMut t l -> do
+    t' <- linTypeQualified t
+    l' <- linMaybe l
+    return $ linBorrowMut t' l'
+  Self -> return "Self"
 
 instance LinearizeMaybe Visibility where
   linMaybe =
@@ -118,7 +163,7 @@ instance Linearize Fields where
       fields <- mapM (uncurry linField . mapFst Just) fs
       return $ case fields of
         [] -> ""
-        fs -> T.encircle " {\n" "}" . T.concat . fmap (T.encircle "    " ",\n") $ fs
+        fs -> T.encircle " {\n" "}" . T.concat . fmap (T.encircle (T.indent "") ",\n") $ fs
    where
     linField :: Maybe Ident -> Field -> BackendExec b Text
     linField i f = do
@@ -136,51 +181,83 @@ instance Linearize Definition where
 
 instance Linearize StructDef where
   lin s = do
-    attrs <- fmap T.fromMaybe . linMaybe . structAttrs $ s
-    vis <- fmap (T.maybe T.spacer) . linMaybe . structVisibility $ s
-    ident <- lin . structIdent $ s
-    fields <- lin . structFields $ s
-    impl <- lin . (structIdent s,) . structImpl $ s
+    attrs <- linMaybeWith T.fromMaybe $ structAttrs s
+    vis <- linMaybeMap T.spacer $ structVisibility s
+    ident <- lin $ structIdent s
+    generics <- lin $ structGenerics s
+    fields <- lin $ structFields s
+    impl <- lin . (structIdent s,) $ structImpl s
     tImpls <- mapM lin $ structImplFors s
     let semicolon = if isTupleStruct s then ";" else ""
-        struct = T.concat [attrs, vis, "struct ", ident, fields, semicolon]
-
+        struct = T.concat [attrs, vis, "struct ", ident, generics, fields, semicolon]
     linP $ [struct, impl] <> tImpls
 
 instance Linearize EnumDef where
   lin e = do
-    attrs <- fmap T.fromMaybe . linMaybe . enumAttrs $ e
-    vis <- fmap (T.maybe T.spacer) . linMaybe . enumVisibility $ e
-    ident <- lin . enumIdent $ e
-    variants <- linConcat (T.concat . fmap (T.encircle "    " "\n")) . enumVariants $ e
-    impl <- lin . (enumIdent e,) . enumImpl $ e
+    attrs <- linMaybeWith T.fromMaybe $ enumAttrs e
+    vis <- linMaybeMap T.spacer $ enumVisibility e
+    ident <- lin $ enumIdent e
+    generics <- lin $ enumGenerics e
+    variants <- linConcat (T.concat . fmap (T.encircle (T.indent "") "\n")) $ enumVariants e
+    impl <- lin . (enumIdent e,) $ enumImpl e
     tImpls <- mapM lin $ enumImplFors e
-    let enum = T.concat [attrs, vis, "enum ", ident, " {\n", variants, "}"]
+    let enum = T.concat [attrs, vis, "enum ", ident, generics, " {\n", variants, "}"]
 
     linP $ [enum, impl] <> tImpls
 
 instance Linearize EnumVariant where
   lin v = do
-    attrs <- fmap T.fromMaybe . linMaybe . variantAttrs $ v
-    ident <- lin . variantIdent $ v
-    fields <- lin . variantFields $ v
+    attrs <- linMaybeWith T.fromMaybe $ variantAttrs v
+    ident <- lin $ variantIdent v
+    fields <- lin $ variantFields v
     return $ T.concat [attrs, ident, fields, ","]
+
+instance Linearize LifeTimeParam where
+  lin (LifeTimeParam ident bs) = do
+    bounds <- T.nonNullMap (T.append ": ") . T.intercalate " + " <$> mapM lin bs
+    return $ T.concat [ident, bounds]
+
+instance Linearize TypeParam where
+  lin (TypeParam i bs) = do
+    ident <- lin i
+    bounds <- T.nonNullMap (T.append ": ") . T.intercalate " + " <$> mapM lin bs
+    return $ T.concat [ident, bounds]
+
+instance Linearize TypeParamBound where
+  lin = \case
+    TraitBound i -> lin i
+    LifeTimeBound l -> return l
+
+instance Linearize GenericParam where
+  lin = \case
+    LifeTime l -> lin l
+    Type t -> lin t
+
+instance Linearize [GenericParam] where
+  lin [] = return ""
+  lin gs = T.encircle "<" ">" . T.uncsvs <$> mapM lin gs
 
 instance Linearize FunctionDef where
   lin f = do
-    ident <- lin . fnIdent $ f
-    args <- linConcat T.uncsvs . fnArgs $ f
-    ret <- lin . fnRet $ f
-    vis <- fmap (T.maybe T.spacer) . linMaybe . fnVis $ f
-    let firstLine = T.concat [vis, "fn ", ident, "(", args, ") -> ", ret, " {"]
+    ident <- lin $ fnIdent f
+    generics <- lin $ fnGenerics f
+    args <- linConcat T.uncsvs $ fnArgs f
+    ret <- lin $ fnRet f
+    vis <- linMaybeMap T.spacer $ fnVis f
+    let firstLine = T.concat [vis, "fn ", ident, generics, "(", args, ") -> ", ret, " {"]
         body = T.unlines . fmap T.indent $ fnBody f
     return . T.concat $ [firstLine, "\n", body, "}"]
 
 instance Linearize FunctionArg where
-  lin a = do
-    ident <- lin . argIdent $ a
-    t <- lin . argType $ a
-    return $ T.concat [ident, ": ", t]
+  lin (Arg m i t) = case t of
+    Self | not m -> return "self"
+    Borrow Self l | not m -> return $ linBorrow "self" l
+    BorrowMut Self l | not m -> return $ linBorrowMut "self" l
+    _ -> do
+      ident <- lin i
+      t' <- lin t
+      let mut = if m then "mut " else ""
+      return $ T.concat [mut, ident, ": ", t']
 
 -- instance LinearizeMaybe (Ident, ImplBlocks) where
 --   linMaybe (ident, blocks) = do
@@ -206,18 +283,18 @@ instance LinearizeMaybe (Ident, Maybe ImplBlock) where
 instance Linearize (Ident, ImplBlock) where
   lin (implIdent, ImplBlock {implFns}) = do
     ident <- lin implIdent
-    fns <- linP . toList $ implFns
-    let indentNonEmpty x = if T.null x then "" else "    " <> x
-    let fns' = T.unlines . map indentNonEmpty . T.lines $ fns
+    fns <- linP $ toList implFns
+    let indentNonEmpty x = if T.null x then "" else T.indent x
+    let fns' = T.unlines . fmap indentNonEmpty $ T.lines fns
     return $ T.concat ["impl ", ident, " {\n", fns', "}"]
 
 instance Linearize (Ident, ImplForBlock) where
   lin (implIdent, ImplForBlock {implFor, implForFns}) = do
-    for <- lin implFor
+    for <- linTypeQualified implFor
     ident <- lin implIdent
-    fns <- linP . toList $ implForFns
-    let indentNonEmpty x = if T.null x then "" else "    " <> x
-    let fns' = T.unlines . map indentNonEmpty . T.lines $ fns
+    fns <- linP $ toList implForFns
+    let indentNonEmpty x = if T.null x then "" else T.indent x
+    let fns' = T.unlines . fmap indentNonEmpty $ T.lines fns
     return $ T.concat ["impl ", ident, " for ", for, " {\n", fns', "}"]
 
 instance Linearize [StructDef] where
@@ -281,6 +358,7 @@ instance Linearize Clause where
     preArgs <- T.concat . fmap (\x -> x <> ", ") <$> mapM lin rhsExtras
     return [i|#{lhs} => #{callRhs}(#{preArgs}#{args})|]
 
+isNonCapture :: LhsItem -> Bool
 isNonCapture (NonCapturedToken _) = True
 isNonCapture _ = False
 
@@ -300,28 +378,25 @@ instance Linearize (Bool, LhsItem) where
 
 instance Linearize ParserBinding where
   lin ParserBinding {symbolsAndKeywords, builtinTokens, customTokens} = do
-    opts <- asks envBackendOpts
-    let indent = \text -> T.replicate 8 " " <> text
-
     symKws <- mapM lin (Map.toList symbolsAndKeywords)
     builtins <- mapM lin (Set.toList builtinTokens)
     tokens <- mapM lin (Map.toList customTokens)
-
     let content =
           T.concatParagraphs
-            [ map indent ("// Symbols and keywords" : symKws)
-            , map indent ("// Builtin tokens" : builtins)
-            , map indent ("// Text tokens" : tokens)
-            ]
+            $ T.indentN 2
+            <$$> [ ("// Symbols and keywords" : symKws)
+                 , ("// Builtin tokens" : builtins)
+                 , ("// Text tokens" : tokens)
+                 ]
     return
-      . T.unlines
-      $ [ "extern {"
-        , "    type Location = ();"
-        , "    type Error = lexer::Error;"
+      $ T.unlines
+        [ "extern {"
+        , T.indent "type Location = ();"
+        , T.indent "type Error = lexer::Error;"
         , ""
-        , "    enum lexer::Token {"
+        , T.indent "enum lexer::Token {"
         , content
-        , "    }"
+        , T.indent "}"
         , "}"
         ]
 
@@ -349,11 +424,9 @@ instance Linearize [Dependency] where
     let (ns, bs) = span isNormal $ List.sort ds
     return
       . T.unlines
-      $ mapMaybe (uncurry list) [("[dependencies]", ns), ("[build-dependencies]", bs)]
+      $ mapMaybe (uncurry mapList) [("[dependencies]", ns), ("[build-dependencies]", bs)]
    where
-    list :: Text -> [Dependency] -> Maybe Text
-    list _ [] = fail $ "No dependencies"
-    list header deps = Just . T.append (header <> "\n") . T.unlines . fmap dep $ deps
-
-    dep :: Dependency -> Text
-    dep (Dependency _ n v _) = T.concat [n, " = ", T.quote v]
+    mapList :: Text -> [Dependency] -> Maybe Text
+    mapList _ [] = Nothing
+    mapList header deps = Just . T.append (T.nr header) . T.unlines $ mapDep <$> deps
+    mapDep (Dependency _ n v _) = T.concat [n, " = ", T.quote v]

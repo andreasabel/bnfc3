@@ -31,13 +31,11 @@ rustLexer
   => BackendExec b FileOutputs
 rustLexer = do
   modReg ModLexer
-  globalOpts <- asks envCompileOpts
   rustToken <- generateRustToken
   rustMod <- generateCallbacksMod
-  path <- modPath ModLexer
+  path <- pathMod ModLexer
   pos <- posDecl
   genBy <- modGenBy ModLexer
-  let cfName = takeBaseName . optInput $ globalOpts
   let lexerSpecification =
         [__i|
         #{genBy}
@@ -271,7 +269,7 @@ generateBuiltins intRepr floatRepr lbnf = concat . map (Text.split (== '\n')) $ 
     [__i|
     pub(super) fn char_cb(lex: &mut Lexer<Token>) -> char {
         let slice = &lex.slice()[1..];
-        let fst = slice.chars().nth(0).unwrap();
+        let fst = slice.chars().next().unwrap();
         if fst == '\\\\' {
             handle_escape(slice.chars().nth(1).unwrap())
         } else {
@@ -294,12 +292,12 @@ generateBuiltins intRepr floatRepr lbnf = concat . map (Text.split (== '\n')) $ 
         move |c| {
             if last_escape {
                 last_escape = false;
-                return Some(handle_escape(c));
+                Some(handle_escape(c))
             } else if c == '\\\\' {
                 last_escape = true;
-                return None;
+                None
             } else {
-                return Some(c);
+                Some(c)
             }
         }
     }

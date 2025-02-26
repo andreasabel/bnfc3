@@ -6,7 +6,11 @@ module BNFC.Backend.Rust.Utilities.Abs
   , Ident (..)
   , Fields (..)
   , isUnit
+  , isSelf
   , isTupleStruct
+  , borrow
+  , borrowMut
+  , arg
   , Type (..)
   , Field (..)
   , StructDef (..)
@@ -19,8 +23,12 @@ module BNFC.Backend.Rust.Utilities.Abs
   , defStruct
   , defFunction
   , allDefs
-  , ImplBlock (..)
+  , GenericParam (..)
+  , LifeTimeParam (..)
+  , TypeParam (..)
+  , TypeParamBound (..)
   -- , ImplBlocks (..)
+  , LifeTime
   , ImplForBlock (..)
   ) where
 
@@ -64,6 +72,8 @@ type Attribute = Text
 
 newtype Ident = Ident Text deriving Eq
 
+type LifeTime = Text
+
 instance AsText Ident where
   asText (Ident i) = i
 
@@ -85,11 +95,24 @@ data Type
   | Exact Ident
   | Box Type
   | Vec Type
-  | Borrow Type
-  | BorrowMut Type
+  | Borrow Type (Maybe LifeTime)
+  | BorrowMut Type (Maybe LifeTime)
   | Self
   -- \| Self
   deriving Eq
+
+borrow :: Type -> Type
+borrow = flip Borrow Nothing
+
+borrowMut :: Type -> Type
+borrowMut = flip BorrowMut Nothing
+
+isSelf :: Type -> Bool
+isSelf = \case
+  Self -> True
+  Borrow Self _ -> True
+  BorrowMut Self _ -> True
+  _ -> False
 
 -- \| Function [Type] Type
 
@@ -107,6 +130,7 @@ data StructDef = Struct
   , structFields :: Fields
   , structImpl :: ImplBlock
   , structImplFors :: [(Ident, ImplForBlock)]
+  , structGenerics :: [GenericParam]
   }
 
 isTupleStruct :: StructDef -> Bool
@@ -120,6 +144,7 @@ data EnumDef = Enum
   , enumVariants :: [EnumVariant]
   , enumImpl :: ImplBlock
   , enumImplFors :: [(Ident, ImplForBlock)]
+  , enumGenerics :: [GenericParam]
   }
 
 data EnumVariant = Variant
@@ -129,23 +154,45 @@ data EnumVariant = Variant
   }
 
 data ImplBlock = ImplBlock
-  { implFns :: [FunctionDef]
+  { implGenerics :: [GenericParam]
+  , implFns :: [FunctionDef]
   }
 
 data ImplForBlock = ImplForBlock
-  { implFor :: Ident
+  { implForGenerics :: [GenericParam]
+  , implFor :: Type
   , implForFns :: [FunctionDef]
   }
 
 data FunctionDef = FnDef
-  { fnIdent :: Ident
+  { fnVis :: Visibility
+  , fnGenerics :: [GenericParam]
+  , fnIdent :: Ident
   , fnArgs :: [FunctionArg]
   , fnRet :: Type
   , fnBody :: [Text]
-  , fnVis :: Visibility
   }
 
-data FunctionArg = Arg
-  { argIdent :: Ident
+data GenericParam = LifeTime LifeTimeParam | Type TypeParam
+
+data LifeTimeParam = LifeTimeParam
+  { lifeTimeIdent :: LifeTime
+  , lifeTimeBound :: [Ident]
+  }
+
+data TypeParam = TypeParam
+  { typeParamIdent :: Ident
+  , typeParamBound :: [TypeParamBound]
+  }
+
+data TypeParamBound = TraitBound Ident | LifeTimeBound LifeTime
+
+data FunctionArg
+  = Arg
+  { argMut :: Bool
+  , argIdent :: Ident
   , argType :: Type
   }
+
+arg :: Ident -> Type -> FunctionArg
+arg = Arg False

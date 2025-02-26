@@ -26,7 +26,7 @@ rustPrinter = do
   bInstances <- liftEnvReader . convert . _lbnfParserBuiltins $ lbnf
   instP <- linP (map (Ident "Linearize",) (concat [bInstances, tInstances, rInstances]))
   let content = T.unparagraphs [genBy, traitDef, instP]
-  path <- modPath ModPrinter
+  path <- pathMod ModPrinter
   return $ [FileContents path content]
 
 traitDef :: Text

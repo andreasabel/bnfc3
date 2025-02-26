@@ -1,17 +1,10 @@
 module BNFC.Backend.Rust.Utilities.LalrAbs where
 
 import BNFC.CF (PositionToken)
-import BNFC.Interface
 import BNFC.Prelude
-import BNFC.Types.Position
-import Data.Map qualified as Map
-import Data.Set qualified as Set
 
 import BNFC.Backend.Rust.Options
-import BNFC.Backend.Rust.State
 import BNFC.Backend.Rust.Utilities.Abs
-import BNFC.Backend.Rust.Utilities.Text
-import BNFC.Backend.Rust.Utilities.Types
 
 -- | TokenRef is a way to reference a token in LALRPop, that is,
 -- a Rust string literal (raw or not). Note that if a raw string is used once,

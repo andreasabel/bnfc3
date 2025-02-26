@@ -7,13 +7,6 @@ import BNFC.Backend.Rust.Options
 import BNFC.Backend.Rust.Utilities.Mod
 import BNFC.Backend.Rust.Utilities.Types
 
-modFile :: Mod -> FilePath
-modFile = \case
-  ModLexer -> "lexer"
-  ModParser -> "grammar.lalrpop"
-  ModAbs -> "abs"
-  ModVariants -> "abs"
-
 pathSrc :: RustConstraint b => FilePath -> String -> BackendExec b FilePath
 pathSrc file ext = do
   crate <- asks $ parserCrateName . envBackendOpts
@@ -24,10 +17,10 @@ pathCrate file ext = do
   crate <- asks $ parserCrateName . envBackendOpts
   return $ crate </> file <.> ext
 
-filePathRust :: RustConstraint b => FilePath -> BackendExec b FilePath
-filePathRust = flip pathSrc "rs"
+pathSrcRs :: RustConstraint b => FilePath -> BackendExec b FilePath
+pathSrcRs = flip pathSrc "rs"
 
-modPath :: RustConstraint b => Mod -> BackendExec b FilePath
-modPath mod = do
+pathMod :: RustConstraint b => Mod -> BackendExec b FilePath
+pathMod m = do
   crate <- asks $ parserCrateName . envBackendOpts
-  return $ crate </> "src" </> modFileName mod <.> modFileExt mod
+  return $ crate </> "src" </> modFileName m <.> modFileExt m

@@ -30,7 +30,7 @@ rustAbstractSyntax = do
           , variants
           , defs
           ]
-  path <- modPath ModAbs
+  path <- pathMod ModAbs
   return [FileContents path contents]
 
 definitions :: RustConstraint b => BackendExec b Text

@@ -5,14 +5,11 @@ import BNFC.Interface
 import BNFC.Prelude
 import Data.Map qualified as Map
 
-import BNFC.Backend.Rust.Options
 import BNFC.Backend.Rust.State
 import BNFC.Backend.Rust.Utilities.Convert
 import BNFC.Backend.Rust.Utilities.LalrAbs
-import BNFC.Backend.Rust.Utilities.LalrAbs (LalrCategory (LalrCategory))
 import BNFC.Backend.Rust.Utilities.Lin
 import BNFC.Backend.Rust.Utilities.Mod
-import BNFC.Backend.Rust.Utilities.Mod (Mod (ModParser))
 import BNFC.Backend.Rust.Utilities.Path
 import BNFC.Backend.Rust.Utilities.StaticFiles
 import BNFC.Backend.Rust.Utilities.Types
