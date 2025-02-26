@@ -16,6 +16,9 @@ import BNFC.Backend.Rust.Utilities.Path
 import BNFC.Backend.Rust.Utilities.StaticFiles
 import BNFC.Backend.Rust.Utilities.Types
 
+linearizeTraitName :: Text
+linearizeTraitName = "Linearize"
+
 rustPrinter :: RustConstraint b => BackendExec b FileOutputs
 rustPrinter = do
   modReg ModPrinter
@@ -24,7 +27,7 @@ rustPrinter = do
   rInstances :: [ImplForBlock] <- liftEnvReader . convert . _lbnfASTRulesAP $ lbnf
   tInstances <- liftEnvReader . convert . _lbnfTokenDefs $ lbnf
   bInstances <- liftEnvReader . convert . _lbnfParserBuiltins $ lbnf
-  instP <- linP (map (Ident "Linearize",) (concat [bInstances, tInstances, rInstances]))
+  instP <- linP (map (Ident linearizeTraitName,) (concat [bInstances, tInstances, rInstances]))
   let content = T.unparagraphs [genBy, traitDef, instP]
   path <- pathMod ModPrinter
   return $ [FileContents path content]
@@ -32,11 +35,11 @@ rustPrinter = do
 traitDef :: Text
 traitDef =
   [i|
-use super::abs;
+use super::#{modName ModAbs};
 use std::fmt;
 
-pub(crate) trait Linearize {
-    fn linearize(&self, prec: usize, fmt: &mut fmt::Formatter<'_>) -> fmt::Result;
-    fn get_prec(&self) -> usize {0}
+pub(crate) trait #{linearizeTraitName} {
+    fn #{linearizeFnName}(&self, #{linearizeFnArgPrec}: usize, fmt: &mut fmt::Formatter<'_>) -> fmt::Result;
+    fn #{getPrecFnName}(&self) -> usize {0}
 }
 |]

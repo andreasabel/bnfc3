@@ -60,8 +60,8 @@ instance Convert CF.Type Type where
 instance Convert BuiltinCat Ident where
   convert = \case
     BChar -> return $ Ident "char"
-    BDouble -> asks $ Ident . toText . floatRepr . envBackendOpts
-    BInteger -> asks $ Ident . toText . intRepr . envBackendOpts
+    BDouble -> Ident . toText . floatRepr <$> asks envBackendOpts
+    BInteger -> Ident . toText . intRepr <$> asks envBackendOpts
     BString -> return $ Ident strType
 
 instance Convert BuiltinCat Type where
@@ -70,15 +70,15 @@ instance Convert BuiltinCat Type where
 instance Convert BaseCat Type where
   convert = \case
     BuiltinCat b -> convert b
-    IdentCat _ -> return . AbsType . Ident $ "Ident"
-    TokenCat t -> return . AbsType . Ident . toText $ t
-    BaseCat c -> return . AbsType . Ident . toText $ c
+    IdentCat _ -> return . AbsType $ Ident "Ident"
+    TokenCat t -> return . AbsType . Ident $ toText t
+    BaseCat c -> return . AbsType . Ident $ toText c
 
 instance Convert (Cat' BaseCat) Type where
   convert = \case
     Cat b -> convert b
     ListCat c -> Vec <$> convert c
-    CoerceCat c _ -> return . AbsType . Ident . toText $ c
+    CoerceCat c _ -> return . AbsType . Ident $ toText c
 
 instance Convert String1 Ident where
   convert = return . Ident . toText
@@ -107,14 +107,14 @@ instance Convert (LabelName, CF.Function) FunctionDef where
 
 convertExp :: Exp -> Text
 convertExp = \case
-  a@(App LCons _ _) -> vecMacro . convertListExp $ a
+  a@(App LCons _ _) -> vecMacro $ convertListExp a
   App l _ es ->
     T.encircle (convertLabel l <> "(") ")" . T.intercalate ", " . fmap convertExp $ es
-  Var x -> toText . paramName $ x
+  Var x -> toText $ paramName x
   LitInteger n -> toText n
   LitDouble d -> toText d
-  LitChar c -> T.enclose "'" . toText $ c
-  LitString s -> T.enclose "\"" . toText $ s
+  LitChar c -> T.enclose "'" $ toText c
+  LitString s -> T.enclose "\"" $ toText s
  where
   vecMacro = T.encircle "::std::vec![" "]" . T.intercalate ", "
   convertLabel :: Label -> Text
@@ -165,24 +165,23 @@ instance Convert (LabelName, [Cat]) EnumVariant where
 instance Convert (String1, [(LabelName, [Cat])]) ImplBlock where
   convert (name, rules) = do
     ident :: Ident <- convert name
-    fns <- mapM (convert . (ident,)) rules
-    return $ ImplBlock [] fns
+    mapM (convert . (ident,)) rules <&> ImplBlock []
 
 instance Convert (Ident, (LabelName, [Cat])) FunctionDef where
   convert (tyN, (l, cs)) = do
     varN :: Ident <- convert l
     fields <- mapM convert cs
-    let names = (Ident . (T.append "x") . toText) <$> [1 :: Int ..]
-    let argsMut = zipWith (Arg True) names fields
-    let consName = Ident $ "new" <> unescape (toText varN)
-    constrs <- forM (zip names fields) $ \(argIdent, argType) -> do
-      case argType of
-        AbsType _ -> return $ T.concat [boxNew, "(", toText argIdent, ")"]
-        Vec _ -> return $ T.concat ["{", toText argIdent, ".reverse(); ", toText argIdent, "}"]
-        _ -> return $ toText argIdent
-    let app = if null constrs then "" else T.encircle "(" ")" $ T.intercalate ", " constrs
-    let body = [i|#{toText tyN}::#{toText varN}#{app}|]
-
+    let names = Ident . (T.append "x") . toText <$> [1 :: Int ..]
+        argsMut = zipWith (Arg True) names fields
+        consName = Ident $ "new" <> unescape (toText varN)
+        constrs =
+          zip names fields <&> \(argIdent, argType) ->
+            case argType of
+              AbsType _ -> T.concat [boxNew, "(", toText argIdent, ")"]
+              Vec _ -> T.concat ["{", toText argIdent, ".reverse(); ", toText argIdent, "}"]
+              _ -> toText argIdent
+        app = T.nonNullMap (T.encircle "(" ")") $ T.uncsvs constrs
+        body = [i|#{toText tyN}::#{toText varN}#{app}|]
     return
       $ FnDef
         { fnGenerics = []
@@ -513,17 +512,20 @@ lalrCatType =
     ListCat c -> toVecType . toText . lalrCatType $ c
     CoerceCat c _ -> toText . lalrCatType $ (Cat (BaseCat c))
 
-linearizeArgPrec :: Text
-linearizeArgPrec = "prec"
+linearizeFnName :: Text
+linearizeFnName = "linearize"
+
+linearizeFnArgPrec :: Text
+linearizeFnArgPrec = "prec"
 
 convertLinearizeFnDef :: Bool -> [Text] -> FunctionDef
 convertLinearizeFnDef usePrec body =
   FnDef
     { fnGenerics = []
-    , fnIdent = Ident "linearize"
+    , fnIdent = Ident linearizeFnName
     , fnArgs =
         [ arg (Ident "self") (borrow Self)
-        , arg (Ident $ if usePrec then linearizeArgPrec else "_") (Exact $ Ident "usize")
+        , arg (Ident $ if usePrec then linearizeFnArgPrec else "_") (Exact $ Ident "usize")
         , arg (Ident "fmt") (borrowMut . Exact $ Ident "fmt::Formatter<'_>")
         ]
     , fnRet = Exact $ Ident "fmt::Result"
@@ -531,11 +533,14 @@ convertLinearizeFnDef usePrec body =
     , fnVis = Private
     }
 
+getPrecFnName :: Text
+getPrecFnName = "get_prec"
+
 convertGetPrecFnDef :: [Text] -> FunctionDef
 convertGetPrecFnDef body =
   FnDef
     { fnGenerics = []
-    , fnIdent = Ident "get_prec"
+    , fnIdent = Ident getPrecFnName
     , fnArgs = [Arg False (Ident "self") (borrow Self)]
     , fnRet = Exact (Ident "usize")
     , fnBody = body
@@ -627,14 +632,14 @@ instance Convert (CF.Type, [LBNFClause]) ImplForBlock where
 
     let linearizeFnDefBodyPre =
           [ "let this_prec = self.get_prec();"
-          , T.concat ["if this_prec < ", linearizeArgPrec, " {"]
+          , T.concat ["if this_prec < ", linearizeFnArgPrec, " {"]
           , T.indent "write!(fmt, \"(\")?;"
           , "}"
           , "match self {"
           ]
     let linearizeFnDefBodyPost =
           [ "}"
-          , T.concat ["if this_prec < ", linearizeArgPrec, " {"]
+          , T.concat ["if this_prec < ", linearizeFnArgPrec, " {"]
           , T.indent "write!(fmt, \")\")?;"
           , "}"
           , "Ok(())"

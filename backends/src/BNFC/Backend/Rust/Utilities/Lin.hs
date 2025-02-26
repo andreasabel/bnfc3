@@ -284,8 +284,7 @@ instance Linearize (Ident, ImplBlock) where
   lin (implIdent, ImplBlock {implFns}) = do
     ident <- lin implIdent
     fns <- linP $ toList implFns
-    let indentNonEmpty x = if T.null x then "" else T.indent x
-    let fns' = T.unlines . fmap indentNonEmpty $ T.lines fns
+    let fns' = T.unlines . fmap (T.nonNullMap T.indent) $ T.lines fns
     return $ T.concat ["impl ", ident, " {\n", fns', "}"]
 
 instance Linearize (Ident, ImplForBlock) where
@@ -293,8 +292,7 @@ instance Linearize (Ident, ImplForBlock) where
     for <- linTypeQualified implFor
     ident <- lin implIdent
     fns <- linP $ toList implForFns
-    let indentNonEmpty x = if T.null x then "" else T.indent x
-    let fns' = T.unlines . fmap indentNonEmpty $ T.lines fns
+    let fns' = T.unlines . fmap (T.nonNullMap T.indent) $ T.lines fns
     return $ T.concat ["impl ", ident, " for ", for, " {\n", fns', "}"]
 
 instance Linearize [StructDef] where
@@ -343,19 +341,19 @@ instance Linearize LalrCategory where
     return $ case cl of
       [one] -> T.concat [pre, one, ";"]
       cs ->
-        let body = map (T.encircle "    " ",") cs
-         in T.unlines $ (pre <> "{") : body <> ["}"]
+        let body = (<> ",") . T.indent <$> cs
+         in T.unlines $ [pre, "{"] <> body <> ["}"]
 
 instance Linearize Clause where
   lin (CoerceClause items) = do
     let allArgs = all (not . isNonCapture) items
-    T.intercalate " " <$> mapM lin (map (allArgs,) items)
+    T.unwords <$> mapM lin (map (allArgs,) items)
   lin Clause {clauseLhs, callRhs, rhsExtras} = do
     let noArgs = all isNonCapture clauseLhs
     let allArgs = all (not . isNonCapture) clauseLhs
     let args = if noArgs then "" else ("<>" :: Text)
-    lhs <- T.intercalate " " <$> mapM lin (map (allArgs,) clauseLhs)
-    preArgs <- T.concat . fmap (\x -> x <> ", ") <$> mapM lin rhsExtras
+    lhs <- T.unwords <$> mapM (lin . (allArgs,)) clauseLhs
+    preArgs <- T.concat . fmap (T.append ", ") <$> mapM lin rhsExtras
     return [i|#{lhs} => #{callRhs}(#{preArgs}#{args})|]
 
 isNonCapture :: LhsItem -> Bool
