@@ -19,6 +19,9 @@ vecNil = "::std::vec::Vec::new"
 vecCons :: Text
 vecCons = "(|x, mut y| {::std::vec::Vec::insert(&mut y, 0, x); y})"
 
+vecSnoc :: Text
+vecSnoc = "(|x, mut y| {::std::vec::Vec::push(&mut y, x); y})"
+
 vecPush :: Text
 vecPush = "::std::vec::Vec::push"
 

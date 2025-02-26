@@ -170,20 +170,23 @@ instance Convert (Ident, (LabelName, [Cat])) FunctionDef where
   convert (tyN, (l, cs)) = do
     varN :: Ident <- convert l
     fields <- mapM convert cs
-    let names = map (\i -> Ident $ "x" <> toText i) [1 :: Int ..]
-    let args = zipWith Arg names fields
+    let names = map (\i -> "x" <> toText i) [1 :: Int ..]
+    let namesMut = map (Ident . T.append "mut ") names
+    let argsMut = zipWith Arg namesMut fields
+    -- let args = zipWith Arg names fields
     let consName = Ident $ "new" <> unescape (toText varN)
-    constrs <- forM args $ \Arg {argIdent, argType} -> do
+    constrs <- forM (zip names fields) $ \(argIdent, argType) -> do
       case argType of
-        AbsType _ -> return $ T.concat [boxNew, "(", toText argIdent, ")"]
-        _ -> return $ toText argIdent
-    let app = if null constrs then "" else T.encircle "(" ")" $ T.intercalate "," constrs
+        AbsType _ -> return $ T.concat [boxNew, "(", argIdent, ")"]
+        Vec _ -> return $ T.concat ["{", argIdent, ".reverse(); ", argIdent, "}"]
+        _ -> return argIdent
+    let app = if null constrs then "" else T.encircle "(" ")" $ T.intercalate ", " constrs
     let body = [i|#{toText tyN}::#{toText varN}#{app}|]
 
     return
       $ FnDef
         { fnIdent = consName
-        , fnArgs = args
+        , fnArgs = argsMut
         , fnRet = AbsType tyN
         , fnBody = [body]
         , fnVis = Pub
@@ -473,7 +476,7 @@ instance Convert (CF.Cat, CF.Label, [LhsItem]) Clause where
       (LDef defname) -> "abs::" <> toText defname
       LNil -> vecNil
       LSg -> vecSg
-      LCons -> vecCons
+      LCons -> vecSnoc
 
 lalrCatName :: Cat -> Ident
 lalrCatName =

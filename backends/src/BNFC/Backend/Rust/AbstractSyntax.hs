@@ -25,7 +25,7 @@ rustAbstractSyntax = do
   let contents =
         T.unparagraphs
           [ genBy
-          , "#![allow(non_snake_case)]"
+          , "#![allow(non_snake_case, unused_mut)]"
           , "use super::printer::Linearize;"
           , variants
           , defs
