@@ -522,20 +522,12 @@ instance Convert BuiltinCat ImplForBlock where
     ident <- case b of
       BString -> return $ Ident strType
       t -> convert t
-    let get_precFn =
-          FnDef
-            { fnIdent = Ident "get_prec"
-            , fnArgs = [Arg (Ident "self") (Borrow Self)]
-            , fnRet = Exact (Ident "usize")
-            , fnBody = ["0"]
-            , fnVis = Private
-            }
     let linFn =
           FnDef
             { fnIdent = Ident "linearize"
             , fnArgs =
                 [ Arg (Ident "self") (Borrow Self)
-                , Arg (Ident "prec") (Exact (Ident "usize"))
+                , Arg (Ident "_prec") (Exact (Ident "usize"))
                 , Arg (Ident "fmt") (BorrowMut (Exact (Ident "fmt::Formatter<'_>")))
                 ]
             , fnRet = Exact (Ident "fmt::Result")
@@ -545,7 +537,7 @@ instance Convert BuiltinCat ImplForBlock where
     return
       $ ImplForBlock
         { implFor = ident
-        , implForFns = [get_precFn, linFn]
+        , implForFns = [linFn]
         }
 
 instance Convert CF.TokenDefs [ImplForBlock] where
@@ -564,7 +556,7 @@ instance Convert (Text, CF.TokenDef) ImplForBlock where
         { fnIdent = Ident "linearize"
         , fnArgs =
             [ Arg (Ident "self") (Borrow Self)
-            , Arg (Ident "prec") (Exact (Ident "usize"))
+            , Arg (Ident "_prec") (Exact (Ident "usize"))
             , Arg (Ident "fmt") (BorrowMut (Exact (Ident "fmt::Formatter<'_>")))
             ]
         , fnVis = Private
@@ -592,14 +584,6 @@ type LBNFClause = (CF.Label, [CF.Type], Integer, CF.ARHS)
 
 instance Convert (CF.Type, [LBNFClause]) ImplForBlock where
   convert (ty@(CF.ListType _), _) = do
-    let get_precFn =
-          FnDef
-            { fnIdent = Ident "get_prec"
-            , fnArgs = [Arg (Ident "self") (Borrow Self)]
-            , fnRet = Exact (Ident "usize")
-            , fnBody = ["0"]
-            , fnVis = Private
-            }
     let printFnBody =
           [ "for (idx, item) in self.iter().enumerate() {"
           , "    if idx == 0 {"
@@ -616,7 +600,7 @@ instance Convert (CF.Type, [LBNFClause]) ImplForBlock where
             { fnIdent = Ident "linearize"
             , fnArgs =
                 [ Arg (Ident "self") (Borrow Self)
-                , Arg (Ident "prec") (Exact (Ident "usize"))
+                , Arg (Ident "_prec") (Exact (Ident "usize"))
                 , Arg (Ident "fmt") (BorrowMut (Exact (Ident "fmt::Formatter<'_>")))
                 ]
             , fnRet = Exact (Ident "fmt::Result")
@@ -630,7 +614,7 @@ instance Convert (CF.Type, [LBNFClause]) ImplForBlock where
           AbsType t -> Ident $ "abs::" <> toText t
           Box t -> Ident $ boxType <> T.encircle "<" ">" (toText (typeName t))
           Vec t -> Ident $ vecType <> T.encircle "<" ">" (toText (typeName t))
-    return ImplForBlock {implFor = typeName leosTyp, implForFns = [get_precFn, printFn]}
+    return ImplForBlock {implFor = typeName leosTyp, implForFns = [printFn]}
   convert (ty, ctrs) = do
     leosTyp <- convert ty
     let typeName :: Type -> Ident = \case
