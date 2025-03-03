@@ -4,8 +4,8 @@ import BNFC.Interface
 import BNFC.Prelude
 
 import BNFC.Backend.Rust.Options
+import BNFC.Backend.Rust.Utilities.Constraint
 import BNFC.Backend.Rust.Utilities.Mod
-import BNFC.Backend.Rust.Utilities.Types
 
 pathSrc :: RustConstraint b => FilePath -> String -> BackendExec b FilePath
 pathSrc file ext = do

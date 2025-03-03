@@ -6,13 +6,14 @@ import BNFC.Prelude
 import Data.Map qualified as Map
 
 import BNFC.Backend.Rust.State
+import BNFC.Backend.Rust.Utilities.Constraint
 import BNFC.Backend.Rust.Utilities.Convert
+import BNFC.Backend.Rust.Utilities.InitStateM
 import BNFC.Backend.Rust.Utilities.LalrAbs
 import BNFC.Backend.Rust.Utilities.Lin
 import BNFC.Backend.Rust.Utilities.Mod
 import BNFC.Backend.Rust.Utilities.Path
 import BNFC.Backend.Rust.Utilities.StaticFiles
-import BNFC.Backend.Rust.Utilities.Types
 
 rustParser :: RustConstraint b => BackendExec b FileOutputs
 rustParser = do
@@ -29,10 +30,9 @@ genParser = do
   let imports = map modImport [ModAbs, ModLexer]
   let vars = []
 
-  tokenCats :: [LalrCategory] <-
-    liftEnvReader . mapM convert . map fst . Map.toList . _lbnfTokenDefs $ lbnf
-  builtinCats :: [LalrCategory] <- liftEnvReader . convert . _lbnfASTBuiltins $ lbnf
-  otherCats :: [LalrCategory] <- liftEnvReader . convert . _lbnfASTRules $ lbnf
+  tokenCats <- liftInitStateM . mapM convert . map fst . Map.toList . _lbnfTokenDefs $ lbnf
+  builtinCats <- liftInitStateM . convert . _lbnfASTBuiltins $ lbnf
+  otherCats <- liftInitStateM . convert . _lbnfASTRules $ lbnf
 
   parserBinding <- genParserBinding
 
@@ -49,11 +49,11 @@ genParserBinding :: forall b. RustConstraint b => BackendExec b ParserBinding
 genParserBinding = do
   lbnf <- asks envLbnf
 
-  symbols <- gets rustSymbols >>= liftEnvReader . convert
-  keywords <- liftEnvReader . convert . _lbnfKeywords $ lbnf
+  symbols <- gets rustSymbols >>= liftInitStateM . convert
+  keywords <- liftInitStateM . convert . _lbnfKeywords $ lbnf
   let symbolsAndKeywords = Map.union symbols keywords
 
-  builtinTokens <- liftEnvReader . convert . _lbnfParserBuiltins $ lbnf
-  customTokens <- liftEnvReader . convert . _lbnfTokenDefs $ lbnf
+  builtinTokens <- liftInitStateM . convert . _lbnfParserBuiltins $ lbnf
+  customTokens <- liftInitStateM . convert . _lbnfTokenDefs $ lbnf
 
   return ParserBinding {symbolsAndKeywords, builtinTokens, customTokens}

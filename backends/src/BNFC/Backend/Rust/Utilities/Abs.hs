@@ -27,27 +27,28 @@ module BNFC.Backend.Rust.Utilities.Abs
   , LifeTimeParam (..)
   , TypeParam (..)
   , TypeParamBound (..)
-  -- , ImplBlocks (..)
   , LifeTime
   , ImplForBlock (..)
+  , lifeTimeParamRemoveBound
+  , typeParamRemoveBound
+  , genericParamRemoveBound
+  , lifeTimeParam
+  , fieldsToList
+  , typeInfo
+  , absType
   ) where
 
 import BNFC.Prelude
+import Data.Set qualified as Set
 
 data RustAbs = RustAbs
-  { -- absDefinitions :: [Definition]
-    -- absStructs :: [StructDef]
-    absEnums :: [EnumDef]
+  { absEnums :: [EnumDef]
   , absFunctions :: [FunctionDef]
   , absStructs :: [StructDef]
-  -- absEnumVariants :: Map Ident Ident
   }
 
--- enumVariantFullPath :: Ident -> Abs -> Text
--- enumVariantFullPath ident abs = T.concat ["::crate::", toText . fromJust . Map.lookup ident . absEnumVariants $ abs, "::", toText ident]
-
 -- | A definition, which may be a Struct, Enum or Function definition
-data Definition = DefStruct StructDef | DefEnum EnumDef | DefFunction FunctionDef
+data Definition = DefStruct StructDef | DefEnum EnumDef | DefFunction FunctionDef deriving Show
 
 -- | Gets a list of all definitions from a 'RustAbs'
 allDefs :: RustAbs -> [Definition]
@@ -66,11 +67,11 @@ defFunction :: Definition -> Maybe FunctionDef
 defFunction (DefFunction func) = Just func
 defFunction _ = Nothing
 
-data Visibility = Pub | PubCrate | PubSuper | Private deriving Eq
+data Visibility = Pub | PubCrate | PubSuper | Private deriving (Eq, Show)
 
 type Attribute = Text
 
-newtype Ident = Ident Text deriving Eq
+newtype Ident = Ident Text deriving (Eq, Ord, Show)
 
 type LifeTime = Text
 
@@ -84,11 +85,16 @@ data Fields
   = FieldsNamed [(Ident, Field)]
   | FieldsUnnamed [Field]
   | FieldsUnit
-  deriving Eq
+  deriving (Eq, Show)
 
 isUnit :: Fields -> Bool
 isUnit FieldsUnit = True
 isUnit _ = False
+
+fieldsToList :: Fields -> Maybe [Field]
+fieldsToList (FieldsUnnamed fs) = Just fs
+fieldsToList (FieldsNamed fs) = Just $ snd <$> fs
+fieldsToList FieldsUnit = Nothing
 
 data Type
   = AbsType Ident
@@ -99,7 +105,7 @@ data Type
   | BorrowMut Type (Maybe LifeTime)
   | Self
   -- \| Self
-  deriving Eq
+  deriving (Eq, Show)
 
 borrow :: Type -> Type
 borrow = flip Borrow Nothing
@@ -114,14 +120,12 @@ isSelf = \case
   BorrowMut Self _ -> True
   _ -> False
 
--- \| Function [Type] Type
-
 data Field = Field
   { fieldVisibility :: Visibility
   , fieldAttrs :: [Attribute]
   , fieldType :: Type
   }
-  deriving Eq
+  deriving (Eq, Show)
 
 data StructDef = Struct
   { structIdent :: Ident
@@ -130,8 +134,8 @@ data StructDef = Struct
   , structFields :: Fields
   , structImpl :: ImplBlock
   , structImplFors :: [(Ident, ImplForBlock)]
-  , structGenerics :: [GenericParam]
   }
+  deriving Show
 
 isTupleStruct :: StructDef -> Bool
 isTupleStruct (Struct {structFields = FieldsNamed _}) = False
@@ -144,48 +148,69 @@ data EnumDef = Enum
   , enumVariants :: [EnumVariant]
   , enumImpl :: ImplBlock
   , enumImplFors :: [(Ident, ImplForBlock)]
-  , enumGenerics :: [GenericParam]
   }
+  deriving Show
 
 data EnumVariant = Variant
   { variantAttrs :: [Attribute]
   , variantIdent :: Ident
   , variantFields :: Fields
   }
+  deriving Show
 
 data ImplBlock = ImplBlock
-  { implGenerics :: [GenericParam]
-  , implFns :: [FunctionDef]
+  { implFns :: [FunctionDef]
   }
+  deriving Show
 
 data ImplForBlock = ImplForBlock
-  { implForGenerics :: [GenericParam]
-  , implFor :: Type
+  { implFor :: Type
+  , implForQualified :: Bool
   , implForFns :: [FunctionDef]
   }
+  deriving Show
 
 data FunctionDef = FnDef
   { fnVis :: Visibility
-  , fnGenerics :: [GenericParam]
   , fnIdent :: Ident
   , fnArgs :: [FunctionArg]
   , fnRet :: Type
   , fnBody :: [Text]
   }
+  deriving Show
 
-data GenericParam = LifeTime LifeTimeParam | Type TypeParam
+data GenericParam = LifeTime LifeTimeParam | Type TypeParam deriving (Eq, Ord, Show)
 
 data LifeTimeParam = LifeTimeParam
   { lifeTimeIdent :: LifeTime
   , lifeTimeBound :: [Ident]
   }
+  deriving (Eq, Ord, Show)
+
+lifeTimeParam :: LifeTime -> LifeTimeParam
+lifeTimeParam l = LifeTimeParam l []
 
 data TypeParam = TypeParam
   { typeParamIdent :: Ident
   , typeParamBound :: [TypeParamBound]
   }
+  deriving (Eq, Ord, Show)
 
-data TypeParamBound = TraitBound Ident | LifeTimeBound LifeTime
+data TypeParamBound = TraitBound Ident | LifeTimeBound LifeTime deriving (Eq, Ord, Show)
+
+lifeTimeParamRemoveBound :: LifeTimeParam -> LifeTimeParam
+lifeTimeParamRemoveBound (LifeTimeParam ident _) = LifeTimeParam ident []
+{-# INLINE lifeTimeParamRemoveBound #-}
+
+typeParamRemoveBound :: TypeParam -> TypeParam
+typeParamRemoveBound (TypeParam ident _) = TypeParam ident []
+{-# INLINE typeParamRemoveBound #-}
+
+genericParamRemoveBound :: GenericParam -> GenericParam
+genericParamRemoveBound = \case
+  LifeTime l -> LifeTime $ lifeTimeParamRemoveBound l
+  Type t -> Type $ typeParamRemoveBound t
+{-# INLINE genericParamRemoveBound #-}
 
 data FunctionArg
   = Arg
@@ -193,6 +218,25 @@ data FunctionArg
   , argIdent :: Ident
   , argType :: Type
   }
+  deriving Show
 
 arg :: Ident -> Type -> FunctionArg
 arg = Arg False
+
+-- | @absType (AbsType ident) = Just ident@
+absType :: Type -> Maybe Ident
+absType (AbsType ident) = Just ident
+absType _ = Nothing
+
+-- | (GenericParams used, Ident of AbsType)
+typeInfo :: Type -> (Set GenericParam, Maybe Ident)
+typeInfo = go Set.empty
+ where
+  go gs = \case
+    AbsType i -> (gs, Just i)
+    Vec t -> go gs t
+    Box t -> go gs t
+    Borrow t l -> go (maybe gs (flip Set.insert gs . LifeTime . lifeTimeParam) l) t
+    BorrowMut t l -> go (maybe gs (flip Set.insert gs . LifeTime . lifeTimeParam) l) t
+    Exact _ -> (gs, Nothing)
+    Self -> (gs, Nothing)

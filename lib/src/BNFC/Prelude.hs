@@ -7,6 +7,7 @@ module BNFC.Prelude
   , allItems
   , (<$$>)
   , ffmap
+  , insertIf
   )
 where
 
@@ -64,6 +65,7 @@ import Data.Map as X (Map)
 import Data.Maybe as X
 import Data.Semigroup as X (Semigroup (..))
 import Data.Set as X (Set)
+import Data.Set qualified as Set
 import Data.String as X (IsString (..))
 import Data.Text as X (Text, pack, unpack)
 import Data.Tuple as X
@@ -104,6 +106,10 @@ spanEnd p l = go l [] [] l
   go yes rev_yes rev_no (x : xs)
     | p x = go yes (x : rev_yes) rev_no xs
     | otherwise = go xs [] (x : rev_yes ++ rev_no) xs
+
+-- * Set utilities
+insertIf :: Ord a => Bool -> a -> Set a -> Set a
+insertIf b a s = if b then Set.insert a s else s
 
 -- * Enum utilities
 allItems :: (Bounded a, Enum a) => [a]

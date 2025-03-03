@@ -18,6 +18,7 @@ module BNFC.Utils.Text
   , (<$?>)
   , nl
   , nr
+  , parens
   , AsText (..)
   ) where
 
@@ -149,3 +150,6 @@ nl = append "\n"
 
 nr :: Text -> Text
 nr = flip append "\n"
+
+parens :: Text -> Text
+parens = encircle "(" ")"

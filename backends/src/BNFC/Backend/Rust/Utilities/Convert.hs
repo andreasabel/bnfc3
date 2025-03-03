@@ -30,16 +30,44 @@ import Data.String.Interpolate (i)
 import Data.Text qualified as T
 
 import BNFC.Backend.Rust.Options
-import BNFC.Backend.Rust.State
 import BNFC.Backend.Rust.Utilities.Abs
+import BNFC.Backend.Rust.Utilities.Constraint
+import BNFC.Backend.Rust.Utilities.InitStateM
 import BNFC.Backend.Rust.Utilities.LalrAbs
+import BNFC.Backend.Rust.Utilities.Mod
 import BNFC.Backend.Rust.Utilities.StdLib
 import BNFC.Backend.Rust.Utilities.Text
 import BNFC.Backend.Rust.Utilities.Text qualified as T
-import BNFC.Backend.Rust.Utilities.Types
+
+switchFlatAst
+  :: RustConstraint b => (a -> InitStateM b c) -> (a -> InitStateM b c) -> a -> InitStateM b c
+switchFlatAst f g a = asks (noFlatAst . envBackendOpts) >>= bool (f a) (g a)
+{-# INLINE switchFlatAst #-}
+
+switchFlatAstPure :: RustConstraint b => (a -> c) -> (a -> c) -> a -> InitStateM b c
+switchFlatAstPure f g a = asks (noFlatAst . envBackendOpts) <&> bool (f a) (g a)
+{-# INLINE switchFlatAstPure #-}
+
+useFlatAst :: RustConstraint b => InitStateM b Bool
+useFlatAst = asks $ not . noFlatAst . envBackendOpts
+
+mapMAny :: (Monad m, Traversable t) => (a -> m (Bool, b)) -> t a -> m (Bool, t b)
+mapMAny = fmap (any fst &&& fmap snd) `comp2` mapM
+
+lifeTime :: LifeTime
+lifeTime = "'a"
+
+arenaArgName :: Ident
+arenaArgName = Ident "arena"
+
+arenaArgType :: Type
+arenaArgType = Borrow (Exact $ Ident "bumpalo::Bump") $ Just lifeTime
+
+arenaArg :: FunctionArg
+arenaArg = arg arenaArgName arenaArgType
 
 class Convert a b where
-  convert :: RustConstraint c => a -> EnvReader c b
+  convert :: RustConstraint c => a -> InitStateM c b
 
 instance Convert CF.Type Type where
   convert = \case
@@ -70,15 +98,18 @@ instance Convert BuiltinCat Type where
 instance Convert BaseCat Type where
   convert = \case
     BuiltinCat b -> convert b
-    IdentCat _ -> return . AbsType $ Ident "Ident"
-    TokenCat t -> return . AbsType . Ident $ toText t
-    BaseCat c -> return . AbsType . Ident $ toText c
+    IdentCat _ -> return $ AbsType (Ident "Ident")
+    TokenCat t -> return $ AbsType (Ident $ toText t)
+    BaseCat c -> return $ AbsType (Ident $ toText c)
 
+-- BaseCat c -> return $ AbsType (Ident $ toText c) []
+-- BaseCat c -> AbsType (Ident $ toText c) . bool [] [LifeTime $ lifeTimeParam lifeTime] <$> useFlatAst
 instance Convert (Cat' BaseCat) Type where
   convert = \case
     Cat b -> convert b
     ListCat c -> Vec <$> convert c
-    CoerceCat c _ -> return . AbsType . Ident $ toText c
+    -- CoerceCat c _ -> AbsType (Ident $ toText c) . bool [] [LifeTime $ lifeTimeParam lifeTime] <$> useFlatAst
+    CoerceCat c _ -> return $ AbsType (Ident $ toText c)
 
 instance Convert String1 Ident where
   convert = return . Ident . toText
@@ -94,52 +125,67 @@ instance Convert (LabelName, CF.Function) FunctionDef where
     let (CF.Function ps e t) = wf
     ident <- convert l
     args <- mapM convert ps
+    (body, useArena) <- convert e
+    when useArena $ setUsesAlloc ident
     ret <- convert t
     return
       $ FnDef
-        { fnGenerics = []
-        , fnIdent = ident
-        , fnArgs = args
+        { fnIdent = ident
+        , fnArgs = consIf useArena arenaArg args
         , fnRet = ret
-        , fnBody = [convertExp e]
+        , fnBody = [body]
         , fnVis = Pub
         }
 
-convertExp :: Exp -> Text
-convertExp = \case
-  a@(App LCons _ _) -> vecMacro $ convertListExp a
-  App l _ es ->
-    T.encircle (convertLabel l <> "(") ")" . T.intercalate ", " . fmap convertExp $ es
-  Var x -> toText $ paramName x
-  LitInteger n -> toText n
-  LitDouble d -> toText d
-  LitChar c -> T.enclose "'" $ toText c
-  LitString s -> T.enclose "\"" $ toText s
- where
-  vecMacro = T.encircle "::std::vec![" "]" . T.intercalate ", "
-  convertLabel :: Label -> Text
-  convertLabel = \case
-    -- TODO: Är detta för fult? Eller ska vi byta andra ställen till variants:: oxå (typ impl-blocks)?
-    LId l -> "variants::new" <> unescape (toText l)
-    LDef def -> toText def
-    LWild -> error "Cannot linearize label LWild"
-    LNil -> vecNil
-    LSg -> vecSg
-    LCons -> vecPush
-  convertListExp :: Exp -> [Text]
-  convertListExp = \case
-    App LCons _ (e : (App LNil _ _) : []) -> [convertExp e]
-    App LCons _ (e1 : (App LSg _ [e2]) : []) -> [convertExp e1, convertExp e2]
-    App LCons _ (e1 : e2 : []) -> convertExp e1 : convertListExp e2
-    _ -> error "invalid list"
+instance Convert Exp (Text, Bool) where
+  convert = \case
+    a@(App LCons _ _) -> bimap vecMacro or . unzip <$> convertListExp a
+    App l _ es -> do
+      (args, allocArgs) <- unzip <$> mapM convert es
+      (fn, useAlloc) <- convertLabel l
+      return
+        ( T.append fn . T.parens . T.uncsvs $ consIf useAlloc (toText arenaArgName) args
+        , useAlloc || or allocArgs
+        )
+    Var x -> return . (,False) . toText $ paramName x
+    LitInteger n -> return . (,False) $ toText n
+    LitDouble d -> return . (,False) $ toText d
+    LitChar c -> return . (,False) . T.enclose "'" $ toText c
+    LitString s -> return . (,False) . T.enclose "\"" $ toText s
+   where
+    vecMacro = T.encircle "::std::vec![" "]" . T.intercalate ", "
+    convertLabel = \case
+      LId l -> do
+        let variant = toText l
+            variantIdent = Ident variant
+        enum <- getEnumIdent variantIdent
+        useAlloc <- getUsesAlloc variantIdent
+        let enumFn = maybe "UNKNOWN_ENUM_VARIANT" ((<> "::new" <> variant) . toText) enum
+        return (enumFn, useAlloc)
+      LDef def -> return (toText def, False)
+      LWild -> error "Cannot linearize label LWild"
+      LNil -> return (vecNil, False)
+      LSg -> return (vecSg, False)
+      LCons -> return (vecPush, False)
+    convertListExp = \case
+      App LCons _ (e : (App LNil _ _) : []) -> sequence [convert e]
+      App LCons _ (e1 : (App LSg _ [e2]) : []) -> sequence [convert e1, convert e2]
+      App LCons _ (e1 : e2 : []) -> liftM2 (:) (convert e1) (convertListExp e2)
+      _ -> error "invalid list"
 
 instance Convert (String1, [(LabelName, [Cat])]) EnumDef where
   convert (name, rules) = do
     ident <- convert name
-    impl <- convert (name, rules)
+    (gs, is, vs) <- unzip3 <$> mapM convert rules
     let attrs = ["#[derive(Debug, Clone)]"]
         visibility = Pub
-    variants <- mapM convert rules
+        generics = Set.unions gs
+        idents = Set.unions is
+        (variants, variantIdents) = unzip vs
+    setGenerics generics ident
+    setInteriorTypes idents ident
+    setEnumVariants ident variantIdents
+    impl <- convert (name, rules)
     return
       Enum
         { enumIdent = ident
@@ -148,78 +194,120 @@ instance Convert (String1, [(LabelName, [Cat])]) EnumDef where
         , enumVariants = variants
         , enumImpl = impl
         , enumImplFors = [implDisplay ident]
-        , enumGenerics = []
         }
 
-instance Convert (LabelName, [Cat]) EnumVariant where
-  convert (l, cs) = do
-    ident <- convert l
-    fields <- mapM convert cs
+instance Convert (LabelName, [Cat]) (Set GenericParam, Set Ident, (EnumVariant, Ident)) where
+  convert (label, cats) = do
+    ident <- convert label
+    (generics, idents, fields) <- unzip3 <$> mapM convert cats
     return
-      Variant
-        { variantAttrs = []
-        , variantIdent = ident
-        , variantFields = FieldsUnnamed fields
-        }
+      ( Set.unions generics
+      , Set.fromList $ catMaybes idents
+      ,
+        ( Variant
+            { variantAttrs = []
+            , variantIdent = ident
+            , variantFields = FieldsUnnamed fields
+            }
+        , ident
+        )
+      )
 
 instance Convert (String1, [(LabelName, [Cat])]) ImplBlock where
   convert (name, rules) = do
-    ident :: Ident <- convert name
-    mapM (convert . (ident,)) rules <&> ImplBlock []
+    fns <- mapM (convert . (Ident $ toText name,)) rules
+    return $ ImplBlock fns
 
 instance Convert (Ident, (LabelName, [Cat])) FunctionDef where
-  convert (tyN, (l, cs)) = do
-    varN :: Ident <- convert l
-    fields <- mapM convert cs
-    let names = Ident . (T.append "x") . toText <$> [1 :: Int ..]
-        argsMut = zipWith (Arg True) names fields
-        consName = Ident $ "new" <> unescape (toText varN)
-        constrs =
-          zip names fields <&> \(argIdent, argType) ->
+  convert = switchFlatAst flattened boxed
+   where
+    flattened (typeIdent, (label, cats)) = do
+      varN :: Ident <- convert label
+      types <- mapM convert cats
+      let names = Ident . (T.append "x") . toText <$> [1 :: Int ..]
+          argsMut = zipWith (Arg True) names types
+          consName = Ident $ "new" <> unescape (toText varN)
+          f (xs, useAlloc) (argIdent, argType) =
             case argType of
-              AbsType _ -> T.concat [boxNew, "(", toText argIdent, ")"]
-              Vec _ -> T.concat ["{", toText argIdent, ".reverse(); ", toText argIdent, "}"]
-              _ -> toText argIdent
-        app = T.nonNullMap (T.encircle "(" ")") $ T.uncsvs constrs
-        body = [i|#{toText tyN}::#{toText varN}#{app}|]
-    return
-      $ FnDef
-        { fnGenerics = []
-        , fnIdent = consName
-        , fnArgs = argsMut
-        , fnRet = AbsType tyN
-        , fnBody = [body]
-        , fnVis = Pub
-        }
+              AbsType _ -> (xs <> [T.concat [toText arenaArgName, ".alloc(", toText argIdent, ")"]], True)
+              Vec _ -> (xs <> [T.concat ["{", toText argIdent, ".reverse(); ", toText argIdent, "}"]], useAlloc)
+              _ -> (xs <> [toText argIdent], useAlloc)
+          (constrs, useAlloc) = foldl f ([], False) $ zip names types
+          app = T.nonNullMap T.parens $ T.uncsvs constrs
+          body = [i|#{toText typeIdent}::#{toText varN}#{app}|]
+      when useAlloc $ setUsesAlloc varN
+      return
+        $ FnDef
+          { fnIdent = consName
+          , fnArgs = consIf useAlloc arenaArg argsMut
+          , fnRet = AbsType typeIdent
+          , fnBody = [body]
+          , fnVis = Pub
+          }
+    boxed (typeIdent, (label, cats)) = do
+      varN :: Ident <- convert label
+      fields <- mapM convert cats
+      let names = Ident . (T.append "x") . toText <$> [1 :: Int ..]
+          argsMut = zipWith (Arg True) names fields
+          consName = Ident $ "new" <> unescape (toText varN)
+          constrs =
+            zip names fields <&> \(argIdent, argType) ->
+              case argType of
+                AbsType _ -> T.concat [boxNew, "(", toText argIdent, ")"]
+                Vec _ -> T.concat ["{", toText argIdent, ".reverse(); ", toText argIdent, "}"]
+                _ -> toText argIdent
+          app = T.nonNullMap T.parens $ T.uncsvs constrs
+          body = [i|#{toText typeIdent}::#{toText varN}#{app}|]
+      return
+        $ FnDef
+          { fnIdent = consName
+          , fnArgs = argsMut
+          , fnRet = AbsType typeIdent
+          , fnBody = [body]
+          , fnVis = Pub
+          }
 
-instance Convert Cat Field where
+hasGenerics :: Type -> Bool
+hasGenerics = \case
+  AbsType _ -> False
+  Vec t -> hasGenerics t
+  Box t -> hasGenerics t
+  Borrow t l -> isJust l || hasGenerics t
+  BorrowMut t l -> isJust l || hasGenerics t
+  Exact _ -> False
+  Self -> False
+
+instance Convert Cat (Set GenericParam, Maybe Ident, Field) where
   convert c = do
-    let attrs = []
-        visibility = Private
-    t <- convert c
+    isFlat <- useFlatAst
+    t <-
+      convert c <&> \case
+        t@AbsType {} -> if isFlat then Borrow t (Just lifeTime) else Box t
+        t -> t
+    let (generics, ident) = typeInfo t
     return
-      Field
-        { fieldAttrs = attrs
-        , fieldVisibility = visibility
-        , fieldType = case t of
-            AbsType _ -> Box t
-            _ -> t
-        }
+      ( generics
+      , ident
+      , Field
+          { fieldAttrs = []
+          , fieldVisibility = Private
+          , fieldType = t
+          }
+      )
 
 implDisplay :: Ident -> (Ident, ImplForBlock)
-implDisplay t =
+implDisplay ident =
   ( Ident "std::fmt::Display"
   , ImplForBlock
-      { implForGenerics = []
-      , implFor = Exact t
+      { implFor = AbsType ident
       , implForFns = [fmt]
+      , implForQualified = False
       }
   )
  where
   fmt =
     FnDef
-      { fnGenerics = []
-      , fnIdent = Ident "fmt"
+      { fnIdent = Ident "fmt"
       , fnArgs =
           [ arg (Ident "self") (borrow Self)
           , arg (Ident "fmt") (borrowMut (Exact (Ident "std::fmt::Formatter")))
@@ -250,20 +338,19 @@ instance Convert (CatName, TokenDef) StructDef where
             else FieldsUnnamed [field strType]
     return
       Struct
-        { structGenerics = []
-        , structIdent = ident
+        { structIdent = ident
         , structAttrs = attrs
         , structVisibility = visibility
         , structFields = fields
         , structImpl = impl
-        , structImplFors = implDisplay ident : []
+        , structImplFors = [implDisplay ident]
         }
    where
     field t =
       Field
         { fieldVisibility = Pub
         , fieldAttrs = []
-        , fieldType = AbsType . Ident $ t
+        , fieldType = AbsType (Ident t)
         }
     posFields = FieldsNamed [(Ident posFieldName, field posType), (Ident valFieldName, field strType)]
 
@@ -271,19 +358,18 @@ instance Convert (CatName, TokenDef) ImplBlock where
   convert (name, token) = do
     ident <- convert name
     -- This is cheating - we are saying that the type (usize, usize) is of the AbsType type "(usize, usize)"
-    let ty = AbsType . Ident $ if isPosToken token then strAndPos else strType
+    let ty = AbsType (Ident $ if isPosToken token then strAndPos else strType)
     let name = Ident $ if isPosToken token then [i|(#{valFieldName}, #{posFieldName})|] else "val"
     let body = if isPosToken token then [i|Self { #{valFieldName}, #{posFieldName} }|] else "Self(val)"
     let constr =
           FnDef
-            { fnGenerics = []
-            , fnIdent = Ident "new"
+            { fnIdent = Ident "new"
             , fnArgs = [Arg False name ty]
             , fnBody = [body]
             , fnRet = AbsType ident
             , fnVis = Pub
             }
-    return $ ImplBlock [] [constr]
+    return $ ImplBlock [constr]
 
 -- tokenDefinitions :: forall b. RustConstraint b => BackendExec b Text
 -- tokenDefinitions = do
@@ -313,15 +399,16 @@ instance Convert (CatName, TokenDef) ImplBlock where
 --   noPosFields :: Fields
 --   noPosFields = FieldsUnnamed [field strTy]
 
-genRustAbs :: forall b. RustConstraint b => EnvReader b RustAbs
+genRustAbs :: forall b. RustConstraint b => InitStateM b RustAbs
 genRustAbs = do
   lbnf <- asks envLbnf
   structs <- mapM (convert . mapSnd wpThing) . Map.toList . _lbnfTokenDefs $ lbnf
-  enums <- mapM convert . mapMaybe filterType . Map.toList . _lbnfASTRulesAP $ lbnf
+  enums <-
+    mapM convert . mapMaybe filterType . Map.toList . _lbnfASTRulesAP $ lbnf
   -- impls <- mapM convert . mapMaybe filterType . Map.toList . _lbnfASTRulesAP $ lbnf
   -- tImpls <- mapM (convert . mapSnd wpThing) . Map.toList . _lbnfTokenDefs $ lbnf
   fns <- mapM (convert . mapSnd wpThing) . Map.toList . _lbnfFunctions $ lbnf
-  -- TODO: Used builtins
+  let
   return
     RustAbs
       { absFunctions = fns
@@ -377,7 +464,7 @@ instance Convert CatName LalrCategory where
     return
       LalrCategory
         { catName = ident
-        , catType = Ident $ "abs::" <> toText ident
+        , catType = AbsType ident
         , clauses = [clause]
         , public = isEntry
         }
@@ -390,7 +477,7 @@ instance Convert CatName Clause where
     return
       Clause
         { clauseLhs = [CapturedToken ref]
-        , callRhs = "abs::" <> idT <> "::new"
+        , callRhs = RhsNewFn ident Nothing
         , rhsExtras = []
         }
 
@@ -406,13 +493,13 @@ instance Convert CF.BuiltinCat LalrCategory where
         CF.BString -> mkCat "String" strType
     )
    where
-    mkCat :: forall b. RustConstraint b => Text -> Text -> EnvReader b LalrCategory
+    mkCat :: forall b. RustConstraint b => Text -> Text -> InitStateM b LalrCategory
     mkCat tokenName tyName = do
       tn <- convert tokenName
       return
         LalrCategory
           { catName = Ident tokenName
-          , catType = Ident tyName
+          , catType = Exact $ Ident tyName
           , clauses = [CoerceClause [CapturedToken tn]]
           , public = False
           }
@@ -458,10 +545,11 @@ instance Convert (CF.Cat, [(CF.Label, CF.ARHS)]) LalrCategory where
   convert (cat, rules) = do
     clauses <- mapM (convert . (cat,)) rules
     isEntryPoint <- asks $ Map.member cat . _lbnfEntryPoints . envLbnf
+    t <- convert cat
     return
       LalrCategory
         { catName = lalrCatName cat -- include coercions
-        , catType = lalrCatType cat -- not including coercions
+        , catType = t -- not including coercions
         , clauses = clauses
         , public = isEntryPoint
         }
@@ -473,14 +561,17 @@ instance Convert (CF.Cat, (Label, CF.ARHS)) Clause where
 
 instance Convert (CF.Cat, CF.Label, [LhsItem]) Clause where
   convert (_, CF.LWild, items) = return . CoerceClause $ items
-  convert (cat, l, items) = return Clause {clauseLhs = items, callRhs = toCall, rhsExtras = []}
+  convert (cat, l, items) = do
+    rhs <- toCall l
+    return Clause {clauseLhs = items, callRhs = rhs, rhsExtras = []}
    where
-    toCall = case l of
-      (LId lname) -> asText (lalrCatType cat) <> "::new" <> toText lname
-      (LDef defname) -> "abs::" <> toText defname
-      LNil -> vecNil
-      LSg -> vecSg
-      LCons -> vecSnoc
+    toCall = \case
+      LId lname -> RhsNewFn (lalrCatType cat) . Just <$> convert lname
+      LDef defname -> RhsDefFn <$> convert defname
+      LNil -> return $ RhsOther vecNil
+      LSg -> return $ RhsOther vecSg
+      LCons -> return $ RhsOther vecSnoc
+      LWild -> error "Unexpected Label LWild in creation of Clause"
 
 lalrCatName :: Cat -> Ident
 lalrCatName =
@@ -507,8 +598,8 @@ lalrCatType =
         BInteger -> "Integer"
         BString -> strType
       IdentCat _ -> "Ident"
-      TokenCat t -> "abs::" <> toText t
-      BaseCat c -> "abs::" <> toText c
+      TokenCat t -> toText t
+      BaseCat c -> toText c
     ListCat c -> toVecType . toText . lalrCatType $ c
     CoerceCat c _ -> toText . lalrCatType $ (Cat (BaseCat c))
 
@@ -521,8 +612,7 @@ linearizeFnArgPrec = "prec"
 convertLinearizeFnDef :: Bool -> [Text] -> FunctionDef
 convertLinearizeFnDef usePrec body =
   FnDef
-    { fnGenerics = []
-    , fnIdent = Ident linearizeFnName
+    { fnIdent = Ident linearizeFnName
     , fnArgs =
         [ arg (Ident "self") (borrow Self)
         , arg (Ident $ if usePrec then linearizeFnArgPrec else "_") (Exact $ Ident "usize")
@@ -539,8 +629,7 @@ getPrecFnName = "get_prec"
 convertGetPrecFnDef :: [Text] -> FunctionDef
 convertGetPrecFnDef body =
   FnDef
-    { fnGenerics = []
-    , fnIdent = Ident getPrecFnName
+    { fnIdent = Ident getPrecFnName
     , fnArgs = [Arg False (Ident "self") (borrow Self)]
     , fnRet = Exact (Ident "usize")
     , fnBody = body
@@ -563,9 +652,9 @@ instance Convert BuiltinCat ImplForBlock where
       t -> convert t
     return
       $ ImplForBlock
-        { implForGenerics = []
-        , implFor = Exact ident
+        { implFor = Exact ident
         , implForFns = [convertLinearizeFnDef False ["write!(fmt, \"{}\", self)"]]
+        , implForQualified = True
         }
 
 instance Convert CF.TokenDefs [ImplForBlock] where
@@ -575,9 +664,9 @@ instance Convert (Text, CF.TokenDef) ImplForBlock where
   convert (cat, tokenDef) =
     return
       ImplForBlock
-        { implForGenerics = []
-        , implFor = AbsType $ Ident cat
+        { implFor = AbsType (Ident cat)
         , implForFns = [convertLinearizeFnDef False [body]]
+        , implForQualified = True
         }
    where
     body =
@@ -589,16 +678,29 @@ instance Convert CF.ASTRulesAP [ImplForBlock] where
   convert m = mapM convert nicely
    where
     nicely :: [(CF.Type, [LBNFClause])]
-    nicely = map (mapSnd (map flatten)) unmapped
-    flatten :: (CF.Label, ([CF.Type], (Integer, WithPosition CF.ARHS))) -> LBNFClause
-    flatten (l, (ts, (i, wp))) = (l, ts, i, wpThing wp)
+    nicely = map (mapSnd (mapMaybe flatten)) unmapped
+    flatten :: (CF.Label, ([CF.Type], (Integer, WithPosition CF.ARHS))) -> Maybe LBNFClause
+    flatten (LId l, (ts, (i, wp))) = Just (LId l, ts, i, wpThing wp)
+    flatten _ = Nothing
     unmapped :: [(CF.Type, [(CF.Label, ([CF.Type], (Integer, WithPosition CF.ARHS)))])]
     unmapped = Map.toList (Map.map Map.toList m)
+
+-- nicely :: [(CF.Type, [LBNFClause])]
+-- nicely = map (mapSnd (map flatten)) unmapped
+-- flatten :: (CF.Label, ([CF.Type], (Integer, WithPosition CF.ARHS))) -> LBNFClause
+-- flatten (l, (ts, (i, wp))) = (l, ts, i, wpThing wp)
+-- unmapped :: [(CF.Type, [(CF.Label, ([CF.Type], (Integer, WithPosition CF.ARHS)))])]
+-- unmapped = Map.toList (Map.map Map.toList m)
 
 type LBNFClause = (CF.Label, [CF.Type], Integer, CF.ARHS)
 
 instance Convert (CF.Type, [LBNFClause]) ImplForBlock where
-  convert (t@(CF.ListType _), _) = do
+  convert (t'@(CF.ListType _), _) = do
+    -- let typeName :: Type -> Ident = \case
+    --       Exact t -> t
+    --       AbsType t -> Ident $ "abs::" <> toText t
+    --       Box t -> Ident $ boxType <> T.encircle "<" ">" (toText (typeName t))
+    --       Vec t -> Ident $ vecType <> T.encircle "<" ">" (toText (typeName t))
     let body =
           [ "for (idx, item) in self.iter().enumerate() {"
           , T.indent "if idx == 0 {"
@@ -610,20 +712,20 @@ instance Convert (CF.Type, [LBNFClause]) ImplForBlock where
           , "}"
           , "write!(fmt, \"]\")"
           ]
-    t' <- convert t
+    t <- convert t'
     return
       ImplForBlock
-        { implForGenerics = []
-        , implFor = t'
+        { implFor = t
         , implForFns = [convertLinearizeFnDef False body]
+        , implForQualified = True
         }
   convert (ty, ctrs) = do
     leosTyp <- convert ty
     let typeName :: Type -> Ident = \case
           Exact t -> t
-          AbsType t -> Ident $ "abs::" <> toText t
-          Box t -> Ident $ boxType <> T.encircle "<" ">" (toText (typeName t))
-          Vec t -> Ident $ vecType <> T.encircle "<" ">" (toText (typeName t))
+          AbsType t -> Ident $ T.concat [modName ModAbs, "::", toText t]
+          Box t -> Ident . toBoxType . toText $ typeName t
+          Vec t -> Ident . toVecType . toText $ typeName t
 
     (printClauses, precClauses) <-
       fmap (unzip . catMaybes) $ mapM (convert . (typeName leosTyp,)) ctrs
@@ -646,17 +748,16 @@ instance Convert (CF.Type, [LBNFClause]) ImplForBlock where
           ]
     let linearizeFnDefBody = linearizeFnDefBodyPre <> concat (ffmap T.indent printClauses) <> linearizeFnDefBodyPost
     let linearizeFnDef = convertLinearizeFnDef True linearizeFnDefBody
-
+    t <- convert ty
     return
       ImplForBlock
-        { implForGenerics = []
-        , implFor = leosTyp
+        { implFor = t
         , implForFns = [getPrecFn, linearizeFnDef]
+        , implForQualified = True
         }
 
 instance Convert (Ident, LBNFClause) (Maybe ([Text], Text)) where
   convert (base, (label, tys, prec, arhs)) = do
-    let printBody = "{todo!()}" :: Text
     let precArgs = if null tys then "" else "(..)" :: Text
 
     let escapeTemplate = T.replace "{" "{{" . T.replace "}" "}}"
@@ -667,7 +768,7 @@ instance Convert (Ident, LBNFClause) (Maybe ([Text], Text)) where
           rhsArgs <&> \(item, arg) ->
             case item of
               Terminal str -> let s = T.rawStringIfNeeded ((escapeTemplate . toText) str) in [i|write!(fmt, #{s})?;|]
-              NTerminal cat -> [i|#{arg}.linearize(#{prec}, fmt)?;|] :: Text
+              NTerminal _ -> [i|#{arg}.linearize(#{prec}, fmt)?;|] :: Text
     let lines = List.intersperse "write!(fmt, \" \")?;" halflines
 
     return

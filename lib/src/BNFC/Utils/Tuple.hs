@@ -5,6 +5,7 @@ import Data.Functor
 
 traverseBoth :: Applicative f => (a -> f b) -> (a, a) -> f (b, b)
 traverseBoth f (a, b) = (,) <$> f a <*> f b
+{-# INLINE traverseBoth #-}
 
 -- | Applies a unary function to the first element of a pair.
 mapFst :: (a -> c) -> (a, b) -> (c, b)

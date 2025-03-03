@@ -9,8 +9,8 @@ import Data.String.Interpolate (i, __i)
 
 import BNFC.Backend.Rust.Options
 import BNFC.Backend.Rust.State
+import BNFC.Backend.Rust.Utilities.Constraint
 import BNFC.Backend.Rust.Utilities.Mod
-import BNFC.Backend.Rust.Utilities.Types
 
 -- parserCargoTomlFile :: RustConstraint b => BackendExec b FileContents
 -- parserCargoTomlFile = do
@@ -80,4 +80,4 @@ modGenBy m = do
     ModPrinter -> "Pretty-printer"
 
 modReg :: RustConstraint b => Mod -> BackendExec b ()
-modReg mod = modify (\s@RustSt {rustMods} -> s {rustMods = Set.insert mod rustMods})
+modReg mod = modify $ \s@RustSt {rustMods} -> s {rustMods = Set.insert mod rustMods}

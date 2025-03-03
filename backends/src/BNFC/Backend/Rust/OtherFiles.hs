@@ -8,12 +8,12 @@ import Data.Text qualified as T
 
 import BNFC.Backend.Rust.Options
 import BNFC.Backend.Rust.State
+import BNFC.Backend.Rust.Utilities.Constraint
 import BNFC.Backend.Rust.Utilities.Dependency
 import BNFC.Backend.Rust.Utilities.Lin
 import BNFC.Backend.Rust.Utilities.Mod
 import BNFC.Backend.Rust.Utilities.Path
 import BNFC.Backend.Rust.Utilities.Text qualified as T
-import BNFC.Backend.Rust.Utilities.Types
 
 rustOtherFiles
   :: RustConstraint b
@@ -24,7 +24,7 @@ cargo :: RustConstraint b => BackendExec b FileContents
 cargo = do
   mods <- gets rustMods
   crateName <- asks $ pack . parserCrateName . envBackendOpts
-  ds <- lin . concatMap dependencies $ mods
+  ds <- lin =<< allDependencies mods
   path <- pathCrate "Cargo" "toml"
   let contents =
         T.concat

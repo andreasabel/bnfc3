@@ -2,10 +2,8 @@
 
 module BNFC.Backend.Rust.Utilities.Mod where
 
-import BNFC.Interface
 import BNFC.Prelude
 import BNFC.Utils.Text qualified as T
-import Data.String.Interpolate (i)
 import Data.Text qualified as T
 
 data Mod = ModLexer | ModParser | ModAbs | ModVariants | ModPrinter deriving (Eq, Ord)

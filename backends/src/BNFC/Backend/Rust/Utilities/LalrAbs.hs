@@ -23,7 +23,7 @@ data Lalrpop = Lalrpop
 
 data LalrCategory = LalrCategory
   { catName :: Ident
-  , catType :: Ident
+  , catType :: Type
   , clauses :: [Clause]
   , public :: Bool
   }
@@ -31,10 +31,12 @@ data LalrCategory = LalrCategory
 data Clause
   = Clause
       { clauseLhs :: [LhsItem]
-      , callRhs :: Text
+      , callRhs :: CallRhs
       , rhsExtras :: [Ident]
       }
   | CoerceClause [LhsItem]
+
+data CallRhs = RhsNewFn Ident (Maybe Ident) | RhsDefFn Ident | RhsOther Text
 
 data LhsItem = CapturedToken TokenRef | NonCapturedToken TokenRef | LhsCat Ident
 
