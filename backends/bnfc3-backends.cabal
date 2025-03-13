@@ -147,6 +147,7 @@ library
       BNFC.Backend.Rust.Printer
       BNFC.Backend.Rust.State
       BNFC.Backend.Rust.Utilities.Abs
+      BNFC.Backend.Rust.Utilities.Arena
       BNFC.Backend.Rust.Utilities.Dependency
       BNFC.Backend.Rust.Utilities.Constraint
       BNFC.Backend.Rust.Utilities.Convert

@@ -31,6 +31,7 @@ import Data.Text qualified as T
 
 import BNFC.Backend.Rust.Options
 import BNFC.Backend.Rust.Utilities.Abs
+import BNFC.Backend.Rust.Utilities.Arena
 import BNFC.Backend.Rust.Utilities.Constraint
 import BNFC.Backend.Rust.Utilities.InitStateM
 import BNFC.Backend.Rust.Utilities.LalrAbs
@@ -53,18 +54,6 @@ useFlatAst = asks $ not . noFlatAst . envBackendOpts
 
 mapMAny :: (Monad m, Traversable t) => (a -> m (Bool, b)) -> t a -> m (Bool, t b)
 mapMAny = fmap (any fst &&& fmap snd) `comp2` mapM
-
-lifeTime :: LifeTime
-lifeTime = "'a"
-
-arenaArgName :: Ident
-arenaArgName = Ident "arena"
-
-arenaArgType :: Type
-arenaArgType = Borrow (Exact $ Ident "bumpalo::Bump") $ Just lifeTime
-
-arenaArg :: FunctionArg
-arenaArg = arg arenaArgName arenaArgType
 
 class Convert a b where
   convert :: RustConstraint c => a -> InitStateM c b
@@ -102,13 +91,10 @@ instance Convert BaseCat Type where
     TokenCat t -> return $ AbsType (Ident $ toText t)
     BaseCat c -> return $ AbsType (Ident $ toText c)
 
--- BaseCat c -> return $ AbsType (Ident $ toText c) []
--- BaseCat c -> AbsType (Ident $ toText c) . bool [] [LifeTime $ lifeTimeParam lifeTime] <$> useFlatAst
 instance Convert (Cat' BaseCat) Type where
   convert = \case
     Cat b -> convert b
     ListCat c -> Vec <$> convert c
-    -- CoerceCat c _ -> AbsType (Ident $ toText c) . bool [] [LifeTime $ lifeTimeParam lifeTime] <$> useFlatAst
     CoerceCat c _ -> return $ AbsType (Ident $ toText c)
 
 instance Convert String1 Ident where
@@ -141,19 +127,16 @@ instance Convert Exp (Text, Bool) where
   convert = \case
     a@(App LCons _ _) -> bimap vecMacro or . unzip <$> convertListExp a
     App l _ es -> do
-      (args, allocArgs) <- unzip <$> mapM convert es
+      (args, argsUsesAlloc) <- unzip <$> mapM convert es
       (fn, useAlloc) <- convertLabel l
-      return
-        ( T.append fn . T.parens . T.uncsvs $ consIf useAlloc (toText arenaArgName) args
-        , useAlloc || or allocArgs
-        )
+      let app = T.append fn . T.parens . T.uncsvs $ consIf useAlloc (toText arenaArgName) args
+      return (app, useAlloc || or argsUsesAlloc)
     Var x -> return . (,False) . toText $ paramName x
     LitInteger n -> return . (,False) $ toText n
     LitDouble d -> return . (,False) $ toText d
     LitChar c -> return . (,False) . T.enclose "'" $ toText c
     LitString s -> return . (,False) . T.enclose "\"" $ toText s
    where
-    vecMacro = T.encircle "::std::vec![" "]" . T.intercalate ", "
     convertLabel = \case
       LId l -> do
         let variant = toText l
@@ -224,21 +207,21 @@ instance Convert (Ident, (LabelName, [Cat])) FunctionDef where
     flattened (typeIdent, (label, cats)) = do
       varN :: Ident <- convert label
       types <- mapM convert cats
-      let names = Ident . (T.append "x") . toText <$> [1 :: Int ..]
+      let names = Ident . T.append "x" . toText <$> [1 :: Int ..]
           argsMut = zipWith (Arg True) names types
-          consName = Ident $ "new" <> unescape (toText varN)
-          f (xs, useAlloc) (argIdent, argType) =
+          newFnIdent = Ident $ "new" <> unescape (toText varN)
+          mapNewFnArg (args, usesAlloc) (argIdent, argType) =
             case argType of
-              AbsType _ -> (xs <> [T.concat [toText arenaArgName, ".alloc(", toText argIdent, ")"]], True)
-              Vec _ -> (xs <> [T.concat ["{", toText argIdent, ".reverse(); ", toText argIdent, "}"]], useAlloc)
-              _ -> (xs <> [toText argIdent], useAlloc)
-          (constrs, useAlloc) = foldl f ([], False) $ zip names types
-          app = T.nonNullMap T.parens $ T.uncsvs constrs
+              AbsType _ -> (args <> [arenaAllocCall $ toText argIdent], True)
+              Vec _ -> (args <> [T.concat ["{", toText argIdent, ".reverse(); ", toText argIdent, "}"]], usesAlloc)
+              _ -> (args <> [toText argIdent], usesAlloc)
+          (newFnArgs, useAlloc) = foldl mapNewFnArg ([], False) $ zip names types
+          app = T.nonNullMap T.parens $ T.uncsvs newFnArgs
           body = [i|#{toText typeIdent}::#{toText varN}#{app}|]
       when useAlloc $ setUsesAlloc varN
       return
         $ FnDef
-          { fnIdent = consName
+          { fnIdent = newFnIdent
           , fnArgs = consIf useAlloc arenaArg argsMut
           , fnRet = AbsType typeIdent
           , fnBody = [body]
@@ -249,18 +232,18 @@ instance Convert (Ident, (LabelName, [Cat])) FunctionDef where
       fields <- mapM convert cats
       let names = Ident . (T.append "x") . toText <$> [1 :: Int ..]
           argsMut = zipWith (Arg True) names fields
-          consName = Ident $ "new" <> unescape (toText varN)
-          constrs =
+          newFnIdent = Ident $ "new" <> unescape (toText varN)
+          newFnArgs =
             zip names fields <&> \(argIdent, argType) ->
               case argType of
                 AbsType _ -> T.concat [boxNew, "(", toText argIdent, ")"]
                 Vec _ -> T.concat ["{", toText argIdent, ".reverse(); ", toText argIdent, "}"]
                 _ -> toText argIdent
-          app = T.nonNullMap T.parens $ T.uncsvs constrs
+          app = T.nonNullMap T.parens $ T.uncsvs newFnArgs
           body = [i|#{toText typeIdent}::#{toText varN}#{app}|]
       return
         $ FnDef
-          { fnIdent = consName
+          { fnIdent = newFnIdent
           , fnArgs = argsMut
           , fnRet = AbsType typeIdent
           , fnBody = [body]
@@ -282,7 +265,7 @@ instance Convert Cat (Set GenericParam, Maybe Ident, Field) where
     isFlat <- useFlatAst
     t <-
       convert c <&> \case
-        t@AbsType {} -> if isFlat then Borrow t (Just lifeTime) else Box t
+        t@AbsType {} -> if isFlat then Borrow t (Just arenaLifeTime) else Box t
         t -> t
     let (generics, ident) = typeInfo t
     return
@@ -678,19 +661,12 @@ instance Convert CF.ASTRulesAP [ImplForBlock] where
   convert m = mapM convert nicely
    where
     nicely :: [(CF.Type, [LBNFClause])]
-    nicely = map (mapSnd (mapMaybe flatten)) unmapped
+    nicely = mapSnd (mapMaybe flatten) <$> unmapped
     flatten :: (CF.Label, ([CF.Type], (Integer, WithPosition CF.ARHS))) -> Maybe LBNFClause
     flatten (LId l, (ts, (i, wp))) = Just (LId l, ts, i, wpThing wp)
     flatten _ = Nothing
     unmapped :: [(CF.Type, [(CF.Label, ([CF.Type], (Integer, WithPosition CF.ARHS)))])]
-    unmapped = Map.toList (Map.map Map.toList m)
-
--- nicely :: [(CF.Type, [LBNFClause])]
--- nicely = map (mapSnd (map flatten)) unmapped
--- flatten :: (CF.Label, ([CF.Type], (Integer, WithPosition CF.ARHS))) -> LBNFClause
--- flatten (l, (ts, (i, wp))) = (l, ts, i, wpThing wp)
--- unmapped :: [(CF.Type, [(CF.Label, ([CF.Type], (Integer, WithPosition CF.ARHS)))])]
--- unmapped = Map.toList (Map.map Map.toList m)
+    unmapped = Map.toList $ Map.map Map.toList m
 
 type LBNFClause = (CF.Label, [CF.Type], Integer, CF.ARHS)
 

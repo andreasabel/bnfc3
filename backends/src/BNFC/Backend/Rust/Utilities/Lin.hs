@@ -24,6 +24,7 @@ import Data.Text qualified as T
 
 import BNFC.Backend.Rust.State
 import BNFC.Backend.Rust.Utilities.Abs
+import BNFC.Backend.Rust.Utilities.Arena
 import BNFC.Backend.Rust.Utilities.Constraint
 import BNFC.Backend.Rust.Utilities.Dependency
 import BNFC.Backend.Rust.Utilities.LalrAbs
@@ -409,7 +410,7 @@ instance Linearize Clause where
   lin Clause {clauseLhs, callRhs, rhsExtras} = do
     let noArgs = all isNonCapture clauseLhs
     let allArgs = all (not . isNonCapture) clauseLhs
-    let args = if noArgs then "" else ("<>" :: Text)
+    let args :: Text = if noArgs then "" else "<>"
     lhs <- T.unwords <$> mapM (lin . (allArgs,)) clauseLhs
     useArena <- case callRhs of
       RhsNewFn _ (Just ident) -> getUsesAlloc ident
@@ -464,15 +465,11 @@ instance Linearize ParserBinding where
 instance Linearize Lalrpop where
   lin Lalrpop {lalrImports, lalrVars, lalrCategories, lalrParserBinding} = do
     useArena <- gets rustUsesAlloc <&> not . Set.null
-    vars <- forM lalrVars $ \(ident, ty) ->
-      liftLin2 (T.separate ":") ident ty
-    -- do
-    -- i <- lin ident
-    -- t <- lin ty
-    -- return $ T.concat [i, ": ", t]
-    let imports = T.unlines $ consIf useArena "use bumpalo;" lalrImports
-        args = consIf useArena "arena: &'a bumpalo::Bump" vars
-        lifTime = if useArena then "<'a>" else ""
+    vars <- forM lalrVars . uncurry . liftLin2 $ T.separate ":"
+    aArg <- lin arenaArg
+    generics <- lin arenaGenerics
+    let imports = T.unlines $ consIf useArena arenaImport lalrImports
+        args = consIf useArena aArg vars
         gArgs = T.parens <$?> T.uncsvs args
     cats <- linP lalrCategories
     bind <- lin lalrParserBinding
@@ -480,7 +477,7 @@ instance Linearize Lalrpop where
     return
       . T.unparagraphs
       $ [ imports
-        , T.concat ["grammar", lifTime, gArgs, ";"]
+        , T.concat ["grammar", generics, gArgs, ";"]
         , cats
         , bind
         ]

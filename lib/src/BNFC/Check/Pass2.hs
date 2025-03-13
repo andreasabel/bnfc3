@@ -282,16 +282,16 @@ checkListLabelForUniformity (WithPosition p l) c cs = atPosition p $ do
 addSig :: LabelName -> WithPosition FunType -> M ()
 addSig f pt@(WithPosition _ t) = do
   use lbnfSignature
-    >>= ( Map.lookup f >.> \case
-            -- If not present yet, add to signature.
-            Nothing ->
-              modifying lbnfSignature $ Map.insert f pt
-            -- If present with a different type, complain about duplicate definition.
-            -- Tolerate duplicate labels with same type, e.g.
-            -- @op@ in @test/check/examples/DefinedRules.cf@.
-            Just (WithPosition p t') ->
-              unless (t == t') $ deferredError $ DuplicateLabel f p
-        )
+    >>= Map.lookup f
+    >.> \case
+      -- If not present yet, add to signature.
+      Nothing ->
+        modifying lbnfSignature $ Map.insert f pt
+      -- If present with a different type, complain about duplicate definition.
+      -- Tolerate duplicate labels with same type, e.g.
+      -- @op@ in @test/check/examples/DefinedRules.cf@.
+      Just (WithPosition p t') ->
+        unless (t == t') $ deferredError $ DuplicateLabel f p
 
 checkRHS :: A.RHS -> M ARHS
 checkRHS (A.RHS _ items0) = fmap wpThing . catMaybes <$> mapM checkItem items0
@@ -326,15 +326,15 @@ addRule p origin parseable cat l items = atPosition p $ do
   case l of
     LId x ->
       view stDefinedCats
-        >>= ( Map.lookup (Cat x) >.> \case
-                Just (WithPosition p1 _) -> warn $ LabelClashesWithCategory x p1
-                Nothing -> do
-                  view stUsedCats
-                    >>= ( Map.lookup (Cat x) >.> \case
-                            Just (WithPosition p2 _ :| _) -> warn $ LabelClashesWithCategory x p2
-                            Nothing -> return ()
-                        )
-            )
+        >>= Map.lookup (Cat x)
+        >.> \case
+          Just (WithPosition p1 _) -> warn $ LabelClashesWithCategory x p1
+          Nothing -> do
+            view stUsedCats
+              >>= Map.lookup (Cat x)
+              >.> \case
+                Just (WithPosition p2 _ :| _) -> warn $ LabelClashesWithCategory x p2
+                Nothing -> return ()
     _ -> return ()
 
   -- Add AST flavor of rule.
@@ -363,18 +363,18 @@ addRule p origin parseable cat l items = atPosition p $ do
     -- Add Parser rule of flavor.
     -- If the same RHS already exist, raise an error and skip this rule for the parser.
     use lbnfParserRules
-      >>= ( lookupRHS cat rhs >.> \case
-              Just (WithPosition p' _) -> deferredError $ DuplicateRHS p'
-              Nothing -> do
-                modifying lbnfParserRules
-                  $ Map.insertWith (Map.unionWith $ panic panicRHS) cat
-                  $ Map.singleton rhs
-                  $ WithPosition p
-                  $ RuleLabel
-                    { ruleOrigin = origin
-                    , ruleLabel = l
-                    }
-          )
+      >>= lookupRHS cat rhs
+      >.> \case
+        Just (WithPosition p' _) -> deferredError $ DuplicateRHS p'
+        Nothing -> do
+          modifying lbnfParserRules
+            $ Map.insertWith (Map.unionWith $ panic panicRHS) cat
+            $ Map.singleton rhs
+            $ WithPosition p
+            $ RuleLabel
+              { ruleOrigin = origin
+              , ruleLabel = l
+              }
  where
   panicRHS = "this RHS cannot exist in the map since we just looked it up"
 
@@ -510,23 +510,23 @@ addLayoutKeyword we others p s = atPosition p $ do
       -- Check that keyword isn't amoung the @others@.
       -- If it is there, ignore it with a recoverable error.
       use others
-        >>= ( Map.lookup kw >.> \case
-                Just pold -> deferredError $ ConflictingUsesOfLayoutKeyword kw pold
-                Nothing ->
-                  -- Check that keyword is defined in the grammar, otherwise ignore.
-                  use lbnfKeywords
-                    >>= ( Map.lookup kw >.> \case
-                            Nothing -> warn $ UndefinedLayoutKeyword kw
-                            Just {} ->
-                              -- Check that keyword isn't defined as layout yet.
-                              use we
-                                >>= ( Map.lookup kw >.> \case
-                                        Just pold -> warn $ DuplicateLayoutKeyword kw pold
-                                        -- Store layout keyword
-                                        Nothing -> modifying we $ Map.insert kw p
-                                    )
-                        )
-            )
+        >>= Map.lookup kw
+        >.> \case
+          Just pold -> deferredError $ ConflictingUsesOfLayoutKeyword kw pold
+          Nothing ->
+            -- Check that keyword is defined in the grammar, otherwise ignore.
+            use lbnfKeywords
+              >>= Map.lookup kw
+              >.> \case
+                Nothing -> warn $ UndefinedLayoutKeyword kw
+                Just {} ->
+                  -- Check that keyword isn't defined as layout yet.
+                  use we
+                    >>= Map.lookup kw
+                    >.> \case
+                      Just pold -> warn $ DuplicateLayoutKeyword kw pold
+                      -- Store layout keyword
+                      Nothing -> modifying we $ Map.insert kw p
 
 -- | Add line comment delimiter, unless empty.
 addLineComment :: Position -> String -> M ()

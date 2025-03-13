@@ -2,7 +2,7 @@ module BNFC.Backend.Rust.Utilities.StdLib where
 
 import BNFC.Utils.Text
 import Data.Text
-import Prelude ((.), (<>))
+import Prelude ((.))
 
 strType :: Text
 strType = "::std::string::String"
@@ -17,16 +17,19 @@ vecNil :: Text
 vecNil = "::std::vec::Vec::new"
 
 vecCons :: Text
-vecCons = "(|x, mut y| {::std::vec::Vec::insert(&mut y, 0, x); y})"
+vecCons = "(|e, mut vec| {::std::vec::Vec::insert(&mut vec, 0, e); vec})"
 
 vecSnoc :: Text
-vecSnoc = "(|x, mut y| {::std::vec::Vec::push(&mut y, x); y})"
+vecSnoc = "(|e, mut vec| {::std::vec::Vec::push(&mut vec, e); vec})"
 
 vecPush :: Text
 vecPush = "::std::vec::Vec::push"
 
 vecSg :: Text
-vecSg = "(|x| ::std::vec![x])"
+vecSg = "(|e| ::std::vec![e])"
+
+vecMacro :: [Text] -> Text
+vecMacro = encircle "::std::vec![" "]" . intercalate ", "
 
 boxNew :: Text
 boxNew = "::std::boxed::Box::new"
@@ -41,4 +44,4 @@ posType :: Text
 posType = "::std::ops::Range<usize>"
 
 strAndPos :: Text
-strAndPos = "(" <> strType <> ", " <> posType <> ")"
+strAndPos = concat ["(", strType, ", ", posType, ")"]

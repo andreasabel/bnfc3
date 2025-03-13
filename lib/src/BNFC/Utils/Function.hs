@@ -79,7 +79,7 @@ third3 g f a b e = f a b (g e)
 (>.>) f g a = g (f a)
 {-# INLINE (>.>) #-}
 
-infixr 1 >.>
+infixl 2 >.>
 
 -- | Converts an uncurried (ternary) function to a curried function
 curry3 :: ((a, b, c) -> d) -> a -> b -> c -> d
