@@ -1,0 +1,6 @@
+-- Jonathan 2025-03-14
+-- Must have either empty or sg
+
+ETerm. Exp ::= Integer ;
+
+cons.  [Exp] ::= Exp [Exp] ;

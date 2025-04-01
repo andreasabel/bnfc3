@@ -1,3 +1,11 @@
+======================================================================
+Warnings:
+/test/check/examples/FstStudio.cf:48:1: Warning: Haskell-style '[]' is deprecated, use 'empty' instead.
+/test/check/examples/FstStudio.cf:49:1: Warning: Haskell-style '(:)' is deprecated, use 'cons' instead.
+/test/check/examples/FstStudio.cf:51:1: Warning: Haskell-style '[]' is deprecated, use 'empty' instead.
+/test/check/examples/FstStudio.cf:52:1: Warning: Haskell-style '(:)' is deprecated, use 'cons' instead.
+/test/check/examples/FstStudio.cf:54:1: Warning: Haskell-style '[]' is deprecated, use 'empty' instead.
+/test/check/examples/FstStudio.cf:55:1: Warning: Haskell-style '(:)' is deprecated, use 'cons' instead.
 ----------------------------------------------------------------------
 No errors
 ======================================================================

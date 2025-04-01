@@ -362,12 +362,14 @@ data Label
   | -- | coercion @_@
     -- List labels, mapped to the list constructors of the target language.
     LWild
-  | -- | empty list @[]@
+  | -- | empty list @empty@/@[]@
     LNil
-  | -- | singleton list @(:[])@ ("robot gorilla")
+  | -- | singleton list @sing@/@(:[])@ ("robot gorilla")
     LSg
-  | -- | list constructor @(:)@
+  | -- | list constructor @cons@/@(:)@
     LCons
+  | -- | flipped list constructor @snoc@/@(flip :)@
+    LSnoc
   deriving (Eq, Ord, Show)
 
 -- * Rule definition

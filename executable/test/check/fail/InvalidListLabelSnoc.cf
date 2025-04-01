@@ -1,0 +1,4 @@
+-- Jonathan 2025-03-13
+-- Can only use snoc with list categories.
+
+snoc.  Foo ::= Integer Foo;

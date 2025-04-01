@@ -33,8 +33,8 @@ data Def' a
   | Token a Identifier (Reg' a)
   | PosToken a Identifier (Reg' a)
   | Entryp a [Cat' a]
-  | Separator a (MinimumSize' a) (Cat' a) String
-  | Terminator a (MinimumSize' a) (Cat' a) String
+  | Separator a (MinimumSize' a) (Assoc' a) (Cat' a) String
+  | Terminator a (MinimumSize' a) (Assoc' a) (Cat' a) String
   | Delimiters a (Cat' a) String String (Separation' a) (MinimumSize' a)
   | Coercions a Identifier Integer
   | Rules a Identifier [RHS' a]
@@ -56,9 +56,13 @@ type Label = Label' BNFC'Position
 data Label' a
   = Id a Identifier
   | Wild a
+  | ListEmptyOld a
+  | ListConsOld a
+  | ListOneOld a
   | ListEmpty a
-  | ListCons a
   | ListOne a
+  | ListCons a
+  | ListSnoc a
   deriving (C.Eq, C.Foldable, C.Functor, C.Ord, C.Read, C.Show, C.Traversable)
 
 type Arg = Arg' BNFC'Position
@@ -90,6 +94,10 @@ data RHS' a = RHS a [Item' a]
 
 type MinimumSize = MinimumSize' BNFC'Position
 data MinimumSize' a = MNonEmpty a | MEmpty a
+  deriving (C.Eq, C.Foldable, C.Functor, C.Ord, C.Read, C.Show, C.Traversable)
+
+type Assoc = Assoc' BNFC'Position
+data Assoc' a = ALeft a | ARight a | AUnspec a
   deriving (C.Eq, C.Foldable, C.Functor, C.Ord, C.Read, C.Show, C.Traversable)
 
 type Reg = Reg' BNFC'Position
@@ -140,8 +148,8 @@ instance HasPosition Def where
     Token p _ _ -> p
     PosToken p _ _ -> p
     Entryp p _ -> p
-    Separator p _ _ _ -> p
-    Terminator p _ _ _ -> p
+    Separator p _ _ _ _ -> p
+    Terminator p _ _ _ _ -> p
     Delimiters p _ _ _ _ _ -> p
     Coercions p _ _ -> p
     Rules p _ _ -> p
@@ -164,9 +172,13 @@ instance HasPosition Label where
   hasPosition = \case
     Id p _ -> p
     Wild p -> p
+    ListEmptyOld p -> p
+    ListConsOld p -> p
+    ListOneOld p -> p
     ListEmpty p -> p
-    ListCons p -> p
     ListOne p -> p
+    ListCons p -> p
+    ListSnoc p -> p
 
 instance HasPosition Arg where
   hasPosition = \case
@@ -197,6 +209,12 @@ instance HasPosition MinimumSize where
   hasPosition = \case
     MNonEmpty p -> p
     MEmpty p -> p
+
+instance HasPosition Assoc where
+  hasPosition = \case
+    ALeft p -> p
+    ARight p -> p
+    AUnspec p -> p
 
 instance HasPosition Reg where
   hasPosition = \case

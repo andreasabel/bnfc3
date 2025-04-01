@@ -196,10 +196,16 @@ instance Print (BNFC.Abs.Def' a) where
         0
         (concatD [doc (showString "position"), doc (showString "token"), prt 0 identifier, prt 0 reg])
     BNFC.Abs.Entryp _ cats -> prPrec i 0 (concatD [doc (showString "entrypoints"), prt 0 cats])
-    BNFC.Abs.Separator _ minimumsize cat str ->
-      prPrec i 0 (concatD [doc (showString "separator"), prt 0 minimumsize, prt 0 cat, printString str])
-    BNFC.Abs.Terminator _ minimumsize cat str ->
-      prPrec i 0 (concatD [doc (showString "terminator"), prt 0 minimumsize, prt 0 cat, printString str])
+    BNFC.Abs.Separator _ minimumsize assoc cat str ->
+      prPrec
+        i
+        0
+        (concatD [doc (showString "separator"), prt 0 minimumsize, prt 0 assoc, prt 0 cat, printString str])
+    BNFC.Abs.Terminator _ minimumsize assoc cat str ->
+      prPrec
+        i
+        0
+        (concatD [doc (showString "terminator"), prt 0 minimumsize, prt 0 assoc, prt 0 cat, printString str])
     BNFC.Abs.Delimiters _ cat str1 str2 separation minimumsize ->
       prPrec
         i
@@ -251,9 +257,9 @@ instance Print (BNFC.Abs.Label' a) where
   prt i = \case
     BNFC.Abs.Id _ identifier -> prPrec i 0 (concatD [prt 0 identifier])
     BNFC.Abs.Wild _ -> prPrec i 0 (concatD [doc (showString "_")])
-    BNFC.Abs.ListEmpty _ -> prPrec i 0 (concatD [doc (showString "["), doc (showString "]")])
-    BNFC.Abs.ListCons _ -> prPrec i 0 (concatD [doc (showString "("), doc (showString ":"), doc (showString ")")])
-    BNFC.Abs.ListOne _ ->
+    BNFC.Abs.ListEmptyOld _ -> prPrec i 0 (concatD [doc (showString "["), doc (showString "]")])
+    BNFC.Abs.ListConsOld _ -> prPrec i 0 (concatD [doc (showString "("), doc (showString ":"), doc (showString ")")])
+    BNFC.Abs.ListOneOld _ ->
       prPrec
         i
         0
@@ -265,6 +271,10 @@ instance Print (BNFC.Abs.Label' a) where
             , doc (showString ")")
             ]
         )
+    BNFC.Abs.ListEmpty _ -> prPrec i 0 (concatD [doc (showString "empty")])
+    BNFC.Abs.ListOne _ -> prPrec i 0 (concatD [doc (showString "sing")])
+    BNFC.Abs.ListCons _ -> prPrec i 0 (concatD [doc (showString "cons")])
+    BNFC.Abs.ListSnoc _ -> prPrec i 0 (concatD [doc (showString "snoc")])
 
 instance Print (BNFC.Abs.Arg' a) where
   prt i = \case
@@ -316,6 +326,12 @@ instance Print (BNFC.Abs.MinimumSize' a) where
   prt i = \case
     BNFC.Abs.MNonEmpty _ -> prPrec i 0 (concatD [doc (showString "nonempty")])
     BNFC.Abs.MEmpty _ -> prPrec i 0 (concatD [])
+
+instance Print (BNFC.Abs.Assoc' a) where
+  prt i = \case
+    BNFC.Abs.ALeft _ -> prPrec i 0 (concatD [doc (showString "left")])
+    BNFC.Abs.ARight _ -> prPrec i 0 (concatD [doc (showString "right")])
+    BNFC.Abs.AUnspec _ -> prPrec i 0 (concatD [])
 
 instance Print (BNFC.Abs.Reg' a) where
   prt i = \case

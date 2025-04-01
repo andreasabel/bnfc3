@@ -1,4 +1,7 @@
 ======================================================================
+Warnings:
+/test/check/fail/InvalidListLabelSg.cf:4:1: Warning: Haskell-style '(:[])' is deprecated, use 'sing' instead.
+======================================================================
 Errors:
 /test/check/fail/InvalidListLabelSg.cf:4:1: Error: A list label cannot be used for ordinary categories like 'Foo'.
 ======================================================================

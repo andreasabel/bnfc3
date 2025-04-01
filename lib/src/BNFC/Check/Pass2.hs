@@ -14,6 +14,7 @@ import BNFC.CF
 import BNFC.Check.Expressions
 import BNFC.Check.Messages
 import BNFC.Check.Monad
+import BNFC.Check.Options
 import BNFC.Check.Pass1
   ( Pass1 (..)
   , parseCat
@@ -127,6 +128,7 @@ checkGrammar :: A.Grammar -> M ()
 checkGrammar (A.Grammar _ defs) = do
   mapM_ checkDef defs
   checkEntryPoints
+  checkListCstrs
   -- Check @define@ pragmas in 3rd pass, so that we have their type signatures already.
   forM_ defs $ \case
     A.Function (Just p) x args exp -> checkDefine (toPosition p) x args exp
@@ -153,6 +155,26 @@ checkEntryPoints = do
   f x cat = Map.foldl (\y (WithPosition pos _) -> y `min` WithPosition pos cat) x
   dummyCat = Cat $ BaseCat "Internal error in checkEntryPoints: no non-terminals"
 
+-- | Check that no list category has both cons and snoc constructors
+checkListCstrs :: M ()
+checkListCstrs = do
+  rules <- use lbnfASTRules <&> Map.toList
+  mapM_ (uncurry checkListCat) rules
+ where
+  checkListCat :: Cat -> Map Label (WithPosition a) -> M ()
+  checkListCat c@(ListCat _) labels = do
+    let cons = Map.lookup LCons labels
+    let snoc = Map.lookup LSnoc labels
+    let sing = Map.lookup LSg labels
+    let nil = Map.lookup LNil labels
+    case (cons, snoc) of
+      (Just p, Just _) -> atPosition (wpPos p) . deferredError . BothConsAndSnoc $ c
+      _ -> return ()
+    case (sing, nil) of
+      (Nothing, Nothing) -> deferredError . NonTerminatingList $ c
+      _ -> return ()
+  checkListCat _ _ = return ()
+
 checkDef :: A.Def -> M ()
 checkDef def =
   case def of
@@ -160,8 +182,8 @@ checkDef def =
     A.Internal (Just p) l cat rhs -> checkRule (toPosition p) Internal l cat rhs
     A.Token (Just p) x re -> addTokenDef (toPosition p) x NoPositionToken re
     A.PosToken (Just p) x re -> addTokenDef (toPosition p) x PositionToken re
-    A.Separator (Just p) nonempty cat s -> checkList (toPosition p) nonempty cat (Separator s)
-    A.Terminator (Just p) nonempty cat s -> checkList (toPosition p) nonempty cat (Terminator s)
+    A.Separator (Just p) nonempty assoc cat s -> checkList (toPosition p) nonempty assoc cat (Separator s)
+    A.Terminator (Just p) nonempty assoc cat s -> checkList (toPosition p) nonempty assoc cat (Terminator s)
     A.Delimiters (Just _) _ _ _ _ _ -> panic "Delimiters should have been filtered in Pass1"
     A.Coercions (Just p) x n -> checkCoercions (toPosition p) x n
     A.Rules (Just p) x rhss -> checkRules (toPosition p) x rhss
@@ -197,17 +219,22 @@ checkCat c =
   p = maybe panicPositionNothing toPosition $ hasPosition c
 
 -- | Convert a LBNF label into internal representation.
-parseLabel :: A.Label -> WithPosition Label
+parseLabel :: A.Label -> M (WithPosition Label)
 parseLabel l0 = case l0 of
   A.Id _ (A.Identifier (_, x)) ->
-    WithPosition p
-      $ labelFromIdentifier
-      $ fromMaybe panicEmptyIdentifier
+    pure
+      . WithPosition p
+      . labelFromIdentifier
+      . fromMaybe panicEmptyIdentifier
       $ nonEmpty x
-  A.Wild _ -> WithPosition p LWild
-  A.ListEmpty _ -> WithPosition p LNil
-  A.ListCons _ -> WithPosition p LCons
-  A.ListOne _ -> WithPosition p LSg
+  A.Wild _ -> pure . WithPosition p $ LWild
+  A.ListEmptyOld _ -> warn DeprecatedNil >> pure (WithPosition p LNil)
+  A.ListConsOld _ -> warn DeprecatedCons >> pure (WithPosition p LCons)
+  A.ListOneOld _ -> warn DeprecatedSg >> pure (WithPosition p LSg)
+  A.ListEmpty _ -> pure . WithPosition p $ LNil
+  A.ListCons _ -> pure . WithPosition p $ LCons
+  A.ListSnoc _ -> pure . WithPosition p $ LSnoc
+  A.ListOne _ -> pure . WithPosition p $ LSg
  where
   p = maybe panicPositionNothing toPosition $ hasPosition l0
 
@@ -226,7 +253,7 @@ checkItem = \case
 --   (2) coercions are have identity type, and
 --   (3) list constructors have their respective types.
 --
---   Flags recoverable error and returns 'False" if label has problems.
+--   Flags recoverable error and returns 'False' if label has problems.
 checkLabel :: WithPosition Label -> FunType -> M Bool
 checkLabel (WithPosition p l) ft@(FunType t ts) = atPosition p $ do
   case l of
@@ -235,6 +262,7 @@ checkLabel (WithPosition p l) ft@(FunType t ts) = atPosition p $ do
     LWild -> errorUnless (ts == [t]) $ InvalidLabelWild ft
     LNil -> elemType $ \_ -> errorUnless (null ts) $ InvalidLabelNil ft
     LCons -> elemType $ \s -> errorUnless (ts == [s, t]) $ InvalidLabelCons ft
+    LSnoc -> elemType $ \s -> errorUnless (ts == [t, s]) $ InvalidLabelSnoc ft
     LSg -> elemType $ \s -> errorUnless (ts == [s]) $ InvalidLabelSg ft
  where
   elemType :: (Type -> M Bool) -> M Bool
@@ -265,6 +293,7 @@ checkListLabelForUniformity
 checkListLabelForUniformity (WithPosition p l) c cs = atPosition p $ do
   case l of
     LCons -> tr $ elemCat $ \b -> unless (cs == [b, c]) $ warning b
+    LSnoc -> tr $ elemCat $ \b -> unless (cs == [c, b]) $ warning b
     LSg -> tr $ elemCat $ \b -> unless (cs == [b]) $ warning b
     _ -> return ()
  where
@@ -303,7 +332,7 @@ trimRHS = mapMaybe . traverse $ parseKeyword . toList
 checkRule :: Position -> Parseable -> A.Label -> A.Cat -> A.RHS -> M ()
 checkRule p parseable l0 cat0 rhs0 = do
   -- Convert rule to internal format.
-  let l = parseLabel l0
+  l <- atPosition (hasPosition l0) $ parseLabel l0
   WithPosition _ cat <- checkCat cat0
   items <- checkRHS rhs0
 
@@ -342,8 +371,10 @@ addRule p origin parseable cat l items = atPosition p $ do
   -- (See 'DuplicateLabel'.)
   -- However, in case the user uses @--force@, we should keep the existing entry
   -- and ignore the new entry.
+  keepFirst <- asks (coKeepFirstCollision . _stCheckOpts)
+  let keep = curry $ bool snd fst keepFirst
   modifying lbnfASTRules
-    $ Map.insertWith (Map.unionWith (\_new old -> old)) cat
+    $ Map.insertWith (Map.unionWith keep) cat
     $ Map.singleton l
     $ WithPosition p
     $ ARuleRHS
@@ -388,9 +419,10 @@ addRule p origin parseable cat l items = atPosition p $ do
 --     }
 
 -- | Add rules from list pragma.
-checkList :: Position -> A.MinimumSize -> A.Cat -> Separator' String -> M ()
-checkList p size cat0 sep0 = atPosition p $ do
+checkList :: Position -> A.MinimumSize -> A.Assoc -> A.Cat -> Separator' String -> M ()
+checkList p size assoc cat0 sep0 = atPosition p $ do
   WithPosition _ cat <- checkCat cat0
+  defaultRightAssoc <- asks (coListPragmasDefaultRight . _stCheckOpts)
   let list = ListCat cat
       -- @asep@ is the separator including whitespace (Nothing for "")
       asep = parseASeparator sep0
@@ -399,6 +431,16 @@ checkList p size cat0 sep0 = atPosition p $ do
       -- Only one of these two is not null:
       term = [Terminal s | Terminator s <- maybeToList asep]
       tsep = [Terminal s | Separator s <- maybeToList asep]
+
+      rightAssoc = case assoc of
+        A.ARight _ -> True
+        A.AUnspec _ -> defaultRightAssoc
+        A.ALeft _ -> False
+      recurse =
+        if rightAssoc
+          then
+            [(LCons, concat [[NTerminal cat], tsep, term, [NTerminal list]])]
+          else [(LSnoc, concat [[NTerminal list], tsep, term, [NTerminal cat]])]
       arules =
         concat
           [ [(LNil, []) | mayEmpty]
@@ -406,7 +448,7 @@ checkList p size cat0 sep0 = atPosition p $ do
             -- or its is @separator@ which isn't just whitespace,
             -- then we need an extra rule for the singleton list (that may have a terminator):
             [(LSg, NTerminal cat : term) | not mayEmpty || isSep sep]
-          , [(LCons, concat [[NTerminal cat], tsep, term, [NTerminal list]])]
+          , recurse
           ]
   mapM_ (uncurry $ addRule p FromList Parseable list) arules
  where

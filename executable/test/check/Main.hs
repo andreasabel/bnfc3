@@ -91,6 +91,7 @@ failChecks =
     $ [ "delimiters"
       , "MixingListAndOrdinary"
       , "MixingTokenAndRules"
+      , "BothConsAndSnoc"
       , "BothSeparatorAndTerminator"
       , "EmptyGrammar"
       , "EmptyToken"
@@ -110,11 +111,14 @@ failChecks =
       , "InvalidListDef"
       , "InvalidListLabelNil"
       , "InvalidListLabelCons"
+      , "InvalidListLabelSnoc"
       , "InvalidListLabelSg"
       , "InvalidLabelNil"
       , "InvalidLabelCons"
+      , "InvalidLabelSnoc"
       , "InvalidLabelSg"
       , "InvalidLabelWild"
+      , "NonTerminatingList"
       ]
     ++ map
       ("define" </>)

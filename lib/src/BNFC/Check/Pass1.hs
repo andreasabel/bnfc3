@@ -27,6 +27,7 @@ import BNFC.Abs qualified as A
 import BNFC.CF
 import BNFC.Check.Messages
 import BNFC.Check.Monad
+import BNFC.Check.Options
 import BNFC.Prelude
 import BNFC.Types.Position
 
@@ -39,6 +40,7 @@ data Pass1 = Pass1
   --   Occurrences in @internal@ rules will be labeled 'Internal'.
   , _stKeywords :: Map Keyword (List1 Position)
   -- ^ The keywords used in the grammar.
+  , _stCheckOpts :: CheckOptions
   }
   deriving Show
 
@@ -69,13 +71,14 @@ data RuleKind
 makeLenses ''Pass1
 
 -- | Entry point for pass 1.
-checkLBNF :: A.Grammar -> Check (A.Grammar, Pass1)
-checkLBNF grammar =
+checkLBNF :: CheckOptions -> A.Grammar -> Check (A.Grammar, Pass1)
+checkLBNF checkOpts grammar =
   runStateT (checkGrammar grammar)
     $ Pass1
       { _stDefinedCats = mempty
       , _stUsedCats = mempty
       , _stKeywords = mempty
+      , _stCheckOpts = checkOpts
       }
 
 -- * Pass 1 checker
@@ -102,8 +105,8 @@ checkDef def =
         addCat p (ruleKind $ ROrdinary Internal) cat
     A.Token (Just p) x _ -> addCat p (KToken NoPositionToken) $ identifierToCat x
     A.PosToken (Just p) x _ -> addCat p (KToken PositionToken) $ identifierToCat x
-    A.Separator (Just p) _ cat s -> may (useCats cat >> addKeywords (p, s)) =<< addListCat p cat
-    A.Terminator (Just p) _ cat s -> may (useCats cat >> addKeywords (p, s)) =<< addListCat p cat
+    A.Separator (Just p) _ _ cat s -> may (useCats cat >> addKeywords (p, s)) =<< addListCat p cat
+    A.Terminator (Just p) _ _ cat s -> may (useCats cat >> addKeywords (p, s)) =<< addListCat p cat
     A.Delimiters (Just p) _ _ _ _ _ -> failure p DelimitersNotSupported
     A.Coercions (Just p) x n -> may (addKeywords [(p, "(" :: String), (p, ")")]) =<< addCoercions p x n
     A.Rules (Just p) x rhs ->
@@ -122,8 +125,8 @@ checkDef def =
     A.Internal Nothing _ _ _ -> panic panicStr
     A.Token Nothing _ _ -> panic panicStr
     A.PosToken Nothing _ _ -> panic panicStr
-    A.Separator Nothing _ _ _ -> panic panicStr
-    A.Terminator Nothing _ _ _ -> panic panicStr
+    A.Separator Nothing _ _ _ _ -> panic panicStr
+    A.Terminator Nothing _ _ _ _ -> panic panicStr
     A.Delimiters Nothing _ _ _ _ _ -> panic panicStr
     A.Coercions Nothing _ _ -> panic panicStr
     A.Rules Nothing _ _ -> panic panicStr

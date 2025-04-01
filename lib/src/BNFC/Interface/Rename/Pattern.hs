@@ -45,6 +45,8 @@ optimizePattern (Inverse i) = case optimizePattern i of
   (Inverse x) -> optimizePattern x
   x -> Inverse x
 optimizePattern (Intersection lhs rhs) = case (optimizePattern lhs, optimizePattern rhs) of
+  (Always, p) -> p
+  (p, Always) -> p
   -- Distribute intersection over union
   (Union a b, c) -> optimizePattern (Union (Intersection a c) (Intersection b c))
   (a, Union b c) -> optimizePattern (Union (Intersection a b) (Intersection a c))
@@ -52,6 +54,8 @@ optimizePattern (Intersection lhs rhs) = case (optimizePattern lhs, optimizePatt
   (Set a, Set b) -> Set (S.intersection a b)
   (a, b) -> Intersection a b
 optimizePattern (Union lhs rhs) = case (optimizePattern lhs, optimizePattern rhs) of
+  (Always, _) -> Always
+  (_, Always) -> Always
   -- Union sets
   (Set a, Set b) -> Set (S.union a b)
   (a, b) -> Union a b

@@ -1,0 +1,5 @@
+======================================================================
+Errors:
+/test/check/fail/NonTerminatingList.cf: Error: List category '[Exp]' has no 'empty' or 'sing' rule, and cannot terminate.
+======================================================================
+Check failed due to previous errors

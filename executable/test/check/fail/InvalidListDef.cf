@@ -2,9 +2,9 @@
 -- Cannot use list categories with defined labels.
 
 Bar.  Foo ::= "foo";
-cons. [Foo] ::= Foo [Foo];
+mycons. [Foo] ::= Foo [Foo];
 
-define cons x xs = x : xs;
+define mycons x xs = x : xs;
 
 -- BNFC-2 says:
 --   Bad list formation rule:

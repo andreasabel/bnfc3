@@ -1,5 +1,9 @@
 ======================================================================
+Warnings:
+/test/check/fail/InvalidLabelCons.cf:5:1: Warning: Haskell-style '(:)' is deprecated, use 'cons' instead.
+======================================================================
 Errors:
-/test/check/fail/InvalidLabelCons.cf:5:1: Error: List label '(:)' cannot be used for rule of type 'Integer [Foo] -> [Foo]'.
+/test/check/fail/InvalidLabelCons.cf:5:1: Error: List label 'cons' cannot be used for rule of type 'Integer [Foo] -> [Foo]'.
+/test/check/fail/InvalidLabelCons.cf: Error: List category '[Foo]' has no 'empty' or 'sing' rule, and cannot terminate.
 ======================================================================
 Check failed due to previous errors

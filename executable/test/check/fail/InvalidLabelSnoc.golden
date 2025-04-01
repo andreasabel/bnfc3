@@ -1,0 +1,6 @@
+======================================================================
+Errors:
+/test/check/fail/InvalidLabelSnoc.cf:5:1: Error: List label 'snoc' cannot be used for rule of type 'Integer [Foo] -> [Foo]'.
+/test/check/fail/InvalidLabelSnoc.cf: Error: List category '[Foo]' has no 'empty' or 'sing' rule, and cannot terminate.
+======================================================================
+Check failed due to previous errors

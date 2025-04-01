@@ -1,0 +1,5 @@
+======================================================================
+Errors:
+/test/check/fail/InvalidListLabelSnoc.cf:4:1: Error: A list label cannot be used for ordinary categories like 'Foo'.
+======================================================================
+Check failed due to previous errors

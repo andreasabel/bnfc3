@@ -427,6 +427,17 @@ printCase absModule functor (label, (p, arhs)) = case label of
     )
    where
     lcons = parens $ head (printArgs arhs) <> ":" <> head (tail (printArgs arhs))
+  LSnoc ->
+    ( p
+    , "prt"
+        <+> "_"
+        <+> lcons
+        <+> "="
+        <+> "hsep"
+        <+> brackets (hsep (rhsToPrint arhs))
+    )
+   where
+    lcons = parens $ head (printArgs arhs) <> ":" <> head (tail (printArgs arhs))
   LSg ->
     ( p
     , "prt"

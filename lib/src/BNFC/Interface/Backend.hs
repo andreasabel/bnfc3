@@ -21,6 +21,7 @@ module BNFC.Interface.Backend
   , Features (..)
   , FeatureSupport (..)
   , checkFeature
+  , PreferredListExpansion (..)
   ) where
 
 import Options.Applicative (Parser)
@@ -165,6 +166,13 @@ class Backend backend where
   -- | The features this backend supports
   features :: Features b
   features = mempty
+
+  -- | The preferred expansion of @separator@ and @terminator@ pragmas, which is either to left-
+  -- recursive or right-recursive lists. This only applies to pragmas not explicitly specified
+  -- as left- or right-recursive in the grammar. The preferred expansion should either be the one
+  -- that leads to more successful parses, or to the most efficient parsing.
+  preferredListExpansion :: PreferredListExpansion
+  preferredListExpansion = LERight
 
 -- | Runs a Backend by running the 'lexer', 'parser', 'parserTest', 'abstractSyntax', and 'printer'
 -- monads in sequence.
@@ -313,3 +321,13 @@ checkFeature :: FeatureSupport backend -> BackendExec backend Bool
 checkFeature Supported = return True
 checkFeature Unsupported = return False
 checkFeature (Dependent d _) = d
+
+-- | The preferred expansion of @terminator@ and @separator@ pragma
+data PreferredListExpansion
+  = -- | The preferred expansion of @terminator@ and @separator@ pragmas are to right-recursive lists
+    -- (cons, Haskell's @:@)
+    LERight
+  | -- | The preferred expansion of @terminator@ and @separator@ pragmas are to left-recursive lists
+    -- (snoc, the @push@ of imperative languages)
+    LELeft
+  deriving (Enum, Eq, Ord, Read, Show)

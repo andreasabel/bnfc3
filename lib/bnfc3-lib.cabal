@@ -81,6 +81,7 @@ library
       BNFC.Check.Messages.Warning
       BNFC.Check.Messages.Informative
       BNFC.Check.Monad
+      BNFC.Check.Options
       BNFC.Check.Pass1
       BNFC.Check.Pass2
       BNFC.Check.Regex

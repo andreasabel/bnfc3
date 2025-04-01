@@ -32,25 +32,29 @@ IdCat    . Cat ::= Identifier ;
 separator Cat "," ; -- for "entrypoints"
 
 -- Labels
-Id       . Label ::= Identifier          ;  -- AST constructor
-Wild     . Label ::= "_"                 ;  -- No AST constructor (embedding)
-ListEmpty. Label ::= "[" "]"             ;  -- Empty list
-ListCons . Label ::= "(" ":" ")"         ;  -- Cons
-ListOne  . Label ::= "(" ":" "[" "]" ")" ;  -- Singleton list
+Id           . Label ::= Identifier          ;  -- AST constructor
+Wild         . Label ::= "_"                 ;  -- No AST constructor (embedding)
+ListEmptyOld . Label ::= "[" "]"             ;  -- Empty list
+ListConsOld  . Label ::= "(" ":" ")"         ;  -- Cons
+ListOneOld   . Label ::= "(" ":" "[" "]" ")" ;  -- Singleton list
+ListEmpty    . Label ::= "empty"             ;  -- Empty list
+ListOne      . Label ::= "sing"              ;  -- Singleton list
+ListCons     . Label ::= "cons"              ;  -- Cons
+ListSnoc     . Label ::= "snoc"              ;  -- Snoc
 
 -- Pragmas
-Comment  .  Def ::= "comment"  String                     ; -- Line comment
-Comments .  Def ::= "comment"  String String              ; -- Block comment
-Internal .  Def ::= "internal" Label "." Cat "::=" RHS    ; -- No parsing, AST and printing only
-Token.      Def ::=            "token" Identifier Reg     ; -- Lexer token
-PosToken.   Def ::= "position" "token" Identifier Reg     ; -- Lexer token with position info
-Entryp.     Def ::= "entrypoints" [Cat]                   ; -- Names of parsers
-Separator.  Def ::= "separator"   MinimumSize Cat String  ; -- List
-Terminator. Def ::= "terminator"  MinimumSize Cat String  ; -- List
-Delimiters. Def ::= "delimiters"  Cat String String Separation MinimumSize;
-Coercions.  Def ::= "coercions"   Identifier Integer      ; -- Embeddings and parenthesized exprs.
-Rules.      Def ::= "rules"       Identifier "::=" [RHS]  ; -- Automatically generated lables (e.g. enums)
-Function.   Def ::= "define"      Identifier [Arg] "=" Exp;
+Comment  .  Def ::= "comment"  String                           ; -- Line comment
+Comments .  Def ::= "comment"  String String                    ; -- Block comment
+Internal .  Def ::= "internal" Label "." Cat "::=" RHS          ; -- No parsing, AST and printing only
+Token.      Def ::=            "token" Identifier Reg           ; -- Lexer token
+PosToken.   Def ::= "position" "token" Identifier Reg           ; -- Lexer token with position info
+Entryp.     Def ::= "entrypoints" [Cat]                         ; -- Names of parsers
+Separator.  Def ::= "separator"   MinimumSize Assoc Cat String  ; -- List
+Terminator. Def ::= "terminator"  MinimumSize Assoc Cat String  ; -- List
+Delimiters. Def ::= "delimiters"  Cat String String Separation MinimumSize ;
+Coercions.  Def ::= "coercions"   Identifier Integer            ; -- Embeddings and parenthesized exprs.
+Rules.      Def ::= "rules"       Identifier "::=" [RHS]        ; -- Automatically generated lables (e.g. enums)
+Function.   Def ::= "define"      Identifier [Arg] "=" Exp      ;
 
 Arg.        Arg ::= Identifier ;
 separator   Arg "" ;
@@ -88,6 +92,11 @@ separator nonempty RHS "|" ;
 -- List size condition
 MNonEmpty.  MinimumSize ::= "nonempty" ;
 MEmpty.     MinimumSize ::=  ;
+
+-- List associativity selection
+ALeft.    Assoc ::= "left" ;
+ARight.   Assoc ::= "right" ;
+AUnspec.  Assoc ::= ;
 
 -- Regular expressions
 

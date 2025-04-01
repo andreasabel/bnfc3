@@ -1,3 +1,11 @@
+======================================================================
+Warnings:
+/test/check/examples/LBNF.cf:10:1: Warning: Haskell-style '[]' is deprecated, use 'empty' instead.
+/test/check/examples/LBNF.cf:11:1: Warning: Haskell-style '(:)' is deprecated, use 'cons' instead.
+/test/check/examples/LBNF.cf:13:1: Warning: Haskell-style '[]' is deprecated, use 'empty' instead.
+/test/check/examples/LBNF.cf:14:1: Warning: Haskell-style '(:)' is deprecated, use 'cons' instead.
+/test/check/examples/LBNF.cf:101:1: Warning: Haskell-style '(:[])' is deprecated, use 'sing' instead.
+/test/check/examples/LBNF.cf:102:1: Warning: Haskell-style '(:)' is deprecated, use 'cons' instead.
 ----------------------------------------------------------------------
 No errors
 ======================================================================

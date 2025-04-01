@@ -1,0 +1,8 @@
+-- Jonathan 2025-03-14
+-- May not have both cons and snoc for same category
+
+ETerm. Exp ::= Integer ;
+
+empty. [Exp] ::= ;
+cons.  [Exp] ::= Exp [Exp] ;
+snoc.  [Exp] ::= [Exp] Exp ;

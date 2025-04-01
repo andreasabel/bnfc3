@@ -17,7 +17,7 @@ import Commands.List
 -- | The command invocations, with arguments, to BNFC
 data Command
   = Compile CompileOptions BackendCommand
-  | Check CheckOptions
+  | Check CheckCmdOptions
   | List ListOptions
 
 -- | The result of a command invocation (excluding logs)

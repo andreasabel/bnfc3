@@ -9,14 +9,14 @@ import Options.Applicative
 
 import Commands.Utils
 
-newtype CheckOptions = CheckOptions
+newtype CheckCmdOptions = CheckCmdOptions
   { file :: FilePath
   }
 
 type CheckCmdResult = Bool
 
-parseCheckOptions :: Parser CheckOptions
-parseCheckOptions = CheckOptions <$> oInput
+parseCheckOptions :: Parser CheckCmdOptions
+parseCheckOptions = CheckCmdOptions <$> oInput
  where
   oInput =
     strArgument
@@ -24,14 +24,14 @@ parseCheckOptions = CheckOptions <$> oInput
       <> action "file"
       <> help "The LBNF grammar file."
 
-runCheck :: CheckOptions -> IO (CheckCmdResult, [Text])
+runCheck :: CheckCmdOptions -> IO (CheckCmdResult, [Text])
 runCheck opts = runCommandM (runCheck' opts)
 
-runCheck' :: CheckOptions -> CommandM CheckCmdResult
+runCheck' :: CheckCmdOptions -> CommandM CheckCmdResult
 runCheck' opts = do
   f <- lift $ parseFile $ file opts
   output $ "Checking " <> (pack $ file opts)
-  result <- handleCheckResult (file opts) (checkGrammarNoBackend f)
+  result <- handleCheckResult (file opts) (checkGrammarNoBackend defaultCheckOptions f)
   ruler2
   case result of
     Just _ -> output "Check successful" >> pure True

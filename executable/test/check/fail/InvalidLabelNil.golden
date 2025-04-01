@@ -1,5 +1,8 @@
 ======================================================================
+Warnings:
+/test/check/fail/InvalidLabelNil.cf:5:1: Warning: Haskell-style '[]' is deprecated, use 'empty' instead.
+======================================================================
 Errors:
-/test/check/fail/InvalidLabelNil.cf:5:1: Error: Empty-list label '[]' cannot be used for rule of type 'Integer -> [Foo]'.
+/test/check/fail/InvalidLabelNil.cf:5:1: Error: Empty-list label 'empty' cannot be used for rule of type 'Integer -> [Foo]'.
 ======================================================================
 Check failed due to previous errors

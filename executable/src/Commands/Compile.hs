@@ -72,7 +72,8 @@ runSpecialized
   -> CommandT Identity CompileResult
 runSpecialized compileOpts grammar backendOpts = do
   output $ "Checking " <> pack inputFile
-  result <- handleCheckResult inputFile (checkGrammar @b compileOpts backendOpts grammar)
+  result <-
+    handleCheckResult inputFile (checkGrammar @b compileOpts backendOpts checkOptions grammar)
   case result of
     Nothing -> do
       output "Execution stopped due to previous errors"
@@ -89,6 +90,10 @@ runSpecialized compileOpts grammar backendOpts = do
           return $ CR (Just files) (optOutDir compileOpts)
  where
   inputFile = optInput compileOpts
+  checkOptions =
+    defaultCheckOptions
+      { coListPragmasDefaultRight = preferredListExpansion @b == LERight
+      }
 
 runBnfcGrammarNoBackendCheck
   :: Grammar -> CompileOptions -> BackendCommand -> CommandT Identity CompileResult
@@ -96,7 +101,8 @@ runBnfcGrammarNoBackendCheck grammar compileOpts backend = do
   output "Note: You are using --no-backend-check which disables the backend-compatibility check"
   output "Note: There is a lower chance for the generated code to actually compile"
   output $ "Checking " <> pack (optInput compileOpts)
-  result <- handleCheckResult (optInput compileOpts) (checkGrammarNoBackend grammar)
+  result <-
+    handleCheckResult (optInput compileOpts) (checkGrammarNoBackend defaultCheckOptions grammar)
   case result of
     Nothing -> do
       output "Execution stopped due to previous errors"

@@ -1,11 +1,15 @@
 ======================================================================
 Warnings:
+/test/check/succeed/NonUniformList.cf:5:1: Warning: Haskell-style '(:[])' is deprecated, use 'sing' instead.
 /test/check/succeed/NonUniformList.cf:5:1: Warning: List rule uses different precedence levels ('Exp1') of the base category 'Exp'.
 Cannot implement a faithful printer for such rules.
+/test/check/succeed/NonUniformList.cf:6:1: Warning: Haskell-style '(:)' is deprecated, use 'cons' instead.
 /test/check/succeed/NonUniformList.cf:6:1: Warning: List rule uses different precedence levels ('Exp1', '[Exp]') of the base category 'Exp'.
 Cannot implement a faithful printer for such rules.
+/test/check/succeed/NonUniformList.cf:9:1: Warning: Haskell-style '(:[])' is deprecated, use 'sing' instead.
 /test/check/succeed/NonUniformList.cf:9:1: Warning: List rule uses different precedence levels ('Exp') of the base category 'Exp1'.
 Cannot implement a faithful printer for such rules.
+/test/check/succeed/NonUniformList.cf:10:1: Warning: Haskell-style '(:)' is deprecated, use 'cons' instead.
 /test/check/succeed/NonUniformList.cf:10:1: Warning: List rule uses different precedence levels ('Exp', '[Exp1]') of the base category 'Exp1'.
 Cannot implement a faithful printer for such rules.
 ----------------------------------------------------------------------

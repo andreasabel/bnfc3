@@ -140,3 +140,4 @@ sanitizeLabel = \case
   LNil -> LNil
   LSg -> LSg
   LCons -> LCons
+  LSnoc -> LSnoc

@@ -1,5 +1,6 @@
 ======================================================================
 Errors:
 /test/check/fail/InvalidListRule.cf:5:1: Error: Ordinary labels like 'Cons' cannot be used for list categories.
+/test/check/fail/InvalidListRule.cf: Error: List category '[Foo]' has no 'empty' or 'sing' rule, and cannot terminate.
 ======================================================================
 Check failed due to previous errors

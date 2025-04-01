@@ -172,25 +172,29 @@ eitherResIdent tv s = treeFind resWords
 -- | The keywords and symbols of the language organized as binary search tree.
 resWords :: BTree
 resWords =
-  b "delimiters" 20
-    (b ";" 10
-       (b "," 5
-          (b "*" 3 (b ")" 2 (b "(" 1 N N) N) (b "+" 4 N N))
-          (b ":" 8 (b "." 7 (b "-" 6 N N) N) (b "::=" 9 N N)))
-       (b "_" 15
-          (b "[" 13 (b "?" 12 (b "=" 11 N N) N) (b "]" 14 N N))
-          (b "comment" 18
-             (b "coercions" 17 (b "char" 16 N N) N) (b "define" 19 N N))))
-    (b "rules" 30
-       (b "layout" 25
-          (b "eps" 23
-             (b "entrypoints" 22 (b "digit" 21 N N) N) (b "internal" 24 N N))
-          (b "nonempty" 28
-             (b "lower" 27 (b "letter" 26 N N) N) (b "position" 29 N N)))
-       (b "toplevel" 35
-          (b "terminator" 33
-             (b "stop" 32 (b "separator" 31 N N) N) (b "token" 34 N N))
-          (b "|" 38 (b "{" 37 (b "upper" 36 N N) N) (b "}" 39 N N))))
+  b "empty" 23
+    (b "?" 12
+       (b "-" 6
+          (b "*" 3 (b ")" 2 (b "(" 1 N N) N) (b "," 5 (b "+" 4 N N) N))
+          (b "::=" 9 (b ":" 8 (b "." 7 N N) N) (b "=" 11 (b ";" 10 N N) N)))
+       (b "comment" 18
+          (b "_" 15
+             (b "]" 14 (b "[" 13 N N) N) (b "coercions" 17 (b "char" 16 N N) N))
+          (b "delimiters" 21
+             (b "define" 20 (b "cons" 19 N N) N) (b "digit" 22 N N))))
+    (b "separator" 35
+       (b "letter" 29
+          (b "internal" 26
+             (b "eps" 25 (b "entrypoints" 24 N N) N)
+             (b "left" 28 (b "layout" 27 N N) N))
+          (b "position" 32
+             (b "nonempty" 31 (b "lower" 30 N N) N)
+             (b "rules" 34 (b "right" 33 N N) N)))
+       (b "toplevel" 41
+          (b "stop" 38
+             (b "snoc" 37 (b "sing" 36 N N) N)
+             (b "token" 40 (b "terminator" 39 N N) N))
+          (b "|" 44 (b "{" 43 (b "upper" 42 N N) N) (b "}" 45 N N))))
   where
   b s n = B bs (TS bs n)
     where

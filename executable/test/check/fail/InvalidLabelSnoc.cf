@@ -1,0 +1,5 @@
+-- Jonathan 2025-03-13
+-- Wrong type for snoc.
+
+Bar.    Foo   ::= "foo";
+snoc.  [Foo] ::= Integer [Foo];  -- Wrong type.

@@ -50,6 +50,9 @@ data Warning
     DuplicateLayoutKeyword Keyword Position
   | -- | @layout toplevel@ already appeared at 'Position'.
     DuplicateLayoutTop Position
+  | DeprecatedCons
+  | DeprecatedSg
+  | DeprecatedNil
   deriving Show
 
 instance Pretty Warning where
@@ -97,3 +100,6 @@ instance Pretty Warning where
         "Keyword" <+> quote kw <+> "is already defined as layout keyword at" <+> pretty p <> dot
       DuplicateLayoutTop p ->
         "Toplevel layout already declared at" <+> pretty p <> dot
+      DeprecatedCons -> "Haskell-style '(:)' is deprecated, use 'cons' instead."
+      DeprecatedSg -> "Haskell-style '(:[])' is deprecated, use 'sing' instead."
+      DeprecatedNil -> "Haskell-style '[]' is deprecated, use 'empty' instead."

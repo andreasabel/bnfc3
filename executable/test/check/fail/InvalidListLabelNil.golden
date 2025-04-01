@@ -1,4 +1,7 @@
 ======================================================================
+Warnings:
+/test/check/fail/InvalidListLabelNil.cf:4:1: Warning: Haskell-style '[]' is deprecated, use 'empty' instead.
+======================================================================
 Errors:
 /test/check/fail/InvalidListLabelNil.cf:4:1: Error: A list label cannot be used for ordinary categories like 'Foo'.
 ======================================================================

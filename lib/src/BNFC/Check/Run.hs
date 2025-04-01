@@ -9,6 +9,7 @@ import BNFC.CF
 import BNFC.Check.Backend qualified as BackendPass
 import BNFC.Check.Messages
 import BNFC.Check.Monad
+import BNFC.Check.Options
 import BNFC.Check.Pass1 qualified as Pass1
 import BNFC.Check.Pass2 qualified as Pass2
 import BNFC.Interface
@@ -19,11 +20,12 @@ checkGrammarRaw
    . Backend b
   => CompileOptions
   -> BackendOptions b
+  -> CheckOptions
   -> A.Grammar
   -> (CheckMessages, Either PInstantError (LBNF, BackendState b))
-checkGrammarRaw compileOpts backendOpts grammar =
+checkGrammarRaw compileOpts backendOpts checkOpts grammar =
   runCheck
-    $ Pass1.checkLBNF grammar
+    $ Pass1.checkLBNF checkOpts grammar
     >>= uncurry Pass2.checkLBNF
     >>= BackendPass.checkLBNF @b compileOpts backendOpts
 
@@ -32,16 +34,17 @@ checkGrammar
    . Backend b
   => CompileOptions
   -> BackendOptions b
+  -> CheckOptions
   -> A.Grammar
   -> CheckResult (LBNF, BackendState b)
-checkGrammar compileOpts backendOpts grammar = uncurry finalize $ checkGrammarRaw @b compileOpts backendOpts grammar
+checkGrammar compileOpts backendOpts checkOpts grammar = uncurry finalize $ checkGrammarRaw @b compileOpts backendOpts checkOpts grammar
 
-checkGrammarNoBackendRaw :: A.Grammar -> (CheckMessages, Either PInstantError LBNF)
-checkGrammarNoBackendRaw grammar = runCheck $ do
-  uncurry Pass2.checkLBNF =<< Pass1.checkLBNF grammar
+checkGrammarNoBackendRaw :: CheckOptions -> A.Grammar -> (CheckMessages, Either PInstantError LBNF)
+checkGrammarNoBackendRaw opts grammar = runCheck $ do
+  uncurry Pass2.checkLBNF =<< Pass1.checkLBNF opts grammar
 
-checkGrammarNoBackend :: A.Grammar -> CheckResult LBNF
-checkGrammarNoBackend grammar = uncurry finalize $ checkGrammarNoBackendRaw grammar
+checkGrammarNoBackend :: CheckOptions -> A.Grammar -> CheckResult LBNF
+checkGrammarNoBackend opts grammar = uncurry finalize $ checkGrammarNoBackendRaw opts grammar
 
 data CheckResult a
   = CheckSuccess ([PInformative], [PWarning]) a

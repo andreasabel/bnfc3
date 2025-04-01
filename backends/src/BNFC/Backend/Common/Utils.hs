@@ -1,5 +1,6 @@
 module BNFC.Backend.Common.Utils where
 
+import BNFC.Interface
 import BNFC.Prelude
 import Prettyprinter.Render.String
 
@@ -32,3 +33,13 @@ replace
   -> f a
   -> f a
 replace x y xs = (\z -> if z == x then y else z) <$> xs
+
+concatMakefile :: forall a b. Backend b => BackendExec b a -> [BackendExec b a] -> BackendExec b [a]
+concatMakefile makefileJob otherJobs = do
+  initialResults <- sequence otherJobs
+  doMakefile <- asks envCompileOpts <&> optMakeFile
+  if doMakefile
+    then do
+      makefile <- makefileJob
+      pure (makefile : initialResults)
+    else pure initialResults

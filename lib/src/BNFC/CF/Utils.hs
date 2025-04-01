@@ -149,6 +149,7 @@ isDef = \case
   LWild -> False
   LNil -> False
   LCons -> False
+  LSnoc -> False
   LSg -> False
 isCoercion :: Label -> Bool
 isCoercion = \case
@@ -157,6 +158,7 @@ isCoercion = \case
   LWild -> True
   LNil -> False
   LCons -> False
+  LSnoc -> False
   LSg -> False
 isList :: Label -> Bool
 isList = \case
@@ -165,6 +167,7 @@ isList = \case
   LWild -> False
   LNil -> True
   LCons -> True
+  LSnoc -> True
   LSg -> True
 
 -- | Will the @Label@ be used to print the AST ?
@@ -175,6 +178,7 @@ isALabel = \case
   LWild -> False
   LNil -> False
   LCons -> False
+  LSnoc -> False
   LSg -> False
 
 -- | Will the @Label@ be used to print the pretty printer ?
@@ -185,6 +189,7 @@ isPLabel = \case
   LWild -> False
   LNil -> True
   LCons -> True
+  LSnoc -> True
   LSg -> True
 
 -- ** Label names
@@ -198,6 +203,7 @@ getLabelName = \case
   LWild -> Nothing
   LNil -> Nothing
   LCons -> Nothing
+  LSnoc -> Nothing
   LSg -> Nothing
 
 -- * RHS

@@ -1,6 +1,7 @@
 module BNFC.Backend.Rust.Utilities.Abs
   ( RustAbs (..)
   , Definition (..)
+  , isTypeParam
   , Visibility (..)
   , Attribute
   , Ident (..)
@@ -105,7 +106,7 @@ data Type
   | BorrowMut Type (Maybe LifeTime)
   | Self
   -- \| Self
-  deriving (Eq, Show)
+  deriving (Eq, Ord, Show)
 
 borrow :: Type -> Type
 borrow = flip Borrow Nothing
@@ -181,6 +182,10 @@ data FunctionDef = FnDef
 
 data GenericParam = LifeTime LifeTimeParam | Type TypeParam deriving (Eq, Ord, Show)
 
+isTypeParam :: GenericParam -> Bool
+isTypeParam Type {} = True
+isTypeParam _ = False
+
 data LifeTimeParam = LifeTimeParam
   { lifeTimeIdent :: LifeTime
   , lifeTimeBound :: [Ident]
@@ -193,6 +198,7 @@ lifeTimeParam l = LifeTimeParam l []
 data TypeParam = TypeParam
   { typeParamIdent :: Ident
   , typeParamBound :: [TypeParamBound]
+  , typeParamDefualt :: Maybe Type
   }
   deriving (Eq, Ord, Show)
 
@@ -203,7 +209,7 @@ lifeTimeParamRemoveBound (LifeTimeParam ident _) = LifeTimeParam ident []
 {-# INLINE lifeTimeParamRemoveBound #-}
 
 typeParamRemoveBound :: TypeParam -> TypeParam
-typeParamRemoveBound (TypeParam ident _) = TypeParam ident []
+typeParamRemoveBound (TypeParam ident _ _) = TypeParam ident [] Nothing
 {-# INLINE typeParamRemoveBound #-}
 
 genericParamRemoveBound :: GenericParam -> GenericParam

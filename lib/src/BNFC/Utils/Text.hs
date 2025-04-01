@@ -20,11 +20,13 @@ module BNFC.Utils.Text
   , nr
   , parens
   , AsText (..)
+  , fromBool
   ) where
 
 import Data.Text
 import Prelude
-  ( Char
+  ( Bool (..)
+  , Char
   , Double
   , Float
   , Int
@@ -92,6 +94,10 @@ enclose s = encircle s s
 
 encircle :: Text -> Text -> Text -> Text
 encircle lhs rhs inner = concat [lhs, inner, rhs]
+
+fromBool :: Bool -> Text -> Text
+fromBool True t = t
+fromBool False _ = ""
 
 fromMaybe :: Maybe Text -> Text
 fromMaybe (Just t) = t

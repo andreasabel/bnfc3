@@ -1,0 +1,5 @@
+======================================================================
+Errors:
+/test/check/fail/BothConsAndSnoc.cf:7:1: Error: List category '[Exp]' has both cons and snoc constructors.
+======================================================================
+Check failed due to previous errors

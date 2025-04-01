@@ -55,6 +55,24 @@ useFlatAst = asks $ not . noFlatAst . envBackendOpts
 mapMAny :: (Monad m, Traversable t) => (a -> m (Bool, b)) -> t a -> m (Bool, t b)
 mapMAny = fmap (any fst &&& fmap snd) `comp2` mapM
 
+dataTypeParamDefaultType :: Type
+dataTypeParamDefaultType = Exact $ Ident "()"
+
+dataTypeParamName :: Ident
+dataTypeParamName = Ident "T"
+
+dataTypeParamType :: Type
+dataTypeParamType = Exact dataTypeParamName
+
+dataDefaultValue :: Text
+dataDefaultValue = "T::default()"
+
+dataTypeParam :: GenericParam
+dataTypeParam =
+  Type
+    $ TypeParam dataTypeParamName [TraitBound $ Ident "std::default::Default"]
+    $ Just dataTypeParamDefaultType
+
 class Convert a b where
   convert :: RustConstraint c => a -> InitStateM c b
 
@@ -62,17 +80,6 @@ instance Convert CF.Type Type where
   convert = \case
     CF.ListType t -> Vec <$> convert t
     CF.BaseType b -> convert b
-
--- instance Convert BaseCat Ident where
---   convert = \case
---     BuiltinCat b -> case b of
---       BChar -> return . Ident $ "char"
---       BDouble -> asks $ Ident . toText . floatRepr . envBackendOpts
---       BInteger -> asks $ Ident . toText . intRepr . envBackendOpts
---       BString -> return . Ident $ strType
---     IdentCat _ -> return . Ident $ "Ident"
---     TokenCat t -> return . Ident . toText $ t
---     BaseCat c -> return . Ident . toText $ c
 
 instance Convert BuiltinCat Ident where
   convert = \case
@@ -183,14 +190,15 @@ instance Convert (LabelName, [Cat]) (Set GenericParam, Set Ident, (EnumVariant, 
   convert (label, cats) = do
     ident <- convert label
     (generics, idents, fields) <- unzip3 <$> mapM convert cats
+    let dataField = Field Private [] dataTypeParamType
     return
-      ( Set.unions generics
+      ( Set.insert dataTypeParam $ Set.unions generics
       , Set.fromList $ catMaybes idents
       ,
         ( Variant
             { variantAttrs = []
             , variantIdent = ident
-            , variantFields = FieldsUnnamed fields
+            , variantFields = FieldsUnnamed $ snoc fields dataField
             }
         , ident
         )
@@ -216,7 +224,7 @@ instance Convert (Ident, (LabelName, [Cat])) FunctionDef where
               Vec _ -> (args <> [T.concat ["{", toText argIdent, ".reverse(); ", toText argIdent, "}"]], usesAlloc)
               _ -> (args <> [toText argIdent], usesAlloc)
           (newFnArgs, useAlloc) = foldl mapNewFnArg ([], False) $ zip names types
-          app = T.nonNullMap T.parens $ T.uncsvs newFnArgs
+          app = T.nonNullMap T.parens . T.uncsvs $ snoc newFnArgs dataDefaultValue
           body = [i|#{toText typeIdent}::#{toText varN}#{app}|]
       when useAlloc $ setUsesAlloc varN
       return
@@ -239,7 +247,7 @@ instance Convert (Ident, (LabelName, [Cat])) FunctionDef where
                 AbsType _ -> T.concat [boxNew, "(", toText argIdent, ")"]
                 Vec _ -> T.concat ["{", toText argIdent, ".reverse(); ", toText argIdent, "}"]
                 _ -> toText argIdent
-          app = T.nonNullMap T.parens $ T.uncsvs newFnArgs
+          app = T.nonNullMap T.parens . T.uncsvs $ snoc newFnArgs dataDefaultValue
           body = [i|#{toText typeIdent}::#{toText varN}#{app}|]
       return
         $ FnDef
@@ -487,7 +495,6 @@ instance Convert CF.BuiltinCat LalrCategory where
           , public = False
           }
 
--- CatName = String1
 instance Convert String1 TokenRef where
   convert = convert . asText . fromString1
 
@@ -734,11 +741,12 @@ instance Convert (CF.Type, [LBNFClause]) ImplForBlock where
 
 instance Convert (Ident, LBNFClause) (Maybe ([Text], Text)) where
   convert (base, (label, tys, prec, arhs)) = do
-    let precArgs = if null tys then "" else "(..)" :: Text
+    -- let precArgs = if null tys then "" else "(..)" :: Text
+    let precArgs = "(..)" :: Text
 
     let escapeTemplate = T.replace "{" "{{" . T.replace "}" "}}"
     let rhsArgs = zip arhs (map (T.append "x" . toText) [1 :: Int ..])
-    let argRhs = map snd $ filter (CF.isNTerminal . fst) rhsArgs
+    let argRhs = snoc (map snd (filter (CF.isNTerminal . fst) rhsArgs)) "_"
     let inArgsRhs = if null argRhs then "" else T.concat ["(", T.uncsvs argRhs, ")"]
     let halflines =
           rhsArgs <&> \(item, arg) ->

@@ -61,6 +61,7 @@ import Data.Either as X
 import Data.Foldable as X (all, fold, foldl', toList)
 import Data.Function as X (on)
 import Data.Functor as X hiding (unzip)
+import Data.List.Extra as X (snoc)
 import Data.Map as X (Map)
 import Data.Maybe as X
 import Data.Semigroup as X (Semigroup (..))

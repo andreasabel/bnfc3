@@ -48,6 +48,7 @@ printRuleName = \case
   LWild -> "_"
   LNil -> "[]"
   LCons -> "(:)"
+  LSnoc -> "(flip (flip (++) . (:[])))"
   LSg -> "(:[])"
 -- * RHS
 

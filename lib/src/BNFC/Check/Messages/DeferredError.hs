@@ -66,10 +66,14 @@ data DeferredError
     InvalidLabelNil FunType
   | -- | Invalid type for label @(:)@.
     InvalidLabelCons FunType
+  | -- | Invalid type for label @(flip :)@.
+    InvalidLabelSnoc FunType
   | -- | Invalid type for label @(:[])@.
     InvalidLabelSg FunType
   | -- | Invalid type for label @_@.
     InvalidLabelWild FunType
+  | BothConsAndSnoc Cat
+  | NonTerminatingList Cat
   | --- Type checking expressions
 
     -- | @define@ pragma with unused label is skipped, since we don't have its type.
@@ -167,13 +171,19 @@ instance Pretty DeferredError where
       InvalidListLabel c ->
         "A list label cannot be used for ordinary categories like" <+> quote c <> dot
       InvalidLabelNil t ->
-        "Empty-list label '[]' cannot be used for rule of type" <+> quote t <> dot
+        "Empty-list label 'empty' cannot be used for rule of type" <+> quote t <> dot
       InvalidLabelCons t ->
-        "List label '(:)' cannot be used for rule of type" <+> quote t <> dot
+        "List label 'cons' cannot be used for rule of type" <+> quote t <> dot
+      InvalidLabelSnoc t ->
+        "List label 'snoc' cannot be used for rule of type" <+> quote t <> dot
       InvalidLabelSg t ->
-        "Singleton-list label '(:[])' cannot be used for rule of type" <+> quote t <> dot
+        "Singleton-list label 'sing' cannot be used for rule of type" <+> quote t <> dot
       InvalidLabelWild t ->
         "Coercion label '_' cannot be used for rule of type" <+> quote t <> dot
+      BothConsAndSnoc t ->
+        "List category" <+> quote t <+> "has both cons and snoc constructors."
+      NonTerminatingList t ->
+        "List category" <+> quote t <+> "has no 'empty' or 'sing' rule, and cannot terminate."
       --- Type checking expressions
       IgnoringUndeclaredFunction ->
         "Ignoring 'define' pragma for unknown label."

@@ -1,4 +1,7 @@
 ======================================================================
+Warnings:
+/test/check/fail/MixingListAndOrdinary.cf:4:1: Warning: Haskell-style '[]' is deprecated, use 'empty' instead.
+======================================================================
 Errors:
 /test/check/fail/MixingListAndOrdinary.cf:5:1: Error: Definition is incompatible with previous one at 4:1.
 ======================================================================

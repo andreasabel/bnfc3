@@ -29,3 +29,9 @@ getUsesAlloc ident = Set.member ident <$> gets rustUsesAlloc
 getGenerics
   :: (Backend b, RustBackendState ~ BackendState b) => Ident -> BackendExec b (Set GenericParam)
 getGenerics ident = gets $ fromMaybe Set.empty . Map.lookup ident . rustGenerics
+
+allGenerics :: (Backend b, RustBackendState ~ BackendState b) => BackendExec b (Set GenericParam)
+allGenerics = Set.unions . Map.elems <$> gets rustGenerics
+
+allTypeParams :: (Backend b, RustBackendState ~ BackendState b) => BackendExec b (Set GenericParam)
+allTypeParams = Set.filter isTypeParam . Set.unions . Map.elems <$> gets rustGenerics
