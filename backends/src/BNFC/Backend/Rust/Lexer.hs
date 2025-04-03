@@ -10,6 +10,7 @@ import BNFC.Types.Regex
 import Control.Monad.Writer (execWriter)
 import Data.List qualified as List
 import Data.Map qualified as Map
+import Data.Ord (Down (Down))
 import Data.String.Interpolate (i, __i)
 import Data.Text qualified as Text
 
@@ -93,6 +94,7 @@ generateRustToken = do
         \#[derive(Logos, Debug, Clone)]
         \#[logos(error = Error)]
         \#[logos(skip #{skip})]
+        \#[allow(non_camel_case_types)]
         pub enum Token {
         #{tokens}
         }
@@ -112,6 +114,7 @@ generateSkip = do
 
 genKeywordsSymbols :: RustConstraint b => BackendExec b [Text]
 genKeywordsSymbols = do
+  prio <- asks envLbnf <&> _lbnfTokenDefs <&> Map.size <&> succ
   idMap <- gets rustSymKws
   lbnf <- asks envLbnf
   let symKws = Map.keys (_lbnfSymbolsKeywords lbnf)
@@ -121,64 +124,33 @@ genKeywordsSymbols = do
           Nothing -> error $ "Symbol/keyword not defined: " ++ show s1
     return
       [__i|
-        #{sp}\#[token(#{textToRawRustString . toText . fromString1 $ s1})]
+        #{sp}\#[token(#{textToRawRustString . toText . fromString1 $ s1}, priority=#{show prio})]
         #{sp}#{name},
         |]
   return result
-
-{-
--- unicode letters only
-generateKeywords :: RustConstraint b => BackendExec b [Text]
-generateKeywords = do
-  lbnf <- asks envLbnf
-  let keywords = Map.keys (_lbnfKeywords lbnf)
-  let mapper = \kw ->
-        [__i|
-        #{sp}\#[token(#{textToRawRustString . toText . fromString1 . theKeyword $ kw})]
-        #{sp}K#{toList . theKeyword $ kw},
-            |]
-  return $ map mapper keywords
-
--- non-letters
-generateSymbols :: forall b. RustConstraint b => BackendExec b [Text]
-generateSymbols = do
-  lbnf <- asks envLbnf
-  let symbols = Map.keys (_lbnfSymbols lbnf)
-  result <- forM symbols $ \sym -> do
-    name <- symbolName sym
-    return
-      [__i|
-        #{sp}\#[token(#{textToRawRustString . toText . fromString1 . theSymbol $ sym})]
-        #{sp}#{name},
-        |]
-  return result
- where
-  symbolName :: Symbol -> BackendExec b Text1
-  symbolName sym = do
-    defSymbols <- gets rustSymbols
-    case Map.lookup sym defSymbols of
-      Just t -> return t
-      Nothing -> do
-        let text = text1 'S' (show (Map.size defSymbols))
-        modify (\s -> s {rustSymbols = Map.insert sym text (rustSymbols s)})
-        return text
--}
 
 generateTokens :: RustConstraint b => BackendExec b [Text]
 generateTokens = do
   lbnf <- asks envLbnf
-  -- tokens :: [(CatName, TokenDef, isPositional? :: Bool)]
-  let tokens = map (\(a, b) -> (a, wpThing b, isPosToken (wpThing b))) (Map.toList (_lbnfTokenDefs lbnf))
-  let mapper = \(cat, tok, pos) ->
+  -- Assign tokens numeric priorities from 1 up
+  -- tokens :: [(CatName, TokenDef, isPositional? :: Bool, prio :: Int)]
+  let tokens =
+        map
+          (\(n, (a, b)) -> (a, wpThing b, isPosToken (wpThing b), n))
+          . reverse
+          . zip [1 :: Int ..]
+          . List.sortOn (Down . wpPos . snd)
+          $ Map.toList (_lbnfTokenDefs lbnf)
+  let mapper = \(cat, tok, pos, prio) ->
         if pos
           then
             [__i|
-              #{sp}\#[regex(#{regexToRawRustString . regexToken $ tok}, callbacks::custom_cb_pos)]
+              #{sp}\#[regex(#{regexToRawRustString . regexToken $ tok}, callbacks::custom_cb_pos, priority=#{show prio})]
               #{sp}T#{toList cat}((::std::string::String, Position)),
                   |]
           else
             [__i|
-              #{sp}\#[regex(#{regexToRawRustString . regexToken $ tok}, callbacks::custom_cb)]
+              #{sp}\#[regex(#{regexToRawRustString . regexToken $ tok}, callbacks::custom_cb, priority=#{show prio})]
               #{sp}T#{toList cat}(::std::string::String),
                   |]
   return $ map mapper tokens
@@ -187,13 +159,14 @@ generateBuiltinTokens :: RustConstraint b => BackendExec b [Text]
 generateBuiltinTokens = do
   lbnf <- asks envLbnf
   let builtins = Map.keys (_lbnfParserBuiltins lbnf)
+  let builtinPrio = "priority=0" :: Text
   opts <- asks envBackendOpts
   return . execWriter $ do
     if BDouble `elem` builtins
       then
         tell
           $ [__i|
-            #{sp}\#[regex(r"\\d+\\.\\d+(e-?\\d+)?", callbacks::double_cb)]
+            #{sp}\#[regex(r"\\d+\\.\\d+(e-?\\d+)?", callbacks::double_cb, #{builtinPrio})]
             #{sp}Double(#{show (floatRepr opts)}),
         |]
           : []
@@ -202,7 +175,7 @@ generateBuiltinTokens = do
       then
         tell
           $ [__i|
-            #{sp}\#[regex(r"\\d+", callbacks::integer_cb)]
+            #{sp}\#[regex(r"\\d+", callbacks::integer_cb, #{builtinPrio})]
             #{sp}Integer(#{show (intRepr opts)}),
         |]
           : []
@@ -211,7 +184,7 @@ generateBuiltinTokens = do
       then
         tell
           $ [__i|
-            #{sp}\#[regex(r"'([^'\\\\]|\\\\[\\\\'tnrf])'", callbacks::char_cb)]
+            #{sp}\#[regex(r"'([^'\\\\]|\\\\[\\\\'tnrf])'", callbacks::char_cb, #{builtinPrio})]
             #{sp}Char(char),
         |]
           : []
@@ -220,7 +193,7 @@ generateBuiltinTokens = do
       then
         tell
           $ [__i|
-            #{sp}\#[regex(r\#""([^\\\\"]|\\\\[\\\\"tnrf])*""\#, callbacks::str_cb)]
+            #{sp}\#[regex(r\#""([^\\\\"]|\\\\[\\\\"tnrf])*""\#, callbacks::str_cb, #{builtinPrio})]
             #{sp}String(#{strType}),
         |]
           : []
