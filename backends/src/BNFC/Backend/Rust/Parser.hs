@@ -48,11 +48,7 @@ genParser = do
 genParserBinding :: forall b. RustConstraint b => BackendExec b ParserBinding
 genParserBinding = do
   lbnf <- asks envLbnf
-
-  symbols <- gets rustSymbols >>= liftInitStateM . convert
-  keywords <- liftInitStateM . convert . _lbnfKeywords $ lbnf
-  let symbolsAndKeywords = Map.union symbols keywords
-
+  symbolsAndKeywords <- gets rustSymKws >>= liftInitStateM . convert
   builtinTokens <- liftInitStateM . convert . _lbnfParserBuiltins $ lbnf
   customTokens <- liftInitStateM . convert . _lbnfTokenDefs $ lbnf
 

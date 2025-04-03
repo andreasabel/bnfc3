@@ -84,7 +84,9 @@ posDecl = do
 generateRustToken :: RustConstraint b => BackendExec b Text
 generateRustToken = do
   skip <- generateSkip
-  allStuff <- sequence $ [generateKeywords, generateSymbols, generateTokens, generateBuiltinTokens]
+  allStuff <-
+    sequence
+      $ [{-generateKeywords, generateSymbols-} genKeywordsSymbols, generateTokens, generateBuiltinTokens]
   let tokens = Text.intercalate "\n" (concat allStuff)
   let output =
         [__i|
@@ -108,6 +110,23 @@ generateSkip = do
   let whitespace = rAlts [rChar ' ', rChar '\t', rChar '\n']
   return . regexToRawRustString $ rAlts [blockCommentRegex, lineCommentRegex, whitespace]
 
+genKeywordsSymbols :: RustConstraint b => BackendExec b [Text]
+genKeywordsSymbols = do
+  idMap <- gets rustSymKws
+  lbnf <- asks envLbnf
+  let symKws = Map.keys (_lbnfSymbolsKeywords lbnf)
+  result <- forM symKws $ \s1 -> do
+    let name = case Map.lookup s1 idMap of
+          Just t -> t
+          Nothing -> error $ "Symbol/keyword not defined: " ++ show s1
+    return
+      [__i|
+        #{sp}\#[token(#{textToRawRustString . toText . fromString1 $ s1})]
+        #{sp}#{name},
+        |]
+  return result
+
+{-
 -- unicode letters only
 generateKeywords :: RustConstraint b => BackendExec b [Text]
 generateKeywords = do
@@ -143,6 +162,7 @@ generateSymbols = do
         let text = text1 'S' (show (Map.size defSymbols))
         modify (\s -> s {rustSymbols = Map.insert sym text (rustSymbols s)})
         return text
+-}
 
 generateTokens :: RustConstraint b => BackendExec b [Text]
 generateTokens = do

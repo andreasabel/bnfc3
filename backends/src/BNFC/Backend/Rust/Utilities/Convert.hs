@@ -508,7 +508,15 @@ instance Convert (CF.Symbol, Text1) (TokenRef, Text) where
   convert (sym, text) = (,asText text) <$> convert sym
 
 -- Note: Cannot use Map.map/Map.mapKeys due to monadic actions
+-- OLD version; we don't use cf.symbol anymore
 instance Convert (Map CF.Symbol Text1) (Map TokenRef Text) where
+  convert x = Map.fromList <$> mapM convert (Map.toList x)
+
+instance Convert (String1, Text1) (TokenRef, Text) where
+  convert (sym, text) = (,asText text) <$> convert sym
+
+-- Converting keywords and tokens to tokenrefs
+instance Convert (Map String1 Text1) (Map TokenRef Text) where
   convert x = Map.fromList <$> mapM convert (Map.toList x)
 
 instance Convert CF.Keyword (TokenRef, Text) where
