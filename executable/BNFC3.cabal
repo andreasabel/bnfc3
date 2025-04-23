@@ -111,10 +111,12 @@ library
         -- Generated from Licence
         License
 
+        -- Properties
+        Version
+
         -- Option handling
-        Options.InfoOptions
-        Options.Version
         Options
+        Options.InfoOptions
 
         -- Commands
         Commands

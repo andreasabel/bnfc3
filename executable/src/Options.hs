@@ -1,38 +1,19 @@
 module Options where
 
-import BNFC.Interface
 import BNFC.Prelude
 import Options.Applicative
-import Options.Applicative.Help.Pretty qualified as P (pretty, vcat)
-import System.Environment (getArgs)
 
-import Commands
-import Options.InfoOptions
-
--- programOptions :: Parser Command
--- programOptions = defGo <$> commandsParser
-
--- getOptInput :: Command -> FilePath
--- getOptInput = optInput . CompileOptions
-
-getOptInputGo :: CompileOptions -> FilePath
-getOptInputGo = optInput
+import Commands (Command, commandsParser)
+import Options.InfoOptions (infoOpts)
 
 -- * Option parsing and handling
 
-options :: IO Command
-options = options' =<< getArgs
-
-options' :: [String] -> IO Command
-options' args =
+parseOptions :: [String] -> IO Command
+parseOptions args =
   execParser' args
     $ info
-      (helper <*> versionOption <*> numericVersionOption <*> licenseOption <*> commandsParser)
-      (header "The BNF Converter" <> footerDoc (Just foot))
- where
-  foot = P.vcat $ P.pretty <$> ["" :: String]
-
-type Target = Maybe FilePath
+      (helper <*> infoOpts <*> commandsParser)
+      (header "The BNF Converter")
 
 -- * Patch to optparse-applicative
 
@@ -44,6 +25,3 @@ execParser' = customExecParser' defaultPrefs
 customExecParser' :: ParserPrefs -> [String] -> ParserInfo a -> IO a
 customExecParser' pprefs args pinfo =
   handleParseResult $ execParserPure pprefs pinfo args
-
-isDryRun :: a -> Bool
-isDryRun = const False

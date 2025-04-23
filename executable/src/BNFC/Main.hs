@@ -21,7 +21,7 @@ bnfcArgs args = bnfcArgsSilent args >>=/ printResult . snd
 -- | Entrypoint with argument vector, giving results and messages. Messages are not printed to stdout.
 bnfcArgsSilent :: [String] -> IO (CommandResult, [Text])
 bnfcArgsSilent s =
-  options' s >>= \case
+  parseOptions s >>= \case
     Check opts -> runCheck opts <&> mapFst CheckCmdResult
     Compile compileOpts backendOpts -> runCompile compileOpts backendOpts <&> mapFst CompileResult
     List opts -> runList opts <&> mapFst ListResult

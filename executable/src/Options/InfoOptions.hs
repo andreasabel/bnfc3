@@ -1,31 +1,38 @@
 -- | Info options.
-module Options.InfoOptions where
+module Options.InfoOptions (infoOpts) where
 
 import BNFC.Prelude
 import Options.Applicative
 
 import License
-import Options.Version
+import Version
 
--- info options
+infoOpts :: Parser (a -> a)
+infoOpts = versionOpt <*> numericVersion <*> numericVersionLib <*> licenseOpt
 
-versionOption :: Parser (a -> a)
-versionOption =
+versionOpt :: Parser (a -> a)
+versionOpt =
   infoOption (unwords versionWords)
     $ long "version"
     <> help "Show version info."
 
 versionWords :: [String]
-versionWords = [bnfcName, "version", version, "(library version", bnfcVersion <> ")"]
+versionWords = [bnfcName, "version", execVersion, "(library version", bnfcVersion <> ")"]
 
-numericVersionOption :: Parser (a -> a)
-numericVersionOption =
-  infoOption version
+numericVersion :: Parser (a -> a)
+numericVersion =
+  infoOption execVersion
     $ long "numeric-version"
-    <> help "Show just version number."
+    <> help "Show just version number for the executable."
 
-licenseOption :: Parser (a -> a)
-licenseOption =
+numericVersionLib :: Parser (a -> a)
+numericVersionLib =
+  infoOption bnfcVersion
+    $ long "numeric-version-lib"
+    <> help "Show just version number for the library."
+
+licenseOpt :: Parser (a -> a)
+licenseOpt =
   infoOption license
     $ long "license"
     <> help (unwords ["Show", bnfcName, "license text."])
