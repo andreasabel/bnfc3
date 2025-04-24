@@ -38,6 +38,8 @@ instance Backend 'Haskell where
   defineRule = rule
   categoryRule :: Rule
   categoryRule = rule
+  argRule :: Rule
+  argRule = hsArgRule
 
   parseOpts :: Parser HaskellBackendOptions
   parseOpts = haskellOptionsParser
@@ -67,5 +69,6 @@ instance Backend 'Haskell where
       <> supportsDuplicateNames
       <> supportsPositionTokens
 
-rule :: Rule
+rule, hsArgRule :: Rule
 rule = R.modifying (R.setPattern (map pack hsReservedWords)) (R.Appending "'")
+hsArgRule = R.modifying (R.setPattern (map pack hsReservedWords)) (R.Appending "_")

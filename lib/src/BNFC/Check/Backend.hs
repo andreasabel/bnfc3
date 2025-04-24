@@ -31,6 +31,7 @@ checkLBNF globalOpts backendOpts lbnf = do
     renameLabels (labelRule @b) lbnf
       >>= renameDefines (defineRule @b)
       >>= renameCategories (categoryRule @b)
+      >>= renameFnArgs (argRule @b)
   let env = BackendEnv {envLbnf = renamed, envCompileOpts = globalOpts, envBackendOpts = backendOpts}
       resultState = runExcept $ initState @b env
   initialState <- case resultState of
@@ -138,6 +139,48 @@ renameDefines rule lbnf = toRename rule defines DefineRename >>= foldM folderLab
     define (LDef n) = Just (fromString1 n)
     define _ = Nothing
 
+renameFnArgs :: Rule -> LBNF -> Check LBNF
+renameFnArgs rule lbnf = mapM (mapM handleFn) (_lbnfFunctions lbnf) <&> \funcs -> lbnf {_lbnfFunctions = funcs}
+ where
+  handleFn :: Function -> Check Function
+  handleFn fn = do
+    (params, body, _) <- renameParams initialSet (funPars fn) (funBody fn)
+    return $ fn {funPars = params, funBody = body}
+   where
+    initialSet = Set.fromList . map fromString1 . map paramName $ funPars fn
+
+  renameParams :: Set Text1 -> [Parameter] -> Exp -> Check ([Parameter], Exp, Set Text1)
+  renameParams occupied [] e = return ([], e, occupied)
+  renameParams occupied (x : xs) e = do
+    (newParam, newExp, newSet) <- renameParam occupied x e
+    (rest, final, fs) <- renameParams newSet xs newExp
+    return (newParam : rest, final, fs)
+
+  renameParam :: Set Text1 -> Parameter -> Exp -> Check (Parameter, Exp, Set Text1)
+  renameParam occupied param body = case decide rule origName of
+    Changed newName -> if newName == origName then ret else doRename newName
+    Unchanged -> ret
+    Rejected -> (deferredError (RejectedName origName)) >> ret
+   where
+    origName :: Text1
+    origName = fromString1 . paramName $ param
+    ret = return (param, body, occupied)
+    doRename newName =
+      if newName `Set.member` occupied
+        then
+          (deferredError (RenamingCollides origName (WithPosition' Nothing newName))) >> ret
+        else
+          let newSet = Set.insert newName . Set.delete origName $ occupied
+              newParam = param {paramName = toString1 newName}
+              newExp = rename body
+               where
+                rename :: Exp -> Exp
+                rename = \case
+                  Var p -> Var (if paramName p == paramName param then newParam else p)
+                  App f t e -> App f t (map rename e)
+                  abc -> abc
+           in return (newParam, newExp, newSet)
+
 data ToRename = ToRename {trFrom :: Text1, trTo :: Text1, firstSeen :: Position}
 
 instance Eq ToRename where
@@ -182,7 +225,9 @@ folder :: (Text1 -> Text1 -> LBNF -> LBNF) -> LBNF -> ToRename -> Check LBNF
 folder f bnf (ToRename {trFrom = oldName, trTo = newName, firstSeen = pos}) =
   case Map.lookup (toString1 newName) (_lbnfSignature bnf) of
     Just (WithPosition collisionPoint _) ->
-      atPosition pos (deferredError (RenamingCollides oldName (WithPosition collisionPoint newName)))
+      atPosition
+        pos
+        (deferredError (RenamingCollides oldName (WithPosition' (Just collisionPoint) newName)))
         >> pure bnf
     Nothing -> pure $ f oldName newName bnf
 

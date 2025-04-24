@@ -32,6 +32,8 @@ instance Backend 'Rust where
   defineRule = lowerRule
   categoryRule :: Rule
   categoryRule = upperRule
+  argRule :: Rule
+  argRule = lowerRule
 
   parseOpts :: Parser RustBackendOptions
   parseOpts = rustOptionsParser

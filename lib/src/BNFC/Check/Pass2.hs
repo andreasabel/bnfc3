@@ -3,8 +3,6 @@
 -- | Second pass of processing a LBNF file.
 module BNFC.Check.Pass2 where
 
--- import Debug.Trace
-
 import Data.List (sort)
 import Data.Map qualified as Map
 
@@ -141,7 +139,6 @@ checkEntryPoints = do
   eps <- use lbnfEntryPoints
   when (Map.null eps) $ do
     rules <- use lbnfParserRules
-    -- traceShowM rules
     if Map.null rules
       then deferredError EmptyGrammar
       else do

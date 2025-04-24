@@ -112,6 +112,12 @@ class Backend backend where
   -- | The default 'Rule' that defines adhead to is no rule
   defineRule = idRule
 
+  -- | The 'Rule' that arguments in defined functions have to adhear to
+  argRule :: Rule
+
+  -- | The default 'Rule' that defines adhead to is no rule
+  argRule = idRule
+
   -- | The 'Rule' that categories have to adhear to
   categoryRule :: Rule
 

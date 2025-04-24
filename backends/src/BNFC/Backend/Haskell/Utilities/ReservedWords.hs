@@ -40,16 +40,6 @@ hsReservedWords =
   , "where"
   ]
 
--- | Modifier to avoid clashes in definition. (Not needed anymore; fixed by rules)
-avoidReservedWords :: String -> String
-avoidReservedWords = id
-
-avoidReservedWords1 :: String1 -> String1
-avoidReservedWords1 = id
-
-avoidReservedWords' :: String1 -> String
-avoidReservedWords' = toList
-
 avoidReservedWordsArgs :: String -> String
 avoidReservedWordsArgs x
   | x `elem` hsReservedWords = x ++ "_"

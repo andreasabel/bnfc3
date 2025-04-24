@@ -120,7 +120,7 @@ data DeferredError
   | -- | A renaming was attempted but the new name collides with an already-existing name.
     -- This error's location is the item that is about to be renamed. First argument is
     -- the item that is about to be renamed. Second argument is what it collides with.
-    RenamingCollides Text1 (WithPosition Text1)
+    RenamingCollides Text1 (WithPosition' Text1)
   deriving Show
 
 -- Will be displayed as "Backend does not support <pretty feature>"

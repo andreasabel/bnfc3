@@ -1,6 +1,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 
--- | Utilies for the Haskell pretty printer.
+-- | Utilities for the Haskell pretty printer.
 module BNFC.Backend.Haskell.Utilities.Printer where
 
 -- import BNFC.Backend.Haskell.CF
@@ -9,8 +9,6 @@ import BNFC.CF
 import BNFC.Prelude
 import Data.List (intersperse)
 import Data.Map qualified as Map
-
-import BNFC.Backend.Haskell.Utilities.ReservedWords
 
 ---------------------------------------------------------------------------
 -- Annotations utilities
@@ -132,10 +130,10 @@ printAnn tkns cts lstcts =
   docs = literalDoc : [tokensDoc, catsDoc, listcatsDoc]
 
 parseType :: Type -> Doc ()
-parseType = fromString . avoidReservedWords . printTypeName
+parseType = fromString . printTypeName
 
 parseTokenName :: CatName -> Doc ()
-parseTokenName tName = fromString $ avoidReservedWords $ toList tName
+parseTokenName tName = fromString $ toList tName
 
 annotations :: [Item' String1] -> [String]
 annotations items = ann <$> items
@@ -148,11 +146,11 @@ annotations items = ann <$> items
       IdentCat _ -> ""
       TokenCat _ -> ""
       BaseCat c ->
-        "category " ++ "Cat" ++ avoidReservedWords (toList c)
+        "category " ++ "Cat" ++ toList c
     ListCat c ->
-      "listcat " ++ avoidReservedWords (printCatName c) ++ "List"
+      "listcat " ++ printCatName c ++ "List"
     CoerceCat c _ ->
-      "category " ++ "Cat" ++ avoidReservedWords (toList c)
+      "category " ++ "Cat" ++ toList c
 
 annToAnsiStyle :: Doc ()
 annToAnsiStyle =

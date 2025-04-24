@@ -1,6 +1,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 
--- | Utilies for Haskell state initialitation.
+-- | Utilities for Haskell state initialitation.
 module BNFC.Backend.Haskell.Utilities.InitState
   ( getTokens
   , processFunctions
@@ -18,7 +18,6 @@ import Data.Map qualified as Map
 
 import BNFC.Backend.Common.AbstractSyntax
 import BNFC.Backend.Haskell.CF
-import BNFC.Backend.Haskell.Utilities.ReservedWords
 import BNFC.Backend.Haskell.Utilities.Utils
 
 -- | 'Constructor' with 'Position' information.
@@ -75,7 +74,7 @@ getTokens lbnf = builtins ++ userDefined
 
 -- | Sort functions (define pragma) and avoid reserved words.
 processFunctions :: Functions -> [(LabelName, Function)]
-processFunctions = map sanitizeFunction . sortFunctions
+processFunctions = sortFunctions
 
 -- | Sort functions (define pragma) according to their
 -- definition order in the .cf file.
@@ -87,8 +86,7 @@ sortFunctions =
 
 -- | Sort parser rules and avoid reserved words.
 processParserRules :: ParserRules -> [ParserRuleGroup]
-processParserRules =
-  map (second $ map $ second sanitizeRuleLabel) . sortParserRules
+processParserRules = sortParserRules
 
 -- | Sort parser rules according to their
 -- definition order in the .cf file.
@@ -102,42 +100,3 @@ sortParserRules =
  where
   getMinPos :: (Cat, Map RHS (WithPosition RuleLabel)) -> Position
   getMinPos = minimum . map wpPos . Map.elems . snd
-
--- | Avoid reserved words in functions from @define@ pragmas.
-sanitizeFunction
-  :: (LabelName, Function)
-  -> (LabelName, Function)
-sanitizeFunction (l, f) = (avoidReservedWords1 l, sanitizeFun f)
-
-sanitizeFun :: Function -> Function
-sanitizeFun f@Function {funPars = params, funBody = body} =
-  f {funPars = sanitizePars params, funBody = sanitizeBody body}
-
-sanitizePars :: [Parameter] -> [Parameter]
-sanitizePars pars = sanitizePar <$> pars
-
-sanitizePar :: Parameter -> Parameter
-sanitizePar p = p {paramName = avoidReservedWords1 $ paramName p}
-
-sanitizeBody :: Exp -> Exp
-sanitizeBody = \case
-  App l t exps -> App (sanitizeLabel l) t (map sanitizeBody exps)
-  Var p -> Var $ sanitizePar p
-  e@(LitInteger _) -> e
-  e@(LitDouble _) -> e
-  e@(LitChar _) -> e
-  e@(LitString _) -> e
-
--- | Avoid reserved words in parser rules labels.
-sanitizeRuleLabel :: RuleLabel -> RuleLabel
-sanitizeRuleLabel rl = rl {ruleLabel = sanitizeLabel $ ruleLabel rl}
-
-sanitizeLabel :: Label -> Label
-sanitizeLabel = \case
-  l@LId {} -> l
-  LDef lName -> LDef $ avoidReservedWords1 lName
-  LWild -> LWild
-  LNil -> LNil
-  LSg -> LSg
-  LCons -> LCons
-  LSnoc -> LSnoc
