@@ -84,10 +84,10 @@ instance Pretty Rule where
   pretty = prt 0
    where
     prt :: forall ann. Int -> Rule -> Doc ann
-    prt _ (Renaming m) = "Renaming:" <+> vcat (map (\(k, v) -> nest 2 (pretty k <+> "to" <+> pretty v)) (Map.toList m))
+    prt _ (Renaming m) = "Renaming: " <+> vcat (map (\(k, v) -> nest 2 (pretty k <+> "to" <+> pretty v)) (Map.toList m))
     prt _ (Modifying p t) = "Modifying" <+> pretty p <+> "by" <+> pretty t
     prt _ (Rejecting p) = "Rejecting" <+> pretty p
-    prt _ s@(Sequence _ _) = "Applying, in order:" <> vcat (collect s)
+    prt _ s@(Sequence _ _) = "Applying, in order: " <> vcat (collect s)
      where
       collect :: Rule -> [Doc ann]
       collect (Sequence a1 a2) = collect a1 ++ collect a2

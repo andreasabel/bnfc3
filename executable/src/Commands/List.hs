@@ -10,7 +10,9 @@ import BNFC.Backends
 import BNFC.Interface
 import BNFC.Prelude
 import Data.String.Interpolate (i)
-import Options.Applicative qualified as A
+import Data.Text qualified as T
+import Options.Applicative (Parser, help, long, short, switch)
+import Prettyprinter.Render.Text (renderStrict)
 
 import Commands.List.Table
 import Commands.Utils
@@ -31,11 +33,17 @@ allInfo =
     : []
 
 runList :: ListOptions -> IO (ListResult, [Text])
-runList _ = runCommandM $ do
-  let tables = fromRows . map summary $ allInfo
-  mapM_ output
-    . linearizeTable
-    $ tables
+runList opts = runCommandM $ do
+  if loRules opts
+    then forM_ allInfo $ \info -> do
+      output . T.unwords . summary $ info
+      mapM_ output . linearizeTable . rulesList $ info
+      output ""
+    else
+      let tables = fromRows . map summary $ allInfo
+       in mapM_ output
+            . linearizeTable
+            $ tables
 
   output ""
   mapM_ output fullFeatureTable
@@ -54,6 +62,22 @@ summary info =
   k = pack $ case kind of
     [] -> "no declared kind"
     (x : xs) -> foldl (\ss s -> (show s) ++ "/" ++ ss) (show x) xs
+
+rulesList :: Info -> Table
+rulesList info =
+  fromRows
+    . map f
+    $ [ ("Category rule", iCatRule)
+      , ("Label rule", iLabelRule)
+      , ("Define rule", iDefineRule)
+      , ("Argument rule", iArgRule)
+      ]
+ where
+  f :: (Text, Info -> Rule) -> TableRow
+  f (name, r) =
+    [ [i| - #{name}: |]
+    , renderStrict . layoutPretty defaultLayoutOptions . pretty . r $ info
+    ]
 
 fullFeatureTable :: [Text]
 fullFeatureTable = tableContent ++ app
@@ -86,14 +110,23 @@ featureMarker Unsupported = pure " - "
 featureMarker (Dependent _ d) =
   modify (d :) >> gets length <&> \x -> [i|(#{x})|]
 
-type ListOptions = ()
+data ListOptions
+  = ListOptions
+  { loRules :: Bool
+  }
 
-parseListOptions :: A.Parser ()
-parseListOptions = pure ()
+parseListOptions :: Parser ListOptions
+parseListOptions = ListOptions <$> oRules
+ where
+  oRules = switch (short 'r' <> long "rules" <> help "Display all rules")
 
 data Info = Info
   { iManifest :: Manifest
   , iFeatures :: Features ()
+  , iCatRule :: Rule
+  , iLabelRule :: Rule
+  , iDefineRule :: Rule
+  , iArgRule :: Rule
   }
 
 getInfo :: forall b. Backend b => Info
@@ -101,6 +134,10 @@ getInfo =
   Info
     { iManifest = manifest @b
     , iFeatures = eraseFeatures (features @b)
+    , iCatRule = categoryRule @b
+    , iLabelRule = labelRule @b
+    , iDefineRule = defineRule @b
+    , iArgRule = argRule @b
     }
 
 eraseFeatures :: forall b. Features b -> Features ()
