@@ -7,6 +7,8 @@ module BNFC.Interface.Rename.Rule
   , rejecting
   , modifyingAll
   , idRule
+  , applyRule
+  , applyRule'
   ) where
 
 import Data.Map qualified as Map
@@ -15,6 +17,15 @@ import BNFC.Interface.Rename.Decision (Decision (..))
 import BNFC.Interface.Rename.Pattern (Pattern (Always), matches, optimizePattern)
 import BNFC.Interface.Rename.Transform (Transform, transform)
 import BNFC.Prelude hiding (modifying)
+
+applyRule' :: Rule -> String1 -> Maybe String1
+applyRule' r s1 = applyRule r (fromString1 s1) <&> toString1
+
+applyRule :: Rule -> Text1 -> Maybe Text1
+applyRule rule t1 = case decide rule t1 of
+  Unchanged -> Just t1
+  Changed new -> Just new
+  Rejected -> Nothing
 
 decide :: Rule -> Text1 -> Decision
 decide Accept _ = Unchanged

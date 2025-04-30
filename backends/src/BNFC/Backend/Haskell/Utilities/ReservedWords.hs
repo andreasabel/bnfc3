@@ -3,6 +3,7 @@
 -- | Haskell's reserved words.
 module BNFC.Backend.Haskell.Utilities.ReservedWords where
 
+import BNFC.Interface.Rename as R
 import BNFC.Prelude
 
 hsReservedWords :: [String]
@@ -40,10 +41,13 @@ hsReservedWords =
   , "where"
   ]
 
+rule, argRule :: Rule
+rule = R.modifying (R.setPattern (map pack hsReservedWords)) (R.Appending "'")
+argRule = R.modifying (R.setPattern (map pack hsReservedWords)) (R.Appending "_")
+
 avoidReservedWordsArgs :: String -> String
-avoidReservedWordsArgs x
-  | x `elem` hsReservedWords = x ++ "_"
-  | otherwise = x
+avoidReservedWordsArgs [] = []
+avoidReservedWordsArgs (x : xs) = fromJust $ R.applyRule' argRule (x :| xs) <&> toList
 
 avoidReservedWordsArgs' :: String1 -> String
 avoidReservedWordsArgs' = avoidReservedWordsArgs . toList

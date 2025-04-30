@@ -5,7 +5,6 @@
 module BNFC.Backend.Haskell where
 
 import BNFC.Interface
-import BNFC.Interface.Rename qualified as R
 import BNFC.Prelude
 import Options.Applicative
 
@@ -19,7 +18,7 @@ import BNFC.Backend.Haskell.Parser
 import BNFC.Backend.Haskell.Printer
 import BNFC.Backend.Haskell.State
 import BNFC.Backend.Haskell.Test
-import BNFC.Backend.Haskell.Utilities.ReservedWords (hsReservedWords)
+import BNFC.Backend.Haskell.Utilities.ReservedWords qualified as R
 import BNFC.Backends.Internal (Backends (Haskell))
 
 instance Backend 'Haskell where
@@ -33,13 +32,13 @@ instance Backend 'Haskell where
       , kind = [Parser, Lexer]
       }
   labelRule :: Rule
-  labelRule = rule
+  labelRule = R.rule
   defineRule :: Rule
-  defineRule = rule
+  defineRule = R.rule
   categoryRule :: Rule
-  categoryRule = rule
+  categoryRule = R.rule
   argRule :: Rule
-  argRule = hsArgRule
+  argRule = R.argRule
 
   parseOpts :: Parser HaskellBackendOptions
   parseOpts = haskellOptionsParser
@@ -68,7 +67,3 @@ instance Backend 'Haskell where
       <> supportsLayoutSyntax
       <> supportsDuplicateNames
       <> supportsPositionTokens
-
-rule, hsArgRule :: Rule
-rule = R.modifying (R.setPattern (map pack hsReservedWords)) (R.Appending "'")
-hsArgRule = R.modifying (R.setPattern (map pack hsReservedWords)) (R.Appending "_")
