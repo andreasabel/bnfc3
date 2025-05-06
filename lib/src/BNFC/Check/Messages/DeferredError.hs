@@ -225,6 +225,6 @@ instance Pretty DeferredError where
           <+> pretty (featureDesc feat)
           <> ", but it is required for this grammar."
       RejectedName name ->
-        "Name rejected by rules:" <+> (pretty name) <> dot
+        "The name" <+> quote name <+> "was rejected by a rule" <> dot
       RenamingCollides a b ->
         "Renaming according to rules made a collision:" <+> quote a <+> "and" <+> quote b <> dot
