@@ -11,7 +11,6 @@ import BNFC.Backend.Common.Makefile
 import BNFC.Backend.Common.StringUtils
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.Haskell.Options
-import BNFC.Backend.Haskell.State
 import BNFC.Backend.Haskell.Utilities.Constraint (HaskellConstraint)
 import BNFC.Backend.Haskell.Utilities.Utils
 
@@ -20,12 +19,12 @@ haskellMakefile
   => BackendExec b FileOutputs
 haskellMakefile = do
   lbnf <- asks envLbnf
-  st <- get
-  let hsOpts = haskellOpts st
-      force = optForce $ globalOpt st
-      cfName = takeBaseName $ optInput $ globalOpt st
-      pathToGrammar = optInput $ globalOpt st
-      outDir = optOutDir $ globalOpt st
+  co <- asks envCompileOpts
+  hsOpts <- asks envBackendOpts
+  let force = optForce co
+      cfName = takeBaseName $ optInput $ co
+      pathToGrammar = optInput co
+      outDir = optOutDir co
   return [FileContents "Makefile" $ pack $ cf2makefile lbnf hsOpts force cfName outDir pathToGrammar]
 
 cf2makefile

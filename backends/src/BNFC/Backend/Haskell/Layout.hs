@@ -9,7 +9,6 @@ import Data.Map qualified as Map
 
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.Haskell.Options
-import BNFC.Backend.Haskell.State
 import BNFC.Backend.Haskell.Utilities.Constraint (HaskellConstraint)
 import BNFC.Backend.Haskell.Utilities.Utils
 
@@ -18,10 +17,11 @@ haskellLayout
   => BackendExec b FileOutputs
 haskellLayout = do
   lbnf <- asks envLbnf
-  st <- get
-  let cfName = takeBaseName $ optInput $ globalOpt st
-      inDirectory = inDir $ haskellOpts st
-      nSpace = nameSpace $ haskellOpts st
+  co <- asks envCompileOpts
+  ho <- asks envBackendOpts
+  let cfName = takeBaseName $ optInput $ co
+      inDirectory = inDir ho
+      nSpace = nameSpace ho
       layout = cf2layout lbnf cfName inDirectory nSpace
   return [FileContents (mkFilePath inDirectory nSpace cfName "Layout" "hs") (pack layout)]
 

@@ -20,12 +20,14 @@ haskellGADTTemplate
 haskellGADTTemplate = do
   lbnf <- asks envLbnf
   st <- get
-  let cfName = takeBaseName $ optInput $ globalOpt st
+  co <- asks envCompileOpts
+  ho <- asks envBackendOpts
+  let cfName = takeBaseName $ optInput $ co
       rules = filterASTRules lbnf $ astRules st
       tokensNames = fst <$> tokens st
-      inDirectory = inDir $ haskellOpts st
-      nSpace = nameSpace $ haskellOpts st
-      funct = functor $ haskellOpts st
+      inDirectory = inDir ho
+      nSpace = nameSpace ho
+      funct = functor ho
       template = cf2template rules tokensNames cfName inDirectory nSpace funct
   return [FileContents (mkFilePath inDirectory nSpace cfName "Skel" "hs") (pack template)]
 

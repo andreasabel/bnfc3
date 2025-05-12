@@ -27,15 +27,17 @@ haskellPrinter
 haskellPrinter = do
   lbnf <- asks envLbnf
   st <- get
-  let cfName = takeBaseName $ optInput $ globalOpt st
-      inDirectory = inDir $ haskellOpts st
-      nSpace = nameSpace $ haskellOpts st
-      useGadt = gadt $ haskellOpts st
+  co <- asks envCompileOpts
+  ho <- asks envBackendOpts
+  let cfName = takeBaseName $ optInput $ co
+      inDirectory = inDir ho
+      nSpace = nameSpace ho
+      useGadt = gadt ho
       fNames = toList <$> Map.keys (_lbnfFunctions lbnf)
       rules = filterRules fNames $ astRules st
       tks = tokens st
-      funct = functor $ haskellOpts st
-      tt = tokenText $ haskellOpts st
+      funct = functor ho
+      tt = tokenText ho
       prettyPrinter = cf2printer lbnf cfName inDirectory nSpace useGadt rules tks funct tt
   return [FileContents (mkFilePath inDirectory nSpace cfName "Print" "hs") (pack prettyPrinter)]
 filterRules

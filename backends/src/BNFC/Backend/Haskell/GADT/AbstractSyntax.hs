@@ -25,14 +25,16 @@ haskellAbstractSyntaxGADT
 haskellAbstractSyntaxGADT = do
   lbnf <- asks envLbnf
   st <- get
+  co <- asks envCompileOpts
+  ho <- asks envBackendOpts
   template <- haskellGADTTemplate
-  let cfName = takeBaseName $ optInput $ globalOpt st
+  let cfName = takeBaseName $ optInput $ co
       rules = filterASTRules lbnf $ astRules st
       funs = functions st
       toks = tokens st
-      tt = tokenText $ haskellOpts st
-      inDirectory = inDir $ haskellOpts st
-      nSpace = nameSpace $ haskellOpts st
+      tt = tokenText ho
+      inDirectory = inDir ho
+      nSpace = nameSpace ho
       absSyntax =
         cf2abs lbnf cfName inDirectory nSpace rules funs toks tt
       composOpPath = mkFilePath inDirectory nSpace cfName "ComposOp" "hs"

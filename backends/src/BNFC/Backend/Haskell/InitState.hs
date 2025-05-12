@@ -14,13 +14,11 @@ haskellInitState
   => BackendEnv b
   -> Except String (BackendState b)
 haskellInitState env =
-  let BackendEnv {envLbnf = lbnf, envCompileOpts = globalOpts, envBackendOpts = hsOpts} = env
+  let lbnf = envLbnf env
    in do
         hsChecks lbnf
         return
           $ HaskellSt
-            globalOpts
-            hsOpts
             (getTokens lbnf)
             (processRules (_lbnfASTRulesAP lbnf))
             (processParserRules (_lbnfParserRules lbnf))

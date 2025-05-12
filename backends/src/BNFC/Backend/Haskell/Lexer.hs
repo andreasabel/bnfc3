@@ -28,10 +28,12 @@ haskellLexer = do
   lbnf <- asks envLbnf
   st <- get
   layout <- haskellLayout
-  let cfName = takeBaseName $ optInput $ globalOpt st
-      inDirectory = inDir $ haskellOpts st
-      nSpace = nameSpace $ haskellOpts st
-      tt = tokenText $ haskellOpts st
+  co <- asks envCompileOpts
+  ho <- asks envBackendOpts
+  let cfName = takeBaseName $ optInput $ co
+      inDirectory = inDir $ ho
+      nSpace = nameSpace $ ho
+      tt = tokenText $ ho
       toks = lexerParserTokens st
       lexerSpecification = cf2lexer lbnf cfName inDirectory nSpace tt toks
   return

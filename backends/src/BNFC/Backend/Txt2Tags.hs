@@ -32,6 +32,7 @@ instance Backend 'Txt2Tags where
     :: BackendEnv 'Txt2Tags -> Except String (BackendState 'Txt2Tags)
   initState = txt2tagsInitState
 
+  runBackend :: BackendExec 'Txt2Tags FileOutputs
   runBackend = concatMakefile txt2tagsmakefile [txt2tags]
 
   features =

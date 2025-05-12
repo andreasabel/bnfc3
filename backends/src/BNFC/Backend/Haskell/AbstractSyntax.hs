@@ -24,17 +24,19 @@ haskellAbstractSyntax
 haskellAbstractSyntax = do
   lbnf <- asks envLbnf
   st <- get
+  co <- asks envCompileOpts
+  ho <- asks envBackendOpts
   template <- haskellTemplate
-  let cfName = takeBaseName $ optInput $ globalOpt st
+  let cfName = takeBaseName $ optInput $ co
       rules = filterASTRules lbnf $ astRules st
       hasData = not $ null rules
       funs = functions st
       toks = tokens st
-      inDirectory = inDir $ haskellOpts st
-      nSpace = nameSpace $ haskellOpts st
-      tt = tokenText $ haskellOpts st
-      funct = functor $ haskellOpts st
-      gen = generic $ haskellOpts st
+      inDirectory = inDir ho
+      nSpace = nameSpace ho
+      tt = tokenText ho
+      funct = functor ho
+      gen = generic ho
       absSyntax =
         cf2abs lbnf cfName inDirectory nSpace rules funs toks funct gen hasData tt
   return $ FileContents (mkFilePath inDirectory nSpace cfName "Abs" "hs") (pack absSyntax) : template

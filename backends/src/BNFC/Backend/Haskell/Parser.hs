@@ -24,13 +24,15 @@ haskellParser
 haskellParser = do
   lbnf <- asks envLbnf
   st <- get
-  let cfName = takeBaseName $ optInput $ globalOpt st
+  co <- asks envCompileOpts
+  ho <- asks envBackendOpts
+  let cfName = takeBaseName $ optInput $ co
       toks = lexerParserTokens st
       rules = parserRules st
-      inDirectory = inDir $ haskellOpts st
-      nSpace = nameSpace $ haskellOpts st
-      funct = functor $ haskellOpts st
-      tt = tokenText $ haskellOpts st
+      inDirectory = inDir ho
+      nSpace = nameSpace ho
+      funct = functor ho
+      tt = tokenText ho
       parserSpecification =
         cf2parser lbnf rules cfName inDirectory nSpace tt toks funct
   return [FileContents (mkFilePath inDirectory nSpace cfName "Par" "y") (pack parserSpecification)]
