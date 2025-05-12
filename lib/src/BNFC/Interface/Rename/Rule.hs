@@ -40,11 +40,13 @@ decide' (Modifying pat trans) text =
 decide' (Rejecting pat) text =
   if matches pat text then Rejected else Unchanged
 decide' (Sequence r1 r2) text = case decide r1 text of
-  Unchanged -> decide r2 text
-  Changed ct -> decide r2 ct
+  Unchanged -> decide' r2 text
+  Changed ct -> case decide' r2 ct of
+    Unchanged -> Changed ct
+    x -> x
   Rejected -> Rejected
 decide' (Alternative r1 r2) text = case decide r1 text of
-  Rejected -> decide r2 text
+  Rejected -> decide' r2 text
   d -> d
 
 -- | A rename rule that either accepts, rejects, or changes the name of a
