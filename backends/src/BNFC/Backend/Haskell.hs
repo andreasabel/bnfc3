@@ -8,6 +8,7 @@ import BNFC.Interface
 import BNFC.Prelude
 import Options.Applicative
 
+import BNFC.Backend.Common.Utils (concatMakefile)
 import BNFC.Backend.Haskell.AbstractSyntax
 import BNFC.Backend.Haskell.GADT.AbstractSyntax
 import BNFC.Backend.Haskell.InitState
@@ -45,22 +46,22 @@ instance Backend 'Haskell where
   initState
     :: BackendEnv 'Haskell -> Except String (BackendState 'Haskell)
   initState = haskellInitState
-  abstractSyntax :: BackendExec 'Haskell FileOutputs
-  abstractSyntax = do
-    st <- get
-    if gadt $ haskellOpts st
-      then haskellAbstractSyntaxGADT
-      else haskellAbstractSyntax
-  printer :: BackendExec 'Haskell FileOutputs
-  printer = haskellPrinter
-  lexer :: BackendExec 'Haskell FileOutputs
-  lexer = haskellLexer
-  parser :: BackendExec 'Haskell FileOutputs
-  parser = haskellParser
-  parserTest :: BackendExec 'Haskell FileOutputs
-  parserTest = haskellParserTest
-  makefile :: BackendExec 'Haskell FileOutputs
-  makefile = haskellmakefile
+
+  runBackend :: BackendExec 'Haskell FileOutputs
+  runBackend =
+    concatMakefile
+      haskellMakefile
+      [ haskellLexer
+      , haskellParser
+      , haskellParserTest
+      , haskellAbs
+      , haskellPrinter
+      ]
+   where
+    haskellAbs :: BackendExec 'Haskell FileOutputs
+    haskellAbs =
+      asks (gadt . envBackendOpts)
+        >>= bool haskellAbstractSyntax haskellAbstractSyntaxGADT
 
   features =
     supportsMakefile

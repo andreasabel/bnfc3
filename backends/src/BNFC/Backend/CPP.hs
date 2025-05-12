@@ -12,7 +12,6 @@ import BNFC.Backends.Internal (Backends (Cpp))
 
 instance Backend 'Cpp where
   type BackendOptions 'Cpp = CppBackendOptions
-  type BackendState 'Cpp = CppBackendState
   manifest =
     Manifest
       { name = "C++"
@@ -21,22 +20,7 @@ instance Backend 'Cpp where
       , kind = [Parser, Lexer]
       }
   parseOpts :: Parser CppBackendOptions
-  parseOpts = undefined
-  initState
-    :: BackendEnv 'Cpp -> Except String (BackendState 'Cpp)
-  initState = undefined
-  abstractSyntax :: BackendExec 'Cpp FileOutputs
-  abstractSyntax = undefined
-  printer :: BackendExec 'Cpp FileOutputs
-  printer = undefined
-  lexer :: BackendExec 'Cpp FileOutputs
-  lexer = undefined
-  parser :: BackendExec 'Cpp FileOutputs
-  parser = undefined
-  parserTest :: BackendExec 'Cpp FileOutputs
-  parserTest = undefined
-  makefile :: BackendExec 'Cpp FileOutputs
-  makefile = undefined
+  parseOpts = cppOptionsParser
 
 data CppBackendOptions = CppOpts
   { lineNumbers :: Bool
@@ -63,5 +47,3 @@ cppOptionsParser = CppOpts <$> oLineNumbers <*> oNameSpace
             <> help "Prepend NAMESPACE to the package/module name"
             <> metavar "NAMESPACE"
         )
-
-data CppBackendState

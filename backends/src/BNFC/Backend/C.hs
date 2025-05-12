@@ -11,33 +11,17 @@ import BNFC.Backends.Internal (Backends (C))
 
 instance Backend 'C where
   type BackendOptions 'C = CBackendOptions
-  type BackendState 'C = CBackendState
 
   manifest =
     Manifest
       { name = "C"
       , commandName = "c"
-      , description = "Output C code"
+      , description = "Output C code (not implemented)"
       , kind = [Parser, Lexer]
       }
 
   parseOpts :: Parser CBackendOptions
-  parseOpts = undefined
-  initState
-    :: BackendEnv 'C -> Except String (BackendState 'C)
-  initState = undefined
-  abstractSyntax :: BackendExec 'C FileOutputs
-  abstractSyntax = undefined
-  printer :: BackendExec 'C FileOutputs
-  printer = undefined
-  lexer :: BackendExec 'C FileOutputs
-  lexer = undefined
-  parser :: BackendExec 'C FileOutputs
-  parser = undefined
-  parserTest :: BackendExec 'C FileOutputs
-  parserTest = undefined
-  makefile :: BackendExec 'C FileOutputs
-  makefile = undefined
+  parseOpts = cOptionsParser
 
 newtype CBackendOptions = COpts Bool
 
@@ -51,5 +35,3 @@ cOptionsParser = COpts <$> oLineNumbers
           <> long "line-numbers"
           <> help "Add and set line_number field for all syntax classes"
       )
-
-data CBackendState

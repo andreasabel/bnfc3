@@ -8,35 +8,20 @@ import BNFC.Interface
 import BNFC.Prelude
 import Options.Applicative
 
+import BNFC.Backend.Common.Utils (concatMakefile)
 import BNFC.Backends.Internal (Backends (Java))
 
 instance Backend 'Java where
   type BackendOptions 'Java = JavaBackendOptions
-  type BackendState 'Java = JavaBackendState
   manifest =
     Manifest
       { name = "Java"
       , commandName = "java"
-      , description = "Output Java code"
+      , description = "Output Java code (not implemented)"
       , kind = [Parser, Lexer]
       }
   parseOpts :: Parser JavaBackendOptions
-  parseOpts = undefined
-  initState
-    :: BackendEnv 'Java -> Except String (BackendState 'Java)
-  initState = undefined
-  abstractSyntax :: BackendExec 'Java FileOutputs
-  abstractSyntax = undefined
-  printer :: BackendExec 'Java FileOutputs
-  printer = undefined
-  lexer :: BackendExec 'Java FileOutputs
-  lexer = undefined
-  parser :: BackendExec 'Java FileOutputs
-  parser = undefined
-  parserTest :: BackendExec 'Java FileOutputs
-  parserTest = undefined
-  makefile :: BackendExec 'Java FileOutputs
-  makefile = undefined
+  parseOpts = javaOptionsParser
 
 data JavaBackendOptions = JavaOpts
   { lineNumbers :: Bool
@@ -93,5 +78,3 @@ javaOptionsParser =
       ( long "antlr4"
           <> help "Lex and parse with antlr4"
       )
-
-data JavaBackendState

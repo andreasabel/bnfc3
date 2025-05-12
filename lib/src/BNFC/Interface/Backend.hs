@@ -9,7 +9,7 @@ module BNFC.Interface.Backend
   ( FileContents (..)
   , FileOutputs
   , Backend (..)
-  , runBackend
+  , runBackend'
   , runBackendWithoutSt
   , BackendExecT
   , runBackendExecT
@@ -139,35 +139,11 @@ class Backend backend where
   -- | The default state initializer for the default type () does nothing
   initState _ = pure ()
 
-  -- | Generates abstract syntax specified by a LBNF file
-  abstractSyntax :: BackendExec backend FileOutputs
-  abstractSyntax = pure []
-
-  -- | Generates the pretty-printer specified by a LBNF file
-  printer :: BackendExec backend FileOutputs
-  printer = pure []
-
-  -- | Generates a lexer specified by a LBNF file
-  lexer :: BackendExec backend FileOutputs
-  lexer = pure []
-
-  -- | Generates a parser specified by a LBNF file
-  parser :: BackendExec backend FileOutputs
-  parser = pure []
-
-  -- | Generates a test parser specified by a LBNF file
-  parserTest :: BackendExec backend FileOutputs
-  parserTest = pure []
-
-  -- | Generates other files if the backend requires other files to be
-  -- generated, which do not clearly fit into any of the other file generation
-  -- commands
-  otherFiles :: BackendExec backend FileOutputs
-  otherFiles = pure []
-
-  -- | Generates a makefile
-  makefile :: BackendExec backend FileOutputs
-  makefile = pure []
+  -- | The "entry point", which is a 'BackendExec' computation that computes the output files for
+  -- the back-end, with the environment containing the LBNF file, back-end options, and compilation
+  -- options.
+  runBackend :: BackendExec backend FileOutputs
+  runBackend = pure []
 
   -- | The features this backend supports
   features :: Features b
@@ -182,25 +158,13 @@ class Backend backend where
 
 -- | Runs a Backend by running the 'lexer', 'parser', 'parserTest', 'abstractSyntax', and 'printer'
 -- monads in sequence.
-runBackend
+runBackend'
   :: forall backend
    . Backend backend
   => BackendEnv backend
   -> BackendState backend
   -> FileOutputs
-runBackend env st = fst . flip3 evalBackendExec st env $ do
-  globalOpts <- asks envCompileOpts
-  files <-
-    sequence
-      [ lexer @backend
-      , parser @backend
-      , parserTest @backend
-      , abstractSyntax @backend
-      , printer @backend
-      , otherFiles @backend
-      ]
-  make <- if optMakeFile globalOpts then makefile @backend else return []
-  return . concat $ make : files
+runBackend' a b = fst $ evalBackendExec (runBackend @backend) a b
 
 -- | Runs a Backend by first initializing its state using 'initState' and then running
 -- 'runBackend'
@@ -209,7 +173,7 @@ runBackendWithoutSt
    . Backend backend
   => BackendEnv backend
   -> Except String FileOutputs
-runBackendWithoutSt = uncurry (fmap) . (runBackend &&& (initState @backend))
+runBackendWithoutSt env = initState @backend env <&> runBackend' env
 
 -- | The 'BackendExecT' monad transformer is a monad transformer that, for a @'Backend' b@, allows
 -- reading 'CompileOptions', @'BackendOptions' b@, and allows reading and writing to the state

@@ -86,7 +86,7 @@ runSpecialized compileOpts grammar backendOpts = do
         else do
           output "Check complete. Running backend..."
           let env = BackendEnv {envLbnf = lbnf, envCompileOpts = compileOpts, envBackendOpts = backendOpts}
-              files = runBackend @b env st
+              files = runBackend' @b env st
           return $ CR (Just files) (optOutDir compileOpts)
  where
   inputFile = optInput compileOpts

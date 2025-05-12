@@ -6,6 +6,7 @@ import BNFC.Interface
 import BNFC.Prelude
 import Options.Applicative
 
+import BNFC.Backend.Common.Utils (concatMakefile)
 import BNFC.Backend.Txt2Tags.InitState
 import BNFC.Backend.Txt2Tags.Makefile
 import BNFC.Backend.Txt2Tags.Options
@@ -23,23 +24,16 @@ instance Backend 'Txt2Tags where
       , description = "Output a text file to feed to txt2tags"
       , kind = [Documentation]
       }
+
   parseOpts :: Parser Txt2TagsBackendOptions
   parseOpts = txt2tagsOptionsParser
+
   initState
     :: BackendEnv 'Txt2Tags -> Except String (BackendState 'Txt2Tags)
   initState = txt2tagsInitState
-  abstractSyntax :: BackendExec 'Txt2Tags FileOutputs
-  abstractSyntax = txt2tags
-  printer :: BackendExec 'Txt2Tags FileOutputs
-  printer = return []
-  lexer :: BackendExec 'Txt2Tags FileOutputs
-  lexer = return []
-  parser :: BackendExec 'Txt2Tags FileOutputs
-  parser = return []
-  parserTest :: BackendExec 'Txt2Tags FileOutputs
-  parserTest = return []
-  makefile :: BackendExec 'Txt2Tags FileOutputs
-  makefile = txt2tagsmakefile
+
+  runBackend = concatMakefile txt2tagsmakefile [txt2tags]
+
   features =
     supportsDuplicateNames
       <> supportsLayoutSyntax

@@ -16,6 +16,7 @@ import BNFC.Backend.Agda.Parser
 import BNFC.Backend.Agda.Printer
 import BNFC.Backend.Agda.State
 import BNFC.Backend.Agda.Test
+import BNFC.Backend.Common.Utils (concatMakefile)
 import BNFC.Backend.Haskell.Utilities.ReservedWords qualified as R
 import BNFC.Backends.Internal (Backends (Agda))
 
@@ -41,18 +42,18 @@ instance Backend 'Agda where
   initState
     :: BackendEnv 'Agda -> Except String (BackendState 'Agda)
   initState = agdaInitState
-  abstractSyntax :: BackendExec 'Agda FileOutputs
-  abstractSyntax = agdaAbstractSyntax
-  printer :: BackendExec 'Agda FileOutputs
-  printer = agdaPrinter
-  lexer :: BackendExec 'Agda FileOutputs
-  lexer = agdaLexer
-  parser :: BackendExec 'Agda FileOutputs
-  parser = agdaParser
-  parserTest :: BackendExec 'Agda FileOutputs
-  parserTest = agdaParserTest
-  makefile :: BackendExec 'Agda FileOutputs
-  makefile = agdaMakefile
+
+  runBackend :: BackendExec 'Agda FileOutputs
+  runBackend =
+    concatMakefile
+      agdaMakefile
+      [ agdaLexer
+      , agdaParser
+      , agdaParserTest
+      , agdaAbstractSyntax
+      , agdaPrinter
+      ]
+
   features =
     supportsDuplicateNames
       <> supportsLayoutSyntax

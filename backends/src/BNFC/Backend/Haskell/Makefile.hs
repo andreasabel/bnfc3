@@ -15,10 +15,10 @@ import BNFC.Backend.Haskell.State
 import BNFC.Backend.Haskell.Utilities.Constraint (HaskellConstraint)
 import BNFC.Backend.Haskell.Utilities.Utils
 
-haskellmakefile
+haskellMakefile
   :: HaskellConstraint b
   => BackendExec b FileOutputs
-haskellmakefile = do
+haskellMakefile = do
   lbnf <- asks envLbnf
   st <- get
   let hsOpts = haskellOpts st

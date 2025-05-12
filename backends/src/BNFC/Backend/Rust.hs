@@ -8,7 +8,6 @@ import Options.Applicative
 import BNFC.Backend.Rust.AbstractSyntax
 import BNFC.Backend.Rust.InitState
 import BNFC.Backend.Rust.Lexer
-import BNFC.Backend.Rust.Makefile
 import BNFC.Backend.Rust.Options
 import BNFC.Backend.Rust.OtherFiles
 import BNFC.Backend.Rust.Parser
@@ -41,21 +40,17 @@ instance Backend 'Rust where
   initState
     :: BackendEnv 'Rust -> Except String (BackendState 'Rust)
   initState = rustInitState
-  abstractSyntax :: BackendExec 'Rust FileOutputs
-  abstractSyntax = rustAbstractSyntax
-  printer :: BackendExec 'Rust FileOutputs
-  printer = rustPrinter
-  lexer :: BackendExec 'Rust FileOutputs
-  lexer = rustLexer
-  parser :: BackendExec 'Rust FileOutputs
-  parser = rustParser
-  otherFiles :: BackendExec 'Rust FileOutputs
-  otherFiles = rustOtherFiles
 
-  -- parserTest :: BackendExec 'Rust FileOutputs
-  -- parserTest = undefined
-  makefile :: BackendExec 'Rust FileOutputs
-  makefile = rustMakefile
+  runBackend :: BackendExec 'Rust FileOutputs
+  runBackend =
+    sequence
+      [ rustLexer
+      , rustParser
+      , rustAbstractSyntax
+      , rustPrinter
+      , rustOtherFiles
+      ]
+      <&> concat
 
   features =
     supportsDuplicateNames
