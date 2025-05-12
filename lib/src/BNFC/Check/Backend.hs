@@ -158,7 +158,7 @@ renameFnArgs rule lbnf = mapM (mapM handleFn) (_lbnfFunctions lbnf) <&> \funcs -
 
   renameParam :: Set Text1 -> Parameter -> Exp -> Check (Parameter, Exp, Set Text1)
   renameParam occupied param body = case decide rule origName of
-    Changed newName -> if newName == origName then ret else doRename newName
+    Changed newName -> doRename newName
     Unchanged -> ret
     Rejected -> (deferredError (RejectedName origName)) >> ret
    where

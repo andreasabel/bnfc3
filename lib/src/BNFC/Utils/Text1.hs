@@ -24,6 +24,7 @@ module BNFC.Utils.Text1
   , singleton
   , uncons1
   , mapHeadTail
+  , replace
   ) where
 
 import Control.Arrow ((***))
@@ -179,3 +180,14 @@ map f (Text1 t) = Text1 (T.map f t)
 -- Equivalent to @'cons' '.' (f 'Control.Arrow.***' 'map' g) '.' 'uncons'@.
 mapHeadTail :: (Char -> Char) -> (Char -> Char) -> Text1 -> Text1
 mapHeadTail f g (Text1 t) = Text1 . uncurry (<>) . (T.map f *** T.map g) . T.splitAt 1 $ t
+
+-- | Replaces Text1s with other Text1s. Like 'replace' for Text
+replace
+  :: Text1
+  -- ^ Text to search for
+  -> Text1
+  -- ^ Text to replace with
+  -> Text1
+  -- ^ Text to replace in
+  -> Text1
+replace (Text1 a) (Text1 b) (Text1 c) = newUnsafe $ T.replace a b c

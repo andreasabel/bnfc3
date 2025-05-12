@@ -5,8 +5,6 @@ module BNFC.Prelude
   , bnfcName
   , spanEnd
   , allItems
-  , (<$$>)
-  , ffmap
   , insertIf
   )
 where
@@ -86,7 +84,16 @@ import BNFC.Utils.Panic as X
 import BNFC.Utils.Pretty as X
 import BNFC.Utils.Singleton as X
 import BNFC.Utils.Text as X (AsText (..), ToText (..), (<$?>))
-import BNFC.Utils.Text1 as X hiding (fromString, head, map, reverse, singleton, toLower, toUpper)
+import BNFC.Utils.Text1 as X hiding
+  ( fromString
+  , head
+  , map
+  , replace
+  , reverse
+  , singleton
+  , toLower
+  , toUpper
+  )
 import BNFC.Utils.Tuple as X
 import BNFC.Version as X
 

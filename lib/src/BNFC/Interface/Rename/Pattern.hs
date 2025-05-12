@@ -43,6 +43,7 @@ optimizePattern (Inverse i) = case optimizePattern i of
   Always -> never
   -- Cancel inverse
   (Inverse x) -> optimizePattern x
+  (Set x) -> if x == S.empty then Always else Inverse (Set x)
   x -> Inverse x
 optimizePattern (Intersection lhs rhs) = case (optimizePattern lhs, optimizePattern rhs) of
   (Always, p) -> p

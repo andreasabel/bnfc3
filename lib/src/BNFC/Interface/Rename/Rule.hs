@@ -14,8 +14,8 @@ module BNFC.Interface.Rename.Rule
 import Data.Map qualified as Map
 
 import BNFC.Interface.Rename.Decision (Decision (..))
-import BNFC.Interface.Rename.Pattern (Pattern (Always), matches, optimizePattern)
-import BNFC.Interface.Rename.Transform (Transform, transform)
+import BNFC.Interface.Rename.Pattern (Pattern (..), matches, optimizePattern)
+import BNFC.Interface.Rename.Transform (Transform (..), transform)
 import BNFC.Prelude hiding (modifying)
 
 applyRule' :: Rule -> String1 -> Maybe String1
@@ -28,17 +28,22 @@ applyRule rule t1 = case decide rule t1 of
   Rejected -> Nothing
 
 decide :: Rule -> Text1 -> Decision
-decide Accept _ = Unchanged
-decide (Renaming m) text = maybe Unchanged Changed $ Map.lookup text m
-decide (Modifying pat trans) text =
+decide rule text = case decide' rule text of
+  c@(Changed new) -> if new == text then Unchanged else c
+  r -> r
+
+decide' :: Rule -> Text1 -> Decision
+decide' Accept _ = Unchanged
+decide' (Renaming m) text = maybe Unchanged Changed $ Map.lookup text m
+decide' (Modifying pat trans) text =
   if matches pat text then Changed (transform trans text) else Unchanged
-decide (Rejecting pat) text =
+decide' (Rejecting pat) text =
   if matches pat text then Rejected else Unchanged
-decide (Sequence r1 r2) text = case decide r1 text of
+decide' (Sequence r1 r2) text = case decide r1 text of
   Unchanged -> decide r2 text
   Changed ct -> decide r2 ct
   Rejected -> Rejected
-decide (Alternative r1 r2) text = case decide r1 text of
+decide' (Alternative r1 r2) text = case decide r1 text of
   Rejected -> decide r2 text
   d -> d
 
@@ -75,10 +80,14 @@ renaming texts = renaming1 <$> mapM (traverseBoth fromText) texts
 renaming1 :: [(Text1, Text1)] -> Rule
 renaming1 = Renaming . Map.fromList
 
+optimizeRule :: Rule -> Rule
+optimizeRule (Modifying _ Nop) = Accept
+optimizeRule r = r
+
 -- | Modifies all labels, definitions, and category names matching the given pattern, according
 -- to the given transform.
 modifying :: Pattern -> Transform -> Rule
-modifying pat = Modifying (optimizePattern pat)
+modifying pat = optimizeRule . Modifying (optimizePattern pat)
 
 -- | Reject all labels, definitions, and category names matching the given pattern
 rejecting :: Pattern -> Rule
@@ -86,7 +95,7 @@ rejecting = Rejecting . optimizePattern
 
 -- | A rule that modifies all input according to the given transform
 modifyingAll :: Transform -> Rule
-modifyingAll = Modifying Always
+modifyingAll = optimizeRule . Modifying Always
 
 idRule :: Rule
 idRule = Accept
