@@ -34,12 +34,21 @@ replace
   -> f a
 replace x y xs = (\z -> if z == x then y else z) <$> xs
 
-concatMakefile :: forall a b. Backend b => BackendExec b a -> [BackendExec b a] -> BackendExec b [a]
+-- | Concatenates one makefile job with multiple other jobs, if needed
+concatMakefile
+  :: forall a b
+   . Backend b
+  => BackendExec b [a]
+  -- ^ The makefile job
+  -> [BackendExec b [a]]
+  -- ^ All other jobs, in order of execution
+  -> BackendExec b [a]
+  -- ^ The combined output of all jobs, possibly terminated by the makefile jobs
 concatMakefile makefileJob otherJobs = do
-  initialResults <- sequence otherJobs
+  initialResults <- sequence otherJobs <&> concat
   doMakefile <- asks envCompileOpts <&> optMakeFile
   if doMakefile
     then do
-      makefile <- makefileJob
-      pure (makefile : initialResults)
+      makefileResult <- makefileJob
+      pure $ initialResults ++ makefileResult
     else pure initialResults

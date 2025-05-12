@@ -16,6 +16,7 @@ import BNFC.Backend.Agda.Parser
 import BNFC.Backend.Agda.Printer
 import BNFC.Backend.Agda.State
 import BNFC.Backend.Agda.Test
+import BNFC.Backend.Haskell.Utilities.ReservedWords qualified as R
 import BNFC.Backends.Internal (Backends (Agda))
 
 instance Backend 'Agda where
@@ -23,6 +24,11 @@ instance Backend 'Agda where
   type BackendState 'Agda = AgdaBackendState
   parseOpts :: Parser AgdaBackendOptions
   parseOpts = agdaOptionsParser
+
+  categoryRule = R.rule
+  labelRule = R.rule
+  defineRule = R.rule
+  argRule = R.argRule
 
   manifest =
     Manifest

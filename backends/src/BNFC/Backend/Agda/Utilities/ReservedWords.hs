@@ -1,6 +1,7 @@
 module BNFC.Backend.Agda.Utilities.ReservedWords where
 
 import BNFC.CF
+import BNFC.Interface.Rename as R
 import BNFC.Prelude
 
 import BNFC.Backend.Common.Utils
@@ -63,31 +64,25 @@ agdaReservedWords =
 -- >>> map agdaLower ["SFun","foo","ABC","HelloWorld","module","Type_int","C1"]
 -- ["sFun","foo","aBC","helloWorld","module'","type-int","c1"]
 agdaLower :: String1 -> String1
-agdaLower = avoidAgdaReservedWords . updateHead toLower
- where
-  updateHead :: (Char -> Char) -> String1 -> String1
-  updateHead f (x :| xs) = f x :| xs
+agdaLower (x :| xs) = fromJust . R.applyRule' rule $ (toLower x :| xs)
 
--- | Avoid Agda reserved words.
+rule :: R.Rule
+rule =
+  R.Sequence
+    (R.modifyingAll (R.replacing "_" "-"))
+    (R.modifying (R.setPattern (pack <$> agdaReservedWords)) (R.Appending "'"))
+
+constructorName :: String -> String
+constructorName [] = []
+constructorName (x : xs) = toList . fromJust . R.applyRule' rule $ (toLower x :| xs)
+
 avoidAgdaReservedWords :: String1 -> String1
-avoidAgdaReservedWords s
-  | toList s `elem` agdaReservedWords = replace '_' '-' $ s <> ('\'' :| [])
-  | otherwise = replace '_' '-' s
+avoidAgdaReservedWords = fromJust . R.applyRule' rule
 
--- | Apply agdaLower function to AST rhs types.
 avoidResWordsASTRulesAgda
   :: [(Type, [(Label, [Type])])]
   -> [(Type, [(Label, [Type])])]
 avoidResWordsASTRulesAgda = map $ second $ map $ second $ map avoidResWordsType
-
-lowerLabel :: Label -> Label
-lowerLabel = \case
-  LId name -> LId $ agdaLower name
-  LDef name -> LDef $ agdaLower name
-  LWild -> LWild
-  LNil -> LNil
-  LCons -> LCons
-  LSg -> LSg
 
 avoidResWordsType :: Type -> Type
 avoidResWordsType = \case
@@ -106,6 +101,16 @@ avoidResWordsBaseCat = \case
   IdentCat ic -> IdentCat ic
   TokenCat ne -> TokenCat $ avoidAgdaReservedWords ne
   BaseCat ne -> BaseCat $ avoidAgdaReservedWords ne
+
+lowerLabel :: Label -> Label
+lowerLabel = \case
+  LId name -> LId $ agdaLower name
+  LDef name -> LDef $ agdaLower name
+  LWild -> LWild
+  LNil -> LNil
+  LCons -> LCons
+  LSg -> LSg
+  LSnoc -> LSnoc
 
 -- Apply agdaLower function to user defined functions names and body labels.
 -- Check for Agda reserved words.
