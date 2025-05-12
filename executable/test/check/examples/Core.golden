@@ -1,8 +1,8 @@
 ======================================================================
 Warnings:
-/test/check/examples/Core.cf:7:1: Warning: Label 'Module' clashes with category of the same name defined at 7:1.
-/test/check/examples/Core.cf:62:1: Warning: Label 'Vbind' clashes with category of the same name defined at 62:1.
-/test/check/examples/Core.cf:71:1: Warning: Label 'ATbind' clashes with category of the same name defined at 71:1.
+/test/check/examples/Core.cf:7:1: Warning: The label 'Module' clashes with a category of the same name defined at 7:1.
+/test/check/examples/Core.cf:62:1: Warning: The label 'Vbind' clashes with a category of the same name defined at 62:1.
+/test/check/examples/Core.cf:71:1: Warning: The label 'ATbind' clashes with a category of the same name defined at 71:1.
 ----------------------------------------------------------------------
 No errors
 ======================================================================
