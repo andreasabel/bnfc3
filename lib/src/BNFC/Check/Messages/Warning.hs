@@ -60,7 +60,11 @@ instance Pretty Warning where
     ("Warning:" <+>) . \case
       --- Error in some backends:
       LabelClashesWithCategory l p ->
-        "The label" <+> quote l <+> "clashes with a category of the same name defined at" <+> pretty p <> dot
+        "The label"
+          <+> quote l
+          <+> "clashes with a category of the same name defined at"
+          <+> pretty p
+          <> dot
       --- Coercions
       IgnoringNullCoercions ->
         "'coercions ... 0' has no effect."
