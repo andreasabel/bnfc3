@@ -129,10 +129,8 @@ library
 
       -- Txt2Tags
       BNFC.Backend.Txt2Tags
-      BNFC.Backend.Txt2Tags.InitState
       BNFC.Backend.Txt2Tags.Makefile
       BNFC.Backend.Txt2Tags.Options
-      BNFC.Backend.Txt2Tags.State
       BNFC.Backend.Txt2Tags.Txt2Tags
 
       -- Rust

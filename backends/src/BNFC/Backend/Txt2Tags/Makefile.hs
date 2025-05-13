@@ -7,15 +7,14 @@ import BNFC.Prelude
 import Prettyprinter.Render.String
 
 import BNFC.Backend.Txt2Tags.Options
-import BNFC.Backend.Txt2Tags.State
 
 txt2tagsmakefile
-  :: (Backend b, Txt2TagsBackendState ~ BackendState b)
+  :: (Backend b, Txt2TagsBackendOptions ~ BackendOptions b)
   => BackendExec b FileOutputs
 txt2tagsmakefile = do
-  st <- get
-  let cfName = takeBaseName $ optInput $ globalOpt st
-      t = target $ txtOpts st
+  co <- asks envCompileOpts
+  t <- asks envBackendOpts <&> target
+  let cfName = takeBaseName . optInput $ co
   return [FileContents ("Makefile") (pack $ makefileString cfName t)]
 
 makefileString :: String -> String -> String

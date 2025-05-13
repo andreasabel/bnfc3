@@ -15,15 +15,14 @@ import Data.Map qualified as Map
 import BNFC.Backend.Common.Utils as Utils
 import BNFC.Backend.Latex.Latex (reservedWords)
 import BNFC.Backend.Txt2Tags.Options
-import BNFC.Backend.Txt2Tags.State
 
 txt2tags
-  :: (Backend b, Txt2TagsBackendOptions ~ BackendOptions b, Txt2TagsBackendState ~ BackendState b)
+  :: (Backend b, Txt2TagsBackendOptions ~ BackendOptions b)
   => BackendExec b FileOutputs
 txt2tags = do
   lbnf <- asks envLbnf
-  st <- get
-  let cfName = takeBaseName $ optInput $ globalOpt st
+  co <- asks envCompileOpts
+  let cfName = takeBaseName . optInput $ co
   return [FileContents (cfName <.> "t2t") (pack $ cf2string lbnf cfName)]
 
 cf2string :: LBNF -> String -> String
