@@ -59,19 +59,19 @@ class ToText a where
   toText :: a -> Text
 
 instance ToText Integer where
-  toText = pack . show
+  toText = pack . Prelude.show
   {-# INLINE toText #-}
 
 instance ToText Int where
-  toText = pack . show
+  toText = pack . Prelude.show
   {-# INLINE toText #-}
 
 instance ToText Float where
-  toText = pack . show
+  toText = pack . Prelude.show
   {-# INLINE toText #-}
 
 instance ToText Double where
-  toText = pack . show
+  toText = pack . Prelude.show
   {-# INLINE toText #-}
 
 instance ToText Char where
