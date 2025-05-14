@@ -1,4 +1,4 @@
-resolver: lts-23.9
+resolver: lts-23.22
 
 packages:
   - lib/
