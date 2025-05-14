@@ -157,6 +157,7 @@ instance Convert Exp (Text, Bool) where
       LNil -> return (vecNil, False)
       LSg -> return (vecSg, False)
       LCons -> return (vecPush, False)
+      LSnoc -> return (vecSnoc, False)
     convertListExp = \case
       App LCons _ (e : (App LNil _ _) : []) -> sequence [convert e]
       App LCons _ (e1 : (App LSg _ [e2]) : []) -> sequence [convert e1, convert e2]

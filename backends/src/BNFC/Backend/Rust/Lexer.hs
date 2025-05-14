@@ -41,13 +41,15 @@ rustLexer = do
         [__i|
         #{genBy}
 
-        use logos::Logos;
+        pub use logos::Logos;
         use std::num::{ParseFloatError, ParseIntError};
         #{pos}
 
         #{errorTy}
 
         #{rustToken}
+
+        #{tokenImpl}
 
         #{rustMod}
   |]
@@ -57,6 +59,21 @@ rustLexer = do
         path
         lexerSpecification
     ]
+
+tokenImpl :: Text
+tokenImpl =
+  [i|
+impl Token {
+    pub fn lexer_for_lalrpop<'s, S: ?Sized>(
+        s: &'s S,
+    ) -> impl Iterator<Item = Result<((), Token, ()), Error>> + 's
+    where
+        Self: Logos<'s, Source = S, Extras = (), Error = Error>,
+    {
+        Self::lexer(s).map(|x| x.map(|x| ((), x, ())))
+    }
+}
+|]
 
 errorTy :: Text
 errorTy =

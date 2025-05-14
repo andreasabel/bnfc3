@@ -49,6 +49,7 @@ dependencies m = do
     ModAbs -> Set.empty
     ModVariants -> Set.empty
     ModPrinter -> Set.empty
+    ModMain -> Set.empty
 
 allDependencies :: RustConstraint b => Set Mod -> BackendExec b (Set Dependency)
 allDependencies = fmap Set.unions . mapM dependencies . Set.toList

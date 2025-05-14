@@ -8,6 +8,7 @@ import Options.Applicative
 import BNFC.Backend.Rust.AbstractSyntax
 import BNFC.Backend.Rust.InitState
 import BNFC.Backend.Rust.Lexer
+import BNFC.Backend.Rust.Main
 import BNFC.Backend.Rust.Options
 import BNFC.Backend.Rust.OtherFiles
 import BNFC.Backend.Rust.Parser
@@ -48,6 +49,7 @@ instance Backend 'Rust where
       , rustParser
       , rustAbstractSyntax
       , rustPrinter
+      , rustMain
       , rustOtherFiles
       ]
       <&> concat

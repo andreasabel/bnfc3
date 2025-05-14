@@ -6,7 +6,7 @@ import BNFC.Prelude
 import BNFC.Utils.Text qualified as T
 import Data.Text qualified as T
 
-data Mod = ModLexer | ModParser | ModAbs | ModVariants | ModPrinter deriving (Eq, Ord)
+data Mod = ModLexer | ModParser | ModAbs | ModVariants | ModPrinter | ModMain deriving (Eq, Ord)
 
 modName :: Mod -> Text
 modName = \case
@@ -15,6 +15,7 @@ modName = \case
   ModAbs -> "abs"
   ModVariants -> "variants"
   ModPrinter -> "printer"
+  ModMain -> "main"
 
 modFullName :: Mod -> Text
 modFullName = \case
@@ -25,7 +26,7 @@ modFileName :: Mod -> FilePath
 modFileName = \case
   ModParser -> "grammar"
   ModVariants -> "abs"
-  mod -> unpack $ modName mod
+  m -> unpack $ modName m
 
 modFileExt :: Mod -> String
 modFileExt = \case

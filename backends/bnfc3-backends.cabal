@@ -138,6 +138,7 @@ library
       BNFC.Backend.Rust.AbstractSyntax
       BNFC.Backend.Rust.InitState
       BNFC.Backend.Rust.Lexer
+      BNFC.Backend.Rust.Main
       BNFC.Backend.Rust.Options
       BNFC.Backend.Rust.OtherFiles
       BNFC.Backend.Rust.Parser
