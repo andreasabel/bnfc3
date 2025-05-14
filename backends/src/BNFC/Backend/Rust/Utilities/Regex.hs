@@ -110,4 +110,4 @@ reservedInClass = "-[]^"
 
 -- | A string of characters which are reserved outside a char class
 reservedOutsideClass :: String
-reservedOutsideClass = "|[]()^$\\+*?{}" -- note, {} is only reserved in multiplier positions
+reservedOutsideClass = "|[]()^$\\+*?{}." -- note, {} is only reserved in multiplier positions
